@@ -351,6 +351,16 @@
     .lay-count { flex: 1 1 100%; font-size: 13px; color: var(--muted); }
     .lay-count b { color: var(--ink); font-weight: 600; }
     .rec-cards { display: grid; gap: 16px; }
+    /* Budget Total cards as a swipeable carousel: one scheme per frame, the frame stays fixed on the screen */
+    .rec-cards.bud-carousel { display: flex !important; flex-wrap: nowrap; gap: 12px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; outline: none; overscroll-behavior-x: contain; }
+    .bud-slide { flex: 0 0 100%; min-width: 0; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; height: min(76vh, 860px); min-height: 380px; overflow-y: auto; overflow-x: hidden; padding: 2px 2px 8px; }
+    .bud-nav { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; flex-wrap: wrap; }
+    .bud-nav .nv { width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 50%; background: #fff; font-size: 20px; line-height: 1; cursor: pointer; color: #12306B; }
+    .bud-nav .nv:hover:not(:disabled) { background: #EDEEF1; } .bud-nav .nv:disabled { opacity: .35; cursor: default; }
+    .bud-nav .lbl { font-size: 13px; font-weight: 700; color: #12306B; min-width: 120px; }
+    .bud-nav .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+    .bud-nav .dot { width: 9px; height: 9px; border-radius: 50%; background: #C9CFDC; border: 0; padding: 0; cursor: pointer; }
+    .bud-nav .dot.on { background: #1F5FBF; transform: scale(1.25); }
     .rec-cards.rec-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
     .rec-cards.rec-full { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
     .rec-card { display: flex; flex-direction: column; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease; }
@@ -929,7 +939,30 @@
           <h2 class="section-title">Advance Records</h2>
           <button class="icon-btn" title="Refresh" onclick="refreshAdvanceTable()">&#8635;</button>
         </div>
-        <div class="list-wrap">
+        <div class="lay-bar">
+          <div>
+            <span class="lay-label">LAYOUT</span>
+            <div class="lay-tabs" id="adv_layout_tabs" role="group" aria-label="Layout">
+              <button type="button" class="lay-tab active" data-lay="rows" onclick="setAdvLayout('rows')">Rows</button>
+              <button type="button" class="lay-tab" data-lay="grid" onclick="setAdvLayout('grid')">Grid</button>
+              <button type="button" class="lay-tab" data-lay="full" onclick="setAdvLayout('full')">Full text</button>
+            </div>
+          </div>
+          <div class="lay-sort" id="adv_sort_wrap" style="display:none;">
+            <label for="adv_card_sort">Sort by</label>
+            <select id="adv_card_sort" onchange="advLayout.render(advLayout.last)">
+              <option value="default">Default order</option>
+              <option value="amt_desc">Amount: high to low</option>
+              <option value="amt_asc">Amount: low to high</option>
+              <option value="scheme">Scheme A to Z</option>
+              <option value="dt_desc">Date: newest first</option>
+              <option value="cr_desc">Credited date: newest first</option>
+            </select>
+          </div>
+          <div class="lay-count" id="adv_count_line"></div>
+        </div>
+        <div id="adv_cards" class="rec-cards rec-grid" style="display:none;"></div>
+        <div class="list-wrap" id="adv_rows_wrap">
           <table class="grid">
             <thead><tr><th>Tid</th><th>Trans_id</th><th>Token no</th><th>Amount</th><th>Dt</th><th>Credit_dt</th><th>Credited_Amt</th><th>Credited_Account_No</th><th>Scheme</th><th>Hoa</th><th></th></tr></thead>
             <tbody id="adv_table"></tbody>
@@ -1078,7 +1111,29 @@
           <h2 class="section-title">Expenditure Records</h2>
           <button class="icon-btn" title="Refresh" onclick="refreshExpenditureTable(true)">&#8635;</button>
         </div>
-        <div class="list-wrap">
+        <div class="lay-bar">
+          <div>
+            <span class="lay-label">LAYOUT</span>
+            <div class="lay-tabs" id="exp_layout_tabs" role="group" aria-label="Layout">
+              <button type="button" class="lay-tab active" data-lay="rows" onclick="setExpLayout('rows')">Rows</button>
+              <button type="button" class="lay-tab" data-lay="grid" onclick="setExpLayout('grid')">Grid</button>
+              <button type="button" class="lay-tab" data-lay="full" onclick="setExpLayout('full')">Full text</button>
+            </div>
+          </div>
+          <div class="lay-sort" id="exp_sort_wrap" style="display:none;">
+            <label for="exp_card_sort">Sort by</label>
+            <select id="exp_card_sort" onchange="expLayout.render(expLayout.last)">
+              <option value="default">Default order</option>
+              <option value="amt_desc">Amount: high to low</option>
+              <option value="amt_asc">Amount: low to high</option>
+              <option value="scheme">Scheme A to Z</option>
+              <option value="dt_desc">Date: newest first</option>
+            </select>
+          </div>
+          <div class="lay-count" id="exp_count_line"></div>
+        </div>
+        <div id="exp_cards" class="rec-cards rec-grid" style="display:none;"></div>
+        <div class="list-wrap" id="exp_rows_wrap">
           <table class="grid">
             <thead><tr><th>Eid</th><th>token</th><th>amt</th><th>dt</th><th>Scheme</th><th>Hoa</th><th></th></tr></thead>
             <tbody id="exp_table"></tbody>
@@ -1240,7 +1295,29 @@
           <h2 class="section-title">Adjustment Records</h2>
           <button class="icon-btn" title="Refresh" onclick="refreshAdjustmentTable(true)">&#8635;</button>
         </div>
-        <div class="list-wrap">
+        <div class="lay-bar">
+          <div>
+            <span class="lay-label">LAYOUT</span>
+            <div class="lay-tabs" id="adj_layout_tabs" role="group" aria-label="Layout">
+              <button type="button" class="lay-tab active" data-lay="rows" onclick="setAdjLayout('rows')">Rows</button>
+              <button type="button" class="lay-tab" data-lay="grid" onclick="setAdjLayout('grid')">Grid</button>
+              <button type="button" class="lay-tab" data-lay="full" onclick="setAdjLayout('full')">Full text</button>
+            </div>
+          </div>
+          <div class="lay-sort" id="adj_sort_wrap" style="display:none;">
+            <label for="adj_card_sort">Sort by</label>
+            <select id="adj_card_sort" onchange="adjLayout.render(adjLayout.last)">
+              <option value="default">Default order</option>
+              <option value="amt_desc">Amount: high to low</option>
+              <option value="amt_asc">Amount: low to high</option>
+              <option value="scheme">Scheme A to Z</option>
+              <option value="dt_desc">Date: newest first</option>
+            </select>
+          </div>
+          <div class="lay-count" id="adj_count_line"></div>
+        </div>
+        <div id="adj_cards" class="rec-cards rec-grid" style="display:none;"></div>
+        <div class="list-wrap" id="adj_rows_wrap">
           <table class="grid">
             <thead><tr><th>Aid</th><th>token</th><th>A_token</th><th>A_amt</th><th>A_dt</th><th>Scheme</th><th>Hoa</th><th></th></tr></thead>
             <tbody id="adj_table"></tbody>
@@ -4105,20 +4182,29 @@
   /* Common Withdrawal: ONE cheque leaf of ONE account pays several estimates / tokens (one withdrawn_details row per token, same leaf and date).
      All rows are saved or none: if one fails its checks, the rows already written are removed again. */
   API_.addCommonWithdrawal = async d => {
-    const items = (d.items || []).filter(i => N_(i.withdrawn_amount) > 0);
-    const acct = T_(d.withdrawn_account_no), leaf = T_(d.withdrawn_cheque_no);
-    if (!items.length) return { success: false, message: 'Select at least one token and enter its amount.' };
+    // one or more cheques of one account on the same date; each cheque pays one or more tokens
+    const chqs = (Array.isArray(d.cheques) && d.cheques.length ? d.cheques : [{ leaf: d.withdrawn_cheque_no, items: d.items }])
+      .map(c => ({ leaf: T_(c.leaf), items: (c.items || []).filter(i => N_(i.withdrawn_amount) > 0) })).filter(c => c.items.length);
+    const acct = T_(d.withdrawn_account_no);
+    if (!chqs.length) return { success: false, message: 'Enter an amount for at least one token.' };
     if (!acct) return { success: false, message: 'Select the withdrawal account.' };
     if (!T_(d.withdrawn_date)) return { success: false, message: 'Withdrawn Date is required.' };
-    if (!leaf) return { success: false, message: 'Select the cheque leaf.' };
-    const used = (await withdrawnRows_()).find(w => T_(w.Withdrawn_Account_No) === acct && leafNum_(w.Withdrawn_Cheque_No) === leafNum_(leaf));
-    if (used) return { success: false, message: 'Cheque leaf ' + leaf + ' of account ' + acct + ' has already been used (estimate ' + used.Esti_no + ').' };
+    if (chqs.some(c => !c.leaf)) return { success: false, message: 'Select the cheque leaf for every cheque.' };
+    const nums = chqs.map(c => leafNum_(c.leaf));
+    if (new Set(nums.map(String)).size !== nums.length) return { success: false, message: 'The same cheque leaf is chosen more than once.' };
+    const wa = (await list_('account', q => q.eq('account_no', acct)))[0];
+    if (!wa) return { success: false, message: 'Account ' + acct + ' is not registered in Withdrawal Accounts & Cheque Books. Add it there first.' };
+    const taken = await list_('bankTxn', q => q.eq('wa_id', Number(wa.WA_id)));            // every Withdrawn cheque of the account, from any screen
+    for (const c of chqs) {
+      const used = taken.find(r => r.Transaction === 'Withdrawn' && leafNum_(r.Cheque_Ref) === leafNum_(c.leaf));
+      if (used) return { success: false, message: 'Cheque leaf ' + c.leaf + ' of account ' + acct + ' has already been used' + (used.Esti_no ? ' (estimate ' + used.Esti_no + ')' : ' in Bank Transactions') + '.' };
+    }
     const made = [];
     try {
-      for (const it of items) {
+      for (const c of chqs) for (const it of c.items) {
         const row = { esti_no: it.esti_no, advance_token_no: it.advance_token_no, advance_token_amount: it.advance_token_amount, credited_status: 'Credited',
-                      withdrawn_date: d.withdrawn_date, withdrawn_amount: it.withdrawn_amount, withdrawn_cheque_no: leaf, withdrawn_account_no: acct, name_of_vss: d.name_of_vss };
-        const err = await validateWithdrawalLimits_(row);
+                      withdrawn_date: d.withdrawn_date, withdrawn_amount: it.withdrawn_amount, withdrawn_cheque_no: c.leaf, withdrawn_account_no: acct, name_of_vss: d.name_of_vss };
+        const err = await validateWithdrawalLimits_(row);                                 // earlier rows are already saved, so the limits add up across cheques
         if (err) throw new Error(err);
         made.push(await insertRow_('bank_transactions', 'bt_id', await wdBankRow_(row)));
       }
@@ -4126,7 +4212,7 @@
       for (const id of made) { try { await deleteRow_('bank_transactions', 'bt_id', id, ''); } catch (e2) { } }
       return { success: false, message: (e && e.message) ? e.message : String(e) };
     }
-    return { success: true, count: made.length, ids: made };
+    return { success: true, count: made.length, cheques: chqs.length, ids: made };
   };
   API_.deleteWithdrawnDetail = async id => {
     if (!(await wdIsWithdrawRow_(id))) return { success: false, message: 'Withdrawal record not found' };
@@ -8832,7 +8918,7 @@
   }
 
   function clearAdvanceForm() {
-    selectedAdvTid = '';
+    selectedAdvTid = ''; advLayout.mark('');
     document.getElementById('adv_trans_id').value = '';
     document.getElementById('adv_trans_id').dataset.tid = '';
     document.getElementById('adv_token_no').value = '';
@@ -8938,6 +9024,7 @@
       tbody.appendChild(tr);
     });
     renderAdvanceStatsBreakdown(rows);
+    advLayout.render(rows); advLayout.count(rows);
   }
 
   function renderAdvanceStatsBreakdown(rows) {
@@ -9292,7 +9379,7 @@
   }
 
   function loadAdvanceIntoForm(r) {
-    selectedAdvTid = r.Tid;
+    selectedAdvTid = r.Tid; advLayout.mark(r.Tid);
     document.getElementById('adv_scheme').value = r.Scheme;
     updateAdvHoaOptions();
     document.getElementById('adv_hoa').value = r.Hoa;
@@ -9415,7 +9502,7 @@
     .reduce((s, r) => s + (Number(r[amtKey]) || 0), 0);
 
   function loadExpenditureIntoForm(r) {
-    selectedExpEid = r.Eid;
+    selectedExpEid = r.Eid; expLayout.mark(r.Eid);
     ensureSelectOption_(document.getElementById('exp_token_no'), r.Adv_Token_No);
     document.getElementById('exp_amount').value = r.Amount;
     document.getElementById('exp_dt').value = r.Dt;
@@ -9469,7 +9556,7 @@
   }
 
   function clearExpForm() {
-    selectedExpEid = '';
+    selectedExpEid = ''; expLayout.mark('');
     Array.from(document.querySelectorAll('#exp_table tr')).forEach(tr => { tr.style.background = ''; });
     document.getElementById('exp_amount').value = 0;
     document.getElementById('exp_dt').value = '';
@@ -9536,6 +9623,7 @@
       tbody.appendChild(tr);
     });
     renderExpenditureStatsBreakdown(rows);
+    expLayout.render(rows); expLayout.count(rows);
   }
 
   function estiNoForAdvToken(tokenNo) {
@@ -9601,7 +9689,7 @@
   }
 
   function loadAdjustmentIntoForm(r) {
-    selectedAdjAid = r.Aid;
+    selectedAdjAid = r.Aid; adjLayout.mark(r.Aid);
     ensureSelectOption_(document.getElementById('adj_adv_token_no'), r.Adv_Token_No);
     loadAdvTokenSummary();
     document.getElementById('adj_token_no').value = r.Adj_Token_No;
@@ -9647,7 +9735,7 @@
   }
 
   function clearAdjForm() {
-    selectedAdjAid = '';
+    selectedAdjAid = ''; adjLayout.mark('');
     Array.from(document.querySelectorAll('#adj_table tr')).forEach(tr => { tr.style.background = ''; });
     document.getElementById('adj_token_no').value = '';
     document.getElementById('adj_amt').value = 0;
@@ -9696,6 +9784,7 @@
       tbody.appendChild(tr);
     });
     renderAdjustmentStatsBreakdown(rows);
+    adjLayout.render(rows); adjLayout.count(rows);
   }
 
   function renderAdjustmentStatsBreakdown(rows) {
@@ -12423,21 +12512,24 @@
     modal.innerHTML = `
       <div style="background:#fff; border-radius:var(--radius-sm); padding:20px; width:980px; max-width:96vw; max-height:92vh; overflow:auto; box-shadow:0 10px 40px rgba(0,0,0,0.3);">
         <div class="scheme-card-title" style="margin-bottom:4px;">Common Withdrawal &middot; ${esc(cwData.scheme)}</div>
-        <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">One cheque leaf of one account pays several estimates. Tick the tokens and enter the amount drawn for each; one withdrawal is recorded per token with the same cheque, date and account.</div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">One or more cheques of one account, all on the same date, pay several estimates. Enter the amount drawn for each token under each cheque; one withdrawal is recorded per token per cheque.</div>
         ${cwStatsHtml_()}
         <div class="form-grid">
           <div class="field-row"><label>Withdrawal Account (credited account)</label><select id="cw_account" onchange="cwAccountChanged()">${opts}</select></div>
           <div class="field-row"><label>Name of VSS</label><input type="text" id="cw_vss" readonly style="background:#F1F2F5;"></div>
           <div class="field-row"><label>Withdrawn Date</label><input type="date" id="cw_date"></div>
-          <div class="field-row"><label>Cheque Leaf No (next)</label><select id="cw_leaf"></select><div id="cw_leaf_hint" style="font-size:11px; color:var(--muted); margin-top:3px;"></div></div>
         </div>
-        <div class="list-wrap" style="max-height:300px; margin:12px 0;">
+        <div style="display:flex; align-items:center; gap:10px; margin:12px 0 6px;">
+          <button type="button" class="action" onclick="cwAddCheque()">+ Add cheque</button>
+          <span id="cw_leaf_hint" style="font-size:11.5px; color:var(--muted);"></span>
+        </div>
+        <div class="list-wrap" style="max-height:320px; margin:0 0 12px;">
           <table class="grid">
-            <thead><tr><th></th><th>Esti_no</th><th>Token No</th><th>Token Amount</th><th>Credited Amt</th><th>Already Withdrawn</th><th>Balance</th><th>Withdraw Amount</th></tr></thead>
+            <thead id="cw_thead"></thead>
             <tbody id="cw_tbody"></tbody>
+            <tfoot id="cw_tfoot"></tfoot>
           </table>
         </div>
-        <div style="font-weight:700; margin-bottom:6px;">Cheque total: <span id="cw_total">0</span></div>
         <div class="scheme-card-title" style="font-size:13px; margin:14px 0 6px;">Cheques already used <span class="stat-label" id="cw_used_acct"></span></div>
         <div class="list-wrap" style="max-height:200px;">
           <table class="grid">
@@ -12459,22 +12551,24 @@
     const esc = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     const a = cwData.accts.find(x => String(x.Account_No || '').trim() === acct);
     document.getElementById('cw_vss').value = a ? String(a.Name_of_Account || '').trim() : '';
-    // cheque leaves: the next unused leaf of each cheque book of this account that still has leaves
-    const books = cwData.books.filter(b => String(b.Account_No).trim() === acct && Number(b.Balance_Leaves) > 0 && b.Leaves_No_Next !== '');
-    const leafEl = document.getElementById('cw_leaf'), hint = document.getElementById('cw_leaf_hint');
-    leafEl.innerHTML = books.length ? books.map(b => `<option value="${esc(b.Leaves_No_Next)}">${esc(b.Leaves_No_Next)} \u00b7 Book ${esc(b.Cheque_Book_No)} (${b.Balance_Leaves} left)</option>`).join('') : '<option value="">No leaves available</option>';
-    hint.textContent = books.length ? '' : 'No cheque book with leaves left for account ' + acct + '.';
+    // leaves that can still be used: from the next leaf of every cheque book of this account, skipping leaves already used
+    const leafNum = v => { const t = String(v || '').replace(/\D/g, ''); return t ? Number(t) : null; };
+    const usedNo = new Set();
+    cwData.wds.filter(w => String(w.Withdrawn_Account_No || '').trim() === acct).forEach(w => { const n = leafNum(w.Withdrawn_Cheque_No); if (n !== null) usedNo.add(n); });
+    if (a) cwData.direct.filter(r => String(r.WA_id) === String(a.WA_id)).forEach(r => { const n = leafNum(r.Cheque_Ref); if (n !== null) usedNo.add(n); });
+    cwData.avail = [];
+    cwData.books.filter(b => String(b.Account_No).trim() === acct && Number(b.Balance_Leaves) > 0 && b.Leaves_No_Next !== '').forEach(b => {
+      const from = leafNum(b.Leaves_No_From), to = leafNum(b.Leaves_No_To), w = String(b.Leaves_No_From).length; let n = leafNum(b.Leaves_No_Next), k = 0;
+      for (; n !== null && to !== null && n <= to && k < 40; n++) { if (usedNo.has(n)) continue; cwData.avail.push({ v: String(n).padStart(w, '0'), label: String(n).padStart(w, '0') + ' \u00b7 Book ' + b.Cheque_Book_No + ' (' + b.Balance_Leaves + ' left)' }); k++; }
+    });
+    document.getElementById('cw_leaf_hint').textContent = cwData.avail.length ? 'Pick a leaf for each cheque; the next unused leaves are offered.' : 'No cheque book with leaves left for account ' + acct + '.';
+    cwData.cheques = [cwData.avail.length ? cwData.avail[0].v : ''];                     // starts with one cheque
     cwData.rows = cwData.advances.filter(x => String(x.Credited_Account_No).trim() === acct).map(x => {
       const already = cwData.wds.filter(w => String(w.Advance_Token_No) === String(x.Token_No)).reduce((t, w) => t + (Number(w.Withdrawn_Amount) || 0), 0);
       const cred = Number(x.Credited_Amt) > 0 ? Number(x.Credited_Amt) : (Number(x.Amount) || 0);
-      return { adv: x, already, bal: Math.max(0, Math.min(cred, Number(x.Amount) || cred) - already) };
+      return { adv: x, already, bal: Math.max(0, Math.min(cred, Number(x.Amount) || cred) - already), amt: [0] };
     });
-    document.getElementById('cw_tbody').innerHTML = cwData.rows.length ? cwData.rows.map((r, i) => `<tr>
-        <td><input type="checkbox" id="cw_chk_${i}" ${r.bal > 0 ? '' : 'disabled'} onchange="cwToggle(${i})"></td>
-        <td>${esc(r.adv.Trans_id)}</td><td>${esc(r.adv.Token_No)}</td><td>${inr(r.adv.Amount)}</td><td>${inr(r.adv.Credited_Amt)}</td><td>${inr(r.already)}</td><td>${inr(r.bal)}</td>
-        <td><input type="number" id="cw_amt_${i}" min="0" step="0.01" value="0" disabled style="width:120px;" oninput="cwTotal()"></td></tr>`).join('')
-      : '<tr><td colspan="8" class="linked-empty">No tokens for this account.</td></tr>';
-    cwTotal();
+    cwRenderMatrix_();
     // cheques of this account that are already used: one line per cheque (a common cheque adds up its estimates)
     const g = {};
     cwData.wds.filter(w => String(w.Withdrawn_Account_No || '').trim() === acct && String(w.Withdrawn_Cheque_No || '').trim()).forEach(w => {
@@ -12492,35 +12586,71 @@
     document.getElementById('cw_used_tbody').innerHTML = used.length ? used.map(x => `<tr><td>${esc(x.no)}</td><td>${esc(x.date)}</td><td>${inr(x.amt)}</td><td>${esc(Array.from(x.estis).join(', '))}</td><td>${esc(Array.from(x.toks).join(', '))}</td></tr>`).join('')
       : '<tr><td colspan="5" class="linked-empty">No cheque has been used on this account yet.</td></tr>';
   }
-  function cwToggle(i) {
-    const on = document.getElementById('cw_chk_' + i).checked, amt = document.getElementById('cw_amt_' + i);
-    amt.disabled = !on; amt.value = on ? cwData.rows[i].bal : 0; cwTotal();
+  // token rows x cheque columns: the amount drawn for a token on each cheque
+  function cwRenderMatrix_() {
+    const esc = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'), n = cwData.cheques.length;
+    const leafOpts = sel => (cwData.avail.length ? cwData.avail : []).map(o => `<option value="${esc(o.v)}"${o.v === sel ? ' selected' : ''}>${esc(o.label)}</option>`).join('') || '<option value="">No leaves available</option>';
+    document.getElementById('cw_thead').innerHTML = '<tr><th>Esti_no</th><th>Token No</th><th>Token Amount</th><th>Credited Amt</th><th>Already Withdrawn</th><th>Balance</th>' +
+      cwData.cheques.map((l, k) => `<th style="min-width:200px;">Cheque ${k + 1} <select id="cw_leaf_${k}" onchange="cwLeafChanged(${k}, this.value)" style="max-width:190px;">${leafOpts(l)}</select>` +
+        (n > 1 ? ` <button type="button" class="action" style="padding:0 7px;" title="Remove this cheque" onclick="cwRemoveCheque(${k})">&times;</button>` : '') + '</th>').join('') + '<th>Entered / Left</th></tr>';
+    document.getElementById('cw_tbody').innerHTML = cwData.rows.length ? cwData.rows.map((r, i) => `<tr>
+        <td>${esc(r.adv.Trans_id)}</td><td>${esc(r.adv.Token_No)}</td><td>${inr(r.adv.Amount)}</td><td>${inr(r.adv.Credited_Amt)}</td><td>${inr(r.already)}</td><td>${inr(r.bal)}</td>` +
+      cwData.cheques.map((l, k) => `<td><input type="number" id="cw_amt_${i}_${k}" min="0" step="0.01" value="${r.amt[k] || 0}" ${r.bal > 0 ? '' : 'disabled'} style="width:120px;" oninput="cwInput(${i}, ${k}, this.value)"></td>`).join('') +
+      `<td id="cw_rowtot_${i}" style="white-space:nowrap;"></td></tr>`).join('') : '<tr><td colspan="' + (7 + n) + '" class="linked-empty">No tokens for this account.</td></tr>';
+    document.getElementById('cw_tfoot').innerHTML = '<tr><td colspan="6" style="text-align:right; font-weight:700;">Cheque total</td>' + cwData.cheques.map((l, k) => `<td id="cw_chqtot_${k}" style="font-weight:700;"></td>`).join('') + '<td id="cw_grand" style="font-weight:700;"></td></tr>';
+    cwTotals_();
   }
-  function cwTotal() {
-    let t = 0; cwData.rows.forEach((r, i) => { const c = document.getElementById('cw_chk_' + i), a = document.getElementById('cw_amt_' + i); if (c && c.checked) t += Number(a.value) || 0; });
-    document.getElementById('cw_total').textContent = inr(Math.round(t * 100) / 100);
+  function cwInput(i, k, v) { cwData.rows[i].amt[k] = Number(v) || 0; cwTotals_(); }
+  function cwTotals_() {
+    const r2 = v => Math.round(v * 100) / 100; let grand = 0;
+    cwData.rows.forEach((r, i) => {
+      const t = r2(r.amt.reduce((x, y) => x + (Number(y) || 0), 0)), el = document.getElementById('cw_rowtot_' + i); if (!el) return;
+      el.innerHTML = t > r.bal + 0.004 ? '<span style="color:#C0392B; font-weight:700;">' + inr(t) + ' (exceeds ' + inr(r.bal) + ')</span>' : inr(t) + ' / ' + inr(r2(r.bal - t));
+    });
+    cwData.cheques.forEach((l, k) => { const t = r2(cwData.rows.reduce((x, r) => x + (Number(r.amt[k]) || 0), 0)); grand += t; const el = document.getElementById('cw_chqtot_' + k); if (el) el.textContent = inr(t); });
+    const g = document.getElementById('cw_grand'); if (g) g.textContent = inr(r2(grand));
+  }
+  function cwLeafChanged(k, v) {
+    cwData.cheques[k] = v;
+    if (v && cwData.cheques.some((x, j) => j !== k && x === v)) setStatus('cw_status_msg', 'Cheque leaf ' + v + ' is already chosen for another cheque', true); else setStatus('cw_status_msg', '');
+  }
+  function cwAddCheque() {
+    const next = cwData.avail.find(o => !cwData.cheques.includes(o.v));                // the next leaf not chosen yet
+    if (!next) { setStatus('cw_status_msg', 'No more unused cheque leaves are available for this account', true); return; }
+    cwData.cheques.push(next.v); cwData.rows.forEach(r => r.amt.push(0)); cwRenderMatrix_(); setStatus('cw_status_msg', '');
+  }
+  function cwRemoveCheque(k) {
+    if (cwData.cheques.length <= 1) return;
+    cwData.cheques.splice(k, 1); cwData.rows.forEach(r => r.amt.splice(k, 1)); cwRenderMatrix_();
   }
   function saveCommonWithdraw() {
-    const acct = document.getElementById('cw_account').value, date = document.getElementById('cw_date').value, leaf = document.getElementById('cw_leaf').value;
-    const items = [];
-    for (let i = 0; i < cwData.rows.length; i++) {
-      const c = document.getElementById('cw_chk_' + i); if (!c || !c.checked) continue;
-      const r = cwData.rows[i], amt = Number(document.getElementById('cw_amt_' + i).value) || 0;
-      if (amt <= 0) { setStatus('cw_status_msg', 'Enter an amount for token ' + r.adv.Token_No, true); return; }
-      if (amt > r.bal) { setStatus('cw_status_msg', 'Token ' + r.adv.Token_No + ': amount exceeds its balance (' + inr(r.bal) + ')', true); return; }
-      if (r.adv.Credited_Date && date && date < r.adv.Credited_Date) { setStatus('cw_status_msg', 'Withdrawn Date cannot be before the Credited Date of token ' + r.adv.Token_No + ' (' + r.adv.Credited_Date + ')', true); return; }
-      items.push({ esti_no: r.adv.Trans_id, advance_token_no: r.adv.Token_No, advance_token_amount: Number(r.adv.Amount) || 0, withdrawn_amount: amt });
-    }
-    if (!items.length) { setStatus('cw_status_msg', 'Tick at least one token', true); return; }
+    const acct = document.getElementById('cw_account').value, date = document.getElementById('cw_date').value;
     if (!date) { setStatus('cw_status_msg', 'Withdrawn Date is required', true); return; }
-    if (!leaf) { setStatus('cw_status_msg', 'Select the cheque leaf', true); return; }
+    const cheques = [];
+    for (let k = 0; k < cwData.cheques.length; k++) {
+      const items = [];
+      for (let i = 0; i < cwData.rows.length; i++) {
+        const r = cwData.rows[i], amt = Number(r.amt[k]) || 0; if (amt <= 0) continue;
+        if (r.adv.Credited_Date && date < r.adv.Credited_Date) { setStatus('cw_status_msg', 'Withdrawn Date cannot be before the Credited Date of token ' + r.adv.Token_No + ' (' + r.adv.Credited_Date + ')', true); return; }
+        items.push({ esti_no: r.adv.Trans_id, advance_token_no: r.adv.Token_No, advance_token_amount: Number(r.adv.Amount) || 0, withdrawn_amount: amt });
+      }
+      if (!items.length) { setStatus('cw_status_msg', 'Cheque ' + (k + 1) + ' has no amount. Enter amounts for it or remove it.', true); return; }
+      if (!cwData.cheques[k]) { setStatus('cw_status_msg', 'Select the cheque leaf for cheque ' + (k + 1), true); return; }
+      cheques.push({ leaf: cwData.cheques[k], items });
+    }
+    const leaves = cheques.map(c => c.leaf);
+    if (new Set(leaves).size !== leaves.length) { setStatus('cw_status_msg', 'The same cheque leaf is chosen more than once', true); return; }
+    for (const r of cwData.rows) {                                                       // a token cannot be drawn above its balance across all cheques
+      const t = Math.round(r.amt.reduce((x, y) => x + (Number(y) || 0), 0) * 100) / 100;
+      if (t > r.bal + 0.004) { setStatus('cw_status_msg', 'Token ' + r.adv.Token_No + ': the total over all cheques (' + inr(t) + ') exceeds its balance (' + inr(r.bal) + ')', true); return; }
+    }
     setStatus('cw_status_msg', 'Saving...');
     gsr().withSuccessHandler(res => {
       if (!res || !res.success) { setStatus('cw_status_msg', (res && res.message) || 'Unable to save. Please try again.', true); return; }
       document.getElementById('cw_modal').remove();
-      showToast('success', 'Common withdrawal saved: ' + res.count + ' token' + (res.count === 1 ? '' : 's') + ' on cheque ' + leaf + '.');
+      showToast('success', 'Common withdrawal saved: ' + cheques.length + ' cheque' + (cheques.length === 1 ? '' : 's') + ' (' + leaves.join(', ') + '), ' + res.count + ' entr' + (res.count === 1 ? 'y' : 'ies') + '.');
     }).withFailureHandler(e => setStatus('cw_status_msg', 'Unable to save. Reason: ' + (e && e.message ? e.message : e), true))
-      .addCommonWithdrawal({ withdrawn_account_no: acct, withdrawn_date: date, withdrawn_cheque_no: leaf, name_of_vss: document.getElementById('cw_vss').value, items });
+      .addCommonWithdrawal({ withdrawn_account_no: acct, withdrawn_date: date, name_of_vss: document.getElementById('cw_vss').value, cheques });
   }
 
   function openWithdrawModal(estId, opts) {
@@ -13948,10 +14078,10 @@
                canAdd: () => advAllowed_('create'), canDel: () => advAllowed_('delete') },
     exp:     { mod: 'Tokens (Advance)', noun: 'expenditure token', field: 'exp_token_no',
                load: r => loadExpenditureIntoForm(r), clear: () => clearExpForm(), canEdit: () => advAllowed_('expAdjUpdate'),
-               dup: r => { loadExpenditureIntoForm(r); selectedExpEid = ''; Array.from(document.querySelectorAll('#exp_table tr')).forEach(t => { t.style.background = ''; }); updateExpBalancePreview(); } },
+               dup: r => { loadExpenditureIntoForm(r); selectedExpEid = ''; expLayout.mark(''); Array.from(document.querySelectorAll('#exp_table tr')).forEach(t => { t.style.background = ''; }); updateExpBalancePreview(); } },
     adj:     { mod: 'Tokens (Advance)', noun: 'adjustment token', field: 'adj_adv_token_no',
                load: r => loadAdjustmentIntoForm(r), clear: () => clearAdjForm(), canEdit: () => advAllowed_('expAdjUpdate'),
-               dup: r => { loadAdjustmentIntoForm(r); selectedAdjAid = ''; Array.from(document.querySelectorAll('#adj_table tr')).forEach(t => { t.style.background = ''; }); } },
+               dup: r => { loadAdjustmentIntoForm(r); selectedAdjAid = ''; adjLayout.mark(''); Array.from(document.querySelectorAll('#adj_table tr')).forEach(t => { t.style.background = ''; }); } },
     mbi:     { mod: 'Mbook', noun: 'issued Mbook', field: 'mbi_no', confirm: true,
                load: r => loadMbookIssuedIntoForm(r), clear: () => clearMbookIssuedForm(), del: () => deleteMbookIssuedRecord() },
     cb:      { mod: 'Cheque Books', noun: 'cheque book', field: 'cb_book_no',
@@ -14024,6 +14154,7 @@
         selected = (id == null) ? '' : String(id);
         Array.from(document.querySelectorAll('#' + c.cardsId + ' .rec-card')).forEach(el => el.classList.toggle('selected', el.dataset.id === selected));
       },
+      expanded: new Set(),                                           // groups whose record cards are opened (Show details)
       render(rows) {
         last = rows || [];
         const box = $(c.cardsId); if (!box) return;
@@ -14032,7 +14163,7 @@
         if (c.sorters && c.sorters[mode]) list.sort(c.sorters[mode]);
         box.innerHTML = '';
         if (!list.length) box.innerHTML = '<div class="rec-empty" style="grid-column:1/-1;">' + esc(c.emptyText) + '</div>';
-        list.forEach(r => {
+        const mk = r => {
           const card = document.createElement('div');
           card.className = 'rec-card'; card.tabIndex = 0; card.setAttribute('role', 'button'); card.dataset.id = String(c.idOf(r));
           card.title = c.cardTitle;
@@ -14040,8 +14171,25 @@
           if (c.menu) card.querySelector('.rec-bar-r').appendChild(makeKebab_(r, c.menu));
           card.onclick = () => c.onPick(r);
           card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.onPick(r); } };
-          box.appendChild(card);
-        });
+          return card;
+        };
+        if (c.group && list.length) {                                // one Total card per scheme; its record cards only when asked for
+          const order = [], map = {};
+          list.forEach(r => { const k = String(c.group.key(r)); if (!(k in map)) { map[k] = []; order.push(k); } map[k].push(r); });
+          order.forEach(k => {
+            const rs = map[k], open = api.expanded.has(k), tc = document.createElement('div');
+            tc.className = 'rec-card rec-total'; tc.style.cssText = 'border:2px solid #1F5FBF; background:linear-gradient(180deg,#F3F7FE,#fff); cursor:default; grid-column:1 / -1;';
+            tc.innerHTML = '<div class="rec-bar"><span class="rec-dots"><i></i><i></i><i></i></span><span class="rec-bar-r"><span style="font-weight:700; letter-spacing:.06em;">TOTAL</span></span></div>' +
+              '<div class="rec-body"><div class="rec-title">' + esc(k) + '</div><div class="rec-rule"></div>' + c.group.total(rs, esc) +
+              '<div class="rec-meta" style="margin-top:10px;"><span class="rec-badge">' + rs.length + ' record' + (rs.length === 1 ? '' : 's') + '</span></div></div>';
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'action'; btn.style.cssText = 'padding:4px 12px; font-size:12px; margin-left:auto;';
+            btn.textContent = open ? 'Hide details' : 'Show details (' + rs.length + ' card' + (rs.length === 1 ? '' : 's') + ')';
+            btn.onclick = e => { e.stopPropagation(); if (api.expanded.has(k)) api.expanded.delete(k); else api.expanded.add(k); api.render(last); };
+            tc.querySelector('.rec-meta').appendChild(btn);
+            box.appendChild(tc);
+            if (open) rs.forEach(r => { const card = mk(r); card.style.borderLeft = '4px solid #9DB8E8'; box.appendChild(card); });
+          });
+        } else list.forEach(r => box.appendChild(mk(r)));
         api.mark(selected);
       },
       count(rows) { const el = $(c.countId); if (el) el.innerHTML = c.countHtml(rows, esc); }
@@ -14082,6 +14230,135 @@
   });
   function setApoLayout(v) { apoLayout.set(v); }
 
+  // ---- Advance / Expenditure / Adjustment: the same Rows / Grid / Full text layouts ----
+  const layWords_ = n => { try { return amountInWordsIndian(apoNum_(n)); } catch (e) { return ''; } };
+  const layScheme_ = (r, esc) => { const a = (r.Scheme || r.Hoa) ? null : findAdvanceByToken(r.Adv_Token_No); return { scheme: r.Scheme || (a && a.Scheme) || '', hoa: r.Hoa || (a && a.Hoa) || '' }; };
+  // small helpers for the scheme Total cards
+  const layStat_ = (label, value, sub, color) => '<div style="flex:1 1 150px; min-width:130px; padding:8px 12px; border-left:1px solid #D6DEEE;"><div style="font-size:10px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted);">' + label + '</div>' +
+    '<div style="font-size:17px; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums; color:' + (color || 'inherit') + ';">' + value + '</div><div style="font-size:11px; color:var(--muted); margin-top:1px;">' + sub + '</div></div>';
+  const layStrip_ = cells => '<div style="display:flex; flex-wrap:wrap; margin:10px 0; background:#fff; border:1px solid #D6DEEE; border-radius:8px; overflow:hidden;">' + cells.join('').replace('border-left:1px solid #D6DEEE;', '') + '</div>';
+  const layTable_ = (head, rows, total, esc) => {
+    const th = (t, i) => '<th style="text-align:' + (i ? 'right' : 'left') + '; font-size:10.5px; color:var(--muted); padding:2px 10px 2px 6px; white-space:nowrap;">' + t + '</th>';
+    const td = (t, i, b) => '<td style="text-align:' + (i ? 'right' : 'left') + '; padding:2px 10px 2px 6px; font-size:12.5px; white-space:nowrap;' + (b ? ' font-weight:700;' : '') + (i ? ' font-variant-numeric:tabular-nums;' : '') + '">' + t + '</td>';
+    return '<div style="overflow-x:auto; margin-top:4px;"><table style="border-collapse:collapse;"><thead><tr>' + head.map(th).join('') + '</tr></thead><tbody>' +
+      rows.map(r => '<tr>' + r.map((v, i) => td(i ? v : esc(v), i)).join('') + '</tr>').join('') +
+      '<tr style="border-top:1px solid #C9D3E6;">' + total.map((v, i) => td(i ? v : esc(v), i, true)).join('') + '</tr></tbody></table></div>';
+  };
+  const layHead_ = t => '<div style="font-size:10.5px; font-weight:700; letter-spacing:.06em; color:var(--muted); margin:10px 0 2px;">' + t + '</div>';
+  const advGroup_ = {
+    key: r => r.Scheme || '(no scheme)',
+    total: (rs, esc) => {
+      const tk = rows => new Set(rows.map(r => String(r.Token_No || '').trim()).filter(Boolean)).size, cr = rows => rows.filter(r => r.Credited === 'Yes');
+      const sum = rows => rows.reduce((t, r) => t + apoNum_(r.Amount), 0), cred = rows => cr(rows).reduce((t, r) => t + apoNum_(r.Credited_Amt), 0);
+      const S = sum(rs), C = cred(rs), words = layWords_(S);
+      const by = {}; rs.forEach(r => { const k = String(r.Hoa || '(no HOA)'); (by[k] = by[k] || []).push(r); });
+      return layStrip_([layStat_('Tokens', tk(rs), rs.length + ' record' + (rs.length === 1 ? '' : 's'), '#1F5FBF'), layStat_('Advance amount', esc(inr(S)), esc(words), '#B26A00'),
+          layStat_('Credited', esc(inr(C)), tk(cr(rs)) + ' token' + (tk(cr(rs)) === 1 ? '' : 's'), '#1E8449'), layStat_('To be credited', esc(inr(S - C)), 'Advance - Credited', S - C < 0 ? '#C0392B' : '#B26A00')]) +
+        layHead_('BY HOA') + layTable_(['HOA', 'Tokens', 'Amount', 'Credited', 'To be credited'], Object.keys(by).sort().map(k => [k, tk(by[k]), inr(sum(by[k])), inr(cred(by[k])), inr(sum(by[k]) - cred(by[k]))]),
+          ['Total', tk(rs), inr(S), inr(C), inr(S - C)], esc);
+    }
+  };
+  const expGroup_ = {
+    key: r => layScheme_(r).scheme || '(no scheme)',
+    total: (rs, esc) => {
+      const tk = rows => new Set(rows.map(r => String(r.Adv_Token_No || '').trim()).filter(Boolean)).size, sum = rows => rows.reduce((t, r) => t + apoNum_(r.Amount), 0);
+      const S = sum(rs), words = layWords_(S), estis = new Set(rs.map(r => estiNoForAdvToken(r.Adv_Token_No))).size;
+      const by = {}; rs.forEach(r => { const k = String(layScheme_(r).hoa || '(no HOA)'); (by[k] = by[k] || []).push(r); });
+      return layStrip_([layStat_('Tokens', tk(rs), 'advance tokens', '#1F5FBF'), layStat_('Expenditure', esc(inr(S)), esc(words), '#B26A00'), layStat_('Records', rs.length, 'expenditure entries'), layStat_('Estimates', estis, 'covered')]) +
+        layHead_('BY HOA') + layTable_(['HOA', 'Tokens', 'Records', 'Amount'], Object.keys(by).sort().map(k => [k, tk(by[k]), by[k].length, inr(sum(by[k]))]), ['Total', tk(rs), rs.length, inr(S)], esc);
+    }
+  };
+  const adjGroup_ = {
+    key: r => layScheme_(r).scheme || '(no scheme)',
+    total: (rs, esc) => {
+      const tk = rows => new Set(rows.map(r => String(r.Adv_Token_No || '').trim()).filter(Boolean)).size, sum = rows => rows.reduce((t, r) => t + apoNum_(r.Adj_Amt), 0);
+      const S = sum(rs), words = layWords_(S);
+      const by = {}; rs.forEach(r => { const k = String(layScheme_(r).hoa || '(no HOA)'); (by[k] = by[k] || []).push(r); });
+      return layStrip_([layStat_('Tokens', tk(rs), 'advance tokens', '#1F5FBF'), layStat_('Adjusted amount', esc(inr(S)), esc(words), '#B26A00'), layStat_('Records', rs.length, 'adjustment entries')]) +
+        layHead_('BY HOA') + layTable_(['HOA', 'Tokens', 'Records', 'Amount'], Object.keys(by).sort().map(k => [k, tk(by[k]), by[k].length, inr(sum(by[k]))]), ['Total', tk(rs), rs.length, inr(S)], esc);
+    }
+  };
+  const advLayout = makeRecordLayout_({
+    storeKey: 'tbAdvLayout', tabsId: 'adv_layout_tabs', cardsId: 'adv_cards', wrapId: 'adv_rows_wrap', sortWrapId: 'adv_sort_wrap', sortId: 'adv_card_sort', countId: 'adv_count_line',
+    group: advGroup_, label: 'Token', idOf: r => r.Tid, emptyText: 'No advance records.', cardTitle: 'Click to edit this advance record',
+    sorters: {
+      amt_desc: (a, b) => apoNum_(b.Amount) - apoNum_(a.Amount), amt_asc: (a, b) => apoNum_(a.Amount) - apoNum_(b.Amount),
+      scheme: (a, b) => String(a.Scheme).localeCompare(String(b.Scheme), undefined, { numeric: true, sensitivity: 'base' }),
+      dt_desc: (a, b) => apoTime_(b.Dt) - apoTime_(a.Dt), cr_desc: (a, b) => apoTime_(b.Credited_Date) - apoTime_(a.Credited_Date)
+    },
+    body: (r, esc) => {
+      const cr = r.Credited === 'Yes', words = layWords_(r.Amount);
+      return '<div class="rec-title">' + esc(r.Scheme || '(no scheme)') + '</div><div class="rec-rule"></div>' +
+        '<div class="rec-sub">Token ' + esc(r.Token_No) + (r.Trans_id ? ' &middot; Estimate ' + esc(r.Trans_id) : '') + '</div>' +
+        '<div class="rec-amt">' + esc(inr(r.Amount)) + '</div>' + (words ? '<div class="rec-words">' + esc(words) + '</div>' : '') +
+        '<div class="rec-kv"><span>Credited</span><b class="' + (cr ? 'pos' : '') + '">' + (cr ? esc(inr(r.Credited_Amt)) : 'Not yet') + '</b></div>' +
+        (cr && r.Credited_Date ? '<div class="rec-kv rec-opt"><span>Credited on</span><b>' + esc(r.Credited_Date) + '</b></div>' : '') +
+        (r.Credited_Account_No ? '<div class="rec-kv rec-opt"><span>Credited account</span><b>' + esc(r.Credited_Account_No) + '</b></div>' : '') +
+        (r.Hoa ? '<div class="rec-kv rec-opt"><span>HOA</span><b>' + esc(r.Hoa) + '</b></div>' : '') +
+        '<div class="rec-meta"><span class="rec-badge">Tid ' + esc(r.Tid) + '</span><span class="rec-date">' + esc(r.Dt || '') + '</span></div>';
+    },
+    onPick: r => loadAdvanceIntoForm(r),
+    menu: r => rowMenuItems_('advance', r),
+    countHtml: (rows, esc) => {
+      const total = apoNum_(0) + (typeof advanceCache !== 'undefined' && advanceCache ? advanceCache.length : rows.length);
+      const sum = rows.reduce((t, r) => t + apoNum_(r.Amount), 0), cred = rows.reduce((t, r) => t + (r.Credited === 'Yes' ? apoNum_(r.Credited_Amt) : 0), 0);
+      const toks = new Set(rows.map(r => String(r.Token_No || '').trim()).filter(Boolean)).size;
+      return '<b>' + rows.length + '</b> of ' + total + ' advance records &middot; Total tokens <b>' + toks + '</b> &middot; Amount <b>' + esc(inr(sum)) + '</b> &middot; Credited <b>' + esc(inr(cred)) + '</b>';
+    }
+  });
+  function setAdvLayout(v) { advLayout.set(v); }
+  const expLayout = makeRecordLayout_({
+    storeKey: 'tbExpLayout', tabsId: 'exp_layout_tabs', cardsId: 'exp_cards', wrapId: 'exp_rows_wrap', sortWrapId: 'exp_sort_wrap', sortId: 'exp_card_sort', countId: 'exp_count_line',
+    group: expGroup_, label: 'Expenditure', idOf: r => r.Eid, emptyText: 'No expenditure records.', cardTitle: 'Click to edit this expenditure record',
+    sorters: {
+      amt_desc: (a, b) => apoNum_(b.Amount) - apoNum_(a.Amount), amt_asc: (a, b) => apoNum_(a.Amount) - apoNum_(b.Amount),
+      scheme: (a, b) => String(layScheme_(a).scheme).localeCompare(String(layScheme_(b).scheme), undefined, { numeric: true, sensitivity: 'base' }),
+      dt_desc: (a, b) => apoTime_(b.Dt) - apoTime_(a.Dt)
+    },
+    body: (r, esc) => {
+      const sh = layScheme_(r), words = layWords_(r.Amount);
+      return '<div class="rec-title">' + esc(sh.scheme || 'Token ' + r.Adv_Token_No) + '</div><div class="rec-rule"></div>' +
+        '<div class="rec-sub">Advance token ' + esc(r.Adv_Token_No) + '</div>' +
+        '<div class="rec-amt">' + esc(inr(r.Amount)) + '</div>' + (words ? '<div class="rec-words">' + esc(words) + '</div>' : '') +
+        (sh.hoa ? '<div class="rec-kv rec-opt"><span>HOA</span><b>' + esc(sh.hoa) + '</b></div>' : '') +
+        '<div class="rec-kv rec-opt"><span>Estimate</span><b>' + esc(estiNoForAdvToken(r.Adv_Token_No)) + '</b></div>' +
+        '<div class="rec-meta"><span class="rec-badge">Eid ' + esc(r.Eid) + '</span><span class="rec-date">' + esc(r.Dt || '') + '</span></div>';
+    },
+    onPick: r => loadExpenditureIntoForm(r),
+    menu: r => rowMenuItems_('exp', r),
+    countHtml: (rows, esc) => {
+      const total = typeof expenditureCache !== 'undefined' && expenditureCache ? expenditureCache.length : rows.length;
+      const toks = new Set(rows.map(r => String(r.Adv_Token_No || '').trim()).filter(Boolean)).size;
+      return '<b>' + rows.length + '</b> of ' + total + ' expenditure records &middot; Total tokens <b>' + toks + '</b> &middot; Amount <b>' + esc(inr(rows.reduce((t, r) => t + apoNum_(r.Amount), 0))) + '</b>';
+    }
+  });
+  function setExpLayout(v) { expLayout.set(v); }
+  const adjLayout = makeRecordLayout_({
+    storeKey: 'tbAdjLayout', tabsId: 'adj_layout_tabs', cardsId: 'adj_cards', wrapId: 'adj_rows_wrap', sortWrapId: 'adj_sort_wrap', sortId: 'adj_card_sort', countId: 'adj_count_line',
+    group: adjGroup_, label: 'Adjustment', idOf: r => r.Aid, emptyText: 'No adjustment records.', cardTitle: 'Click to edit this adjustment record',
+    sorters: {
+      amt_desc: (a, b) => apoNum_(b.Adj_Amt) - apoNum_(a.Adj_Amt), amt_asc: (a, b) => apoNum_(a.Adj_Amt) - apoNum_(b.Adj_Amt),
+      scheme: (a, b) => String(layScheme_(a).scheme).localeCompare(String(layScheme_(b).scheme), undefined, { numeric: true, sensitivity: 'base' }),
+      dt_desc: (a, b) => apoTime_(b.Adj_Date) - apoTime_(a.Adj_Date)
+    },
+    body: (r, esc) => {
+      const sh = layScheme_(r), words = layWords_(r.Adj_Amt);
+      return '<div class="rec-title">' + esc(sh.scheme || 'Token ' + r.Adv_Token_No) + '</div><div class="rec-rule"></div>' +
+        '<div class="rec-sub">Token ' + esc(r.Adv_Token_No) + ' &rarr; adjusted in ' + esc(r.Adj_Token_No) + '</div>' +
+        '<div class="rec-amt">' + esc(inr(r.Adj_Amt)) + '</div>' + (words ? '<div class="rec-words">' + esc(words) + '</div>' : '') +
+        (sh.hoa ? '<div class="rec-kv rec-opt"><span>HOA</span><b>' + esc(sh.hoa) + '</b></div>' : '') +
+        '<div class="rec-meta"><span class="rec-badge">Aid ' + esc(r.Aid) + '</span><span class="rec-date">' + esc(r.Adj_Date || '') + '</span></div>';
+    },
+    onPick: r => loadAdjustmentIntoForm(r),
+    menu: r => rowMenuItems_('adj', r),
+    countHtml: (rows, esc) => {
+      const total = typeof adjustmentCache !== 'undefined' && adjustmentCache ? adjustmentCache.length : rows.length;
+      const toks = new Set(rows.map(r => String(r.Adv_Token_No || '').trim()).filter(Boolean)).size;
+      return '<b>' + rows.length + '</b> of ' + total + ' adjustment records &middot; Total tokens <b>' + toks + '</b> &middot; Amount <b>' + esc(inr(rows.reduce((t, r) => t + apoNum_(r.Adj_Amt), 0))) + '</b>';
+    }
+  });
+  function setAdjLayout(v) { adjLayout.set(v); }
+
   // opens the (possibly collapsed) section that holds a form field
   function openCardOf_(fieldId) {
     const el = document.getElementById(fieldId), card = el && el.closest('.card');
@@ -14119,7 +14396,7 @@
       refreshApoTable(true);
     }).withFailureHandler(apoFail_).deleteApo(r.APO_id);
   }
-  apoLayout.apply();
+  apoLayout.apply(); advLayout.apply(); expLayout.apply(); adjLayout.apply();
 
   function renderApoTable(rows) {
     const tbody = document.getElementById('apo_table');
@@ -14500,6 +14777,9 @@
     if (sort) sort.style.display = asCards ? '' : 'none';
     cards.classList.toggle('rec-grid', budLayout === 'grid');
     cards.classList.toggle('rec-full', budLayout === 'full');
+    cards.classList.toggle('bud-carousel', asCards);
+    if (asCards && typeof renderBudgetCards_ === 'function') renderBudgetCards_(budLastRows);       // the detail cards copy the layout class
+    if (typeof budNavUpdate_ === 'function') budNavUpdate_();
   }
   function markBudgetCardSelected_(id) {
     budSelectedId = (id == null) ? '' : String(id);
@@ -14570,6 +14850,34 @@
     const d = fr.contentWindow.document; d.open(); d.write(budReportHtml_(false)); d.close();
     setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } finally { setTimeout(() => fr.remove(), 2000); } }, 300);
   }
+  // ---- carousel: one scheme (its Total card and, when opened, its detail cards) per fixed frame ----
+  let budSlideIdx_ = 0, budSlideNames_ = [];
+  function budSlideGo_(i) {
+    const box = document.getElementById('bud_cards'); if (!box || !box.children.length) return;
+    i = Math.max(0, Math.min(box.children.length - 1, i)); budSlideIdx_ = i;
+    box.scrollTo({ left: i * box.clientWidth, behavior: 'smooth' }); budNavUpdate_();
+  }
+  function budNavUpdate_() {
+    const nav = document.getElementById('bud_nav'); if (!nav) return;
+    const n = budSlideNames_.length; nav.style.display = (n && budLayout !== 'rows') ? '' : 'none';
+    nav.querySelector('.lbl').textContent = n ? (budSlideIdx_ + 1) + ' / ' + n + ' \u00b7 ' + budSlideNames_[budSlideIdx_] : '';
+    nav.querySelector('.prev').disabled = budSlideIdx_ <= 0; nav.querySelector('.next').disabled = budSlideIdx_ >= n - 1;
+    nav.querySelectorAll('.dot').forEach((d, k) => d.classList.toggle('on', k === budSlideIdx_));
+  }
+  function budNavEnsure_(box) {
+    if (document.getElementById('bud_nav')) return;
+    const nav = document.createElement('div'); nav.id = 'bud_nav'; nav.className = 'bud-nav';
+    nav.innerHTML = '<button type="button" class="nv prev" title="Previous scheme" aria-label="Previous scheme">&lsaquo;</button><span class="lbl"></span><button type="button" class="nv next" title="Next scheme" aria-label="Next scheme">&rsaquo;</button><span class="dots"></span>';
+    box.parentNode.insertBefore(nav, box);
+    nav.querySelector('.prev').onclick = () => budSlideGo_(budSlideIdx_ - 1);
+    nav.querySelector('.next').onclick = () => budSlideGo_(budSlideIdx_ + 1);
+    let ticking = false;                                              // swipe / scroll: follow the frame that is in view
+    box.addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false;
+      const w = box.clientWidth || 1, i = Math.round(box.scrollLeft / w); if (i !== budSlideIdx_ && i >= 0 && i < budSlideNames_.length) { budSlideIdx_ = i; budNavUpdate_(); } }); });
+    box.tabIndex = 0;
+    box.addEventListener('keydown', e => { if (e.target !== box) return; if (e.key === 'ArrowRight') { e.preventDefault(); budSlideGo_(budSlideIdx_ + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); budSlideGo_(budSlideIdx_ - 1); } });
+    if (window.ResizeObserver) new ResizeObserver(() => { if (box.clientWidth) { box.style.scrollBehavior = 'auto'; box.scrollLeft = budSlideIdx_ * box.clientWidth; box.style.scrollBehavior = ''; } }).observe(box);
+  }
   const budExpanded_ = new Set();                                   // schemes whose detail cards are open
   function toggleBudgetDetail_(scheme) {
     const k = String(scheme); if (budExpanded_.has(k)) budExpanded_.delete(k); else budExpanded_.add(k);
@@ -14605,6 +14913,10 @@
     const list = [];
     schemes.forEach(sc => { list.push({ total: true, sc }); if (budExpanded_.has(String(sc.Scheme))) sc.cards.forEach(g => list.push(g)); });
     box.innerHTML = '';
+    box.classList.toggle('bud-carousel', budLayout !== 'rows'); budNavEnsure_(box);
+    const detailClass = box.className.replace('bud-carousel', '').trim(), slideOf = {};
+    const slideFor = k => slideOf[k] || (slideOf[k] = (() => { const d = document.createElement('div'); d.className = 'bud-slide'; box.appendChild(d); return d; })());
+    const addDetail = (k, card) => { const sl = slideFor(k); if (!sl._det) { sl._det = document.createElement('div'); sl._det.className = detailClass; sl._det.style.marginTop = '14px'; sl.appendChild(sl._det); } sl._det.appendChild(card); };
     if (!list.length) { box.innerHTML = '<div class="rec-empty" style="grid-column:1/-1;">No budget records match the filters.</div>'; }
     list.forEach(g => {
       if (g.total) {                                               // Total card of a scheme: all its quarters / years together
@@ -14727,7 +15039,7 @@
           '<div class="rec-meta" style="margin-top:10px;"><span class="rec-badge">' + recEsc_(years) + '</span><span class="rec-date">' + recEsc_(sc.Dt) + '</span>' +
           '<button type="button" class="action" style="padding:4px 12px; font-size:12px; margin-left:auto;" data-s="' + recEsc_(sc.Scheme) + '" onclick="event.stopPropagation(); toggleBudgetDetail_(this.dataset.s)">' +
             (budExpanded_.has(String(sc.Scheme)) ? 'Hide details' : 'Show details (' + sc.cards.length + ' card' + (sc.cards.length === 1 ? '' : 's') + ')') + '</button></div></div>';
-        box.appendChild(tc);
+        slideFor(String(sc.Scheme)).appendChild(tc);
         return;
       }
       const multi = g.recs.length > 1, first = g.recs[0];
@@ -14763,8 +15075,15 @@
       }
       card.onclick = () => loadBudgetIntoForm(first);
       card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); loadBudgetIntoForm(first); } };
-      box.appendChild(card);
+      addDetail(String(g.Scheme), card);
     });
+    // navigation: names, dots, and the frame that was open before this redraw
+    budSlideNames_ = schemes.map(x => String(x.Scheme));
+    if (budSlideIdx_ >= budSlideNames_.length) budSlideIdx_ = Math.max(0, budSlideNames_.length - 1);
+    const dots = document.querySelector('#bud_nav .dots');
+    if (dots) { dots.innerHTML = budSlideNames_.length > 1 && budSlideNames_.length <= 15 ? budSlideNames_.map((n, k) => '<button type="button" class="dot" title="' + recEsc_(n) + '" aria-label="' + recEsc_(n) + '" onclick="budSlideGo_(' + k + ')"></button>').join('') : ''; }
+    if (box.clientWidth) { box.style.scrollBehavior = 'auto'; box.scrollLeft = budSlideIdx_ * box.clientWidth; box.style.scrollBehavior = ''; }
+    budNavUpdate_();
     markBudgetCardSelected_(budSelectedId);
   }
   function renderBudgetCountLine_(rows) {

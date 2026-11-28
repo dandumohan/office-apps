@@ -102,6 +102,33 @@ td.avail{color:#2d6a2d}td.dist{color:#e67e22}td.bal{color:#1565c0}
 .succ{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:12px 16px;color:#2d6a2d;font-size:13px;margin-top:10px;display:none}
 .eq-item{background:#f5faf5;border-radius:8px;padding:10px 14px;border:1px solid #d4e8d4;margin-bottom:8px;font-size:13px}
 .eq-name{font-weight:600;color:#2d6a2d}
+.eq-id{font-size:12px;background:#e3f2fd;color:#0d47a1;border-radius:4px;padding:2px 6px;margin-left:6px;user-select:all}
+.eq-lock{background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:10px 14px;margin-bottom:12px;color:#795500;font-size:13px}
+.eq-lock.warn{background:#ffebee;border-color:#ef9a9a;color:#b71c1c;font-weight:600}
+.eq-err{display:block;color:#c62828;font-size:11px;margin-top:3px}
+.fg .eq-bad{border-color:#c62828}
+.tab.locked{opacity:.5}
+.eq-chip{display:inline-flex;align-items:flex-start;gap:10px;max-width:100%;margin:8px 0 10px;padding:8px 18px 8px 8px;background:#fff3e0;border:2px solid #e65100;border-radius:18px;color:#8a2c00;font-size:14px;line-height:1.5}
+.eq-chip strong{color:#b71c1c}
+.eq-chip-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.eq-chip-te{display:flex;flex-direction:column;gap:2px;margin-top:6px;padding-top:6px;border-top:1px dashed #e65100}
+.eq-chip-tag{flex:none;background:#d84315;color:#fff;border-radius:20px;padding:5px 12px;font-weight:700;white-space:nowrap}
+@media (max-width:600px){.eq-chip{flex-direction:column;align-items:flex-start;border-radius:14px;padding:10px 12px;gap:6px}}
+.eq-ct-btn{padding:4px 10px;margin-left:4px}
+.eq-fro-row{margin-top:6px}
+.eq-sms{display:inline-block;margin:2px 0 2px 6px;padding:4px 10px;border:1px solid #2d6a2d;border-radius:6px;background:#fff;color:#2d6a2d;font-weight:600;text-decoration:none}
+.abtn:disabled{opacity:.45;cursor:not-allowed}
+#eq-submit-btn.eq-ready{background:#e65100;font-size:15px;padding:10px 24px;box-shadow:0 0 0 3px #ffcc80;animation:eqpulse 1.2s ease-in-out infinite}
+@keyframes eqpulse{50%{box-shadow:0 0 0 9px rgba(255,152,0,.18)}}
+@media (prefers-reduced-motion:reduce){#eq-submit-btn.eq-ready{animation:none}}
+#eq-step-note{margin:8px 0}
+.eq-prev th{text-align:left;width:38%}
+.eq-gm{border:1px solid #cfe3cf;border-radius:8px;padding:8px 12px;margin-top:10px}
+.eq-gm summary{cursor:pointer;font-weight:600;color:#2d6a2d}
+.eq-gm h5{margin:12px 0 6px;font-size:13px;color:#2d6a2d}
+.eq-gm .eq-id{margin-left:0;white-space:nowrap}
+.eq-save-msg{margin-top:10px;padding:10px 14px;border-radius:8px;font-size:13px;background:#e8f5e9;border:1px solid #a5d6a7;color:#2d6a2d}
+.eq-save-msg.bad{background:#ffebee;border-color:#ef9a9a;color:#b71c1c}
 .eq-meta{color:#666;font-size:12px;margin-top:2px}
 .eqb{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;margin-left:8px}
 .eqp{background:#fff3e0;color:#e65100}
@@ -199,11 +226,11 @@ body.restricted input,body.restricted textarea,body.restricted select{-webkit-us
     <button class="tab" onclick="showTab('charts',this)">📈 Charts</button>
     <button class="tab" onclick="showTab('plant',this)">🌿 Plant Profile</button>
     <button class="tab" id="tab-report" style="display:none" onclick="showTab('report',this)">📑 Reports</button>
-    <button class="tab" onclick="showTab('enquiry',this)">📝 Farmer Enquiry</button>
+    <button class="tab" id="tab-enquiry" onclick="showTab('enquiry',this)">📝 Enquiry</button>
     <button class="tab admin-only" onclick="showTab('admin',this)">🔧 Admin</button>
     <button class="tab admin-only" onclick="showTab('eq-admin',this)">📬 Enquiries</button>
     <button class="tab admin-only" onclick="showTab('dist-entry',this)">📋 Distribution Entry</button>
-    <button class="tab" onclick="showTab('contact',this)">📞 Contacts</button>
+    <button class="tab" id="tab-contact" onclick="showTab('contact',this)">📞 Contacts</button>
     <button class="tab admin-only" onclick="showTab('avenue',this)">🌳 Avenue Plantation</button>
   </div>
   <div class="container">
@@ -437,15 +464,28 @@ body.restricted input,body.restricted textarea,body.restricted select{-webkit-us
     </div>
     <div id="enquiry-view" style="display:none">
       <div class="section">
-        <h3>📝 Farmer Seedling Enquiry Form</h3>
+        <h3>📝 Seedling Enquiry Form</h3>
+        <div id="eq-lock" class="eq-lock" role="status" style="display:none"></div>
         <div class="form-grid">
-          <div class="fg"><label>Farmer Name *</label><input id="eq-name" placeholder="Your full name" oninput="updateEqSummary()"></div>
-          <div class="fg"><label>Mobile Number *</label><input id="eq-mobile" placeholder="10-digit mobile" maxlength="10" oninput="updateEqSummary()"></div>
-          <div class="fg"><label>Village / Mandal</label><input id="eq-village" placeholder="Village or Mandal"></div>
-          <div class="fg"><label>District</label><input id="eq-district" placeholder="e.g. Chittoor"></div>
-          <div class="fg" style="grid-column:1/-1"><label>Purpose / Remarks</label><textarea id="eq-remarks" placeholder="e.g. Farm boundary plantation..."></textarea></div>
+          <div class="fg"><label>Applicant Type *</label><select id="eq-type" onchange="eqTypeChg()"><option value="">-- Select --</option><option>Department</option><option>Organization</option><option>Public</option><option>Farmer</option><option>NGO</option><option>Others</option></select><small class="eq-err" id="eq-type-err"></small></div>
+          <div class="fg" id="eq-dept-fg" style="display:none"><label id="eq-dept-lbl">Name of the Department *</label><input id="eq-dept" maxlength="150" oninput="eqCheck()" onblur="eqTouch(this)"><small class="eq-err" id="eq-dept-err"></small></div>
+          <div class="fg"><label id="eq-name-lbl">Name of the Applicant *</label><input id="eq-name" maxlength="120" placeholder="Full name" oninput="eqCheck()" onblur="eqTouch(this)"><small class="eq-err" id="eq-name-err"></small></div>
+          <div class="fg"><label>Mobile No. *</label><input id="eq-mobile" type="tel" inputmode="numeric" placeholder="10-digit mobile" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'');eqCheck()" onblur="eqTouch(this)"><small class="eq-err" id="eq-mobile-err"></small></div>
+          <div class="fg"><label>Aadhaar No. *</label><input id="eq-aadhaar" inputmode="numeric" autocomplete="off" placeholder="XXXX XXXX XXXX" maxlength="14" oninput="this.value=this.value.replace(/\D/g,'').slice(0,12).replace(/(\d{4})(?=\d)/g,'$1 ');eqCheck()" onblur="eqTouch(this)"><small class="eq-err" id="eq-aadhaar-err"></small></div>
+          <div class="fg"><label>Village / Mandal *</label><input id="eq-village" maxlength="120" placeholder="Village or Mandal" oninput="eqCheck()" onblur="eqTouch(this)"><small class="eq-err" id="eq-village-err"></small></div>
+          <div class="fg"><label>District *</label><input id="eq-district" maxlength="80" placeholder="e.g. Chittoor" oninput="eqCheck()" onblur="eqTouch(this)"><small class="eq-err" id="eq-district-err"></small></div>
+          <div class="fg"><label for="eq-reqdate">Seedling Requirement Date *</label><input id="eq-reqdate" type="date" oninput="eqCheck()" onblur="eqTouch(this)"><small class="eq-err" id="eq-reqdate-err"></small></div>
+          <div class="fg" style="grid-column:1/-1"><label>Purpose / Remarks *</label><textarea id="eq-remarks" maxlength="500" placeholder="e.g. Farm boundary plantation..." oninput="eqCheck()" onblur="eqTouch(this)"></textarea><small class="eq-err" id="eq-remarks-err"></small></div>
         </div>
+        <p class="note">Each Mobile No. and Aadhaar No. can be used for one enquiry only. The full Aadhaar number is not stored: only its last 4 digits and a scrambled code used to detect repeats.</p>
+        <div class="btn-row">
+          <button class="abtn ag" id="eq-save-btn" onclick="saveApplicant()">💾 Save Details</button>
+          <button class="abtn ao" onclick="clearEnquiry()">Clear</button>
+        </div>
+        <div id="eq-save-msg" class="eq-save-msg" role="status" style="display:none"></div>
+        <div id="eq-pick" style="display:none">
         <h3 style="margin-top:16px">🌱 Select Seedlings from Available Stock *</h3>
+        <div class="eq-chip" role="note"><span class="eq-chip-tag">📢 Important Note</span><span class="eq-chip-text"><span>🕘 Seedlings are delivered at the nurseries <strong>only between 9:00 AM and 5:00 PM</strong>.</span><span>🚚 The applicant must arrange <strong>loading and transportation</strong> of the seedlings <strong>at his / her own cost</strong>.</span><span>🆔 Please <strong>carry your Enquiry ID</strong> when collecting the seedlings.</span><span>📞 Please <strong>contact the nursery or FRO before your visit</strong>.</span><span class="eq-chip-te" lang="te"><strong>ముఖ్య గమనిక</strong><span>🕘 నర్సరీలలో మొక్కలు <strong>ఉదయం 9:00 నుండి సాయంత్రం 5:00 గంటల వరకు మాత్రమే</strong> పంపిణీ చేయబడతాయి.</span><span>🚚 మొక్కల <strong>లోడింగ్ మరియు రవాణాను</strong> దరఖాస్తుదారు <strong>తమ సొంత ఖర్చుతో</strong> ఏర్పాటు చేసుకోవాలి.</span><span>🆔 మొక్కలు తీసుకునేటప్పుడు దయచేసి <strong>మీ ఎంక్వైరీ ఐడీని</strong> వెంట తీసుకురండి.</span><span>📞 వచ్చే ముందు దయచేసి <strong>నర్సరీని లేదా FRO ను సంప్రదించండి</strong>.</span></span></span></div>
         <p class="note" style="margin-bottom:8px">Tick one or more species and enter the quantity you need for each.</p>
         <div class="filters">
           <select id="eq-f-district" onchange="renderEqTable()"></select>
@@ -456,10 +496,13 @@ body.restricted input,body.restricted textarea,body.restricted select{-webkit-us
         <div class="table-wrap" style="max-height:340px;overflow:auto"><table>
           <thead><tr><th></th><th>District</th><th>Mandal</th><th>Nursery</th><th>Scheme</th><th>Species</th><th>Bag Size</th><th>Balance</th><th>Qty Required</th></tr></thead>
           <tbody id="eq-tbody"></tbody></table></div>
+        <div id="eq-step-note" class="note" role="status"></div>
         <div id="eq-summary" style="display:none;margin:10px 0;padding:10px 14px;background:#e8f5e9;border-radius:8px;font-size:13px;color:#2d6a2d"></div>
         <div class="btn-row">
-          <button class="abtn ag" onclick="submitEnquiry()">Submit Enquiry</button>
-          <button class="abtn ao" onclick="clearEnquiry()">Clear</button>
+          <button class="abtn ab" id="eq-preview-btn" onclick="eqPreview()">👁 Preview</button>
+          <button class="abtn ag" id="eq-submit-btn" onclick="submitEnquiry()" disabled title="Preview the enquiry and press OK first">Submit Enquiry</button>
+          <button class="abtn ab" id="eq-go-public" onclick="showTab('public',document.querySelector('.tab'))">📊 Public View</button>
+        </div>
         </div>
         <div class="succ" id="eq-success">✅ Enquiry submitted! The nursery will contact you soon.</div>
       </div>
@@ -547,7 +590,10 @@ body.restricted input,body.restricted textarea,body.restricted select{-webkit-us
       </div>
     </div>
     <div id="eq-admin-view" style="display:none">
-      <div class="section"><h3>📬 Farmer Enquiries Received</h3><div id="eq-admin-list"><p class="empty">No enquiries yet.</p></div></div>
+      <div class="section"><h3>🆔 Enquiry IDs — Month &amp; Applicant wise</h3>
+        <div class="filters"><select id="eq-g-month" aria-label="Month" onchange="renderEqGroups()"></select><select id="eq-g-type" aria-label="Applicant type" onchange="renderEqGroups()"></select></div>
+        <div id="eq-groups"><p class="empty">No enquiries yet.</p></div></div>
+      <div class="section"><h3>📬 Enquiries Received</h3><div id="eq-admin-list"><p class="empty">No enquiries yet.</p></div></div>
     </div>
 
     <!-- DISTRIBUTION ENTRY : 3 screens -->
@@ -770,13 +816,15 @@ function showApp(label){
   document.getElementById('user-label').textContent=label;
   const staff=(currentRole==='admin'||currentRole==='staff');
   document.querySelectorAll('.admin-only').forEach(el=>el.style.display=staff?'block':'none');
-  showTab('public',document.querySelector('.tab'));
+  clearEnquiry();
+  if(eqExempt())showTab('public',document.querySelector('.tab'));
+  else showTab('enquiry',byId('tab-enquiry'));
   loadSheetData();
 }
 let loggingOut=false;
 function sessionExpired(){
   if(!currentUser)return;
-  currentUser=null;currentRole='public';clearTimeout(refreshTimer);applyRestrictions();records=[];enquiries=[];deBatches=[];dePlant=[];
+  currentUser=null;currentRole='public';clearTimeout(refreshTimer);applyRestrictions();records=[];enquiries=[];eqGroupRows=[];byId('eq-groups').innerHTML='';deBatches=[];dePlant=[];clearEnquiry();
   document.getElementById('app-screen').style.display='none';
   document.getElementById('login-screen').style.display='flex';
   const err=document.getElementById('cred-err');err.textContent='Your session has expired. Please sign in again.';err.style.display='block';
@@ -792,7 +840,7 @@ async function logout(){
   await sb.auth.signOut({scope:'local'});
   loggingOut=false;
   currentUser=null;currentRole='public';clearTimeout(refreshTimer);applyRestrictions();
-  records=[];enquiries=[];deBatches=[];dePlant=[];
+  records=[];enquiries=[];eqGroupRows=[];byId('eq-groups').innerHTML='';deBatches=[];dePlant=[];clearEnquiry();
   document.getElementById('app-screen').style.display='none';
   document.getElementById('login-screen').style.display='flex';
   document.getElementById('inp-user').value='';
@@ -1230,31 +1278,224 @@ function setEqQty(id,val){
   if(q<1){delete eqSel[id];}else eqSel[id]={record:r,qty:q};
   renderEqTable();
 }
+/* preview → OK → Submit is highlighted. Any later change needs a fresh preview. */
+let eqOk=null;
+const eqPrevKey=()=>eqSnap()+JSON.stringify(Object.keys(eqSel).sort().map(k=>[k,eqSel[k].qty]));
+function eqBtnState(){
+  const btn=byId('eq-submit-btn'),done=!!(eqSaved&&eqSaved.used&&eqIsSaved()),has=Object.keys(eqSel).length>0,ok=!done&&has&&eqOk===eqPrevKey();
+  byId('eq-preview-btn').style.display=done?'none':'';
+  btn.style.display=done?'none':'';btn.disabled=!ok;btn.classList.toggle('eq-ready',ok);btn.title=ok?'':'Preview the enquiry and press OK first';
+  byId('eq-step-note').textContent=done?'':ok?'✅ Preview confirmed. Click “Submit Enquiry” to send it.':has?'Click “Preview” to check the enquiry, then press OK to enable Submit.':'';
+}
+function eqPreview(){
+  if(eqInvalid())return;
+  if(!eqUnlocked()){eqCheck(true);alert('Please save the Enquiry details first.');return;}
+  const keys=Object.keys(eqSel);
+  if(!keys.length){alert('Please select at least one seedling from the stock table.');return;}
+  const d=eqDetails(),key=eqPrevKey();
+  const rows=[['Enquiry ID',eqIsSaved()?eqSaved.code:'Generated on submission'],['Applicant Type',d.applicant_type]];
+  if(d.department)rows.push(['Name of the '+d.applicant_type,d.department]);
+  rows.push([eqLabel('name'),d.name],['Mobile No.',d.mobile],['Aadhaar No.',d.aadhaar_masked.replace(/-/g,' ')],['Village / Mandal',d.village],['District',d.district],['Seedling Requirement Date',eqDMY(d.required_date)],['Purpose / Remarks',d.remarks]);
+  const tot=keys.reduce((a,k)=>a+eqSel[k].qty,0);
+  byId('modal-body').innerHTML='<div id="eq-prev"><h3 style="color:#2d6a2d;margin-bottom:10px">👁 Preview of Enquiry</h3>'
+    +'<div class="table-wrap"><table class="eq-prev"><tbody>'+rows.map(r=>'<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join('')+'</tbody></table></div>'
+    +'<h4 style="margin:14px 0 6px;color:#2d6a2d">Seedlings requested</h4><div class="table-wrap"><table><thead><tr><th>Sl.No</th><th>Species</th><th>Nursery</th><th>Scheme</th><th>Bag Size</th><th class="num">Quantity</th></tr></thead><tbody>'
+    +keys.map((k,i)=>{const r=eqSel[k].record;return '<tr><td>'+(i+1)+'</td><td>'+esc(r.species)+'</td><td>'+esc(r.nursery)+'</td><td>'+esc(r.scheme)+'</td><td>'+esc(r.bagSize)+'</td><td class="num">'+fmt(eqSel[k].qty)+'</td></tr>';}).join('')
+    +'<tr><td colspan="5"><strong>Total</strong></td><td class="num"><strong>'+fmt(tot)+'</strong></td></tr></tbody></table></div>'
+    +'<div class="btn-row"><button class="abtn ag" id="eq-prev-ok">✔ OK</button><button class="abtn ao" onclick="closeModal()">✏️ Edit</button></div></div>';
+  byId('eq-prev-ok').onclick=()=>{eqOk=key;closeModal();eqBtnState();const b=byId('eq-submit-btn');b.scrollIntoView({behavior:'smooth',block:'center'});b.focus({preventScroll:true});};
+  byId('modal').style.display='flex';
+}
 function updateEqSummary(){
+  eqBtnState();
   const el=byId('eq-summary'),keys=Object.keys(eqSel);
   if(!keys.length){el.style.display='none';return;}
   const tot=keys.reduce((a,k)=>a+eqSel[k].qty,0),name=byId('eq-name').value.trim(),mob=byId('eq-mobile').value.trim();
-  el.innerHTML='👤 Farmer: <strong>'+esc(name||'—')+'</strong>'+(mob?' ('+esc(mob)+')':'')+'<br>✅ '+keys.length+' seedling type(s) | Total Qty: <strong>'+fmt(tot)+'</strong><br><span style="font-size:12px">'+keys.map(k=>esc(eqSel[k].record.species)+' ('+esc(eqSel[k].record.nursery)+', '+esc(eqSel[k].record.bagSize)+'): <strong>'+eqSel[k].qty+'</strong>').join(' &nbsp;|&nbsp; ')+'</span>';
+  el.innerHTML='👤 '+esc(byId('eq-type').value||'Applicant')+': <strong>'+esc(name||'—')+'</strong>'+(mob?' ('+esc(mob)+')':'')+'<br>✅ '+keys.length+' seedling type(s) | Total Qty: <strong>'+fmt(tot)+'</strong><br><span style="font-size:12px">'+keys.map(k=>esc(eqSel[k].record.species)+' ('+esc(eqSel[k].record.nursery)+', '+esc(eqSel[k].record.bagSize)+'): <strong>'+eqSel[k].qty+'</strong>').join(' &nbsp;|&nbsp; ')+'</span>';
   el.style.display='block';
 }
-async function submitEnquiry(){
-  const name=byId('eq-name').value.trim(),mobile=byId('eq-mobile').value.trim(),keys=Object.keys(eqSel);
-  if(!name||!mobile){alert('Please fill Farmer Name and Mobile.');return;}
-  if(!/^\d{10}$/.test(mobile)){alert('Enter a valid 10-digit mobile number.');return;}
-  if(!keys.length){alert('Please select at least one seedling from the stock table.');return;}
-  const {error}=await sb.rpc('nursery_submit_enquiry',{p:{name,mobile,village:byId('eq-village').value.trim(),district:byId('eq-district').value.trim(),remarks:byId('eq-remarks').value.trim(),items:keys.map(k=>({stock_id:eqSel[k].record.id,qty:eqSel[k].qty}))}});
-  if(error){alert('Could not submit enquiry: '+error.message);return;}
-  clearEnquiry();const msg=byId('eq-success');msg.style.display='block';setTimeout(()=>msg.style.display='none',4000);
+/* ── ENQUIRY FORM: applicant details, validation, and access for non-administrators ── */
+const EQ_IDS=['type','dept','name','mobile','aadhaar','village','district','reqdate','remarks'];
+const eqToday=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+const eqDMY=v=>v?String(v).slice(0,10).split('-').reverse().join('/'):'';
+let eqTouched={},eqSending=false;
+let eqDup={};   // numbers the database reported as already used
+let eqSaved=null,eqSaving=false,eqSeq=0;   // eqSaved = {id, snap} once the database has stored the details
+const eqVal=k=>byId('eq-'+k).value.trim();
+const eqIsOrg=()=>['Department','Organization'].includes(byId('eq-type').value);
+// Aadhaar check digit (Verhoeff). This confirms the number is well formed, not that UIDAI issued it.
+function aadhaarOk(v){
+  const n=String(v).replace(/\s/g,'');
+  if(!/^[2-9]\d{11}$/.test(n)||/^(\d)\1{11}$/.test(n))return false;
+  const D=['0123456789','1234067895','2340178956','3401289567','4012395678','5987604321','6598710432','7659821043','8765932104','9876543210'];
+  const P=['0123456789','1576283094','5803796142','8916043527','9453126870','4286573901','2793806415','7046913258'];
+  let c=0;[...n].reverse().forEach((d,i)=>{c=+D[c][+P[i%8][+d]];});
+  return c===0;
 }
-function clearEnquiry(){['eq-name','eq-mobile','eq-village','eq-district','eq-remarks'].forEach(id=>byId(id).value='');eqSel={};renderEqTable();}
+function eqErrors(){
+  const e={},t=eqVal('type'),org=eqIsOrg();
+  if(!t)e.type='Select the applicant type.';
+  if(org&&eqVal('dept').length<2)e.dept='Enter the name of the '+t+'.';
+  const nm=eqVal('name');
+  if(nm.length<2||/\d/.test(nm))e.name='Enter the name (letters only, no numbers).';
+  const m=eqVal('mobile');
+  if(!/^[6-9]\d{9}$/.test(m)||/^(\d)\1{9}$/.test(m))e.mobile='Enter a valid 10-digit mobile number starting with 6, 7, 8 or 9.';
+  if(!aadhaarOk(eqVal('aadhaar')))e.aadhaar='Enter a valid 12-digit Aadhaar number.';
+  if(!eqVal('village'))e.village='Enter the village or mandal.';
+  if(!eqVal('district'))e.district='Enter the district.';
+  const rd=eqVal('reqdate');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(rd))e.reqdate='Select the date the seedlings are required.';
+  else if(rd<eqToday())e.reqdate='The requirement date cannot be in the past.';
+  if(!eqVal('remarks'))e.remarks='Enter the purpose or remarks.';
+  if(!e.mobile&&eqDup.mobile===m)e.mobile='This Mobile No. is already used in another enquiry.';
+  if(!e.aadhaar&&eqDup.aadhaar===eqVal('aadhaar'))e.aadhaar='This Aadhaar No. is already used in another enquiry.';
+  return e;
+}
+const eqReady=()=>!Object.keys(eqErrors()).length;
+const eqExempt=()=>currentRole==='admin';
+const eqSnap=()=>JSON.stringify(EQ_IDS.map(eqVal));
+const eqIsSaved=()=>!!eqSaved&&eqSaved.snap===eqSnap();   // any later edit needs saving again
+const eqUnlocked=()=>eqExempt()||(eqIsSaved()&&eqReady());
+// details sent to the database; it needs the full Aadhaar number to detect repeats, but stores only the last 4 digits and a scrambled code
+const eqDetails=()=>({applicant_type:eqVal('type'),department:eqIsOrg()?eqVal('dept'):'',name:eqVal('name'),mobile:eqVal('mobile'),village:eqVal('village'),district:eqVal('district'),required_date:eqVal('reqdate'),remarks:eqVal('remarks'),aadhaar:eqVal('aadhaar').replace(/\s/g,''),aadhaar_masked:'XXXX-XXXX-'+eqVal('aadhaar').replace(/\s/g,'').slice(-4)});
+const eqSavedText=()=>eqSaved.used?'✅ Request submitted under Enquiry ID: '+eqSaved.used+'. Only one enquiry is allowed for a Mobile No. and Aadhaar No.':'✅ Details saved. Enquiry ID: '+eqSaved.code+'. Now select seedlings below.';
+function eqSaveMsg(text,bad){const m=byId('eq-save-msg');m.textContent=text;m.style.display=text?'block':'none';m.classList.toggle('bad',!!bad);}
+// shows what is wrong with the form and moves to the first such field
+function eqInvalid(){
+  const e=eqErrors();if(!Object.keys(e).length)return false;
+  Object.keys(e).forEach(k=>eqTouched[k]=true);eqCheck(true);const first=EQ_IDS.find(k=>e[k]);alert(e[first]);byId('eq-'+first).focus();return true;
+}
+async function saveApplicant(){
+  if(eqSaving||eqInvalid())return;
+  const snap=eqSnap(),seq=eqSeq,btn=byId('eq-save-btn'),sent={mobile:eqVal('mobile'),aadhaar:eqVal('aadhaar')};
+  eqSaving=true;btn.disabled=true;btn.textContent='Saving…';eqSaveMsg('');
+  let res;
+  try{res=await sb.rpc('nursery_save_applicant',{p:{...eqDetails(),id:eqSaved?eqSaved.id:null}});}catch(x){res={error:x};}
+  eqSaving=false;btn.disabled=false;btn.textContent='💾 Save Details';
+  if(seq!==eqSeq)return;   // form was cleared or user signed out while saving
+  const {data,error}=res;
+  if(error||!data||!data.id||!data.code){
+    const missing=error&&(error.code==='PGRST202'||error.code==='42883');
+    eqSaveMsg('❌ Details were not saved'+(missing?': the enquiry database is not set up yet. Please contact the administrator (script nursery_enquiry_fields.sql).':': '+((error&&error.message)||'no confirmation from the database. Please try again.')),true);
+    // mark the repeated number(s) on the form
+    ['mobile','aadhaar'].forEach(k=>{if(error&&String(error.message).includes((k==='mobile'?'Mobile':'Aadhaar')+' No. is already used')){eqDup[k]=sent[k];eqTouched[k]=true;}});
+    eqCheck(true);return;
+  }
+  if(!data.required_date){eqSaveMsg('❌ The requirement date could not be saved: the database needs the latest script (nursery_enquiry_fields.sql). Please contact the administrator.',true);eqCheck(true);return;}
+  eqSaved={id:data.id,code:data.code,snap};byId('eq-success').style.display='none';
+  eqCheck();
+  if(eqIsSaved()){eqSaveMsg(eqSavedText());renderEqTable();byId('eq-pick').scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+function eqLabel(k){return k==='dept'?byId('eq-dept-lbl').textContent.replace(' *',''):{type:'Applicant Type',name:byId('eq-name-lbl').textContent.replace(' *',''),mobile:'Mobile No.',aadhaar:'Aadhaar No.',village:'Village / Mandal',district:'District',reqdate:'Seedling Requirement Date',remarks:'Purpose / Remarks'}[k];}
+function eqCheck(warn){
+  const e=eqErrors(),ok=!Object.keys(e).length,open=eqUnlocked();
+  if(eqSaved){
+    if(!eqIsSaved())eqSaveMsg('✏️ Details changed. Click “Save Details” again to continue.',true);
+    else if(byId('eq-save-msg').classList.contains('bad'))eqSaveMsg(eqSavedText());
+  }
+  EQ_IDS.forEach(k=>{const show=eqTouched[k]&&e[k];byId('eq-'+k+'-err').textContent=show?e[k]:'';byId('eq-'+k).classList.toggle('eq-bad',!!show);});
+  byId('eq-pick').style.display=open?'':'none';
+  byId('eq-go-public').style.display=open?'':'none';
+  const tab=document.querySelector('.tab');tab.classList.toggle('locked',!open);tab.textContent=(open?'📊':'🔒')+' Public View';
+  tab.title=open?'':'Fill in and save the Enquiry form first';
+  const box=byId('eq-lock');
+  box.style.display=open?'none':'block';
+  if(open)box.classList.remove('warn');else{
+    if(warn)box.classList.add('warn');
+    box.textContent='⚠️ Please fill in and save the Enquiry form first, then proceed. Seedling selection and Public View open after the details are saved. '+(ok?'Click “Save Details” to continue.':'Still to be filled correctly: '+Object.keys(e).map(eqLabel).join(', ')+'.');
+  }
+  updateEqSummary();
+  return ok;
+}
+function eqTouch(el){if(el.value.trim()){eqTouched[el.id.slice(3)]=true;eqCheck();}}
+function eqTypeChg(){
+  const t=byId('eq-type').value,org=eqIsOrg();
+  eqTouched.type=true;
+  byId('eq-dept-fg').style.display=org?'':'none';
+  if(!org){byId('eq-dept').value='';delete eqTouched.dept;}
+  byId('eq-dept-lbl').textContent='Name of the '+(t==='Organization'?'Organization':'Department')+' *';
+  byId('eq-name-lbl').textContent=(org?'Name of the Officer / Nodal Officer':t==='Farmer'?'Name of the Farmer':t==='Public'?'Name of the Public (Applicant)':'Name of the Applicant')+' *';
+  eqCheck();
+}
+async function submitEnquiry(){
+  if(eqSending||eqInvalid())return;
+  if(!eqUnlocked()){eqCheck(true);alert('Please save the Enquiry details first.');return;}
+  const keys=Object.keys(eqSel);
+  if(!keys.length){alert('Please select at least one seedling from the stock table.');return;}
+  if(eqOk!==eqPrevKey()){eqPreview();return;}
+  const p={...eqDetails(),applicant_id:eqIsSaved()?eqSaved.id:null,items:keys.map(k=>({stock_id:eqSel[k].record.id,qty:eqSel[k].qty}))};
+  const seq=eqSeq,nurseries=[...new Set(keys.map(k=>eqSel[k].record.nursery).filter(Boolean))];eqSending=true;
+  const {data:code,error}=await sb.rpc('nursery_submit_enquiry_v2',{p});
+  eqSending=false;
+  if(error){alert('Could not submit enquiry: '+error.message);return;}
+  eqOk=null;eqSel={};renderEqTable();   // applicant details stay saved, so the sections remain open
+  if(seq!==eqSeq)return;
+  eqShowSubmitted(code||'—',nurseries);
+  if(eqSaved&&code){eqSaved.used=code;if(eqIsSaved())eqSaveMsg(eqSavedText());eqCheck();}
+}
+// Forest Range Officers only (not Deputy Range Officers)
+const eqIsFro=d=>{const t=String(d||'').toLowerCase().replace(/\./g,'');return !/deputy|dy\s*fro|dfro/.test(t)&&/\bfro\b|forest range officer|range forest officer/.test(t);};
+async function eqShowSubmitted(code,nurseries){
+  const msg=byId('eq-success'),seq=eqSeq;
+  msg.innerHTML='<div>✅ <strong>Enquiry submitted!</strong> Your Enquiry ID is <span class="eq-id">'+esc(code)+'</span>. Please note it. The nursery concerned will contact you soon.</div>'
+    +'<div style="margin-top:8px">If urgent, send your Enquiry ID by SMS to the FRO contact number available under <button type="button" class="abtn ab eq-ct-btn" onclick="showTab(\'contact\',byId(\'tab-contact\'))">📞 Contacts</button></div><div id="eq-fro"></div>';
+  msg.style.display='block';
+  let list=[];
+  try{const {data,error}=await sb.from('nursery_contacts').select('*').order('officer_name');if(!error)list=data||[];}catch(e){}
+  if(seq!==eqSeq||!msg.textContent.includes(code))return;
+  const fro=list.filter(c=>eqIsFro(c.designation)&&(c.mobile_nos||[]).length);
+  const key=x=>String(x).trim().toLowerCase(),want=new Set(nurseries.map(key));
+  const mine=fro.filter(c=>(c.incharge_nurseries||[]).some(n=>want.has(key(n))));
+  if(!mine.length)return;   // no FRO is linked to the chosen nursery: the Contacts button remains
+  const body=encodeURIComponent('Urgent: Seedling Enquiry ID '+code);
+  byId('eq-fro').innerHTML='<div style="margin-top:8px">FRO for your selected nursery:</div>'+mine.map(c=>'<div class="eq-fro-row"><strong>'+esc(c.officer_name)+'</strong> ('+esc((c.incharge_nurseries||[]).filter(n=>want.has(key(n))).join(', '))+') '
+    +c.mobile_nos.map(m=>{const num=String(m).replace(/[^\d+]/g,'');return num?'<a class="eq-sms" href="sms:'+num+'?body='+body+'">✉️ SMS '+esc(m)+'</a>':'';}).join(' ')+'</div>').join('');
+}
+function clearEnquiry(){
+  EQ_IDS.forEach(k=>byId('eq-'+k).value='');eqTouched={};eqSel={};eqDup={};eqOk=null;if(byId('eq-prev'))closeModal();eqSaved=null;eqSeq++;eqSaveMsg('');byId('eq-success').style.display='none';
+  byId('eq-reqdate').min=eqToday();eqTypeChg();delete eqTouched.type;eqCheck();renderEqTable();
+}
 async function renderEnquiryAdmin(){
   const el=document.getElementById('eq-admin-list');
   if(!(await hasSession()))return;
   const {data,error}=await sb.from('nursery_enquiries').select('*, nursery_enquiry_items(qty, nursery_stock(species,nursery,mandal,scheme,bag_size))').order('created_at',{ascending:false});
   if(error){el.innerHTML='<p class="empty">Could not load enquiries: '+esc(error.message)+'</p>';return;}
   enquiries=data;
-  if(!enquiries.length){el.innerHTML='<p class="empty">No enquiries yet.</p>';return;}
-  el.innerHTML=enquiries.map(e=>`<div class="eq-item"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px"><span class="eq-name">${esc(e.name)}</span><span><span class="eqb ${e.status==='Pending'?'eqp':'eqd'}">${esc(e.status)}</span>${e.status==='Pending'?`<button class="abtn ag" style="padding:3px 10px;font-size:12px;margin-left:8px" onclick="markDone(${e.id})">Mark Done</button>`:''}</span></div><div class="eq-meta">📱 ${esc(e.mobile)} | 📍 ${esc(e.village)||'—'}, ${esc(e.district)||'—'} | 🗓 ${new Date(e.created_at).toLocaleDateString('en-IN')}</div>${eqItemsHtml(e)}${e.remarks?`<div class="eq-meta">💬 ${esc(e.remarks)}</div>`:''}</div>`).join('');
+  const ap=await sb.from('nursery_enquiry_applicants').select('*').order('created_at',{ascending:false}).limit(500);
+  const used=new Set(enquiries.map(e=>e.applicant_id).filter(Boolean));
+  const waiting=(ap.data||[]).filter(a=>!a.submitted&&!used.has(a.id));
+  const extra=ap.error?'<p class="note">Saved applicant details could not be loaded: '+esc(ap.error.message)+'</p>':!waiting.length?'':'<h4 style="margin:16px 0 6px;color:#2d6a2d">Details saved, no seedlings requested yet ('+waiting.length+')</h4>'+waiting.map(a=>`<div class="eq-item"><span class="eq-name">${esc(a.name)}${a.enquiry_code?' <span class="eq-id">🆔 '+esc(a.enquiry_code)+'</span>':''}</span><div class="eq-meta">🏷 ${esc(a.applicant_type)}${a.department?' — <strong>'+esc(a.department)+'</strong>':''} | Aadhaar: ${esc(a.aadhaar_masked)}</div><div class="eq-meta">📱 ${esc(a.mobile)} | 📍 ${esc(a.village)}, ${esc(a.district)} | 🗓 ${new Date(a.created_at).toLocaleDateString('en-IN')}${a.required_date?' | 🌱 Required by: <strong>'+esc(eqDMY(a.required_date))+'</strong>':''}</div><div class="eq-meta">💬 ${esc(a.remarks)}</div></div>`).join('');
+  eqGroupRows=enquiries.map(e=>({code:e.enquiry_code,type:e.applicant_type,name:e.name,dept:e.department,mobile:e.mobile,at:e.created_at,req:e.required_date,status:e.status,qty:(e.nursery_enquiry_items||[]).reduce((a,x)=>a+x.qty,0)||Number(e.qty)||0,sent:true}))
+    .concat(waiting.map(a=>({code:a.enquiry_code,type:a.applicant_type,name:a.name,dept:a.department,mobile:a.mobile,at:a.created_at,req:a.required_date,status:'Saved, not submitted',qty:0,sent:false})));
+  renderEqGroups();
+  if(!enquiries.length){el.innerHTML='<p class="empty">No enquiries yet.</p>'+extra;return;}
+  el.innerHTML=enquiries.map(e=>`<div class="eq-item"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px"><span class="eq-name">${esc(e.name)}${e.enquiry_code?' <span class="eq-id">🆔 '+esc(e.enquiry_code)+'</span>':''}</span><span><span class="eqb ${e.status==='Pending'?'eqp':'eqd'}">${esc(e.status)}</span>${e.status==='Pending'?`<button class="abtn ag" style="padding:3px 10px;font-size:12px;margin-left:8px" onclick="markDone(${e.id})">Mark Done</button>`:''}</span></div>${e.applicant_type?`<div class="eq-meta">🏷 ${esc(e.applicant_type)}${e.department?' — <strong>'+esc(e.department)+'</strong>':''}${e.aadhaar_masked?' | Aadhaar: '+esc(e.aadhaar_masked):''}</div>`:''}<div class="eq-meta">📱 ${esc(e.mobile)} | 📍 ${esc(e.village)||'—'}, ${esc(e.district)||'—'} | 🗓 ${new Date(e.created_at).toLocaleDateString('en-IN')}${e.required_date?' | 🌱 Required by: <strong>'+esc(eqDMY(e.required_date))+'</strong>':''}</div>${eqItemsHtml(e)}${e.remarks?`<div class="eq-meta">💬 ${esc(e.remarks)}</div>`:''}</div>`).join('')+extra;
+}
+let eqGroupRows=[];
+const EQ_TYPES=['Department','Organization','Public','Farmer','NGO','Others'];
+const eqMonthKey=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}).slice(0,7);
+const eqMonthName=k=>new Date(k+'-15T00:00:00Z').toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});
+function renderEqGroups(){
+  const all=eqGroupRows.map(r=>({...r,m:eqMonthKey(r.at),t:r.type||'Not specified'}));
+  const months=[...new Set(all.map(r=>r.m))].sort().reverse();
+  const types=EQ_TYPES.concat(all.some(r=>r.t==='Not specified')?['Not specified']:[]);
+  const fill=(id,label,vals,name)=>{const el=byId(id),cur=vals.includes(el.value)?el.value:'';el.innerHTML='<option value="">-- All '+label+' --</option>'+vals.map(v=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(name(v))+'</option>').join('');return cur;};
+  const fm=fill('eq-g-month','Months',months,eqMonthName),ft=fill('eq-g-type','Applicant Types',types,v=>v);
+  const box=byId('eq-groups'),rows=all.filter(r=>(!fm||r.m===fm)&&(!ft||r.t===ft));
+  if(!rows.length){box.innerHTML='<p class="empty">No enquiries for this selection.</p>';return;}
+  const cols=ft?[ft]:types,ms=months.filter(m=>rows.some(r=>r.m===m));
+  const n=(list)=>list.filter(r=>r.sent).length;
+  const line=(label,list,tag)=>'<tr><'+tag+'>'+label+'</'+tag+'>'+cols.map(t=>'<td class="num">'+n(list.filter(r=>r.t===t))+'</td>').join('')+'<td class="num"><strong>'+n(list)+'</strong></td><td class="num">'+(list.length-n(list))+'</td></tr>';
+  const summary='<div class="table-wrap"><table id="eq-g-sum"><thead><tr><th>Month</th>'+cols.map(t=>'<th class="num">'+esc(t)+'</th>').join('')+'<th class="num">Total Enquiries</th><th class="num">Saved, not submitted</th></tr></thead><tbody>'
+    +ms.map(m=>line(eqMonthName(m),rows.filter(r=>r.m===m),'td')).join('')+line('<strong>Total</strong>',rows,'td')+'</tbody></table></div>';
+  const wasOpen={};box.querySelectorAll('details.eq-gm').forEach(d=>wasOpen[d.dataset.m]=d.open);
+  box.innerHTML=summary+ms.map((m,i)=>{
+    const mr=rows.filter(r=>r.m===m),open=m in wasOpen?wasOpen[m]:i===0;
+    return '<details class="eq-gm" data-m="'+m+'"'+(open?' open':'')+'><summary>'+eqMonthName(m)+' ('+mr.length+' ID'+(mr.length>1?'s':'')+')</summary>'
+      +types.filter(t=>mr.some(r=>r.t===t)).map(t=>{const tr=mr.filter(r=>r.t===t).sort((a,b)=>new Date(a.at)-new Date(b.at));
+        return '<h5>'+esc(t)+' ('+tr.length+')</h5><div class="table-wrap"><table><thead><tr><th>Sl.No</th><th>Enquiry ID</th><th>Applicant Name</th><th>Department / Organization</th><th>Mobile No.</th><th>Enquiry Date</th><th>Required Date</th><th class="num">Seedlings</th><th>Status</th></tr></thead><tbody>'
+          +tr.map((r,j)=>'<tr><td>'+(j+1)+'</td><td>'+(r.code?'<span class="eq-id">'+esc(r.code)+'</span>':'—')+'</td><td>'+esc(r.name)+'</td><td>'+(esc(r.dept)||'—')+'</td><td>'+esc(r.mobile)+'</td><td>'+new Date(r.at).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})+'</td><td>'+(esc(eqDMY(r.req))||'—')+'</td><td class="num">'+(r.sent?fmt(r.qty):'—')+'</td><td>'+esc(r.status)+'</td></tr>').join('')+'</tbody></table></div>';}).join('')
+      +'</details>';}).join('');
 }
 function eqItemsHtml(e){
   const it=e.nursery_enquiry_items||[];
@@ -1290,6 +1531,9 @@ function buildCharts(){
 }
 function showTab(tab,btn){
   if(tab==='report'&&!canReport()){tab='public';btn=document.querySelector('.tab');}
+  // anyone other than the administrator fills the Enquiry form before seeing the Public View
+  let blocked=false;
+  if(tab==='public'&&!eqUnlocked()){blocked=true;tab='enquiry';btn=byId('tab-enquiry');}
   ['public-view','charts-view','plant-view','report-view','contact-view','avenue-view','enquiry-view','admin-view','eq-admin-view','dist-entry-view'].forEach(id=>document.getElementById(id).style.display='none');
   document.getElementById(tab+'-view').style.display='block';
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
@@ -1304,6 +1548,7 @@ function showTab(tab,btn){
   if(tab==='contact')initContacts();
   if(tab==='plant')plInit();
   if(tab==='avenue')initAvenue();
+  if(tab==='enquiry')eqCheck(blocked);
 }
 </script>
 
@@ -2267,11 +2512,11 @@ function rptCSV(){
 let resolvedEnq=[];
 async function loadResolvedEnquiries(){
   const sel=byId('de-enquiry');if(!sel)return;
-  const {data,error}=await sb.from('nursery_enquiries').select('id,name,mobile,village,district,created_at,nursery_enquiry_items(stock_id,qty)').eq('status','Resolved').order('created_at',{ascending:false});
+  const {data,error}=await sb.from('nursery_enquiries').select('*,nursery_enquiry_items(stock_id,qty)').eq('status','Resolved').order('created_at',{ascending:false});
   if(error)return;
   resolvedEnq=data;const cur=sel.value;
   sel.innerHTML='<option value="">-- Select resolved enquiry --</option>';
-  data.forEach(e=>{const tot=(e.nursery_enquiry_items||[]).reduce((a,x)=>a+x.qty,0);const o=document.createElement('option');o.value=e.id;o.textContent=e.name+' — '+e.mobile+(e.village?' — '+e.village:'')+(tot?' ('+tot+' seedlings)':'');if(String(e.id)===cur)o.selected=true;sel.appendChild(o);});
+  data.forEach(e=>{const tot=(e.nursery_enquiry_items||[]).reduce((a,x)=>a+x.qty,0);const o=document.createElement('option');o.value=e.id;o.textContent=(e.enquiry_code?e.enquiry_code+' — ':'')+e.name+' — '+e.mobile+(e.village?' — '+e.village:'')+(tot?' ('+tot+' seedlings)':'');if(String(e.id)===cur)o.selected=true;sel.appendChild(o);});
 }
 /* ── CONTACTS (CRUD) ── */
 let contacts=[],editingContactId=null;

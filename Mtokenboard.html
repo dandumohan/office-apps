@@ -14149,6 +14149,37 @@
         if (sort) sort.style.display = asCards ? '' : 'none';
         cards.classList.toggle('rec-grid', layout === 'grid');
         cards.classList.toggle('rec-full', layout === 'full');
+        cards.classList.toggle('bud-carousel', !!c.group && asCards);          // Total cards are shown one scheme per swipeable frame
+        if (c.group && api.navUpdate) api.navUpdate();
+        if (c.group && asCards && last.length) api.render(last);              // the record cards copy the layout class
+      },
+      // ---- swipe / slider over the Total cards (one scheme per frame) ----
+      slideIdx: 0, names: [],
+      go(i) {
+        const box = $(c.cardsId); if (!box || !box.children.length) return;
+        i = Math.max(0, Math.min(box.children.length - 1, i)); api.slideIdx = i;
+        box.scrollTo({ left: i * box.clientWidth, behavior: 'smooth' }); api.navUpdate();
+      },
+      navUpdate() {
+        const nav = $(c.cardsId + '_nav'); if (!nav) return;
+        const n = api.names.length; nav.style.display = (n && layout !== 'rows') ? '' : 'none';
+        nav.querySelector('.lbl').textContent = n ? (api.slideIdx + 1) + ' / ' + n + ' \u00b7 ' + api.names[api.slideIdx] : '';
+        nav.querySelector('.prev').disabled = api.slideIdx <= 0; nav.querySelector('.next').disabled = api.slideIdx >= n - 1;
+        nav.querySelectorAll('.dot').forEach((d, k) => d.classList.toggle('on', k === api.slideIdx));
+      },
+      navEnsure(box) {
+        if ($(c.cardsId + '_nav')) return;
+        const nav = document.createElement('div'); nav.id = c.cardsId + '_nav'; nav.className = 'bud-nav';
+        nav.innerHTML = '<button type="button" class="nv prev" title="Previous scheme" aria-label="Previous scheme">&lsaquo;</button><span class="lbl"></span><button type="button" class="nv next" title="Next scheme" aria-label="Next scheme">&rsaquo;</button><span class="dots"></span>';
+        box.parentNode.insertBefore(nav, box);
+        nav.querySelector('.prev').onclick = () => api.go(api.slideIdx - 1);
+        nav.querySelector('.next').onclick = () => api.go(api.slideIdx + 1);
+        let ticking = false;
+        box.addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false;
+          const i = Math.round(box.scrollLeft / (box.clientWidth || 1)); if (i !== api.slideIdx && i >= 0 && i < api.names.length) { api.slideIdx = i; api.navUpdate(); } }); });
+        box.tabIndex = 0;
+        box.addEventListener('keydown', e => { if (e.target !== box) return; if (e.key === 'ArrowRight') { e.preventDefault(); api.go(api.slideIdx + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); api.go(api.slideIdx - 1); } });
+        if (window.ResizeObserver) new ResizeObserver(() => { if (box.clientWidth) { box.style.scrollBehavior = 'auto'; box.scrollLeft = api.slideIdx * box.clientWidth; box.style.scrollBehavior = ''; } }).observe(box);
       },
       mark(id) {
         selected = (id == null) ? '' : String(id);
@@ -14173,12 +14204,14 @@
           card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.onPick(r); } };
           return card;
         };
-        if (c.group && list.length) {                                // one Total card per scheme; its record cards only when asked for
-          const order = [], map = {};
+        if (c.group && list.length) {                                // one Total card per scheme (one swipeable frame each); its record cards only when asked for
+          api.navEnsure(box);
+          const detailClass = box.className.replace('bud-carousel', '').trim(), order = [], map = {};
           list.forEach(r => { const k = String(c.group.key(r)); if (!(k in map)) { map[k] = []; order.push(k); } map[k].push(r); });
           order.forEach(k => {
-            const rs = map[k], open = api.expanded.has(k), tc = document.createElement('div');
-            tc.className = 'rec-card rec-total'; tc.style.cssText = 'border:2px solid #1F5FBF; background:linear-gradient(180deg,#F3F7FE,#fff); cursor:default; grid-column:1 / -1;';
+            const rs = map[k], open = api.expanded.has(k), tc = document.createElement('div'), slide = document.createElement('div');
+            slide.className = 'bud-slide'; box.appendChild(slide);
+            tc.className = 'rec-card rec-total'; tc.style.cssText = 'border:2px solid #1F5FBF; background:linear-gradient(180deg,#F3F7FE,#fff); cursor:default;';
             tc.innerHTML = '<div class="rec-bar"><span class="rec-dots"><i></i><i></i><i></i></span><span class="rec-bar-r"><span style="font-weight:700; letter-spacing:.06em;">TOTAL</span></span></div>' +
               '<div class="rec-body"><div class="rec-title">' + esc(k) + '</div><div class="rec-rule"></div>' + c.group.total(rs, esc) +
               '<div class="rec-meta" style="margin-top:10px;"><span class="rec-badge">' + rs.length + ' record' + (rs.length === 1 ? '' : 's') + '</span></div></div>';
@@ -14186,9 +14219,18 @@
             btn.textContent = open ? 'Hide details' : 'Show details (' + rs.length + ' card' + (rs.length === 1 ? '' : 's') + ')';
             btn.onclick = e => { e.stopPropagation(); if (api.expanded.has(k)) api.expanded.delete(k); else api.expanded.add(k); api.render(last); };
             tc.querySelector('.rec-meta').appendChild(btn);
-            box.appendChild(tc);
-            if (open) rs.forEach(r => { const card = mk(r); card.style.borderLeft = '4px solid #9DB8E8'; box.appendChild(card); });
+            slide.appendChild(tc);
+            if (open) {
+              const det = document.createElement('div'); det.className = detailClass; det.style.marginTop = '14px'; slide.appendChild(det);
+              rs.forEach(r => { const card = mk(r); card.style.borderLeft = '4px solid #9DB8E8'; det.appendChild(card); });
+            }
           });
+          api.names = order;
+          if (api.slideIdx >= order.length) api.slideIdx = Math.max(0, order.length - 1);
+          const dots = document.querySelector('#' + c.cardsId + '_nav .dots');
+          if (dots) { dots.innerHTML = ''; if (order.length > 1 && order.length <= 15) order.forEach((n, i) => { const d = document.createElement('button'); d.type = 'button'; d.className = 'dot'; d.title = n; d.setAttribute('aria-label', n); d.onclick = () => api.go(i); dots.appendChild(d); }); }
+          if (box.clientWidth) { box.style.scrollBehavior = 'auto'; box.scrollLeft = api.slideIdx * box.clientWidth; box.style.scrollBehavior = ''; }
+          api.navUpdate();
         } else list.forEach(r => box.appendChild(mk(r)));
         api.mark(selected);
       },

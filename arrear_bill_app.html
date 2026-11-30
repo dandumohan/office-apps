@@ -124,8 +124,15 @@ th{color:var(--tx)}
 @media screen{:root{color-scheme:light;--bg:#fff;--card:#fff;--panel:#fff;--head:#fff}
 html,body,.apphead,#rep,#rep>.bar,section,#strip,.card,.tabbar,#p1>section:nth-of-type(2),#p2>section,#p3>section:first-of-type{background:#fff}
 #login,.logincard{background:#fff!important}}
+@media screen{#rn{width:min(720px,94vw);max-height:90vh;border:1px solid var(--br);border-left:4px solid var(--navy);border-radius:12px;padding:20px;background:#fff;color:var(--tx)}#rn::backdrop{background:rgba(30,42,59,.45)}.rngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));gap:10px}.rngrid input{display:block;width:100%;box-sizing:border-box;margin-top:4px}}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:10px}.lvgrid input,.lvgrid select{display:block;width:100%;box-sizing:border-box;margin-top:4px}
+.lvtab th,.lvtab td,#rep .lvtab th,#rep .lvtab td{text-align:left;white-space:normal}.lvtab td.r,#rep .lvtab td.r{text-align:right}.lvtab td input{width:130px}.lvtab td.rule{color:var(--mu);font-size:12px;min-width:180px}.lvtab{width:100%}
+#pnnote{margin:12px 0 0;padding:12px 14px;border:1px solid var(--br);border-left:4px solid var(--accent);border-radius:8px;background:var(--pick);max-width:900px}#pnnote h4{margin:0 0 6px;font-size:14px}#pnnote h4 span{font-weight:400;color:var(--mu);margin-left:8px}#pnnote p{margin:0 0 6px}#pnnote .pncaution{margin:0;color:var(--mu);font-size:12.5px}
+#r20 summary{cursor:pointer;font-weight:700;font-size:15px}#r20 h4{margin:14px 0 6px;color:var(--sky)}#r20 table{margin-bottom:6px}#r20 button{margin-top:10px}.r20note{color:var(--mu)}#r20 td:first-child{white-space:nowrap;width:90px}#r20 td:last-child,#r20 th:last-child{width:22%}
+.pnwide{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:10px 0}.pnwide label{flex:1 1 320px}.pnwide input,.pnmemo textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px}.pnmemo{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+#condbox summary{cursor:pointer;font-weight:700;font-size:15px}#condbox td:first-child{white-space:nowrap;width:60px}
 @media screen and (prefers-reduced-motion:reduce){button{transition:none}}
-</style></head><body><div id="login" class="noprint" style="position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto" onkeydown="if(event.key==='Enter')doLogin()">
+</style><style>.memo{max-width:720px;margin:auto;line-height:1.6}.memo p{margin:0 0 10px}.memo p span{float:right}.memo .sign{text-align:right;margin-top:40px;white-space:pre-line}.memo .pre{white-space:pre-wrap}.memo h4{text-align:center;margin:22px 0 8px}</style></head><body><div id="login" class="noprint" style="position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto" onkeydown="if(event.key==='Enter')doLogin()">
 <div class="card logincard" style="max-width:400px;width:100%;background:var(--card);margin:0"><h2 style="margin:0 0 4px">Arrear Bill — Sign in</h2>
 <p style="color:var(--mu);margin:0 0 12px">Use your Supabase account email and password.</p>
 <label>Email</label><input id="le" type="email" autocomplete="username"><div style="height:8px"></div>
@@ -169,7 +176,7 @@ create policy "auth_only" on master_data for all to authenticated using(true) wi
 notify pgrst, 'reload schema';</pre></details></section>
 
 <div id="strip" class="card noprint" style="position:sticky;top:0;z-index:5;margin:0 0 12px;background:var(--card);display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center"></div>
-<div id="tabs"><div class="bar tabbar noprint" style="margin:0 0 12px"><button id="t1" onclick="gotab(1)">1 · Employee Details</button><button id="t2" class="s" onclick="gotab(2)">2 · Pay Drawing Particulars</button><button id="t3" class="s" onclick="gotab(3)">3 · Bill Type</button><button id="t4" class="s" onclick="gotab(4)">4 · Preview</button><button id="t5" class="s" onclick="gotab(5)">5 · Print</button><button id="t6" class="s" onclick="gotab(6)">6 · Master</button></div>
+<div id="tabs"><div class="bar tabbar noprint" style="margin:0 0 12px"><button id="t1" onclick="gotab(1)">1 · Employee Details</button><button id="t2" class="s" onclick="gotab(2)">2 · Pay Drawing Particulars</button><button id="t3" class="s" onclick="gotab(3)">3 · Bill Type</button><button id="t4" class="s" onclick="gotab(4)">4 · Preview</button><button id="t5" class="s" onclick="gotab(5)">5 · Print</button><button id="t6" class="s" onclick="gotab(6)">6 · Master</button><button id="t7" class="s" onclick="gotab(7)">7 · Leave</button><button id="t8" class="s" onclick="gotab(8)">8 · Increment</button><button id="t9" class="s" onclick="gotab(9)">9 · Punishment</button></div>
 
 <div id="p1"><section class="noprint"><h2>Employee Details</h2>
 <div class="bar" style="margin:0 0 8px"><input id="eq" placeholder="Search name, designation, ID, office…" oninput="renderET()" style="max-width:300px"><button onclick="addEmp()">+ New Employee</button></div>
@@ -186,12 +193,11 @@ notify pgrst, 'reload schema';</pre></details></section>
 <div class="bar"><button onclick="saveEmp(sel)">Save Employee</button><button class="s" onclick="copyEmp(sel)">Duplicate</button><button class="d" onclick="delEmp(sel)">× Delete</button></div></section></div>
 
 <div id="p2" style="display:none"><section class="noprint"><div class="bar" style="margin:0 0 10px"><h2 style="margin:0">Pay Drawing Particulars <span class="tip" tabindex="0" title="For DA, HRA and IR enter a % to calculate the amount from Basic Pay (rounded to whole rupees).&#10;Tick CPS for CPS employees: CPS = 10% of (Basic Pay + DA).&#10;Net Payable = total payment − total deduction.">ⓘ</span></h2><span style="flex:1"></span><select id="rEmp" aria-label="Employees to print" style="width:190px" onchange="fillRM()"><option value="sel">Selected employee</option><option value="all">All employees</option></select><select id="rMon" aria-label="Month to print" style="width:170px"></select><select id="rType" aria-label="Report type" style="width:230px"><option value="emp">Employee-wise</option><option value="cum">Cumulative</option><option value="both">Employee-wise + Cumulative</option></select><button class="s" onclick="payReport()">Preview</button><button onclick="payReport(true)">Print</button></div>
-<div class="bar" style="margin:0 0 8px;align-items:flex-end"><div style="width:200px"><label for="pm">Month &amp; Year</label><input type="month" id="pm" onchange="setMonth(this.value)"></div><div style="width:200px"><label for="ph">Saved months</label><select id="ph" onchange="showMonth(this.value)"></select></div><button onclick="addMonth()" title="Add the next month, pre-filled with the previous month's pay and deductions">+ Add month (copy previous)</button><button class="d" id="pmdel" onclick="delMonth()">× Delete month</button><div id="pl" role="group" aria-label="Layout"><button data-l="row" onclick="setLayout('row')">Row</button><button data-l="grid" onclick="setLayout('grid')">Grid</button><button data-l="text" onclick="setLayout('text')">Full text</button></div></div>
+<div class="bar" style="margin:0 0 8px;align-items:flex-end"><div style="width:200px"><label for="pm">Month &amp; Year</label><input type="month" id="pm" onchange="setMonth(this.value)"></div><div style="width:200px"><label for="ph">Saved months</label><select id="ph" onchange="showMonth(this.value)"></select></div><button onclick="addMonth()" title="Add the next month, pre-filled with the previous month's pay and deductions">+ Add month (copy previous)</button><button class="d" id="pmdel" onclick="delMonth()">× Delete month</button><button class="s" onclick="openRename()">✎ Rename columns</button><div id="pl" role="group" aria-label="Layout"><button data-l="row" onclick="setLayout('row')">Row</button><button data-l="grid" onclick="setLayout('grid')">Grid</button><button data-l="text" onclick="setLayout('text')">Full text</button></div></div>
 <div class="sc" id="ptwrap"><table id="pt"></table></div><div id="payview"></div>
 </section></div>
 
 <div id="p3" style="display:none"><section class="noprint"><h2>Bill Type</h2><div class="bar" style="margin:0"><button id="bA" onclick="setBt('A')">Period Arrear Bill</button><button id="bB" class="s" onclick="setBt('B')">Pay Difference Bill</button></div></section>
-<section class="noprint"><div id="pdp3" class="sc"></div></section>
 <div id="tabA">
 <section class="noprint"><h2>Period Arrear Bill</h2>
 <h3>Saved arrear bills of this employee</h3><div class="sc"><table id="bt"></table></div>
@@ -234,6 +240,46 @@ notify pgrst, 'reload schema';</pre></details></section>
 <div class="bar" style="margin:0 0 8px"><span id="msb" style="display:contents"></span><button class="s" onclick="uploadMaster()" title="Reset the master data in Supabase to the built-in copy from the Excel file">Upload to Supabase</button><button onclick="mAdd()">+ Add Row</button><button class="s" onclick="addLeaveMaster()" title="Add the Types of Leave sheet (A.P. Leave Rules 1933) to the master data in Supabase">＋ Add Leave to Master</button><button class="s" onclick="uploadMissing()" title="Upload only the built-in sheets that are not in Supabase yet; existing data is not touched">Add new sheets</button><button class="s" onclick="resetSheet()" title="Replace only the selected sheet in Supabase with the built-in Excel copy">Reset this sheet</button><button class="s" onclick="reloadMaster()">Reload</button><span style="flex:1"></span><input id="mq" placeholder="Search this sheet…" oninput="renderMaster()" style="max-width:260px"></div>
 <div id="mcnt" style="color:var(--mu);margin-bottom:6px"></div><div id="msrc" style="color:var(--mu);margin-bottom:6px"></div>
 <div class="sc"><table id="mt"></table></div></section></div>
+<div id="p7" style="display:none">
+<section><div class="bar" style="margin:0 0 10px"><h2 style="margin:0">Leave Account</h2><span id="lvwho" style="color:var(--mu)"></span><span style="flex:1"></span><label for="lvy" style="margin:0">Year</label><input type="number" id="lvy" min="2000" max="2100" style="width:100px" onchange="lvYear=+this.value||lvYear;renderLeave()"><button type="button" class="s" onclick="leaveReport()">Preview</button><button type="button" class="s" onclick="leaveReport(true)">Print</button><button type="button" onclick="saveEmp(sel)">Save</button></div>
+<p style="margin:0 0 10px;color:var(--mu)">Enter each opening balance and the date it applies from. Leave on or after that date is deducted from it. Credits are not added automatically: record them as Credit entries.</p>
+<div class="sc" id="lvsum"></div></section>
+<section><h2>Avail leave</h2><form id="lvform" onsubmit="saveLeave(event)" onreset="" novalidate><div class="lvgrid">
+<label>Leave type<select id="lvt" onchange="lvForm('type')"></select></label>
+<label>Entry<select id="lvk" onchange="lvForm('kind')"><option value="avail">Avail leave</option><option value="credit">Credit</option><option value="surrender">Surrender (EL)</option></select></label>
+<label><span id="lvfl">From</span><input type="date" id="lvf" onchange="lvForm('date')"></label>
+<label id="lvtobox">To<input type="date" id="lvto" onchange="lvForm('date')"></label>
+<label>Days<input type="number" id="lvd" min="0.5" step="0.5" oninput="lvForm('days')"></label>
+<label>Remarks / order no.<input id="lvr" maxlength="150"></label></div>
+<p id="lvhint" aria-live="polite" style="margin:8px 0;font-weight:600"></p><p style="margin:0 0 8px;color:var(--mu)">Days counts every calendar day between the dates. Reduce it for holidays that are not counted, such as with CL.</p>
+<div class="bar" style="margin:0"><button type="submit" id="lvsubmit">Add entry</button><button type="button" class="s" id="lvcancel" style="display:none" onclick="lvClear()">Cancel edit</button></div></form></section>
+<section><h2>Leave entries</h2><div class="sc" id="lvlist"></div></section></div>
+<div id="p8" style="display:none">
+<section><div class="bar" style="margin:0 0 10px"><h2 style="margin:0">Increments</h2><span id="incwho" style="color:var(--mu)"></span><span style="flex:1"></span><button type="button" class="s" onclick="incStatement()">Preview statement</button><label for="idm" style="margin:0">Due up to</label><input type="month" id="idm" style="width:170px"><button type="button" class="s" onclick="dueList()">Due list (all employees)</button><button type="button" onclick="saveEmp(sel)">Save</button></div>
+<div class="lvgrid">
+<label>Employee category<select id="icat" onchange="incSet('cat',this.value)"></select></label>
+<label>Pay grade (RPS 2022)<select id="igr" onchange="incSet('grade',this.value)"></select></label>
+<label>Current basic pay<input type="number" id="ibp" min="0" onchange="incSet('basic',this.value)"></label>
+<label>Joined present post on<input type="date" id="ipost" onchange="incSet('post',this.value)"></label>
+<label>Next increment date<input type="date" id="idue" onchange="incSet('due',this.value)"></label>
+<label>Stagnation increments used<input type="number" id="istag" min="0" max="5" onchange="incSet('stag',this.value)"></label></div>
+<p id="inote" style="margin:8px 0 0;font-weight:600"></p>
+<p style="margin:8px 0 0;color:var(--mu)">An empty basic pay uses the latest pay drawing month. An empty post date uses the date of joining.</p></section>
+<section><h2>Sanction an increment</h2><form onsubmit="recordInc(event)" novalidate><div class="lvgrid">
+<label>Type<select id="ist" onchange="incPreview('type')"></select></label>
+<label>Effective date<input type="date" id="isd" onchange="incPreview('date')"></label>
+<label>New pay grade<select id="isg" onchange="incPreview('grade')"></select></label>
+<label>New basic pay<input type="number" id="isp" min="0"></label>
+<label>Order / proceedings no.<input id="iso" maxlength="150"></label></div>
+<p id="ishint" aria-live="polite" style="margin:8px 0;font-weight:600"></p><button type="submit" id="isbtn">Record increment</button></form></section>
+<section><h2>Increment history</h2><div class="sc" id="inchist"></div></section>
+<section><h2>Automatic Advancement Scheme due dates</h2><div class="sc" id="incaas"></div></section></div>
+<div id="p9" style="display:none">
+<section><div class="bar" style="margin:0"><h2 style="margin:0">Disciplinary Cases</h2><span id="punwho" style="color:var(--mu)"></span><span style="flex:1"></span><button type="button" class="s" onclick="punReport()">Preview employee</button><button type="button" class="s" onclick="punReport(true)">Register (all employees)</button><button type="button" onclick="saveEmp(sel)">Save</button></div><p style="margin:8px 0 0;color:var(--mu)">A.P. Civil Services (Classification, Control and Appeal) Rules, 1991</p></section>
+<section><h2>Record a case</h2><form id="punform" onsubmit="savePun(event)" novalidate><h3>Charge</h3><div class="lvgrid"><label>Case / file no.<input type="text" id="pn_no" maxlength="80"></label><label>Charge in brief<input type="text" id="pn_charge" maxlength="300"></label><label>Charge memo date<input type="date" id="pn_memo" ></label><label>Defence received on<input type="date" id="pn_reply" ></label><label>Inquiry report date<input type="date" id="pn_inq" ></label><label>Representation received on<input type="date" id="pn_rep" ></label></div><div class="pnwide"><label>Rules violated<input id="pn_rules" maxlength="400"></label><button type="button" class="s" onclick="addRule()">Insert Conduct Rule 3 and Forest Code s.156</button></div><div class="lvgrid pnmemo"><label>Statement of imputations<textarea id="pn_imp" rows="4" maxlength="4000"></textarea></label><label>Documents relied on (one per line)<textarea id="pn_docs" rows="4" maxlength="2000"></textarea></label><label>Witnesses (one per line)<textarea id="pn_wit" rows="4" maxlength="2000"></textarea></label></div><h3>Suspension (Rule 8)</h3><div class="lvgrid"><label>Suspended from<input type="date" id="pn_sfrom" ></label><label>Reinstated / ended on<input type="date" id="pn_sto" ></label></div><h3>Penalty order</h3><div class="lvgrid"><label>Penalty (Rule 9)<select id="pn_pen" onchange="punForm()"></select></label><label>Order no.<input type="text" id="pn_order" maxlength="80"></label><label>Order date<input type="date" id="pn_odate" ></label><label>Order received on<input type="date" id="pn_served" ></label><label>Takes effect from<input type="date" id="pn_eff" ></label><label>Period in months<input type="number" id="pn_months" min="1" step="1"></label><label>Reduced basic pay<input type="number" id="pn_amount" min="0"></label></div><div id="pnnote" aria-live="polite" style="display:none"></div><p id="pnproc" aria-live="polite" style="margin:8px 0;font-weight:600"></p><h3>Appeal</h3><div class="lvgrid"><label>Appeal filed on<input type="date" id="pn_appeal" ></label><label>Outcome<select id="pn_outcome" ></select></label><label>Remarks<input type="text" id="pn_remarks" maxlength="300"></label></div><div class="bar" style="margin:14px 0 0"><button type="submit" id="pnsubmit">Add case</button><button type="button" class="s" id="pncancel" style="display:none" onclick="punClear()">Cancel edit</button></div></form></section>
+<section><details id="condbox"><summary>A.P. Civil Services (Conduct) Rules, 1964</summary><p class="r20note">Summary in plain words, not the legal text. Cite adds the rule to "Rules violated" in the case form. Check the current official rules before citing.</p><div class="bar" style="margin:0 0 8px"><input type="search" id="condq" placeholder="Search rules, e.g. gift, property, strike" aria-label="Search conduct rules" style="max-width:340px" oninput="condRender()"><button type="button" class="s" onclick="condPrint()">Preview and print</button></div><div class="sc" id="condlist"></div></details></section>
+<section><details id="r20"><summary>Rule 20 procedure for major penalties, step by step</summary><p class="r20note">Summary in plain words, not the legal text. Amendments have changed these steps and time limits: check the current official rules before acting.</p><div class="sc"><h4>Start the inquiry</h4><table class="lvtab"><tr><th>Rule</th><th>Step</th><th>Time limit</th></tr><tr><td>20(1)</td><td>Required before any major penalty, Rule 9(vi) to (x). It may instead be held under the Disciplinary Proceedings Tribunal Act or the Lokayukta Act where those apply.</td><td></td></tr><tr><td>20(2)</td><td>The disciplinary authority inquires itself or appoints an inquiring authority.</td><td></td></tr><tr><td>20(3)</td><td>Draw up numbered articles of charge, the statement of facts supporting them, and the lists of documents and witnesses.</td><td></td></tr></table><h4>Charges, plea and appointments</h4><table class="lvtab"><tr><th>Rule</th><th>Step</th><th>Time limit</th></tr><tr><td>20(4)</td><td>Deliver the charge papers. The employee files a written defence and says whether a personal hearing is wanted.</td><td>Not more than 10 working days, counted from the appearance date set</td></tr><tr><td>20(5)(a)</td><td>Take the defence and ask for the plea. Record admissions. If all charges are admitted, record findings and go to Rule 21.</td><td></td></tr><tr><td>20(5)(b)</td><td>If the employee denies the charges or does not plead, inquire or appoint an inquiring authority and a Presenting Officer.</td><td>Adjournment up to 5 days</td></tr><tr><td>20(5)(c)</td><td>Issue the appointment orders and tell the employee about the right to an assisting officer, subject to the restrictions in the rule.</td><td></td></tr><tr><td>20(5)(d)</td><td>The employee lists the documents needed, with reasons.</td><td>5 days</td></tr><tr><td>20(5)(e)–(g)</td><td>Irrelevant requests may be refused with recorded reasons. Custodians produce the others; public interest or security objections go to the Head of Department or Secretary.</td><td></td></tr><tr><td>20(6)</td><td>If the employee does not file a defence, appear or comply, proceed ex parte or appoint an inquiring authority.</td><td></td></tr></table><h4>Inquiry</h4><table class="lvtab"><tr><th>Rule</th><th>Step</th><th>Time limit</th></tr><tr><td>20(7)</td><td>Send the inquiring authority the charges, defence, witness statements, documents, proof of delivery and Presenting Officer order.</td><td></td></tr><tr><td>20(8)</td><td>The inquiring authority fixes the hearing and informs both sides.</td><td>Within 10 days</td></tr><tr><td>20(9)</td><td>The employee inspects documents; the case is then adjourned for the prosecution evidence.</td><td>Inspection 5 days; adjournment up to 10 days</td></tr><tr><td>20(10)</td><td>Record prosecution evidence, day to day where possible: examination, cross-examination, limited re-examination, and questions by the inquiring authority.</td><td></td></tr><tr><td>20(11)</td><td>New evidence or recall of witnesses may be allowed before the prosecution closes, but not to fill gaps.</td><td>3 clear days to prepare</td></tr><tr><td>20(12)</td><td>The employee states the defence and lists defence witnesses.</td><td>Up to 5 days, then up to 10 days for defence evidence</td></tr><tr><td>20(13)</td><td>Record the defence evidence. The employee may testify.</td><td></td></tr><tr><td>20(14)</td><td>If the employee did not testify, question the employee on the evidence against them.</td><td></td></tr><tr><td>20(15)</td><td>Hear both sides or accept written briefs.</td><td></td></tr></table><h4>Report</h4><table class="lvtab"><tr><th>Rule</th><th>Step</th><th>Time limit</th></tr><tr><td>20(16)</td><td>An authority without power to impose major penalties sends the file to the competent authority, which may rely on the record or recall witnesses.</td><td></td></tr><tr><td>20(17)</td><td>A successor inquiring authority may act on evidence already recorded and may recall witnesses.</td><td></td></tr><tr><td>20(18)</td><td>The report sets out the charges, defence, assessment of evidence and reasoned findings, and goes to the disciplinary authority with the record.</td><td></td></tr></table><h4>After the report (Rule 21)</h4><table class="lvtab"><tr><th>Rule</th><th>Step</th><th>Time limit</th></tr><tr><td>21</td><td>The disciplinary authority may send the case back for further inquiry, with reasons.</td><td></td></tr><tr><td>21</td><td>Give the employee the report, with any tentative reasons for disagreeing, and consider the representation.</td><td>Ordinarily not more than one month</td></tr><tr><td>21</td><td>Consult the Public Service Commission where required and pass orders. No further representation is given on the proposed penalty.</td><td></td></tr></table></div><button type="button" class="s" onclick="r20Print()">Preview and print</button></details></section>
+<section><h2>Cases</h2><div class="sc" id="punlist"></div></section></div>
 <div id="p5" style="display:none"><div class="bar noprint" style="margin:0 0 10px"><h2 style="margin:0;font-size:15px">Print</h2><span style="flex:1"></span><label style="margin:0">Paper</label><select id="ori" onchange="setOri(this.value)" style="width:130px"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select><button onclick="window.print()">Print / Save PDF</button><button class="s" onclick="xlAny()">Download Excel</button></div>
 <div id="h5"></div></div>
 </div>
@@ -241,6 +287,7 @@ notify pgrst, 'reload schema';</pre></details></section>
 </div>
 
 <div id="rep" role="dialog" aria-label="Pay drawing preview"><div class="bar noprint" style="margin:0 0 12px"><b>Preview</b><span id="repnote" style="color:var(--mu)"></span><span style="flex:1"></span><button onclick="window.print()">Print / Save PDF</button><button class="s" onclick="closeRep()">× Close</button></div><div id="repbody"></div></div>
+<dialog id="rn" aria-labelledby="rnt"><form method="dialog" onsubmit="saveRename(event)"><h2 id="rnt">Rename columns</h2><p style="margin:4px 0 0;color:var(--mu)">Leave a box empty to use the original name.</p><div id="rnbody"></div><div class="bar" style="margin:14px 0 0"><button type="submit">Save names</button><button type="button" class="s" onclick="$('rn').close()">Cancel</button><span style="flex:1"></span><button type="button" class="d" onclick="resetRename()">Reset all</button></div></form></dialog>
 <script>
 const PAY=["Basic Pay","DA","HRA","AHRA","CCA","PHA","Risk All","Dhobi","IR","Special Pay","Personal Pay","Other"],
 DED=["GPF","CPS","APGLI","GIS","PT","Sanjeevini","EHF","Non-Gov. Deductions","Income Tax","HBA","Recovery","Other"],PCT=['DA','HRA','IR'],
@@ -252,7 +299,7 @@ const dmy=v=>v?v.split('-').reverse().join('.'):'',sumH=(o,L)=>L.reduce((t,h)=>t
 const idOk=e=>e.hrm.trim()||e.cfms.trim()||e.hrms.trim()||(e.emp.name||'').trim();
 const SB_DEFAULT={url:'',key:''};
 let savedA='',savedB='',sb=null,emps=[],sel=0,bills=[],periods=[],cur={id:null,narr:''},tm;
-const newEmp=()=>({id:null,cfms:'',hrm:'',hrms:'',doj:'',month:'',hist:[],pay:{},ded:{},pct:{},cps:false,emp:{name:'',desig:'',office:DEFOFF,sig:DEFSIG},dirty:true});
+const newEmp=()=>({id:null,cfms:'',hrm:'',hrms:'',doj:'',month:'',hist:[],leave:{ob:{},tx:[]},inc:{},pun:[],pay:{},ded:{},pct:{},cps:false,emp:{name:'',desig:'',office:DEFOFF,sig:DEFSIG},dirty:true});
 function msg(t,e){const m=$('msg');m.textContent=t;m.style.color=e?'var(--dg)':'var(--pr)';m.style.display='block';clearTimeout(tm);tm=setTimeout(()=>m.style.display='none',4500)}
 let authSub=null;
 const lmsg=t=>$('lmsg').textContent=t||'';
@@ -314,7 +361,7 @@ function renderPT(){const i=sel,e=emps[i];if(!e)return;$('pm').value=e.month||''
  const acts=(m,isOpen)=>`<td class="act"><button class="s" title="Add: new month copied from this row" onclick="addMonth('${esc(m)}')">＋ Add</button> <button class="s" ${isOpen?'disabled title="This row is open for editing"':'title="Edit this row"'} onclick="showMonth('${esc(m)}')">✎ Edit</button> <button title="Save" onclick="saveEmp(${i})">Save</button> <button class="d" title="Delete this row" onclick="delMonth('${esc(m)}')">× Delete</button></td>`;
  const past=r=>{const g=sumH(r.pay,PAY),d=sumH(r.ded,DED),v=x=>`<td>${esc(x??'')}</td>`;return`<tr>${mtd(r.month)}<td style="text-align:center">${r.cps?'✓':''}</td>${PAY.map(x=>(PCT.includes(x)?v(r.pct[x]):'')+v(r.pay[x])).join('')}<td class="r">${f(g)}</td>${DED.map(x=>v(r.ded[x])).join('')}<td class="r">${f(d)}</td><td class="r">${f(g-d)}</td><td></td>${acts(r.month,false)}</tr>`};
  const open=`<tr class="sel">${mtd(e.month)}<td style="text-align:center"><input type="checkbox" style="width:auto" ${e.cps?'checked':''} title="CPS = 10% of (Basic Pay + DA)" onchange="togCps(${i},this.checked)"></td>${PAY.map((x,j)=>inp('pay',x,j)).join('')}<td class="r" id="g${i}"></td>${DED.map((x,j)=>inp('ded',x,j)).join('')}<td class="r" id="d${i}"></td><td class="r" id="n${i}"></td><td id="s${i}"></td>${acts(e.month,true)}</tr>`;
- $('pt').innerHTML=`<tr><th rowspan="2" style="text-align:left">Month &amp; Year</th><th rowspan="2">CPS<br>(10%)</th><th colspan="${PAY.length+PCT.length+1}">Payment</th><th colspan="${DED.length+1}">Deduction</th><th rowspan="2">Net Payable</th><th rowspan="2">Status</th><th rowspan="2" class="act">Actions</th></tr><tr>${PAY.map(x=>PCT.includes(x)?`<th>${x} %</th><th>${x}</th>`:`<th>${x}</th>`).join('')}<th>Gross</th>${DED.map(x=>`<th>${x}</th>`).join('')}<th>Total Ded.</th></tr>
+ $('pt').innerHTML=`<tr><th rowspan="2" style="text-align:left">${esc(L_('month','Month & Year'))}</th><th rowspan="2">CPS<br>(10%)</th><th colspan="${PAY.length+PCT.length+1}">Payment</th><th colspan="${DED.length+1}">Deduction</th><th rowspan="2">${esc(L_('net','Net Payable'))}</th><th rowspan="2">Status</th><th rowspan="2" class="act">Actions</th></tr><tr>${PAY.map(x=>{const t=esc(hl('pay',x));return PCT.includes(x)?`<th>${t} %</th><th>${t}</th>`:`<th>${t}</th>`}).join('')}<th>${esc(L_('gross','Gross'))}</th>${DED.map(x=>`<th>${esc(hl('ded',x))}</th>`).join('')}<th>${esc(L_('totded','Total Ded.'))}</th></tr>
  ${[e,...(e.hist||[])].sort((a,b)=>(a.month||'').localeCompare(b.month||'')).map(r=>r===e?open:past(r)).join('')}`;
  auto(i);updRow(i);renderLayout()}
 function renderET(){const q=(($('eq')||{}).value||'').toLowerCase();
@@ -390,8 +437,8 @@ function renderMaster(){const sh=MASTER[msi],q=$('mq').value.trim().toLowerCase(
  $('mt').innerHTML=h;
  $('mcnt').textContent=`${idx.length} of ${sh.rows.length-1} rows`;$('msrc').textContent='Source: '+msrc+(mlive?'':' — editing is enabled once the data is in Supabase')}
 let curTab=1,btype='A';
-function gotab(k){curTab=k;for(let i=1;i<=6;i++){$('p'+i).style.display=i===k?'':'none';$('t'+i).className=i===k?'':'s'}
- if(k===4||k===5){$('h'+k).appendChild($('pvsec'));setBt(btype)}if(k===2)renderPT();if(k===3)$('pdp3').innerHTML=pdpHtml(true)||'<p style="color:var(--mu)">No pay drawing amounts yet — enter them in Pay Drawing Particulars.</p>';if(k===6){renderMaster();if(!mloaded){mloaded=true;loadMaster().then(renderMaster)}}if(k===1)renderET();window.scrollTo(0,0)}
+function gotab(k){curTab=k;for(let i=1;i<=9;i++){$('p'+i).style.display=i===k?'':'none';$('t'+i).className=i===k?'':'s'}
+ if(k===4||k===5){$('h'+k).appendChild($('pvsec'));setBt(btype)}if(k===2)renderPT();if(k===7)renderLeave();if(k===8)renderInc();if(k===9)renderPun();if(k===6){renderMaster();if(!mloaded){mloaded=true;loadMaster().then(renderMaster)}}if(k===1)renderET();window.scrollTo(0,0)}
 function setBt(x){btype=x;$('tabA').style.display=x==='A'?'':'none';$('tabB').style.display=x==='B'?'':'none';$('bA').className=x==='A'?'':'s';$('bB').className=x==='B'?'':'s';
  $('bill').style.display=x==='A'?'':'none';$('dbill').style.display=x==='B'?'':'none';$('incl').style.display=x==='A'?'flex':'none';if(x==='A')renderBill();else renderDiff()}
 const xlAny=()=>btype==='A'?xl():xlD();
@@ -403,18 +450,310 @@ function addEmp(){emps.push(newEmp());selEmp(emps.length-1)}
 function copyEmp(i){const e=emps[i],c=newEmp();c.pay={...e.pay};c.ded={...e.ded};c.emp={...e.emp};c.pct={...e.pct};c.cps=e.cps;c.month=e.month;c.hist=JSON.parse(JSON.stringify(e.hist||[]));emps.splice(i+1,0,c);selEmp(i+1)}
 async function saveEmp(i){if(!sb)return msg('Connect Supabase first',1);const e=emps[i];
  if(!idOk(e))return msg('Enter the name or an ID (CFMS ID, HRMS EMP ID or Aadhar no)',1);
- const b={cfms_id:e.cfms.trim(),emp_hrm_id:e.hrm.trim(),pay:e.pay,ded:e.ded,emp:{...e.emp,pct:e.pct,cps:e.cps,hrms:e.hrms,doj:e.doj,month:e.month,hist:e.hist}};
+ const b={cfms_id:e.cfms.trim(),emp_hrm_id:e.hrm.trim(),pay:e.pay,ded:e.ded,emp:{...e.emp,pct:e.pct,cps:e.cps,hrms:e.hrms,doj:e.doj,month:e.month,hist:e.hist,leave:e.leave,inc:e.inc,pun:e.pun}};
  const r=e.id?await sb.from('pay_drawings').update(b).eq('id',e.id).select().single():await sb.from('pay_drawings').insert(b).select().single();
  if(r.error){msg(r.error.message,1);return false}e.id=r.data.id;e.dirty=false;msg('Employee saved');updRow(i);setEh();renderET();if(i===sel)await fetchBills(),renderBills(),renderDBills();return true}
 async function delEmp(i){const e=emps[i];if(!confirm('Delete this row'+(e.id?' and all its arrear bills':'')+'?'))return;
  if(e.id&&sb){await sb.from('arrear_bills').delete().eq('pay_id',e.id);const r=await sb.from('pay_drawings').delete().eq('id',e.id);if(r.error)return msg(r.error.message,1)}
  emps.splice(i,1);if(!emps.length)emps.push(newEmp());await selEmp(Math.min(sel>i?sel-1:sel,emps.length-1),true)}
-async function fetchEmps(){const{data,error}=await sb.from('pay_drawings').select('*').order('created_at');if(error)return msg(error.message,1);
- emps=data.map(r=>({id:r.id,cfms:r.cfms_id||'',hrm:r.emp_hrm_id||'',pay:r.pay||{},ded:r.ded||{},pct:(r.emp||{}).pct||{},cps:!!(r.emp||{}).cps,hrms:(r.emp||{}).hrms||'',doj:(r.emp||{}).doj||'',month:(r.emp||{}).month||'',hist:(r.emp||{}).hist||[],emp:(({pct,cps,hrms,doj,month,hist,...x})=>({name:'',desig:'',sig:DEFSIG,...x,office:x.office||DEFOFF}))(r.emp||{}),dirty:false}));
+async function fetchEmps(){await loadNames();const{data,error}=await sb.from('pay_drawings').select('*').order('created_at');if(error)return msg(error.message,1);
+ emps=data.map(r=>({id:r.id,cfms:r.cfms_id||'',hrm:r.emp_hrm_id||'',pay:r.pay||{},ded:r.ded||{},pct:(r.emp||{}).pct||{},cps:!!(r.emp||{}).cps,hrms:(r.emp||{}).hrms||'',doj:(r.emp||{}).doj||'',month:(r.emp||{}).month||'',hist:(r.emp||{}).hist||[],leave:(r.emp||{}).leave||{ob:{},tx:[]},inc:(r.emp||{}).inc||{},pun:(r.emp||{}).pun||[],emp:(({pct,cps,hrms,doj,month,hist,leave,inc,pun,...x})=>({name:'',desig:'',sig:DEFSIG,...x,office:x.office||DEFOFF}))(r.emp||{}),dirty:false}));
  if(!emps.length)emps=[newEmp()];await selEmp(0,true)}
 async function selEmp(i,force){if(!force&&i!==sel&&dirtyBills()&&!confirm('The open bills have unsaved changes. Switch employee and discard them?\n(Cancel, then use Save All to keep them.)')){renderPT();return}sel=i;newBill();const e=emps[sel];$('nm').value=e.emp.name;$('ds').value=e.emp.desig;$('of').value=e.emp.office;$('sig').value=e.emp.sig;$('cf').value=e.cfms;$('hs').value=e.hrms;$('ad').value=e.hrm;$('dj').value=e.doj||'';$('narr').value='';
- setEh();renderET();renderPT();renderArrear();newDBill();renderDiff();await fetchBills();renderBills();renderDBills()}
+ setEh();renderET();renderPT();renderArrear();newDBill();renderDiff();if($('lvform')){lvClear();renderLeave()}if($('inchist'))renderInc();if($('punform')){punClear();renderPun()}await fetchBills();renderBills();renderDBills()}
 function onEmp(k,v){emps[sel].emp[k]=v;dirty(sel);renderET();setEh();renderBill();renderDBill()}
+/* ---------- leave account ---------- */
+/* mode: run = carried balance, year = calendar year, life = whole service, spell = limit each time, count = availed only */
+const LT=[
+ {c:'CL',n:'Casual Leave',m:'year',q:15,r:'15 days per calendar year'},
+ {c:'OH',n:'Optional Holidays',m:'year',q:5,r:'5 per calendar year'},
+ {c:'SCL',n:'Special Casual Leave',m:'count',r:'As sanctioned'},
+ {c:'EL',n:'Earned Leave',m:'run',cr:15,cap:300,r:'Credit 15 on 1 Jan and 1 Jul; accumulate up to 300'},
+ {c:'HPL',n:'Half Pay Leave',m:'run',cr:20,r:'20 days per completed year of service'},
+ {c:'CML',n:'Commuted Leave (medical)',m:'life',q:240,r:'240 days in service; debits HPL at twice the days'},
+ {c:'LND',n:'Leave Not Due (medical)',m:'life',q:180,r:'180 days in service'},
+ {c:'ML',n:'Maternity Leave',m:'spell',q:180,r:'Up to 180 days each time (G.O.Ms.No.21, 05-05-2025)'},
+ {c:'PL',n:'Paternity Leave',m:'spell',q:15,r:'Up to 15 days each time'},
+ {c:'CCL',n:'Child Care Leave',m:'life',q:180,spells:10,r:'180 days in service, up to 10 spells'},
+ {c:'EOL',n:'Extra Ordinary Leave',m:'count',r:'Without leave salary'},
+ {c:'HL',n:'Hospital Leave',m:'count',r:'As sanctioned'},
+ {c:'SDL',n:'Special Disability Leave',m:'count',r:'As sanctioned'},
+ {c:'STL',n:'Study Leave',m:'count',r:'As sanctioned'}];
+const KIND={avail:'Availed',credit:'Credit',surrender:'Surrendered'};
+const lt=c=>LT.find(t=>t.c===c),nd=v=>Math.round(v*10)/10,today=()=>new Date().toLocaleDateString('en-CA');
+let lvEdit=null,lvYear=+today().slice(0,4);
+const leaveOf=e=>{const l=e.leave||(e.leave={});l.ob=l.ob||{};l.tx=l.tx||[];return l};
+/* position of one leave type; skip = id of an entry to leave out (used while editing it) */
+function lvPos(e,t,year,skip){const l=leaveOf(e),o=l.ob[t.c],obSet=!!o&&has(o.days)&&(t.m!=='year'||(o.date||'').slice(0,4)===String(year));
+ const counted=x=>x.id!==skip&&(t.m==='year'?x.from.slice(0,4)===String(year):true)&&!(obSet&&o.date&&x.from<o.date);
+ let cr=0,av=0,sur=0,spells=0;
+ l.tx.forEach(x=>{if(!counted(x))return;
+  if(x.type===t.c){if(x.kind==='credit')cr+=n(x.days);else if(x.kind==='surrender')sur+=n(x.days);else{av+=n(x.days);spells++}}
+  if(t.c==='HPL'&&x.type==='CML'&&x.kind==='avail')av+=2*n(x.days)});
+ const tracked=t.m==='run'||t.m==='year'||t.m==='life'||(t.m==='count'&&obSet);
+ const open=obSet?n(o.days):(t.m==='year'||t.m==='life')?t.q:0;
+ return{obSet,open,cr:nd(cr),av:nd(av),sur:nd(sur),spells,bal:tracked?nd(open+cr-av-sur):null}}
+const lvDays=(a,b)=>a&&b&&b>=a?Math.round((Date.parse(b)-Date.parse(a))/864e5)+1:'';
+function lvChanged(){dirty(sel);renderET();renderLeave()}
+function setOB(c,k,v){const l=leaveOf(emps[sel]),o=l.ob[c]||(l.ob[c]={days:'',date:''});
+ if(k==='days'&&v!==''&&n(v)<0){msg('Opening balance cannot be negative',1);return renderLeave()}
+ o[k]=v;if(k==='days'&&v!==''&&!o.date)o.date=lt(c).m==='year'?`${lvYear}-01-01`:today();if(o.days===''&&(k==='days'))delete l.ob[c];dirty(sel);renderET();setTimeout(()=>{const a=document.activeElement,label=a&&a.getAttribute('aria-label');renderLeave();if(label){const x=document.querySelector(`#lvsum [aria-label="${label}"]`);if(x)x.focus()}})}
+function lvForm(changed){const t=lt($('lvt').value),k=$('lvk');
+ if(changed==='type'){[...k.options].forEach(o=>o.disabled=(o.value==='surrender'&&t.c!=='EL')||(o.value==='credit'&&!(t.m==='run'||t.m==='year'||t.m==='life'||t.m==='count')));if(k.selectedOptions[0].disabled||t.m==='spell'&&k.value==='credit')k.value='avail'}
+ const cr=k.value==='credit';$('lvtobox').style.display=cr?'none':'';$('lvfl').textContent=cr?'Credit date':'From';
+ if(cr){if(changed==='type'||changed==='kind')$('lvd').value=t.cr||''}else if(changed==='date'||changed==='kind')$('lvd').value=lvDays($('lvf').value,$('lvto').value);
+ const p=lvPos(emps[sel],t,+($('lvf').value||String(lvYear)).slice(0,4),lvEdit);
+ $('lvhint').textContent=p.bal!=null?`${t.c} balance available: ${p.bal} days`:t.m==='spell'?t.r:`${t.n}: no balance limit tracked`}
+function saveLeave(ev){ev.preventDefault();const e=emps[sel],l=leaveOf(e),t=lt($('lvt').value),kind=$('lvk').value,from=$('lvf').value,to=kind==='credit'?from:$('lvto').value,days=n($('lvd').value),bad=m=>{msg(m,1)};
+ if(!from||!to)return bad('Enter the date'+(kind==='credit'?'':'s'));if(to<from)return bad('"To" date is before "From" date');
+ if(days<=0||days*2%1)return bad('Days must be more than 0, in full or half days');
+ if(kind==='avail'&&days>lvDays(from,to))return bad('Days cannot be more than the dates cover');
+ if(t.m==='year'&&from.slice(0,4)!==to.slice(0,4))return bad(`Enter ${t.c} separately for each calendar year`);
+ const year=+from.slice(0,4),need=[[t,days]];if(t.c==='CML'&&kind==='avail')need.push([lt('HPL'),2*days]);
+ for(const[x,d]of need){const p=lvPos(e,x,year,lvEdit),o=l.ob[x.c];
+  if(p.obSet&&o.date&&from<o.date)return bad(`${x.c} opening balance is as on ${dmy(o.date)}. Enter dates on or after it`);
+  if(kind!=='credit'&&p.bal!=null&&d>p.bal)return bad(`Not enough ${x.c} balance: ${p.bal} available, ${d} needed`)}
+ if(kind==='avail'){const hit=l.tx.find(x=>x.id!==lvEdit&&x.kind==='avail'&&x.from<=to&&x.to>=from&&!(n(x.days)<1&&days<1));
+  if(hit)return bad(`Dates overlap ${hit.type} from ${dmy(hit.from)} to ${dmy(hit.to)}`);
+  if(t.m==='spell'&&days>t.q)return bad(`${t.n} is limited to ${t.q} days at a time`);
+  if(t.spells&&lvPos(e,t,year,lvEdit).spells>=t.spells)return bad(`${t.c} is limited to ${t.spells} spells`)}
+ const row={id:lvEdit||Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:t.c,kind,from,to,days,remarks:$('lvr').value.trim()};
+ const i=l.tx.findIndex(x=>x.id===row.id);if(i<0)l.tx.push(row);else l.tx[i]=row;
+ const after=lvPos(e,t,year);lvYear=year;lvClear();lvChanged();
+ msg(t.cap&&after.bal>t.cap?`Added. ${t.c} balance ${after.bal} is above the ${t.cap} day limit — check the credit`:'Entry added — press Save to keep it',t.cap&&after.bal>t.cap)}
+function lvClear(){lvEdit=null;$('lvform').reset();$('lvsubmit').textContent='Add entry';$('lvcancel').style.display='none';lvForm('type')}
+function editLeave(id){const x=leaveOf(emps[sel]).tx.find(x=>x.id===id);if(!x)return;lvEdit=id;$('lvt').value=x.type;$('lvk').value=x.kind;lvForm('type');
+ $('lvf').value=x.from;$('lvto').value=x.to;$('lvr').value=x.remarks;lvForm('x');$('lvd').value=x.days;$('lvsubmit').textContent='Update entry';$('lvcancel').style.display='';$('lvform').scrollIntoView({block:'center'})}
+function delLeave(id){const l=leaveOf(emps[sel]),x=l.tx.find(x=>x.id===id);if(!x||!confirm(`Delete this ${x.type} entry of ${dmy(x.from)}?`))return;
+ const rest=l.tx.filter(y=>y!==x);if(x.kind==='credit'){const keep=l.tx;l.tx=rest;const p=lvPos(emps[sel],lt(x.type),+x.from.slice(0,4));l.tx=keep;if(p.bal<0)return msg('This credit is already used. Delete or reduce the leave availed first',1)}
+ l.tx=rest;if(lvEdit===id)lvClear();lvChanged()}
+const lvSorted=e=>[...leaveOf(e).tx].sort((a,b)=>b.from.localeCompare(a.from));
+function lvEntries(e,actions){const L=lvSorted(e),l=leaveOf(e);
+ return`<table class="lvtab"><tr><th>Leave</th><th>Entry</th><th>From</th><th>To</th><th>Days</th><th>Remarks / order no.</th>${actions?'<th>Actions</th>':''}</tr>${L.map(x=>{const o=l.ob[x.type],old=o&&o.date&&x.from<o.date&&lt(x.type).m!=='year';
+  return`<tr><td>${x.type}</td><td>${KIND[x.kind]}${old?' (before opening date, not counted)':''}</td><td>${dmy(x.from)}</td><td>${x.kind==='credit'?'':dmy(x.to)}</td><td class="r">${x.days}</td><td>${esc(x.remarks)}</td>${actions?`<td><button type="button" class="s" onclick="editLeave('${x.id}')">Edit</button> <button type="button" class="d" onclick="delLeave('${x.id}')">Delete</button></td>`:''}</tr>`}).join('')||`<tr><td colspan="${actions?7:6}">No entries yet.</td></tr>`}</table>`}
+function lvSummary(e,edit){return`<table class="lvtab"><tr><th>Leave type</th><th>Opening balance</th><th>As on</th><th>Credited</th><th>Availed</th><th>Surrendered</th><th>Balance</th>${edit?'<th>Rule</th>':''}</tr>${LT.map(t=>{const p=lvPos(e,t,lvYear),o=leaveOf(e).ob[t.c]||{},canOB=t.m!=='spell';
+  if(!edit&&!p.obSet&&!p.cr&&!p.av&&!p.sur&&t.m==='count')return'';
+  const ob=!canOB?'—':edit?`<input type="number" min="0" step="0.5" aria-label="${t.c} opening balance" value="${p.obSet?esc(o.days):''}" placeholder="${p.open}" onchange="setOB('${t.c}','days',this.value)">`:p.bal!=null?p.open:'—';
+  const on=!canOB?'—':edit?`<input type="date" aria-label="${t.c} opening date" value="${p.obSet?esc(o.date):''}" ${p.obSet?'':'disabled'} onchange="setOB('${t.c}','date',this.value)">`:p.obSet?dmy(o.date):t.m==='year'?`01.01.${lvYear}`:'';
+  return`<tr><td><b>${t.c}</b> ${esc(t.n)}</td><td class="r">${ob}</td><td>${on}</td><td class="r">${p.cr||''}</td><td class="r">${p.av||''}</td><td class="r">${p.sur||''}</td><td class="r"><b${p.bal<0?' style="color:var(--dg)"':''}>${p.bal!=null?p.bal:t.m==='spell'?t.q+' per spell':'—'}</b></td>${edit?`<td class="rule">${esc(t.r)}</td>`:''}</tr>`}).join('')}</table>`}
+function renderLeave(){const e=emps[sel];if(!e||!$('lvsum'))return;$('lvwho').textContent=[e.emp.name||'(no name)',e.emp.desig].filter(Boolean).join(', ');$('lvy').value=lvYear;
+ $('lvsum').innerHTML=lvSummary(e,true);$('lvlist').innerHTML=lvEntries(e,true);lvForm('type_keep')}
+function leaveReport(print){const e=emps[sel],d=e.emp;
+ $('repbody').innerHTML=`<h3>Leave Account — ${lvYear}</h3><div class="remp"><h4>${esc([d.name||'(no name)',d.desig].filter(Boolean).join(', '))}</h4><div class="rinfo">${esc([d.office,e.cfms&&'CFMS ID: '+e.cfms,e.doj&&'DOJ: '+dmy(e.doj)].filter(Boolean).join('\n'))}</div></div><h4>Balances</h4><div class="rinfo">CL and Optional Holidays are for ${lvYear}.</div>${lvSummary(e,false)}<h4 style="margin-top:16px">Leave entries</h4>${lvEntries(e,false)}<div class="rsign">${esc(d.sig)}</div>`;
+ $('repnote').textContent='Leave account';$('repbody').classList.remove('wide');setOri('portrait');$('rep').style.display='block';$('rep').scrollTop=0;document.body.classList.add('prep');if(print)setTimeout(()=>window.print(),50)}
+$('lvt').innerHTML=LT.map(t=>`<option value="${t.c}">${t.c} — ${t.n}</option>`).join('');
+/* ---------- increments ---------- */
+const ICAT=[
+ ['regular','Regular government employee',1,1,''],['teacher','Teacher (State pay scales)',1,1,''],['police','Police (State pay scales)',1,1,''],['lgs','Last Grade Service',1,1,''],
+ ['local','Panchayat Raj / Municipal / Aided (State pay scales)',1,1,'Check that your institution follows these State scales and rules.'],
+ ['secr','Village / Ward Secretariat (regularised)',1,1,''],
+ ['prob','Probationer',1,0,'Check probation and departmental test conditions before sanctioning an increment.'],
+ ['temp','Temporary employee',1,0,'Check the service conditions of the appointment before sanctioning an increment.'],
+ ['secp','Village / Ward Secretariat (consolidated pay)',0,0,'Consolidated pay: no time-scale increment.'],
+ ['contract','Contract',0,0,'Contract pay (minimum of time scale): no increment is applied here.'],
+ ['outs','Outsourcing',0,0,'Fixed remuneration: no increment is applied here.'],
+ ['daily','Daily wage / NMR / Part-time',0,0,'Wage based: no increment is applied here.'],
+ ['other','AIS / UGC / Judicial / other pay scales',2,0,'These do not use the RPS 2022 scale. Enter the new pay from the sanction order.']
+].map(([k,n_,inc,aas,note])=>({k,n:n_,inc,aas,note}));
+const ITYPE={agi:'Annual increment',sg:'Special Grade (6 years)',ia:'SPP-I(A) (12 years)',ib:'SPP-I(B) (18 years)',iia:'SPP-II(A) (24 years)',iib:'SPP-II(B) (30 years)',manual:'Other (enter new pay)'};
+const AASY={sg:6,ia:12,ib:18,iia:24,iib:30};
+const sheet=name=>((MASTER.find(m=>m.name===name)||MASTER0.find(m=>m.name===name)).rows).slice(1);
+const num=v=>n(String(v).replace(/,/g,''));
+const stages=()=>sheet('83 Master Scale Stages').map(r=>num(r[1])).filter(Boolean).sort((a,b)=>a-b);
+const grades=()=>sheet('RPS 2022 Pay Levels & AAS').map(r=>({g:r[0],min:num(r[1]),max:num(r[2])}));
+const nextStage=p=>stages().find(x=>x>p)||null;
+const addYears=(d,y)=>{if(!d)return'';const[a,m,k]=d.split('-').map(Number),last=new Date(a+y,m,0).getDate();return`${a+y}-${String(m).padStart(2,'0')}-${String(Math.min(k,last)).padStart(2,'0')}`};
+const latestBasic=e=>{const R=allMonths(e).filter(r=>has(r.pay['Basic Pay']));return R.length?n(R[R.length-1].pay['Basic Pay']):''};
+const incOf=e=>{const x=e.inc||(e.inc={});x.cat=x.cat||'regular';x.grade=x.grade||'';x.basic=x.basic??'';x.due=x.due||'';x.post=x.post||'';x.stag=x.stag||0;x.hist=x.hist||[];return x};
+const curBasic=e=>has(incOf(e).basic)?n(incOf(e).basic):latestBasic(e);
+/* what a sanction of this type would give: {pay, grade, stag} or {error} */
+function propose(e,type,grade){const x=incOf(e),c=ICAT.find(c=>c.k===x.cat),p=n(curBasic(e)),G=grades(),cur=G.find(g=>g.g===x.grade),to=G.find(g=>g.g===(grade||x.grade));
+ if(!c.inc)return{error:c.note};if(type==='manual')return{pay:'',grade:grade||x.grade,stag:false};
+ if(c.inc===2)return{error:'Choose "Other (enter new pay)" for this category.'};
+ if(type!=='agi'&&!c.aas)return{error:'Automatic Advancement Scheme is not applied to this category.'};
+ if(!p)return{error:'Enter the current basic pay.'};if(!cur)return{error:'Select the pay grade.'};
+ if(!stages().includes(p))return{error:`${p} is not a stage in the RPS 2022 master scale. Check the pay or choose "Other".`};
+ let pay=nextStage(p);if(!pay)return{error:'Already at the last stage of the master scale.'};
+ if(type==='agi'){const stag=p>=cur.max;if(stag&&x.stag>=5)return{error:'All 5 stagnation increments are used.'};return{pay,grade:x.grade,stag}}
+ if(x.hist.some(h=>h.type===type))return{error:`${ITYPE[type]} is already recorded.`};
+ if(to.min>pay)pay=to.min;return{pay,grade:to.g,stag:false}}
+function incSet(k,v){const e=emps[sel],x=incOf(e);if((k==='basic'||k==='stag')&&v!==''&&n(v)<0){msg('Value cannot be negative',1);return renderInc()}
+ x[k]=k==='stag'?Math.min(5,Math.round(n(v))):v;dirty(sel);renderET();setTimeout(()=>{const id=document.activeElement&&document.activeElement.id;renderInc();if(id&&$(id))$(id).focus()})}
+function incPreview(changed){const e=emps[sel],x=incOf(e),t=$('ist').value;
+ const aasNew=['sg','ia','iia'].includes(t),G=grades(),i=G.findIndex(g=>g.g===x.grade);
+ if(changed!=='grade'&&changed!=='date')$('isg').value=aasNew&&i>=0?G[Math.min(i+1,G.length-1)].g:x.grade;
+ $('isg').disabled=!(aasNew||t==='manual');
+ if(changed==='type'||changed==='load')$('isd').value=t==='agi'?x.due:AASY[t]?addYears(x.post||e.doj,AASY[t]):'';
+ const p=propose(e,t,$('isg').value);$('isp').value=p.error?'':p.pay;$('isp').disabled=!!p.error;$('isbtn').disabled=!!p.error;
+ let note=p.error||(t==='manual'?'Enter the new basic pay from the order.':`${p.stag?`Stagnation increment ${x.stag+1} of 5. `:''}Basic pay ${curBasic(e)} → ${p.pay} (increase ${p.pay-curBasic(e)}).${AASY[t]?' Proposed figure: check it against the fixation order.':''}`);
+ if(t==='agi'&&x.due&&leaveOf(e).tx.some(y=>y.type==='EOL'&&y.from<=x.due&&y.to>=addYears(x.due,-1))){const d=leaveOf(e).tx.filter(y=>y.type==='EOL'&&y.from<=x.due&&y.to>=addYears(x.due,-1)).reduce((s,y)=>s+n(y.days),0);note+=` Extra Ordinary Leave of ${d} days is recorded around this year: check whether the increment date is postponed.`}
+ if(!p.error)note+=punWarn(e,$('isd').value);$('ishint').textContent=note;$('ishint').style.color=p.error?'var(--dg)':''}
+function recordInc(ev){ev.preventDefault();const e=emps[sel],x=incOf(e),t=$('ist').value,date=$('isd').value,p=propose(e,t,$('isg').value),pay=n($('isp').value),bad=m=>msg(m,1);
+ if(p.error)return bad(p.error);if(!date)return bad('Enter the effective date');if(pay<=0)return bad('Enter the new basic pay');
+ if(t!=='manual'&&pay<n(curBasic(e)))return bad('New pay cannot be lower than the current pay');
+ if(t==='agi'){if(!x.due)return bad('Enter the next increment date');if(date<x.due)return bad(`The annual increment is not due until ${dmy(x.due)}`)}
+ const last=x.hist[x.hist.length-1];if(last&&date<last.date)return bad(`Record increments in date order. The last one is dated ${dmy(last.date)}`);
+ x.hist.push({id:Date.now().toString(36),type:t,date,from:curBasic(e),to:pay,gradeFrom:x.grade,grade:p.grade,stag:!!p.stag,order:$('iso').value.trim(),prev:{basic:x.basic,due:x.due,grade:x.grade,stag:x.stag}});
+ x.basic=String(pay);x.grade=p.grade;if(p.stag)x.stag++;if(t==='agi')x.due=addYears(x.due,1);
+ $('iso').value='';dirty(sel);renderET();renderInc();msg('Increment recorded — press Save to keep it')}
+function undoInc(){const x=incOf(emps[sel]),h=x.hist[x.hist.length-1];if(!h||!confirm(`Remove the ${ITYPE[h.type]} dated ${dmy(h.date)} and restore the earlier pay? Pay drawing particulars are not changed.`))return;
+ x.hist.pop();Object.assign(x,h.prev);dirty(sel);renderET();renderInc()}
+/* put the new basic pay into that month of the pay drawing particulars */
+function incToPay(id){const e=emps[sel],h=incOf(e).hist.find(h=>h.id===id);if(!h)return;const m=h.date.slice(0,7),all=allMonths(e),later=all.filter(r=>r.month>m);
+ if(!confirm(`Set Basic Pay ${h.to} in the pay drawing particulars for ${monYr(m)}?${later.length?' Later months are not changed.':''}`))return;
+ if(!e.month&&!(e.hist||[]).length){e.month=m}
+ else if(e.month!==m){if(!e.month)return msg('Set Month & Year on the pay drawing entry first',1);e.hist=e.hist||[];const k=e.hist.findIndex(r=>r.month===m);
+  if(k>=0){const r=e.hist[k];e.hist[k]=mrec(e);Object.assign(e,mrec(r))}else{const before=all.filter(r=>r.month<m),src=before.length?before[before.length-1]:all[0];e.hist.push(mrec(e));Object.assign(e,mrec({...src,month:m}))}}
+ e.pay['Basic Pay']=String(h.to);dirty(sel);renderPT();renderET();renderArrear();renderDiff();msg(`${monYr(m)} updated in pay drawing particulars — check it, then Save`)}
+const incTable=(e,actions)=>{const H=incOf(e).hist;return`<table class="lvtab"><tr><th>Effective date</th><th>Type</th><th>Grade</th><th>From pay</th><th>To pay</th><th>Increase</th><th>Order no.</th>${actions?'<th>Actions</th>':''}</tr>${H.map((h,i)=>`<tr><td>${dmy(h.date)}</td><td>${ITYPE[h.type]}${h.stag?' (stagnation)':''}</td><td>${esc(h.grade===h.gradeFrom?h.grade:h.gradeFrom+' → '+h.grade)}</td><td class="r">${h.from||''}</td><td class="r">${h.to}</td><td class="r">${h.from?h.to-h.from:''}</td><td>${esc(h.order)}</td>${actions?`<td><button type="button" class="s" onclick="incToPay('${h.id}')">Add to pay drawing</button>${i===H.length-1?' <button type="button" class="d" onclick="undoInc()">Undo</button>':''}</td>`:''}</tr>`).join('')||`<tr><td colspan="${actions?8:7}">No increments recorded yet.</td></tr>`}</table>`};
+function aasTable(e){const x=incOf(e),c=ICAT.find(c=>c.k===x.cat),start=x.post||e.doj;if(!c.aas)return'<p>Not applied to this category.</p>';if(!start)return'<p>Enter the date of joining the post to see the due dates.</p>';
+ return`<table class="lvtab"><tr><th>Stage</th><th>Due date</th><th>Status</th></tr>${Object.entries(AASY).map(([k,y])=>{const d=addYears(start,y),done=x.hist.find(h=>h.type===k);return`<tr><td>${ITYPE[k]}</td><td>${dmy(d)}</td><td>${done?'Recorded '+dmy(done.date):d<=today()?'Date reached: check eligibility':'Upcoming'}</td></tr>`}).join('')}</table>`}
+function renderInc(){const e=emps[sel];if(!e||!$('inchist'))return;const x=incOf(e),c=ICAT.find(c=>c.k===x.cat);$('incwho').textContent=[e.emp.name||'(no name)',e.emp.desig].filter(Boolean).join(', ');
+ $('icat').value=x.cat;$('igr').innerHTML='<option value="">Select grade</option>'+grades().map(g=>`<option value="${esc(g.g)}">${esc(g.g)} (${g.min}–${g.max})</option>`).join('');$('igr').value=x.grade;
+ $('isg').innerHTML=$('igr').innerHTML;$('ibp').value=x.basic;$('ibp').placeholder=latestBasic(e);$('ipost').value=x.post;$('idue').value=x.due;$('istag').value=x.stag;
+ $('inote').textContent=c.note;$('inchist').innerHTML=incTable(e,true);$('incaas').innerHTML=aasTable(e);incPreview('load')}
+function showReport(title,body,note,wide){$('repbody').innerHTML=`<h3>${title}</h3>${body}<div class="rsign">${esc((emps[sel]||newEmp()).emp.sig)}</div>`;$('repnote').textContent=note;$('repbody').classList.toggle('wide',!!wide);setOri(wide?'landscape':'portrait');$('rep').style.display='block';$('rep').scrollTop=0;document.body.classList.add('prep')}
+function incStatement(){const e=emps[sel],d=e.emp,x=incOf(e);
+ showReport('Increment Statement',`<div class="remp"><h4>${esc([d.name||'(no name)',d.desig].filter(Boolean).join(', '))}</h4><div class="rinfo">${esc([d.office,e.cfms&&'CFMS ID: '+e.cfms,e.doj&&'DOJ: '+dmy(e.doj),'Category: '+ICAT.find(c=>c.k===x.cat).n,x.grade&&'Pay grade: '+x.grade,curBasic(e)&&'Current basic pay: '+curBasic(e),x.due&&'Next increment date: '+dmy(x.due)].filter(Boolean).join('\n'))}</div></div><h4>Increments</h4>${incTable(e,false)}<h4 style="margin-top:16px">Automatic Advancement Scheme</h4>${aasTable(e)}`,'Increment statement')}
+function dueList(){const m=$('idm').value;if(!m)return msg('Choose the month for the due list',1);
+ const L=emps.filter(e=>{const x=incOf(e);return x.due&&x.due.slice(0,7)<=m&&ICAT.find(c=>c.k===x.cat).inc});
+ if(!L.length)return msg(`No annual increments due up to ${monYr(m)}. Enter each employee's next increment date first`,1);
+ showReport(`Annual Increments Due up to ${monYr(m)}`,`<table class="lvtab"><tr><th>#</th><th>Name and designation</th><th>Category</th><th>Pay grade</th><th>Due date</th><th>Present pay</th><th>Proposed pay</th><th>Increase</th><th>Remarks</th></tr>${L.sort((a,b)=>a.inc.due.localeCompare(b.inc.due)).map((e,i)=>{const p=propose(e,'agi'),c=ICAT.find(c=>c.k===e.inc.cat),b=curBasic(e);return`<tr><td>${i+1}</td><td>${esc([e.emp.name||'(no name)',e.emp.desig].filter(Boolean).join(', '))}</td><td>${esc(c.n)}</td><td>${esc(e.inc.grade)}</td><td>${dmy(e.inc.due)}</td><td class="r">${b}</td><td class="r">${p.error?'':p.pay}</td><td class="r">${p.error?'':p.pay-b}</td><td>${esc(p.error||(p.stag?'Stagnation increment':c.note))}</td></tr>`}).join('')}</table>`,`${L.length} employee${L.length>1?'s':''}`,true)}
+$('icat').innerHTML=ICAT.map(c=>`<option value="${c.k}">${esc(c.n)}</option>`).join('');
+$('ist').innerHTML=Object.entries(ITYPE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('idm').value=today().slice(0,7);
+/* ---------- disciplinary cases: A.P.C.S. (CC&A) Rules, 1991 ---------- */
+/* eff: inc = affects increments, pay = reduces pay; dur = needs a period */
+const PEN=[
+ ['censure','minor','9(i)','Censure'],
+ ['promo','minor','9(ii)','Withholding of promotion'],
+ ['wi','minor','9(iv)','Withholding of increments without cumulative effect','inc'],
+ ['susp','minor','9(v)(a)','Suspension already undergone under Rule 8, treated as penalty'],
+ ['redmin','minor','9(v)(b)','Reduction to a lower stage up to 3 years, no cumulative effect, pension not affected','pay'],
+ ['wic','major','9(vi)','Withholding of increments with cumulative effect','inc'],
+ ['redstage','major','9(vii)(a)','Reduction to a lower stage in the time scale for a specified period','pay'],
+ ['redpost','major','9(vii)(b)','Reduction to a lower time scale, grade, post or service','pay'],
+ ['cr','major','9(viii)','Compulsory retirement'],
+ ['removal','major','9(ix)','Removal from service'],
+ ['dismissal','major','9(x)','Dismissal from service']].map(([k,cls,rule,n_,eff])=>({k,cls,rule,n:n_,eff,dur:['wi','redmin','wic','redstage'].includes(k)}));
+const PROC={minor:'Minor penalty (Rule 22): inform the employee in writing of the imputations and proposed action, allow a representation, consider it, then pass orders.',
+ major:'Major penalty (Rules 20 and 21): serve articles of charge, imputations and lists of documents and witnesses; take the written defence; hold the inquiry; give the inquiry report and allow a representation; pass a speaking order (consult APPSC where required).'};
+const OUTCOME={'':'Pending / not appealed',confirmed:'Confirmed on appeal',modified:'Modified on appeal',setaside:'Set aside',dropped:'Charges dropped / exonerated'};
+const PF=['no','charge','rules','imp','docs','wit','memo','reply','inq','rep','sfrom','sto','pen','order','odate','served','eff','months','amount','appeal','outcome','remarks'];
+let punEdit=null;
+const punOf=e=>e.pun||(e.pun=[]);
+const addMonths=(d,m)=>{if(!d)return'';let[a,b,k]=d.split('-').map(Number);b+=m-1;a+=Math.floor(b/12);b=((b%12)+12)%12+1;const last=new Date(a,b,0).getDate();return`${a}-${String(b).padStart(2,'0')}-${String(Math.min(k,last)).padStart(2,'0')}`};
+const live=c=>c.outcome!=='setaside'&&c.outcome!=='dropped';
+const penEnd=c=>c.eff&&c.months?addMonths(c.eff,+c.months):'';
+function punStatus(c){if(c.outcome)return OUTCOME[c.outcome];if(c.appeal)return'Appeal pending';if(c.odate&&c.pen)return'Penalty ordered';return c.sfrom&&!c.sto?'Under suspension':'Proceedings pending'}
+/* dates that need attention */
+function punAlerts(c){const A=[],t=today();
+ if(c.sfrom&&!c.sto){let m=6;while(addMonths(c.sfrom,m)<t)m+=6;A.push(`Suspension review due ${dmy(addMonths(c.sfrom,m))}`);if(addMonths(c.sfrom,24)<=t)A.push('Suspension has crossed two years')}
+ if(c.pen&&c.served&&!c.appeal&&!c.outcome){const d=addMonths(c.served,3);A.push(d>=t?`Appeal can be filed up to ${dmy(d)}`:`Appeal period ended ${dmy(d)}`)}
+ if(live(c)&&penEnd(c))A.push(`Penalty period ${dmy(c.eff)} to ${dmy(addDays(penEnd(c),-1))}`);return A}
+const addDays=(d,k)=>new Date(Date.parse(d)+k*864e5).toISOString().slice(0,10);
+/* increment penalties that touch the year ending on this date: shown on the Increment tab */
+function punWarn(e,date){if(!date)return'';return punOf(e).filter(c=>{const p=PEN.find(p=>p.k===c.pen);if(!p||!p.eff||!live(c)||!c.eff)return false;const end=penEnd(c);return c.eff<=date&&(!end||date<end)}).map(c=>` Penalty in force (${c.no}, Rule ${PEN.find(p=>p.k===c.pen).rule}): check the order before sanctioning.`).join('')}
+/* general guide shown on choosing a penalty: [what it means and how it is usually carried out, what to do in this app] */
+const IMPL={
+ censure:['A formal written disapproval of the conduct. The order is issued to the employee and entered in the Service Register. Pay and increments are not reduced.','Enter the order number, order date and effective date.'],
+ promo:['The employee is not promoted as set out in the order. The competent authority takes it into account when promotion panels are prepared.','Enter the order details; note the period or panel year in Remarks.'],
+ wi:['The increment due is not released for the period in the order. When the period ends it is released and pay returns to the level it would have reached. Later increments are not permanently postponed.','Enter the months. The Increment tab shows a warning during the period; pay is not changed automatically.'],
+ susp:['The suspension already undergone under Rule 8 is treated as the penalty, to the extent the authority considers necessary. The order also decides how that period and its pay are regulated.','Enter the suspension dates. Note the treatment of the period in Remarks.'],
+ redmin:['Pay is brought down to a lower stage in the same time scale for not more than three years. It has no cumulative effect and does not adversely affect pension.','Enter the months and reduced pay. Record the pay change on the Increment tab using "Other (enter new pay)", and restore it when the period ends.'],
+ wic:['Increments are withheld with lasting effect: the increment dates move back by the period and pay stays correspondingly lower afterwards.','Enter the months, then use "Postpone increment" in the Cases list to move the next increment date once.'],
+ redstage:['Pay is brought down to a lower stage in the time scale for a stated period. The order must say whether increments are earned during the period and whether the reduction postpones future increments afterwards.','Enter the months and reduced pay. Record the pay change on the Increment tab, following the order for later increments.'],
+ redpost:['The employee is moved to a lower time scale, grade, post or service. The order may state conditions for restoration, and the seniority and pay on restoration.','Enter the reduced pay. Record the new pay on the Increment tab and update the designation on the Employee Details tab.'],
+ cr:['The employee is retired from service as a penalty from the effective date. Retirement benefits are settled as admissible under the pension rules.','Enter the order details and effective date. Check leave and pay claims up to that date.'],
+ removal:['Service ends from the effective date. It is not by itself a disqualification for future Government employment. Pension benefits are governed by the pension rules.','Enter the order details and effective date. Check pay claims up to that date.'],
+ dismissal:['Service ends from the effective date, and it ordinarily disqualifies the person from future Government employment. Pension benefits are governed by the pension rules.','Enter the order details and effective date. Check pay claims up to that date.']};
+function punNote(k){const p=PEN.find(p=>p.k===k),b=$('pnnote');b.style.display=p?'':'none';if(!p)return;
+ b.innerHTML=`<h4>${esc(p.n)} <span>${p.cls==='minor'?'Minor':'Major'} penalty, Rule ${p.rule}</span></h4><p><b>How it is generally carried out:</b> ${esc(IMPL[k][0])}</p><p><b>In this app:</b> ${esc(IMPL[k][1])}</p><p class="pncaution">General guide only. The penalty order and the current rules decide the actual effect.</p>`}
+function r20Print(){const d=$('r20').cloneNode(true);showReport('Procedure for Imposing Major Penalties — Rule 20',`<div class="rinfo">A.P. Civil Services (Classification, Control and Appeal) Rules, 1991</div>${d.querySelector('.r20note').outerHTML}${d.querySelector('.sc').innerHTML}`,'Rule 20 procedure');$('repbody').querySelector('.rsign').remove()}
+function punForm(){punNote($('pn_pen').value);if((PEN.find(p=>p.k===$('pn_pen').value)||{}).cls==='major')$('r20').open=true;const p=PEN.find(p=>p.k===$('pn_pen').value);$('pnproc').textContent=p?`${PROC[p.cls]}${p.k==='dismissal'?' Rules require dismissal in proved cases such as bribery, corruption, misappropriation and forgery.':''}`:'Choose the penalty once decided. A case can be saved before any order is passed.';
+ $('pn_months').disabled=!(p&&p.dur);if(!(p&&p.dur))$('pn_months').value='';$('pn_amount').disabled=!(p&&p.eff==='pay')}
+function savePun(ev){ev.preventDefault();const e=emps[sel],c={id:punEdit||Date.now().toString(36)},bad=m=>msg(m,1);PF.forEach(k=>c[k]=$('pn_'+k).value.trim());
+ const p=PEN.find(p=>p.k===c.pen);
+ if(!c.no)return bad('Enter the case or file number');if(!c.charge)return bad('Enter the charge in brief');
+ for(const[a,b,m]of[['memo','reply','Reply date is before the charge memo'],['memo','odate','Order date is before the charge memo'],['sfrom','sto','Suspension end is before its start'],['odate','served','Order received date is before the order date'],['odate','appeal','Appeal date is before the order date']])if(c[a]&&c[b]&&c[b]<c[a])return bad(m);
+ if(c.sto&&!c.sfrom)return bad('Enter the date suspension started');
+ if(p){if(!c.order||!c.odate)return bad('Enter the penalty order number and date');if(!c.eff)return bad('Enter the date the penalty takes effect');
+  if(p.dur&&!(+c.months>0&&Number.isInteger(+c.months)))return bad('Enter the penalty period in whole months');
+  if(p.k==='redmin'&&+c.months>36)return bad('Rule 9(v)(b) reduction cannot exceed 36 months');
+  if(p.k==='susp'&&!c.sfrom)return bad('Rule 9(v)(a) applies only after suspension under Rule 8: enter the suspension dates')}
+ else if(c.appeal||['confirmed','modified','setaside'].includes(c.outcome))return bad('Choose the penalty before recording an appeal');
+ const L=punOf(e),i=L.findIndex(x=>x.id===c.id);if(i<0)L.push(c);else{c.postponed=L[i].postponed;L[i]=c}punClear();dirty(sel);renderET();renderPun();msg('Case recorded — press Save to keep it')}
+const VIOL='Rule 3 of the A.P. Civil Services (Conduct) Rules, 1964 & Section 156 of the A.P. Forest Department Code';
+function addRule(){const x=$('pn_rules');if(!x.value.includes(VIOL))x.value=(x.value.trim()?x.value.trim()+'; ':'')+VIOL}
+/* draft charge memo in the Rule 20 form */
+function chargeMemo(id){const e=emps[sel],c=punOf(e).find(c=>c.id===id);if(!c)return;const d=e.emp,blank='[to be filled]',who=[d.name||blank,d.desig||blank].join(', '),stop=t=>t.replace(/[.\s]+$/,'');
+ const list=t=>{const L=(t||'').split('\n').map(x=>x.trim()).filter(Boolean);return L.length?`<ol>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<p>${blank}</p>`};
+ showReport('Charge Memo',`<div class="memo"><p>${esc(d.office||blank)}</p><p><b>Memo No. ${esc(c.no)}</b><span>Dated: ${c.memo?dmy(c.memo):blank}</span></p>
+ <p><b>Sub:</b> Disciplinary proceedings against ${esc(who)} — articles of charge — Reg.</p><p><b>Ref:</b> Rule 20 of the A.P. Civil Services (Classification, Control and Appeal) Rules, 1991.</p>
+ <p>It is proposed to hold an inquiry against ${esc(who)} under Rule 20 of the said rules. The articles of charge are in Annexure I, the statement of imputations in Annexure II, and the lists of documents and witnesses in Annexures III and IV.</p>
+ <p>You are directed to submit a written statement of your defence within ten working days of receipt of this memo, and to state whether you wish to be heard in person. State clearly whether you admit or deny each article of charge. If no statement is received in time, further action may be taken under the rules without further notice.</p>
+ <p>Acknowledge receipt of this memo.</p><p class="sign">${esc(d.sig||blank)}<br>(Disciplinary Authority)</p><p>To<br>${esc(who)}</p>
+ <h4>Annexure I — Article of Charge</h4><p>That ${esc(who)}, is charged as follows: ${esc(stop(c.charge))}.</p><p>The said employee has thereby acted in violation of ${c.rules?esc(stop(c.rules)):blank}.</p>
+ <h4>Annexure II — Statement of Imputations</h4><p class="pre">${esc(c.imp||blank)}</p><h4>Annexure III — List of Documents</h4>${list(c.docs)}<h4>Annexure IV — List of Witnesses</h4>${list(c.wit)}</div>`,'Draft: check the wording before issue');
+ $('repbody').querySelector('.rsign').remove()}
+function punClear(){punEdit=null;$('punform').reset();$('pnsubmit').textContent='Add case';$('pncancel').style.display='none';punForm()}
+function editPun(id){const c=punOf(emps[sel]).find(c=>c.id===id);if(!c)return;punEdit=id;PF.forEach(k=>$('pn_'+k).value=c[k]||'');punForm();$('pnsubmit').textContent='Update case';$('pncancel').style.display='';$('punform').scrollIntoView()}
+function delPun(id){const e=emps[sel],c=punOf(e).find(c=>c.id===id);if(!c||!confirm(`Delete case ${c.no}?${c.postponed?' The next increment date it moved will not be restored automatically.':''}`))return;e.pun=e.pun.filter(x=>x!==c);if(punEdit===id)punClear();dirty(sel);renderET();renderPun()}
+/* cumulative withholding: move the next increment date by the penalty period, once */
+function postponeInc(id){const e=emps[sel],c=punOf(e).find(c=>c.id===id),x=incOf(e);if(!c||c.postponed)return;if(!x.due)return msg('Enter the next increment date on the Increment tab first',1);
+ const d=addMonths(x.due,+c.months);if(!confirm(`Move the next increment date from ${dmy(x.due)} to ${dmy(d)} for case ${c.no}?`))return;x.due=d;c.postponed=d;dirty(sel);renderET();renderPun();msg('Next increment date moved — press Save to keep it')}
+const punTable=(rows,o)=>`<table class="lvtab"><tr>${o.names?'<th>Employee</th>':''}<th>Case no.</th><th>Charge</th><th>Memo date</th><th>Suspension</th><th>Penalty</th><th>Order</th><th>Status and dates</th>${o.actions?'<th>Actions</th>':''}</tr>${rows.map(({e,c})=>{const p=PEN.find(p=>p.k===c.pen);return`<tr>${o.names?`<td>${esc([e.emp.name||'(no name)',e.emp.desig].filter(Boolean).join(', '))}</td>`:''}<td>${esc(c.no)}</td><td>${esc(c.charge)}${c.rules?`<br><i>In violation of ${esc(c.rules)}</i>`:''}</td><td>${dmy(c.memo)}</td><td>${c.sfrom?`${dmy(c.sfrom)} to ${c.sto?dmy(c.sto):'continuing'}`:''}</td><td>${p?`${esc(p.n)} (${p.cls}, Rule ${p.rule})${c.months?`, ${esc(c.months)} months`:''}${c.amount?`, reduced pay ${esc(c.amount)}`:''}`:''}</td><td>${c.order?`${esc(c.order)}<br>${dmy(c.odate)}`:''}</td><td><b>${punStatus(c)}</b>${punAlerts(c).map(a=>'<br>'+a).join('')}${c.postponed?`<br>Next increment moved to ${dmy(c.postponed)}${live(c)?'':': check and restore it on the Increment tab'}`:''}${c.remarks?'<br>'+esc(c.remarks):''}</td>${o.actions?`<td><button type="button" class="s" onclick="editPun('${c.id}')">Edit</button> <button type="button" class="s" onclick="chargeMemo('${c.id}')">Charge memo</button> <button type="button" class="d" onclick="delPun('${c.id}')">Delete</button>${c.pen==='wic'&&live(c)&&!c.postponed?` <button type="button" class="s" onclick="postponeInc('${c.id}')">Postpone increment</button>`:''}</td>`:''}</tr>`}).join('')||`<tr><td colspan="${7+!!o.names+!!o.actions}">No cases recorded.</td></tr>`}</table>`;
+function renderPun(){const e=emps[sel];if(!e||!$('punlist'))return;$('punwho').textContent=[e.emp.name||'(no name)',e.emp.desig].filter(Boolean).join(', ');$('punlist').innerHTML=punTable(punOf(e).map(c=>({e,c})),{actions:1})}
+function punReport(all){const rows=(all?emps:[emps[sel]]).flatMap(e=>punOf(e).map(c=>({e,c})));if(!rows.length)return msg('No cases to show',1);const e=emps[sel];
+ showReport(all?'Disciplinary Cases Register':'Disciplinary Cases',(all?'':`<div class="rinfo">${esc([[e.emp.name,e.emp.desig].filter(Boolean).join(', '),e.emp.office,e.cfms&&'CFMS ID: '+e.cfms].filter(Boolean).join('\n'))}</div>`)+punTable(rows,{names:all}),`${rows.length} case${rows.length>1?'s':''} as on ${dmy(today())}`,true)}
+$('pn_pen').innerHTML='<option value="">Not yet decided</option>'+['minor','major'].map(c=>`<optgroup label="${c==='minor'?'Minor':'Major'} penalties">${PEN.filter(p=>p.cls===c).map(p=>`<option value="${p.k}">${p.rule} ${p.n}</option>`).join('')}</optgroup>`).join('');
+$('pn_outcome').innerHTML=Object.entries(OUTCOME).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+/* ---------- A.P.C.S. (Conduct) Rules, 1964: plain-word summaries ---------- */
+const COND=[
+['1','Short title and application','Names the rules and states which State civil servants and civil posts they cover, with exclusions.'],
+['2','Definitions','Defines terms such as Government, Government employee and member of the family.'],
+['3(1)','Integrity and devotion to duty','Maintain absolute integrity, discipline, impartiality and propriety, and be devoted to duty.'],
+['3(2)','Unbecoming conduct','Do nothing unbecoming of an employee or derogatory to the prestige of Government.'],
+['3(5)','Supervisory responsibility','Supervisors must take possible steps to ensure the integrity and devotion to duty of their staff.'],
+['3(6)','Employment of children','Do not employ a child below 14 years of age.'],
+['3-A','Joining associations','No membership of associations whose objects harm the sovereignty and integrity of India or public order.'],
+['3-B','Promptness and courtesy','No discourtesy, dilatory tactics or wilful delay in assigned work.'],
+['3-C','Conduct towards working women','No discourtesy, discrimination or sexual harassment, direct or implied.'],
+['4','Strikes','No strikes or similar action, including unauthorised absence in concert.'],
+['5','Demonstrations','No demonstrations against the sovereignty and integrity of India or public order.'],
+['6','Gifts, entertainment and felicitations','Restricts accepting gifts, services, hospitality or felicitations, subject to exceptions.'],
+['6-A','Foreign currency or goods','Report receipts above the prescribed value within the prescribed time.'],
+['7','Subscriptions','No raising or soliciting funds without Government sanction.'],
+['8','Lending, borrowing and insolvency','Restricts lending and borrowing; avoid habitual debt and report insolvency proceedings.'],
+['9','Movable and immovable property','Intimation or sanction for transactions, and periodic property statements.'],
+['10','Private trade and investment','No private trade or business, speculation, or investment that may influence official duties.'],
+['11','Banks and companies','Sanction needed to promote or manage a bank or company, with co-operative society exceptions.'],
+['12','Private employment','Sanction needed for work unconnected with official duties, subject to exceptions.'],
+['13','Publication of books','Permission needed for books that are not purely literary, artistic or scientific.'],
+['14','Official documents and information','No unauthorised disclosure of official documents or information.'],
+['15','Connection with the press','Sanction needed to own, edit or manage a newspaper or publication.'],
+['16','Broadcasts and writing for periodicals','Sanction needed, except for purely literary, artistic or scientific work.'],
+['17','Criticism of Government','No public criticism of Government policy or action.'],
+['18','Evidence before committees','Permission needed to give evidence at inquiries, with exceptions.'],
+['19','Politics and elections','No political membership or activity, and restrictions on canvassing.'],
+['20','Vindication of official acts','Sanction needed to go to court or the press to defend official acts.'],
+['21','Near relatives in service','Inform superiors when working with or under a near relative.'],
+['22','Family member in a private firm','Sanction needed where a dependent seeks work with a firm officially connected to the employee.'],
+['23','Matters concerning self or relatives','Do not deal officially with matters concerning yourself, relatives or dependants.'],
+['24','Influencing authorities','No outside influence to further personal interests; representations go through proper channels.'],
+['25','Bigamous marriages','No further marriage while a spouse is living without Government permission.'],
+['25-A','Dowry','No giving, taking, abetting or demanding dowry.'],
+['26','Intoxicating drinks and drugs','No intoxication on duty or in public, and no excessive use.'],
+['27','Interpretation','The Government’s decision on interpretation is final.'],
+['28','Repeal','Repeals the 1958 conduct rules, saving earlier action.'],
+['29','Saving of other laws','The rules add to, and do not replace, other laws and orders on conduct.']];
+function condRender(){const q=$('condq').value.trim().toLowerCase(),L=COND.filter(r=>!q||r.join(' ').toLowerCase().includes(q));
+ $('condlist').innerHTML=`<table class="lvtab"><tr><th>Rule</th><th>Subject</th><th>Summary</th><th class="noprint">Action</th></tr>${L.map(([r,t,x])=>`<tr><td>${r}</td><td><b>${esc(t)}</b></td><td>${esc(x)}</td><td class="noprint">${+r>=3||/^(3|6|25)[-(]/.test(r)?+r>26?'':`<button type="button" class="s" onclick="citeRule('${r}')">Cite</button>`:''}</td></tr>`).join('')||'<tr><td colspan="4">No rule matches.</td></tr>'}</table>`}
+function citeRule(r){const x=$('pn_rules'),t=`Rule ${r} of the A.P. Civil Services (Conduct) Rules, 1964`;
+ if(x.value.includes(t))return msg(`Rule ${r} is already cited`,1);x.value=(x.value.trim()?x.value.trim()+'; ':'')+t;msg(`Rule ${r} added to "Rules violated" — click Add case or Update case to record it`)}
+function condPrint(){const q=$('condq').value;$('condq').value='';condRender();const h=$('condlist').innerHTML;$('condq').value=q;condRender();
+ showReport('A.P. Civil Services (Conduct) Rules, 1964',`<div class="rinfo">Summary in plain words, not the legal text. Check the current official rules.</div>${h}`,'Conduct Rules summary');$('repbody').querySelectorAll('.noprint,.rsign').forEach(x=>x.remove())}
+condRender();
 /* ---------- 2. arrear bills ---------- */
 async function fetchBills(){const e=emps[sel];if(!sb||!e||!e.id){bills=[];return}
  const{data,error}=await sb.from('arrear_bills').select('*').eq('pay_id',e.id).order('created_at',{ascending:false});if(error)return msg(error.message,1);bills=data}
@@ -507,20 +846,31 @@ const allMonths=e=>[mrec(e),...(e.hist||[])].sort((a,b)=>a.month.localeCompare(b
 const has=v=>v!==''&&v!=null;
 function pdpHtml(all){if(!all&&!$('incpdp').checked)return'';const t=payTbl(allMonths(emps[sel]||newEmp()));return t?`<div class="pdp"><h4>Pay Drawing Particulars</h4>${t}</div>`:''}
 function payTbl(R){const used=(k,L)=>L.filter(h=>R.some(r=>has(r[k][h]))),ph=used('pay',PAY),dh=used('ded',DED);if(!ph.length&&!dh.length)return'';
- const rate=(r,h)=>PCT.includes(h)&&has(r.pct[h])?n(r.pct[h])+'%':h==='CPS'&&r.cps?'10%':'',same=h=>R.every(r=>rate(r,h)===rate(R[0],h)),lab=h=>same(h)&&rate(R[0],h)?`${h} (${rate(R[0],h)})`:h;
+ const rate=(r,h)=>PCT.includes(h)&&has(r.pct[h])?n(r.pct[h])+'%':h==='CPS'&&r.cps?'10%':'',same=h=>R.every(r=>rate(r,h)===rate(R[0],h)),lab=(k,h)=>hl(k,h)+(same(h)&&rate(R[0],h)?` (${rate(R[0],h)})`:'');
  const th=t=>`<th>${esc(t)}</th>`,td=(r,k,h)=>`<td>${has(r[k][h])?f0(r[k][h])+(!same(h)&&rate(r,h)?` (${rate(r,h)})`:''):''}</td>`;
- return`<table><tr><th rowspan="2" style="text-align:left">Month &amp; Year</th><th colspan="${ph.length+1}" style="text-align:center">Payment</th><th colspan="${dh.length+1}" style="text-align:center">Deduction</th><th rowspan="2">Net Payable</th></tr>
- <tr>${ph.map(h=>th(lab(h))).join('')}<th>Gross</th>${dh.map(h=>th(lab(h))).join('')}<th>Total Ded.</th></tr>
+ return`<table><tr><th rowspan="2" style="text-align:left">${esc(L_('month','Month & Year'))}</th><th colspan="${ph.length+1}" style="text-align:center">Payment</th><th colspan="${dh.length+1}" style="text-align:center">Deduction</th><th rowspan="2">${esc(L_('net','Net Payable'))}</th></tr>
+ <tr>${ph.map(h=>th(lab('pay',h))).join('')}${th(L_('gross','Gross'))}${dh.map(h=>th(lab('ded',h))).join('')}${th(L_('totded','Total Ded.'))}</tr>
  ${R.map(r=>{const g=sumH(r.pay,PAY),d=sumH(r.ded,DED);return`<tr><td style="text-align:left">${r.month?esc(monYr(r.month)):'—'}</td>${ph.map(h=>td(r,'pay',h)).join('')}<td><b>${f0(g)}</b></td>${dh.map(h=>td(r,'ded',h)).join('')}<td><b>${f0(d)}</b></td><td><b>${f0(g-d)}</b></td></tr>`}).join('')}</table>`}
 /* ---------- pay drawing report: preview / print ---------- */
 const repEmps=()=>$('rEmp').value==='all'?emps:[emps[sel]||newEmp()];
 function fillRM(){const v=$('rMon').value,L=[...new Set(repEmps().flatMap(e=>allMonths(e).map(r=>r.month)).filter(Boolean))].sort().reverse();
  $('rMon').innerHTML='<option value="">All months</option>'+L.map(m=>`<option value="${esc(m)}">${esc(monYr(m))}</option>`).join('');$('rMon').value=L.includes(v)?v:''}
+/* ---------- column names: display only, stored data keeps the original head names ---------- */
+let LBL={};try{LBL=JSON.parse(localStorage.getItem('payHeads'))||{}}catch(e){}
+const L_=(k,def)=>LBL[k]||def,hl=(t,h)=>L_(t+':'+h,h);
+const rnGroups=()=>[['Payment columns',PAY.map(h=>['pay:'+h,h])],['Deduction columns',DED.map(h=>['ded:'+h,h])],['Other columns',[['month','Month & Year'],['gross','Gross'],['totded','Total Ded.'],['net','Net Payable']]]];
+function openRename(){$('rnbody').innerHTML=rnGroups().map(([title,L])=>`<h3>${title}</h3><div class="rngrid">${L.map(([k,d])=>`<label>${esc(d)}<input data-k="${esc(k)}" maxlength="40" value="${esc(LBL[k]||'')}" placeholder="${esc(d)}"></label>`).join('')}</div>`).join('');$('rn').showModal()}
+function saveRename(ev){ev.preventDefault();const o={};$('rnbody').querySelectorAll('input').forEach(x=>{const v=x.value.trim();if(v&&x.value.trim()!==x.placeholder)o[x.dataset.k]=v});applyNames(o)}
+function resetRename(){if(confirm('Use the original names for all columns?'))applyNames({})}
+async function applyNames(o){LBL=o;try{localStorage.setItem('payHeads',JSON.stringify(o))}catch(e){}$('rn').close();renderPT();
+ let synced=false;try{const{error}=await sb.auth.updateUser({data:{payHeads:o}});synced=!error}catch(e){}
+ msg(synced?'Column names saved to your account':'Column names saved in this browser only',!synced)}
+async function loadNames(){try{const{data}=await sb.auth.getUser(),o=data.user.user_metadata.payHeads;if(o){LBL=o;localStorage.setItem('payHeads',JSON.stringify(o))}}catch(e){}}
 /* ---------- layouts: row (table / one statement per line), grid (cards), full text ---------- */
 let payLayout='row';try{const v=localStorage.getItem('payLayout');if(v==='grid'||v==='text')payLayout=v}catch(e){}
 const FULL={DA:'Dearness Allowance',HRA:'House Rent Allowance',AHRA:'Additional House Rent Allowance',CCA:'City Compensatory Allowance',PHA:'Physically Handicapped Allowance','Risk All':'Risk Allowance',Dhobi:'Dhobi Allowance',IR:'Interim Relief',
  GPF:'General Provident Fund',CPS:'Contributory Pension Scheme',APGLI:'A.P. Government Life Insurance',GIS:'Group Insurance Scheme',PT:'Professional Tax',EHF:'Employees Health Fund',HBA:'House Building Advance'};
-const fullName=l=>{const[,h,rt]=l.match(/^(.*?)( \(.*\))?$/);return(FULL[h]||(h==='Other'?'Other amount':h))+(rt||'')};
+const fullName=h=>FULL[h]||(h==='Other'?'Other amount':h);
 function setLayout(v){payLayout=v;try{localStorage.setItem('payLayout',v)}catch(e){}renderPT()}
 function editMonth(m){setLayout('row');showMonth(m)}
 function renderLayout(){const e=emps[sel];if(!e)return;const row=payLayout==='row';
@@ -529,12 +879,12 @@ function renderLayout(){const e=emps[sel];if(!e)return;const row=payLayout==='ro
  $('payview').innerHTML=row?'':allMonths(e).map(r=>{const m=esc(r.month);return`<div class="card pcard"><h4>${r.month?esc(monYr(r.month)):'Month not set'}</h4>${slip([r],true)}<div class="bar"><button class="s" onclick="addMonth('${m}')">＋ Add</button><button class="s" onclick="editMonth('${m}')">✎ Edit</button><button onclick="saveEmp(sel)">Save</button><button class="d" onclick="delMonth('${m}')">× Delete</button></div></div>`}).join('')}
 /* one statement: payments on the left, deductions on the right. recs = one month, or many to be added up */
 function slip(recs,single){const side=(k,L)=>L.filter(h=>recs.some(r=>has(r[k][h]))).map(h=>{const r=recs[0],rt=!single?'':PCT.includes(h)&&has(r.pct[h])?` (${n(r.pct[h])}%)`:h==='CPS'&&r.cps?' (10%)':'';
-  return[h+rt,recs.reduce((t,x)=>t+r0(n(x[k][h])),0)]}),P=side('pay',PAY),D=side('ded',DED),g=P.reduce((t,x)=>t+x[1],0),d=D.reduce((t,x)=>t+x[1],0),net=g-d,inWords=`Rupees ${net<0?'Minus ':''}${words(net)} only`;
- if(payLayout==='text'){const list=L=>L.length?L.map(x=>`${fullName(x[0])} Rs.${x[1]}`).join(', '):'None';
-  return`<div class="ptext"><p><b>Payments:</b> ${esc(list(P))}. <b>Gross Salary: Rs.${g}.</b></p><p><b>Deductions:</b> ${esc(list(D))}. <b>Total Deductions: Rs.${d}.</b></p><p><b>Net Payable: Rs.${net}/- (${inWords}).</b></p></div>`}
+  return[hl(k,h)+rt,recs.reduce((t,x)=>t+r0(n(x[k][h])),0),(LBL[k+':'+h]||fullName(h))+rt]}),P=side('pay',PAY),D=side('ded',DED),g=P.reduce((t,x)=>t+x[1],0),d=D.reduce((t,x)=>t+x[1],0),net=g-d,inWords=`Rupees ${net<0?'Minus ':''}${words(net)} only`;
+ if(payLayout==='text'){const list=L=>L.length?L.map(x=>`${x[2]} Rs.${x[1]}`).join(', '):'None';
+  return`<div class="ptext"><p><b>Payments:</b> ${esc(list(P))}. <b>${esc(L_('gross','Gross Salary'))}: Rs.${g}.</b></p><p><b>Deductions:</b> ${esc(list(D))}. <b>${esc(L_('totded','Total Deductions'))}: Rs.${d}.</b></p><p><b>${esc(L_('net','Net Payable'))}: Rs.${net}/- (${inWords}).</b></p></div>`}
  const cell=x=>x?`<td>${esc(x[0])}</td><td class="amt">${x[1]}</td>`:'<td></td><td></td>';
  return`<table class="slip"><tr><th>Payments</th><th class="amt">Amount</th><th>Deductions</th><th class="amt">Amount</th></tr>${Array.from({length:Math.max(P.length,D.length)},(_,i)=>`<tr>${cell(P[i])}${cell(D[i])}</tr>`).join('')}
- <tr class="tot"><td>Gross Salary</td><td class="amt">${g}</td><td>Total Deductions</td><td class="amt">${d}</td></tr><tr class="tot"><td colspan="3">Net Payable</td><td class="amt">${net}</td></tr><tr><td colspan="4">Rs.${net}/- (${inWords})</td></tr></table>`}
+ <tr class="tot"><td>${esc(L_('gross','Gross Salary'))}</td><td class="amt">${g}</td><td>${esc(L_('totded','Total Deductions'))}</td><td class="amt">${d}</td></tr><tr class="tot"><td colspan="3">${esc(L_('net','Net Payable'))}</td><td class="amt">${net}</td></tr><tr><td colspan="4">Rs.${net}/- (${inWords})</td></tr></table>`}
 function payReport(print){const m=$('rMon').value,all=$('rEmp').value==='all',type=$('rType').value,cum=type==='cum';let skip=0;
  const L=repEmps().map(e=>({e,R:allMonths(e).filter(r=>(!m||r.month===m)&&[...PAY.map(h=>r.pay[h]),...DED.map(h=>r.ded[h])].some(has))})).filter(x=>x.R.length||(skip++,false));
  if(!L.length)return msg('No pay drawing amounts to show for this selection',1);

@@ -664,7 +664,7 @@ body.restricted input,body.restricted textarea,body.restricted select{-webkit-us
             <span><button class="abtn ag" onclick="deNewBatch()">➕ New Batch</button> <button class="abtn ao" onclick="deReload()">🔄 Refresh</button></span>
           </div>
           <div class="table-wrap"><table>
-            <thead><tr><th>Batch ID</th><th>From</th><th>To</th><th>Beneficiary Type</th><th>Nursery</th><th>Scheme</th><th>Seedlings Distributed</th><th>Beneficiaries (entered / planned)</th><th>Seedlings Selected (Step 2)</th><th>Action</th></tr></thead>
+            <thead><tr><th>Batch ID</th><th>From</th><th>To</th><th>Action</th><th>Beneficiaries (entered / planned)</th><th>Seedlings Selected (Step 2)</th><th>Seedlings Distributed</th><th>Nursery</th><th>Scheme</th><th>Beneficiary Type</th></tr></thead>
             <tbody id="db-tbody"></tbody></table></div>
         </div>
 
@@ -689,7 +689,7 @@ body.restricted input,body.restricted textarea,body.restricted select{-webkit-us
           <details class="de-sec" id="db-sec-lines">
             <summary><span class="de-sec-t">🏭 Nursery &amp; Scheme Lines</span><span class="de-st" id="db-st-lines"></span></summary>
             <div class="de-sec-body">
-              <p class="note" style="margin:0 0 8px">Add another line whenever seedlings come from another nursery or scheme.</p>
+              <p class="note" style="margin:0 0 8px">Filled in automatically when you add a beneficiary from a resolved enquiry. Use this only if the batch has no enquiry beneficiaries: add a line for each nursery / scheme.</p>
           <div id="db-lines"></div>
           <button type="button" class="abtn ao" onclick="deAddLine()">➕ Add Nursery / Scheme line</button>
 
@@ -697,8 +697,9 @@ body.restricted input,body.restricted textarea,body.restricted select{-webkit-us
           </details>
 
           <details class="de-sec" id="db-sec-bens">
-            <summary><span class="de-sec-t">👤 Beneficiary Details &amp; Sanction Details</span><span class="de-st" id="db-st-bens"></span></summary>
+            <summary><span class="de-sec-t">👤 Beneficiary Details</span><span class="de-st" id="db-st-bens"></span></summary>
             <div class="de-sec-body">
+              <div id="db-auto-lines"></div>
               <p class="note" style="margin:0 0 8px">Optional – save the batch first, then add or update these any time.</p>
           <div class="fg" style="max-width:520px;margin-bottom:10px"><label>Add a beneficiary from a resolved enquiry <span style="color:#888">(optional – pre-fills name, mobile, village and seedlings)</span></label>
             <select id="de-enquiry" onchange="applyEnquiry(this.value)"><option value="">-- Select resolved enquiry --</option></select></div>
@@ -2150,7 +2151,7 @@ function deSecStats(){
   const bl=(deForm.btypes||[]).length?deBtypeLabel({beneficiary_types:deForm.btypes,individual_types:deForm.indTypes,organization_types:deForm.orgTypes}):'';
   byId('db-st-main').textContent=[(from&&to)?from+' → '+to:'dates not set',bl,fmt(seed)+' seedlings',cnt+' beneficiaries planned'].filter(Boolean).join(' · ');
   byId('db-st-lines').textContent=ns.size+' nursery & '+ss.size+' scheme · '+L.length+' line'+(L.length===1?'':'s')+' · '+fmt(seed)+' seedlings';
-  byId('db-st-bens').textContent=bens.length?bens.length+' beneficiar'+(bens.length===1?'y':'ies')+' · '+fmt(bSeed)+' seedlings'+(sq?' · sanction qty '+fmt(sq):''):'none added';
+  byId('db-st-bens').textContent=bens.length?bens.length+' beneficiar'+(bens.length===1?'y':'ies')+' · '+fmt(bSeed)+' seedlings':'none added';
 }
 function deErr(id,msg){if(id==='db-error'&&msg)deSecForErr(msg);const el=byId(id);if(!msg){el.style.display='none';return;}el.textContent=msg;el.style.display='block';el.scrollIntoView({behavior:'smooth',block:'nearest'});}
 function deOk(id){const el=byId(id);el.style.display='block';setTimeout(()=>{el.style.display='none';},4000);}
@@ -2186,8 +2187,8 @@ function deShow(n){
 }
 async function deInit(){
   if(!(await hasSession()))return;
-  loadResolvedEnquiries();
   await deLoadAll();
+  await loadResolvedEnquiries();
   deShow(deScr);
 }
 async function deReload(){await deLoadAll();deShow(deScr);}
@@ -2269,6 +2270,45 @@ function deRenderLines(){
    +'</tbody></table></div>';
   deLineTotals();
 }
+/* Nursery & Scheme lines are added automatically from the seedlings sanctioned to the beneficiaries (new batch: always rebuilt; edit: only missing ones are added) */
+function deBenCombos(r){
+  const d=dsSanctionOf(r);if(!d||!Array.isArray(d.items))return [];
+  const m=new Map();
+  d.items.forEach(it=>{
+    const rec=records.find(z=>String(z.id)===String(it.stock_id)),nursery=it.nursery||(rec&&rec.nursery)||'',scheme=it.scheme||(rec&&rec.scheme)||'';
+    if(!nursery||!scheme)return;
+    const k=nursery+'|'+scheme,e=m.get(k)||{nursery,scheme,qty:0};e.qty+=Number(it.qty)||0;m.set(k,e);
+  });
+  const a=[...m.values()],T=a.reduce((x,c)=>x+c.qty,0),N=Number(r.ben_distributed_no);
+  if(T>0&&Number.isInteger(N)&&N>0&&N!==T){let left=N;a.forEach((c,i)=>{const q=i===a.length-1?left:Math.round(c.qty*N/T);c.qty=Math.max(0,q);left-=c.qty;});}   // follows the seedlings entered for the beneficiary
+  return a;
+}
+function deAutoLines(){
+  const m=new Map();
+  deForm.bens.filter(r=>!deBenBlank(r)).forEach(r=>deBenCombos(r).forEach(c=>{
+    const k=c.nursery+'|'+c.scheme,e=m.get(k)||{nursery:c.nursery,scheme:c.scheme,seedlings:0,count:0};e.seedlings+=c.qty;e.count++;m.set(k,e);
+  }));
+  return [...m.values()];
+}
+function deAutoLinesApply(merge){
+  if(!deForm||!byId('db-sec-lines'))return;
+  const auto=deAutoLines(),isNew=deForm.id==null;
+  if(isNew){
+    if(auto.length){deForm.lines=auto;deForm.autoL=true;}
+    else if(deForm.autoL){deForm.lines=[deBlankLine()];deForm.autoL=false;}   // the enquiry beneficiaries were removed: back to a blank line
+  }else if(merge){
+    auto.forEach(a=>{
+      if(deForm.lines.some(l=>l.nursery===a.nursery&&l.scheme===a.scheme))return;
+      if(deForm.lines.length===1&&!deForm.lines[0].nursery&&!deForm.lines[0].scheme)deForm.lines=[];
+      deForm.lines.push({nursery:a.nursery,scheme:a.scheme,seedlings:a.seedlings,count:a.count});
+    });
+  }
+  const hide=isNew&&auto.length>0;
+  byId('db-sec-lines').style.display=hide?'none':'';
+  deRenderLines();
+  const n=byId('db-auto-lines');
+  if(n)n.innerHTML=hide?'<p class="note" style="margin:0 0 8px">🏭 Nursery &amp; scheme lines are added automatically from the sanctioned seedlings: '+auto.map(a=>'<strong>'+esc(a.nursery)+' / '+esc(a.scheme)+'</strong> ('+fmt(a.seedlings)+' seedlings, '+a.count+' beneficiar'+(a.count===1?'y':'ies')+')').join('; ')+'.</p>':'';
+}
 function deSetL(i,k,v){deForm.lines[i][k]=v;if(k==='nursery'){deForm.lines[i].scheme='';deRenderLines();}else deLineTotals();}
 function deAddLine(){deForm.lines.push(deBlankLine());deSecOpen('lines');deRenderLines();}
 function deDelLine(i){deForm.lines.splice(i,1);if(!deForm.lines.length)deForm.lines.push(deBlankLine());deRenderLines();}
@@ -2277,17 +2317,17 @@ function deLineTotals(){
   byId('db-seed').value=s;byId('db-count').value=c;deTotals();deSecStats();
 }
 function deRenderBens(){
-  byId('db-bens').innerHTML=(deForm.bens.length?'':'<p class="note" style="margin-bottom:8px">No beneficiaries yet. This is optional — save the batch now and add or update beneficiaries and sanction details any time with the “Beneficiaries” button.</p>')+deForm.bens.map((r,i)=>
+  byId('db-bens').innerHTML=(deForm.bens.length?'':'<p class="note" style="margin-bottom:8px">No beneficiaries yet. This is optional — save the batch now and add or update beneficiaries any time with the “Beneficiaries” button.</p>')+deForm.bens.map((r,i)=>
     `<div class="de-ben"><div class="de-ben-h"><strong>Beneficiary ${i+1}</strong>${r.beneficiary_id?` <span class="role-badge">ID ${esc(r.beneficiary_id)}</span>`:''}
       <button type="button" class="abtn ar" style="padding:3px 10px;font-size:12px;margin-left:auto" onclick="deDelBen(${i})">✕ Remove</button></div>
       <div class="form-grid">${DE_BF.map(f=>deCell(i,f,r)).join('')}</div>
-      <h5 class="de-sub">Sanction Details</h5>
-      <div class="form-grid">${DE_SF.map(f=>deCell(i,f,r)).join('')}</div></div>`).join('');
-  deTotals();
+      </div>`).join('');
+  deAutoLinesApply();deTotals();deFillEnqSelect();
 }
 function deSyncFC(r){
   const n=Number(r.ben_distributed_no);
   if(!r.sanction_exempted)r.sanction_qnty=(Number.isFinite(n)&&n>0)?Math.min(Math.floor(n),200):'';   // standard rule: seedlings, at most 200
+  else if(Number.isFinite(n)&&n>0&&Number(r.sanction_qnty)>n)r.sanction_qnty=Math.floor(n);   // a sanction taken from an enquiry never exceeds the seedlings given (the sanction fields are no longer shown here)
   const q=String(r.sanction_qnty==null?'':r.sanction_qnty).trim();
   if(q===''){r.sanction_free_no='';r.sanction_cost_no='';}
   else if(r.sanctioned_for==='Cost'){r.sanction_cost_no=q;r.sanction_free_no=0;}
@@ -2307,7 +2347,7 @@ function deToggleEx(i,on){
 }
 function deSetB(i,k,v){
   const r=deForm.bens[i];r[k]=v;
-  if(k==='ben_distributed_no')deTotals();
+  if(k==='ben_distributed_no'){deAutoLinesApply();deTotals();}
   if(k==='sanction_qnty'||k==='sanctioned_for'||k==='ben_distributed_no'){deSyncFC(r);deSanDom(i,k==='sanction_qnty');}
   deSecStats();
 }
@@ -2456,13 +2496,14 @@ function deRenderStats(){
    +deStatTable('ben','👤 Beneficiary wise',[{k:'name',label:'Beneficiary'},{k:'batch',label:'Batch'},{k:'req',label:'Seedlings Required',n:1},{k:'sq',label:'Sanction Qty',n:1},{k:'sel',label:'Selected (Step 2)',n:1}],benRows);
 }
 function deRenderBatches(){
+  deFillEnqSelect();
   const q=(byId('db-search').value||'').toLowerCase(),tb=byId('db-tbody');
   const data=deBatches.filter(b=>deInMonth(b)&&(!q||String(b.batch_id).includes(q)||deLines(b).flatMap(l=>[l.nursery,l.scheme]).some(v=>String(v||'').toLowerCase().includes(q))||(b.nursery_dist_beneficiary||[]).some(x=>[x.ben_name,x.ben_mobile_no,x.sanction_id,x.village_hab,x.aadhar_no].some(v=>String(v||'').toLowerCase().includes(q)))));
   if(!data.length){tb.innerHTML='<tr><td colspan="10" class="empty">No distribution batches. Click “New Batch”.</td></tr>';return;}
   const rowOf=b=>{
     const alloc=(b.nursery_dist_items||[]).reduce((a,x)=>a+x.qty,0),nb=(b.nursery_dist_beneficiary||[]).length;
-    return `<tr><td><strong>#${b.batch_id}</strong></td><td>${esc(deIso(b.from_date))}</td><td>${esc(deIso(b.to_date))}</td><td>${esc(deBtypeLabel(b))}</td><td style="font-size:12px">${deLines(b).map(l=>esc(l.nursery)).join('<br>')||'—'}</td><td style="font-size:12px">${deLines(b).map(l=>esc(l.scheme)).join('<br>')||'—'}</td><td class="num">${fmt(b.seedlings_distributed)}</td><td class="num">${nb} / ${b.beneficiaries_count}</td><td class="num">${fmt(alloc)}</td>
-      <td style="white-space:nowrap"><button class="abtn ao" style="padding:3px 10px;font-size:12px" onclick="deViewBatch(${b.batch_id})">View</button> <button class="abtn ab" style="padding:3px 10px;font-size:12px" onclick="deEditBatch(${b.batch_id})">Edit</button> <button class="abtn ao" style="padding:3px 10px;font-size:12px" onclick="deEditBatch(${b.batch_id},true)">Beneficiaries</button> <button class="abtn ag" style="padding:3px 10px;font-size:12px" onclick="deGoSeed(${b.batch_id})">Seedlings →</button>${currentRole==='admin'?` <button class="abtn ar" style="padding:3px 10px;font-size:12px" onclick="deDelBatch(${b.batch_id})">Delete</button>`:''}</td></tr>`;};
+    return `<tr><td><strong>#${b.batch_id}</strong></td><td>${esc(deIso(b.from_date))}</td><td>${esc(deIso(b.to_date))}</td>
+      <td style="white-space:nowrap"><button class="abtn ao" style="padding:3px 10px;font-size:12px" onclick="deViewBatch(${b.batch_id})">View</button> <button class="abtn ab" style="padding:3px 10px;font-size:12px" onclick="deEditBatch(${b.batch_id})">Edit</button> <button class="abtn ao" style="padding:3px 10px;font-size:12px" onclick="deEditBatch(${b.batch_id},true)">Beneficiaries</button> <button class="abtn ag" style="padding:3px 10px;font-size:12px" onclick="deGoSeed(${b.batch_id})">Seedlings →</button>${currentRole==='admin'?` <button class="abtn ar" style="padding:3px 10px;font-size:12px" onclick="deDelBatch(${b.batch_id})">Delete</button>`:''}</td><td class="num">${nb} / ${b.beneficiaries_count}</td><td class="num">${fmt(alloc)}</td><td class="num">${fmt(b.seedlings_distributed)}</td><td style="font-size:12px">${deLines(b).map(l=>esc(l.nursery)).join('<br>')||'—'}</td><td style="font-size:12px">${deLines(b).map(l=>esc(l.scheme)).join('<br>')||'—'}</td><td>${esc(deBtypeLabel(b))}</td></tr>`;};
   tb.innerHTML=deGroupRows(data,rowOf,10,b=>deIso(b.from_date).slice(0,7));
 }
 function deGoSeed(id){deEnsureMonth(id);deBatchId=String(id);deShow(2);dsPick(String(id));}
@@ -2503,7 +2544,7 @@ function applyEnquiry(id){
   if(sd){Object.assign(b,{sanction_id:sd.sanction_id,sanction_scheme:sd.sanction_scheme||b.sanction_scheme,sanction_dt:String(sd.sanction_dt||'').slice(0,10),sanction_by:sd.sanction_by||'',sanctioned_for:sd.sanctioned_for||'',sanction_exempted:!!sd.sanction_exempted,sanction_exempt_note:sd.sanction_exempt_note||'',sanction_qnty:sd.sanction_qnty==null?'':sd.sanction_qnty,sanction_rate:sd.sanction_rate==null?'':sd.sanction_rate,req_mode:sd.req_mode||'',documents:Array.isArray(sd.documents)?sd.documents.slice():[],ben_email_id:sd.ben_email||'',planting_type:sd.planting_type||'',ben_distributed_no:sd.sanction_qnty||b.ben_distributed_no});deSyncFC(b);}
   if(deForm.bens.length===1&&!deForm.bens[0].beneficiary_id&&!String(deForm.bens[0].ben_name).trim()&&!deForm.bens[0].ben_mobile_no)deForm.bens[0]=Object.assign(b,sd?{}:{sanction_id:deForm.bens[0].sanction_id});
   else deForm.bens.push(b);
-  sel.value='';deRenderBens();
+  sel.value='';deRenderBens();deAutoLinesApply(true);
 }
 
 /* ───────── SCREEN 2 : select seedlings for a batch, tagged to a beneficiary ───────── */
@@ -2524,7 +2565,7 @@ function dsFillBatches(){
   const g={};deBatches.filter(deInMonth).forEach(b=>{const m=deIso(b.from_date).slice(0,7);(g[m]=g[m]||[]).push(b);});
   el.innerHTML='<option value="">-- Select Batch ID --</option>'+Object.keys(g).sort().reverse().map(m=>`<optgroup label="${esc(deMonthLabel(m))}">`+g[m].map(b=>`<option value="${b.batch_id}"${String(b.batch_id)===String(deBatchId)?' selected':''}>Batch #${b.batch_id} · ${esc(deIso(b.from_date))} to ${esc(deIso(b.to_date))} · ${esc(deNurseries(b).join(', '))} · ${esc(deSchemes(b).join(', '))} · ${fmt(b.seedlings_distributed)} seedlings</option>`).join('')+'</optgroup>').join('');
 }
-let dsSpSel=new Set(),dsAuto=new Set(),dsNote='';
+let dsSpSel=new Set(),dsAuto=new Set(),dsNote='',dsBenSet=new Set();   // dsBenSet: beneficiaries ticked for a bulk action
 const dsSchemeVal=()=>{const x=dsActiveBen();return x&&x.sanction_scheme?x.sanction_scheme:byId('ds-f-scheme').value;};
 function dsPool(){const b=dsBatch(),ns=b?deNurseries(b):[];return ns.length?records.filter(r=>ns.includes(r.nursery)):records;}
 function dsFilt(){dsFillFilters();dsRender();}
@@ -2570,7 +2611,7 @@ function dsAutoDeselect(sp){
 }
 function dsSpClear(){dsSpSel.clear();[...dsAuto].forEach(id=>delete deSel[id]);dsAuto.clear();dsNote='';dsFillSpecies();dsRender();}
 function dsPick(id){
-  deBatchId=id;const b=dsBatch(),bens=dsBenList();
+  dsBenSet=new Set();deBatchId=id;const b=dsBatch(),bens=dsBenList();
   deBenId=bens.length?String(bens[0].beneficiary_id):'';
   if(b){dsSpSel.clear();dsFillFilters();const ns=deNurseries(b),ss=deSchemes(b);byId('ds-f-nursery').value=ns.length===1?ns[0]:'';dsFillFilters();byId('ds-f-scheme').value=ss.length===1?ss[0]:'';dsFillFilters();}
   dsLoadGroup();
@@ -2578,7 +2619,46 @@ function dsPick(id){
 function dsLoadGroup(){
   deOrig={};deSel={};dsAuto=new Set();dsNote='';const b=dsBatch();
   if(b)(b.nursery_dist_items||[]).forEach(it=>{if(dsGrp(it)===String(deBenId)){deOrig[it.master_id]=it.qty;deSel[it.master_id]=it.qty;}});
+  dsApplySanctioned();
   deErr('ds-error','');dsFillFilters();dsInfo();dsRenderBens();dsRender();dsSaved();
+}
+// A beneficiary with no seedlings saved yet starts with the species and quantities sanctioned in the enquiry (Enquiries > Decision / Sanction)
+function dsSanctionOf(x){
+  const d=Object.values(resolvedDec).find(v=>v.sanction_id&&v.sanction_id===x.sanction_id);
+  if(d)return d;
+  const e=(resolvedEnq||[]).find(q=>String(q.mobile||'').trim()===String(x.ben_mobile_no||'').trim());
+  return e?(resolvedDec[e.enquiry_code]||null):null;
+}
+// last 4 digits of the Enquiry ID the beneficiary came from (matched by Sanction ID, else mobile no.)
+function dsEnq4(x){
+  const d=Object.values(resolvedDec).find(v=>v.sanction_id&&v.sanction_id===x.sanction_id);
+  const e=d?null:(resolvedEnq||[]).find(q=>String(q.mobile||'').trim()===String(x.ben_mobile_no||'').trim());
+  const c=d?d.enquiry_code:(e?e.enquiry_code:'');
+  return c?String(c).slice(-4):'';
+}
+// seedlings sanctioned in the enquiry, turned into stock rows + quantities; bal = running stock balance per stock id, left = most seedlings this beneficiary may still receive
+function dsPlanSanctioned(x,bal,left){
+  const d=dsSanctionOf(x),out={items:[],sp:new Set(),short:[],done:0},sch=x.sanction_scheme||'';
+  if(!d||!Array.isArray(d.items)||!d.items.length){out.short.push('no sanctioned seedlings found in the enquiry');return out;}
+  d.items.forEach(it=>{
+    const r=records.find(z=>String(z.id)===String(it.stock_id))||records.find(z=>z.species===it.species&&z.nursery===it.nursery&&z.scheme===it.scheme&&String(z.bagSize||'')===String(it.bag_size||''));
+    if(!r||(sch&&r.scheme!==sch)){out.short.push(it.species+' (not in the stock list for this scheme)');return;}
+    if(bal[r.id]==null)bal[r.id]=deBal(r);
+    const q=Math.min(Number(it.qty)||0,bal[r.id],left);
+    if(q<1){out.short.push(it.species+' (none available or limit reached)');return;}
+    out.items.push({master_id:r.id,qty:q});bal[r.id]-=q;left-=q;out.done+=q;out.sp.add(r.species);
+    if(q<Number(it.qty))out.short.push(it.species+': only '+fmt(q)+' of '+fmt(it.qty)+' available');
+  });
+  return out;
+}
+function dsApplySanctioned(){
+  const x=dsActiveBen();if(!x||Object.keys(deOrig).length)return;
+  const b=dsBatch(),lim=dsLimit(),bl=b&&b.seedlings_distributed>0?b.seedlings_distributed-(dsBatchAlloc()-dsAlloc(deBenId)):Infinity;
+  const p=dsPlanSanctioned(x,{},Math.min(lim>0?lim:Infinity,bl));
+  if(!p.items.length){if(p.short.length&&!/no sanctioned/.test(p.short[0]))dsNote='The sanctioned seedlings of this beneficiary could not be pre-selected: '+p.short.join('; ')+'.';return;}
+  p.items.forEach(i=>{deSel[i.master_id]=i.qty;});
+  dsSpSel=new Set(p.sp);
+  dsNote='Pre-filled from the sanction in the enquiry: '+fmt(p.done)+' seedlings ('+[...p.sp].join(', ')+'). Check the quantities and click Save.'+(p.short.length?' Not fully available: '+p.short.join('; ')+'.':'');
 }
 function dsReset(){dsLoadGroup();}
 function dsSelBen(g){
@@ -2601,11 +2681,66 @@ function dsRenderBens(){
   if(!b){el.innerHTML='';return;}
   const bens=dsBenList(),untag=dsAlloc('');
   if(!bens.length){el.innerHTML='<p class="note">This batch has no beneficiaries yet, so seedlings are saved against the batch only. Add beneficiaries in step 1 (“Beneficiaries” button) to tag seedlings to each of them.</p>';return;}
-  const row=(g,label,san,need,sch,seeds)=>{const al=dsAlloc(g),act=String(g)===String(deBenId);
-    return `<tr style="${act?'background:#e8f5e9;font-weight:600':''}"><td>${g===''?'—':'#'+g}</td><td>${esc(label)}</td><td>${esc(san)||'—'}</td><td>${esc(sch)||'—'}</td><td class="num">${seeds==null?'—':fmt(seeds)}</td><td class="num">${need==null?'—':fmt(need)}</td><td class="num">${fmt(al)}</td><td class="num" style="color:${need!=null&&al>=need?'#2d6a2d':'#e65100'}">${need==null?'—':fmt(need-al)}</td><td>${act?'✔ Selected':`<button class="abtn ab" style="padding:3px 10px;font-size:12px" onclick="dsSelBen('${g}')">Select</button>`}</td></tr>`;};
-  el.innerHTML='<table><thead><tr><th>Ben. ID</th><th>Beneficiary</th><th>Sanction ID</th><th>Sanction Scheme</th><th>No. of Seedlings</th><th>Sanction Qty (limit)</th><th>Allocated</th><th>Remaining</th><th>Tag seedlings</th></tr></thead><tbody>'
-    +bens.map(r=>row(String(r.beneficiary_id),r.ben_name,r.sanction_id,dsEff(r),r.sanction_scheme,r.ben_distributed_no)).join('')
-    +row('','Unassigned (no beneficiary)','',null)+'</tbody></table><p class="note" style="margin-top:6px">Choose “Unassigned” to select seedlings before any beneficiary is known; later use <strong>Reallocate</strong> in the saved list below to move them to a beneficiary.</p>';
+  const row=(g,label,san,need,sch,seeds,enq)=>{const al=dsAlloc(g),act=String(g)===String(deBenId);
+    return `<tr style="${act?'background:#e8f5e9;font-weight:600':''}"><td>${g===''?'':`<input type="checkbox" aria-label="Select beneficiary ${g}" ${dsBenSet.has(String(g))?'checked':''} onchange="dsBenTick('${g}',this.checked)">`}</td><td>${g===''?'—':'#'+g}</td><td>${esc(label)}</td><td>${esc(enq)||'—'}</td><td>${esc(san)||'—'}</td><td>${esc(sch)||'—'}</td><td class="num">${seeds==null?'—':fmt(seeds)}</td><td class="num">${need==null?'—':fmt(need)}</td><td class="num">${fmt(al)}</td><td class="num" style="color:${need!=null&&al>=need?'#2d6a2d':'#e65100'}">${need==null?'—':fmt(need-al)}</td><td>${act?'✔ Selected':`<button class="abtn ab" style="padding:3px 10px;font-size:12px" onclick="dsSelBen('${g}')">Select</button>`}</td></tr>`;};
+  el.innerHTML='<table><thead><tr><th><input type="checkbox" title="Select all beneficiaries" aria-label="Select all beneficiaries" '+(bens.length&&bens.every(r=>dsBenSet.has(String(r.beneficiary_id)))?'checked ':'')+'onchange="dsBenAll(this.checked)"></th><th>Ben. ID</th><th>Beneficiary</th><th>Enquiry ID</th><th>Sanction ID</th><th>Sanction Scheme</th><th>No. of Seedlings</th><th>Sanction Qty (limit)</th><th>Allocated</th><th>Remaining</th><th>Tag seedlings</th></tr></thead><tbody>'
+    +bens.map(r=>row(String(r.beneficiary_id),r.ben_name,r.sanction_id,dsEff(r),r.sanction_scheme,r.ben_distributed_no,dsEnq4(r))).join('')
+    +row('','Unassigned (no beneficiary)','',null)+'</tbody></table>'
+    +'<div class="btn-row" style="margin:8px 0;align-items:center"><strong id="ds-bulk-n" style="min-width:90px">'+dsBenSet.size+' selected</strong>'
+    +'<button type="button" class="abtn ag" id="ds-bulk-a" onclick="dsBulkSanctioned()" title="Give each ticked beneficiary the species and quantities sanctioned in their enquiry"'+(dsBenSet.size?'':' disabled')+'>✨ Apply sanctioned seedlings to selected</button>'
+    +'<button type="button" class="abtn ab" id="ds-bulk-b" onclick="dsBulkCurrent()" title="Give each ticked beneficiary the seedlings currently ticked in the table below"'+(dsBenSet.size?'':' disabled')+'>📋 Give current selection to selected</button></div>'
+    +'<p class="note" style="margin-top:6px">Choose “Unassigned” to select seedlings before any beneficiary is known; later use <strong>Reallocate</strong> in the saved list below to move them to a beneficiary.</p>';
+}
+function dsBenTick(g,on){if(on)dsBenSet.add(String(g));else dsBenSet.delete(String(g));dsRenderBens();}
+function dsBenAll(on){dsBenSet=new Set(on?dsBenList().map(r=>String(r.beneficiary_id)):[]);dsRenderBens();}
+// Beneficiaries ticked for a bulk action that have no seedlings saved yet (others are never overwritten)
+function dsBulkTargets(){
+  const ok=[],skip=[];
+  dsBenList().filter(r=>dsBenSet.has(String(r.beneficiary_id))).forEach(x=>{if(dsAlloc(x.beneficiary_id)>0)skip.push('#'+x.beneficiary_id+' '+x.ben_name+' (already has seedlings)');else ok.push(x);});
+  return {ok,skip};
+}
+async function dsBulkSave(plan,skip){
+  if(!(await hasSession()))return;
+  let n=0;const fail=[];
+  for(const {x,items} of plan){
+    const {error}=await sb.rpc('nursery_save_ben_items',{p_batch_id:Number(deBatchId),p_beneficiary_id:Number(x.beneficiary_id),p_items:items});
+    if(error)fail.push('#'+x.beneficiary_id+': '+error.message);else n++;
+  }
+  dsBenSet=new Set();await dsRefresh();
+  byId('ds-success').textContent='✅ Seedlings saved for '+n+' beneficiar'+(n===1?'y':'ies')+'.'+(skip.length?' Skipped: '+skip.join('; ')+'.':'');deOk('ds-success');
+  if(fail.length)deErr('ds-error','Could not save: '+fail.join('; '));
+}
+async function dsBulkSanctioned(){
+  deErr('ds-error','');const b=dsBatch();if(!b||!dsBenSet.size)return;
+  const {ok,skip}=dsBulkTargets(),bal={},plan=[];let batchLeft=b.seedlings_distributed>0?b.seedlings_distributed-dsBatchAlloc():Infinity;
+  ok.forEach(x=>{
+    const need=dsEff(x),p=dsPlanSanctioned(x,bal,Math.min(need>0?need:Infinity,batchLeft));
+    if(!p.items.length){skip.push('#'+x.beneficiary_id+' '+x.ben_name+' ('+(p.short[0]||'nothing to apply')+')');return;}
+    batchLeft-=p.done;plan.push({x,items:p.items,done:p.done});
+  });
+  if(!plan.length)return deErr('ds-error','Nothing to apply. '+(skip.join('; ')||'Tick beneficiaries first.'));
+  if(!confirm('Save the sanctioned seedlings for '+plan.length+' beneficiar'+(plan.length===1?'y':'ies')+' ('+fmt(plan.reduce((a,r)=>a+r.done,0))+' seedlings in all)?'+(skip.length?'\n\nSkipped:\n'+skip.join('\n'):'')))return;
+  await dsBulkSave(plan,skip);
+}
+async function dsBulkCurrent(){
+  deErr('ds-error','');const b=dsBatch();if(!b||!dsBenSet.size)return;
+  const tpl=Object.entries(deSel).filter(([k,q])=>q>0).map(([k,q])=>({r:records.find(z=>String(z.id)===String(k)),q})).filter(t=>t.r);
+  if(!tpl.length)return deErr('ds-error','First tick the species / stock rows and quantities below, then give them to the selected beneficiaries.');
+  const {ok,skip}=dsBulkTargets(),bal={},plan=[];let batchLeft=b.seedlings_distributed>0?b.seedlings_distributed-dsBatchAlloc():Infinity;
+  ok.forEach(x=>{
+    const need=dsEff(x),sch=x.sanction_scheme||'',items=[];let left=Math.min(need>0?need:Infinity,batchLeft),done=0;
+    tpl.forEach(({r,q})=>{
+      if(sch&&r.scheme!==sch)return;
+      if(bal[r.id]==null)bal[r.id]=r.available-r.distributed;
+      const g=Math.min(q,bal[r.id],left);if(g<1)return;
+      items.push({master_id:r.id,qty:g});bal[r.id]-=g;left-=g;done+=g;
+    });
+    if(!items.length){skip.push('#'+x.beneficiary_id+' '+x.ben_name+' (nothing available for this scheme / limit)');return;}
+    batchLeft-=done;plan.push({x,items,done});
+  });
+  if(!plan.length)return deErr('ds-error','Nothing to apply. '+(skip.join('; ')||'Tick beneficiaries first.'));
+  if(!confirm('Give the ticked seedlings to '+plan.length+' beneficiar'+(plan.length===1?'y':'ies')+' ('+fmt(plan.reduce((a,r)=>a+r.done,0))+' seedlings in all)? Quantities are cut to each beneficiary’s sanction quantity and to the stock left.'+(skip.length?'\n\nSkipped:\n'+skip.join('\n'):'')))return;
+  await dsBulkSave(plan,skip);
 }
 function dsFiltered(){
   const v=id=>byId(id).value,b0=dsBatch(),ns=b0?deNurseries(b0):[];
@@ -2677,7 +2812,7 @@ function dsSaved(){
   if(!b){tb.innerHTML='<tr><td colspan="7" class="empty">Select a Batch ID.</td></tr>';return;}
   const items=b.nursery_dist_items||[];
   if(!items.length){tb.innerHTML='<tr><td colspan="7" class="empty">No seedlings saved for this batch yet.</td></tr>';return;}
-  const groups=[...dsBenList().map(x=>({id:String(x.beneficiary_id),label:'#'+x.beneficiary_id+' – '+x.ben_name+(x.sanction_id?' ('+x.sanction_id+')':''),need:x.ben_distributed_no})),...(items.some(it=>dsGrp(it)==='')?[{id:'',label:'Unassigned (no beneficiary)',need:null}]:[])];
+  const groups=[...dsBenList().map(x=>({id:String(x.beneficiary_id),label:'#'+x.beneficiary_id+' – '+x.ben_name+(dsEnq4(x)?' · Enquiry '+dsEnq4(x):'')+(x.sanction_id?' ('+x.sanction_id+')':''),need:x.ben_distributed_no})),...(items.some(it=>dsGrp(it)==='')?[{id:'',label:'Unassigned (no beneficiary)',need:null}]:[])];
   let html='',grand=0;
   groups.forEach(g=>{
     const its=items.filter(it=>dsGrp(it)===g.id);if(!its.length)return;
@@ -3063,9 +3198,20 @@ async function loadResolvedEnquiries(){
   if(error)return;
   resolvedEnq=data;resolvedDec={};
   try{const dd=await sb.from('nursery_enquiry_decision').select('*').eq('decision','Sanctioned');(dd.data||[]).forEach(x=>{resolvedDec[x.enquiry_code]=x;});}catch(x){}
-  const cur=sel.value;
-  sel.innerHTML='<option value="">-- Select resolved enquiry --</option>';
-  data.forEach(e=>{const tot=(e.nursery_enquiry_items||[]).reduce((a,x)=>a+x.qty,0);const o=document.createElement('option');o.value=e.id;o.textContent=(e.enquiry_code?e.enquiry_code+' — ':'')+e.name+' — '+e.mobile+(e.village?' — '+e.village:'')+(tot?' ('+tot+' seedlings)':'');if(String(e.id)===cur)o.selected=true;sel.appendChild(o);});
+  deFillEnqSelect();
+}
+// An enquiry is already used once a beneficiary of a batch (saved, or being entered in the open form) carries its mobile no. / sanction ID.
+// It is not offered again until that beneficiary is removed (or the batch deleted): then its seedlings are not distributed and the enquiry shows again.
+function deEnqUsed(e){
+  const mob=String(e.mobile||'').trim(),sid=(resolvedDec[e.enquiry_code]||{}).sanction_id,editing=deForm&&deForm.id!=null?String(deForm.id):null;
+  const saved=deBatches.filter(b=>String(b.batch_id)!==editing).flatMap(b=>b.nursery_dist_beneficiary||[]);   // the batch being edited is judged by the form, so a removed row frees its enquiry at once
+  return [...saved,...(deForm?deForm.bens:[])].some(b=>(mob&&String(b.ben_mobile_no||'').trim()===mob)||(sid&&b.sanction_id===sid));
+}
+function deFillEnqSelect(){
+  const sel=byId('de-enquiry');if(!sel)return;
+  const cur=sel.value,list=(resolvedEnq||[]).filter(e=>!deEnqUsed(e));
+  sel.innerHTML='<option value="">-- Select resolved enquiry ('+list.length+' available) --</option>';
+  list.forEach(e=>{const tot=(e.nursery_enquiry_items||[]).reduce((a,x)=>a+x.qty,0);const o=document.createElement('option');o.value=e.id;o.textContent=(e.enquiry_code?e.enquiry_code+' — ':'')+e.name+' — '+e.mobile+(e.village?' — '+e.village:'')+(tot?' ('+tot+' seedlings)':'');if(String(e.id)===cur)o.selected=true;sel.appendChild(o);});
 }
 /* ── CONTACTS (CRUD) ── */
 let contacts=[],editingContactId=null;

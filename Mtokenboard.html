@@ -959,6 +959,12 @@
               <option value="cr_desc">Credited date: newest first</option>
             </select>
           </div>
+          <span class="bud-print" style="margin-left:auto; display:inline-flex; align-items:center; gap:6px;">
+            <span class="lay-label" style="margin:0;">PRINT</span>
+            <button type="button" class="action" style="padding:4px 12px; font-size:12px;" onclick="advLayout.print('pdf')" title="Open the print dialog; choose Save as PDF">PDF</button>
+            <button type="button" class="action" style="padding:4px 12px; font-size:12px;" onclick="advLayout.print('word')" title="Download as a Word document">Word</button>
+          </span>
+          <label class="unit-switch" style="margin-left:18px;" title="Show the figures in rupees or in lakhs"><span id="adv_unit_rs" class="on">&#8377; Rupees</span><input type="checkbox" id="adv_unit_chk" onchange="advLayout.setUnit(this.checked)"><span class="unit-slider"></span><span id="adv_unit_l">Lakhs</span></label>
           <div class="lay-count" id="adv_count_line"></div>
         </div>
         <div id="adv_cards" class="rec-cards rec-grid" style="display:none;"></div>
@@ -1130,6 +1136,12 @@
               <option value="dt_desc">Date: newest first</option>
             </select>
           </div>
+          <span class="bud-print" style="margin-left:auto; display:inline-flex; align-items:center; gap:6px;">
+            <span class="lay-label" style="margin:0;">PRINT</span>
+            <button type="button" class="action" style="padding:4px 12px; font-size:12px;" onclick="expLayout.print('pdf')" title="Open the print dialog; choose Save as PDF">PDF</button>
+            <button type="button" class="action" style="padding:4px 12px; font-size:12px;" onclick="expLayout.print('word')" title="Download as a Word document">Word</button>
+          </span>
+          <label class="unit-switch" style="margin-left:18px;" title="Show the figures in rupees or in lakhs"><span id="exp_unit_rs" class="on">&#8377; Rupees</span><input type="checkbox" id="exp_unit_chk" onchange="expLayout.setUnit(this.checked)"><span class="unit-slider"></span><span id="exp_unit_l">Lakhs</span></label>
           <div class="lay-count" id="exp_count_line"></div>
         </div>
         <div id="exp_cards" class="rec-cards rec-grid" style="display:none;"></div>
@@ -1314,6 +1326,12 @@
               <option value="dt_desc">Date: newest first</option>
             </select>
           </div>
+          <span class="bud-print" style="margin-left:auto; display:inline-flex; align-items:center; gap:6px;">
+            <span class="lay-label" style="margin:0;">PRINT</span>
+            <button type="button" class="action" style="padding:4px 12px; font-size:12px;" onclick="adjLayout.print('pdf')" title="Open the print dialog; choose Save as PDF">PDF</button>
+            <button type="button" class="action" style="padding:4px 12px; font-size:12px;" onclick="adjLayout.print('word')" title="Download as a Word document">Word</button>
+          </span>
+          <label class="unit-switch" style="margin-left:18px;" title="Show the figures in rupees or in lakhs"><span id="adj_unit_rs" class="on">&#8377; Rupees</span><input type="checkbox" id="adj_unit_chk" onchange="adjLayout.setUnit(this.checked)"><span class="unit-slider"></span><span id="adj_unit_l">Lakhs</span></label>
           <div class="lay-count" id="adj_count_line"></div>
         </div>
         <div id="adj_cards" class="rec-cards rec-grid" style="display:none;"></div>
@@ -2870,7 +2888,9 @@
     <!-- ===================== REPORTS: FUND APPLICATION STATUS SCREEN ===================== -->
     <div class="screen" id="screen-report-fundapp">
       <div class="card">
-        <div class="card-head"><h2 class="section-title">Fund Application Stats</h2></div>
+        <div class="card-head"><h2 class="section-title">Fund Application Stats</h2>
+          <label class="unit-switch" style="margin-left:auto;" title="Show the figures in rupees or in lakhs"><span id="fa_unit_rs" class="on">&#8377; Rupees</span><input type="checkbox" id="fa_unit_chk" onchange="faLayout.setUnit(this.checked)"><span class="unit-slider"></span><span id="fa_unit_l">Lakhs</span></label>
+        </div>
         <div class="stats-board">
           <div class="stat-card"><div class="stat-label">No. of Estimates</div><div class="stat-value" id="fundapp_stat_count">0</div></div>
           <div class="stat-card"><div class="stat-label">Sum Amount</div><div class="stat-value" id="fundapp_stat_amount">0</div></div>
@@ -2906,7 +2926,30 @@
           </div>
         </div>
         <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Summary per estimate: Advance to be generated (Amount − Total Advance), Fund Application to be submitted (Credited Advance − Total Fund Application), Voucher to be submitted (Total Fund Application − Total Voucher Submitted).</div>
-        <div class="list-wrap" style="max-height: 480px;">
+        <div class="lay-bar">
+          <div>
+            <span class="lay-label">LAYOUT</span>
+            <div class="lay-tabs" id="fa_layout_tabs" role="group" aria-label="Layout">
+              <button type="button" class="lay-tab active" data-lay="rows" onclick="setFaLayout('rows')">Rows</button>
+              <button type="button" class="lay-tab" data-lay="grid" onclick="setFaLayout('grid')">Grid</button>
+              <button type="button" class="lay-tab" data-lay="full" onclick="setFaLayout('full')">Full text</button>
+            </div>
+          </div>
+          <div class="lay-sort" id="fa_sort_wrap" style="display:none;">
+            <label for="fa_card_sort">Sort by</label>
+            <select id="fa_card_sort" onchange="faLayout.render(faLayout.last)">
+              <option value="default">Default order</option>
+              <option value="amt_desc">Amount: high to low</option>
+              <option value="scheme">Scheme A to Z</option>
+              <option value="fa_desc">Fund application to be submitted: high to low</option>
+              <option value="vch_desc">Voucher to be submitted: high to low</option>
+              <option value="adv_desc">Advance to be generated: high to low</option>
+            </select>
+          </div>
+          <div class="lay-count" id="fa_count_line"></div>
+        </div>
+        <div id="fa_cards" class="rec-cards rec-grid" style="display:none;"></div>
+        <div class="list-wrap" id="fa_rows_wrap" style="max-height: 480px;">
           <table class="grid">
             <thead><tr><th>Scheme</th><th>Esti No</th><th>Esti Description</th><th>Amount</th><th>Expenditure</th><th>Advance Amount to be Generated</th><th>Total Advance Amount Credited</th><th>Total Fund Application Amount</th><th>Fund Application Amount to be Submitted</th><th>Total Voucher Amount Submitted</th><th>Voucher Amount to be Submitted</th></tr></thead>
             <tbody id="report_fundapp_table"></tbody>
@@ -9167,35 +9210,38 @@
   function renderFundAppStatusTable(rows) {
     const tbody = document.getElementById('report_fundapp_table');
     if (!tbody) return;
+    faLayout.render(rows); faLayout.count(rows);
+    const fmt = faLayout.fmt;
     tbody.innerHTML = rows.length
       ? rows.map(r => `
           <tr>
             <td>${r.Scheme || ''}</td>
             <td>${r.Esti_no || ''}</td>
             <td>${r.Esti_Description || ''}</td>
-            <td>${inr(r.Amount)}</td>
-            <td>${inr(r.Expenditure)}</td>
-            <td>${inr(r.Advance_Amount_To_Be_Generated)}</td>
-            <td>${inr(r.Total_Advance_Amount_Credited)}</td>
-            <td>${inr(r.Total_Fund_Application_Amount)}</td>
-            <td style="font-weight:700; color:${(Number(r.Fund_Application_Amount_To_Be_Submitted) || 0) > 0 ? 'var(--brand)' : 'var(--ink)'};">${inr(r.Fund_Application_Amount_To_Be_Submitted)}</td>
-            <td>${inr(r.Total_Voucher_Amount_Submitted)}</td>
-            <td style="font-weight:700; color:${(Number(r.Voucher_Amount_To_Be_Submitted) || 0) > 0 ? 'var(--danger)' : 'var(--success)'};">${inr(r.Voucher_Amount_To_Be_Submitted)}</td>
+            <td>${fmt(r.Amount)}</td>
+            <td>${fmt(r.Expenditure)}</td>
+            <td>${fmt(r.Advance_Amount_To_Be_Generated)}</td>
+            <td>${fmt(r.Total_Advance_Amount_Credited)}</td>
+            <td>${fmt(r.Total_Fund_Application_Amount)}</td>
+            <td style="font-weight:700; color:${(Number(r.Fund_Application_Amount_To_Be_Submitted) || 0) > 0 ? 'var(--brand)' : 'var(--ink)'};">${fmt(r.Fund_Application_Amount_To_Be_Submitted)}</td>
+            <td>${fmt(r.Total_Voucher_Amount_Submitted)}</td>
+            <td style="font-weight:700; color:${(Number(r.Voucher_Amount_To_Be_Submitted) || 0) > 0 ? 'var(--danger)' : 'var(--success)'};">${fmt(r.Voucher_Amount_To_Be_Submitted)}</td>
           </tr>`).join('')
       : '<tr><td colspan="11" class="linked-empty">No fund application activity found.</td></tr>';
   }
 
   function updateFundAppStats(rows) {
+    const fmt = faLayout.fmt;
     const sum = key => rows.reduce((s, r) => s + (Number(r[key]) || 0), 0);
     document.getElementById('fundapp_stat_count').textContent = rows.length;
-    document.getElementById('fundapp_stat_amount').textContent = inr(sum('Amount'));
+    document.getElementById('fundapp_stat_amount').textContent = fmt(sum('Amount'));
     const advTobeGenEl = document.getElementById('fundapp_stat_adv_tobe_gen');
-    if (advTobeGenEl) advTobeGenEl.textContent = inr(sum('Advance_Amount_To_Be_Generated'));
-    document.getElementById('fundapp_stat_advance').textContent = inr(sum('Total_Advance_Amount_Credited'));
-    document.getElementById('fundapp_stat_faamount').textContent = inr(sum('Total_Fund_Application_Amount'));
-    document.getElementById('fundapp_stat_balance').textContent = inr(sum('Fund_Application_Amount_To_Be_Submitted'));
-    document.getElementById('fundapp_stat_vouchers').textContent = inr(sum('Total_Voucher_Amount_Submitted'));
-    document.getElementById('fundapp_stat_tobegen').textContent = inr(sum('Voucher_Amount_To_Be_Submitted'));
+    if (advTobeGenEl) advTobeGenEl.textContent = fmt(sum('Advance_Amount_To_Be_Generated'));
+    document.getElementById('fundapp_stat_advance').textContent = fmt(sum('Total_Advance_Amount_Credited'));
+    document.getElementById('fundapp_stat_faamount').textContent = fmt(sum('Total_Fund_Application_Amount'));
+    document.getElementById('fundapp_stat_balance').textContent = fmt(sum('Fund_Application_Amount_To_Be_Submitted'));
+    document.getElementById('fundapp_stat_vouchers').textContent = fmt(sum('Total_Voucher_Amount_Submitted'));
+    document.getElementById('fundapp_stat_tobegen').textContent = fmt(sum('Voucher_Amount_To_Be_Submitted'));
   }
 
   function renderAccReport() {
@@ -10483,35 +10529,70 @@
     const relatedExp = expenditureCache.filter(e => advTokens.includes(String(e.Adv_Token_No)));
     const relatedAdj = adjustmentCache.filter(a => advTokens.includes(String(a.Adv_Token_No)));
 
+    // running total per advance token, in date order: what has been spent / adjusted against the token up to and including that entry
+    const soFar = (items, dateField, idField, amtField) => {
+      const out = new Map(), by = {};
+      items.forEach(i => { (by[String(i.Adv_Token_No)] = by[String(i.Adv_Token_No)] || []).push(i); });
+      Object.keys(by).forEach(k => { let run = 0;
+        by[k].slice().sort((x, y) => String(x[dateField] || '').localeCompare(String(y[dateField] || '')) || (Number(x[idField]) || 0) - (Number(y[idField]) || 0))
+          .forEach(i => { run += Number(i[amtField]) || 0; out.set(i, Math.round(run * 100) / 100); }); });
+      return i => out.get(i) || 0;
+    };
+    const expSoFar = soFar(relatedExp, 'Dt', 'Eid', 'Amount'), adjSoFar = soFar(relatedAdj, 'Adj_Date', 'Aid', 'Adj_Amt');
+    // balance of the advance token: for an expenditure = token amount - expenditure so far; for an adjustment = token amount - adjusted so far
+    const tokAmt = t => { const a = findAdvanceByToken(t); return a ? Number(a.Amount) || 0 : 0; };
+    const balHtml = b => { const v = Math.round(b * 100) / 100; return `<strong style="color:${v > 0 ? '#1E8449' : '#C0392B'};">Balance: ${v.toLocaleString('en-IN')}</strong>`; };
     panel.innerHTML = `
       <div class="est-linked-col">
-        <h4>Advance Tokens</h4>
+        <h4 style="color:#1F5FBF; border-bottom:2px solid #1F5FBF; padding-bottom:4px;">Advance Tokens</h4>
         ${buildLinkedColHTML(relatedAdv, {
           dateField: 'Dt',
           amountField: 'Amount',
           lineFn: a => `${a.Token_No} &middot; ${(Number(a.Amount) || 0).toLocaleString('en-IN')} &middot; ${a.Dt}`,
           statusFn: a => a.Credited === 'Yes' ? 'Credited' : 'Not Credited',
-          statusOkFn: a => a.Credited === 'Yes'
+          statusOkFn: a => a.Credited === 'Yes',
+          rowsFn: a => {
+            const cr = a.Credited === 'Yes', num = v => (Number(v) || 0).toLocaleString('en-IN');
+            return [
+              [`<strong>${a.Token_No}</strong>`, `<span style="color:var(--muted);">${a.Dt || ''}</span>`],
+              [`Amount <strong>${num(a.Amount)}</strong>`, `<strong style="color:${cr ? 'var(--success)' : 'var(--danger)'};">${cr ? 'Credited' : 'Not Credited'}</strong>`],
+              [`<span style="color:var(--muted);">Credited amount</span> <strong>${cr ? num(a.Credited_Amt) : '&mdash;'}</strong>`, `<span style="color:var(--muted);">${cr ? (a.Credited_Date || '') : ''}</span>`]
+            ];
+          }
         })}
       </div>
       <div class="est-linked-col">
-        <h4>Expenditure Tokens</h4>
+        <h4 style="color:#B26A00; border-bottom:2px solid #B26A00; padding-bottom:4px;">Expenditure Tokens</h4>
         ${buildLinkedColHTML(relatedExp, {
           dateField: 'Dt',
           amountField: 'Amount',
           lineFn: e => `${e.Adv_Token_No} &middot; ${(Number(e.Amount) || 0).toLocaleString('en-IN')} &middot; ${e.Dt}`,
-          statusFn: e => { const adv = findAdvanceByToken(e.Adv_Token_No); return adv && adv.Credited === 'Yes' ? 'Credited' : 'Not Credited'; },
-          statusOkFn: e => { const adv = findAdvanceByToken(e.Adv_Token_No); return !!(adv && adv.Credited === 'Yes'); }
+          statusFn: e => 'Expenditure so far: ' + expSoFar(e).toLocaleString('en-IN'),
+          statusOkFn: e => true,
+          statusColorFn: e => '#B26A00',
+          extraFn: e => balHtml(tokAmt(e.Adv_Token_No) - expSoFar(e)),
+          rowsFn: e => [
+            [`<strong>${e.Adv_Token_No}</strong>`, `<span style="color:var(--muted);">${e.Dt || ''}</span>`],
+            [`Amount <strong>${(Number(e.Amount) || 0).toLocaleString('en-IN')}</strong>`, `<strong style="color:#B26A00;">Expenditure so far: ${expSoFar(e).toLocaleString('en-IN')}</strong>`],
+            [balHtml(tokAmt(e.Adv_Token_No) - expSoFar(e)), `<span style="color:var(--muted);">Advance amount ${tokAmt(e.Adv_Token_No).toLocaleString('en-IN')}</span>`]
+          ]
         })}
       </div>
       <div class="est-linked-col">
-        <h4>Adjustment Tokens</h4>
+        <h4 style="color:#6B3FA0; border-bottom:2px solid #6B3FA0; padding-bottom:4px;">Adjustment Tokens</h4>
         ${buildLinkedColHTML(relatedAdj, {
           dateField: 'Adj_Date',
           amountField: 'Adj_Amt',
           lineFn: a => `${a.Adj_Token_No} &middot; ${(Number(a.Adj_Amt) || 0).toLocaleString('en-IN')} &middot; ${a.Adj_Date}`,
-          statusFn: a => { const adv = findAdvanceByToken(a.Adv_Token_No); return adv && adv.Credited === 'Yes' ? 'Credited' : 'Not Credited'; },
-          statusOkFn: a => { const adv = findAdvanceByToken(a.Adv_Token_No); return !!(adv && adv.Credited === 'Yes'); }
+          statusFn: a => 'Adjusted so far: ' + adjSoFar(a).toLocaleString('en-IN'),
+          statusOkFn: a => true,
+          statusColorFn: a => '#6B3FA0',
+          extraFn: a => balHtml(tokAmt(a.Adv_Token_No) - adjSoFar(a)),
+          rowsFn: a => [
+            [`<strong>${a.Adj_Token_No}</strong> <span style="color:var(--muted);">(from ${a.Adv_Token_No})</span>`, `<span style="color:var(--muted);">${a.Adj_Date || ''}</span>`],
+            [`Amount <strong>${(Number(a.Adj_Amt) || 0).toLocaleString('en-IN')}</strong>`, `<strong style="color:#6B3FA0;">Adjusted so far: ${adjSoFar(a).toLocaleString('en-IN')}</strong>`],
+            [balHtml(tokAmt(a.Adv_Token_No) - adjSoFar(a)), `<span style="color:var(--muted);">Advance amount ${tokAmt(a.Adv_Token_No).toLocaleString('en-IN')}</span>`]
+          ]
         })}
       </div>
       <div class="est-linked-col" style="grid-column: 1 / -1;">
@@ -12979,8 +13060,13 @@
       const group = byMonth[key];
       html += `<div style="font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.02em; margin-top:8px;">${group.label}</div>`;
       group.items.forEach(item => {
-        const ok = opts.statusOkFn(item);
-        html += `<div class="linked-item">${opts.lineFn(item)} &middot; <strong style="color:${ok ? 'var(--success)' : 'var(--danger)'};">${opts.statusFn(item)}</strong></div>`;
+        if (opts.rowsFn) {                                          // three aligned lines per token: [left | right] on each
+          html += '<div class="linked-item" style="display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1px 14px; padding:6px 0; font-size:12.5px; line-height:1.35;">' +
+            opts.rowsFn(item).map(([l, r], i) => `<span style="min-width:0;${i === 0 ? ' font-size:13px;' : ''}">${l}</span><span style="text-align:right; white-space:nowrap;">${r || ''}</span>`).join('') + '</div>';
+          return;
+        }
+        const ok = opts.statusOkFn(item), color = opts.statusColorFn ? opts.statusColorFn(item) : (ok ? 'var(--success)' : 'var(--danger)');
+        html += `<div class="linked-item">${opts.lineFn(item)} &middot; <strong style="color:${color};">${opts.statusFn(item)}</strong>${opts.extraFn ? ' &middot; ' + opts.extraFn(item) : ''}</div>`;
       });
     });
 
@@ -14131,13 +14217,36 @@
 
   /* ---------- Rows / Grid / Full text layouts (cards) for a records list ---------- */
   function makeRecordLayout_(c) {
-    let layout = 'rows', selected = '', last = [];
-    try { const v = localStorage.getItem(c.storeKey); if (v === 'grid' || v === 'full' || v === 'rows') layout = v; } catch (e) { }
+    let layout = 'rows', selected = '', last = [], unit = 'rupees';
+    try { const v = localStorage.getItem(c.storeKey); if (v === 'grid' || v === 'full' || v === 'rows') layout = v; if (localStorage.getItem(c.storeKey + 'Unit') === 'lakhs') unit = 'lakhs'; } catch (e) { }
     const $ = id => document.getElementById(id);
     const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const api = {
       esc,
       get last() { return last; },
+      // amounts on the cards / report: rupees, or lakhs with three decimals (1 lakh = 1,00,000)
+      fmt(v) { return unit === 'lakhs' ? ((Number(v) || 0) / 100000).toLocaleString('en-IN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) : inr(v); },
+      setUnit(lakhs) { unit = lakhs ? 'lakhs' : 'rupees'; try { localStorage.setItem(c.storeKey + 'Unit', unit); } catch (e) { } api.syncUnit(); api.render(last); api.count(last); if (c.onUnit) c.onUnit(); },
+      syncUnit() {
+        const chk = $(c.unitId + '_chk'), a = $(c.unitId + '_rs'), b = $(c.unitId + '_l');
+        if (chk) chk.checked = unit === 'lakhs'; if (a) a.classList.toggle('on', unit !== 'lakhs'); if (b) b.classList.toggle('on', unit === 'lakhs');
+      },
+      // Print (PDF) / Word: one section per scheme with the figures, the head-wise table and the records, with the current filters and unit
+      print(kind) {
+        if (!c.group || !c.group.report) return;
+        if (!last.length) { alert('There are no records to print for the current filters.'); return; }
+        const order = [], map = {}; last.forEach(r => { const k = String(c.group.key(r)); if (!(k in map)) { map[k] = []; order.push(k); } map[k].push(r); });
+        order.sort((x, y) => x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' }));
+        let h = '<h1>' + esc(c.reportTitle) + ' &ndash; Scheme-wise Total</h1><div class="sub">Current filters applied &middot; Amounts in ' + (unit === 'lakhs' ? 'Lakhs (1 lakh = 1,00,000)' : 'Rupees') + ' &middot; Generated ' + new Date().toISOString().slice(0, 10) + '</div>';
+        order.forEach((k, i) => { h += '<div class="sec"' + (i ? ' style="page-break-before:always;"' : '') + '><h2>' + esc(k) + '</h2>' + c.group.report(map[k], esc, api.fmt) + '</div>'; });
+        if (kind === 'word') {
+          const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff', layPrintDoc_(h, true)], { type: 'application/msword' }));
+          a.download = c.reportFile; document.body.appendChild(a); a.click(); a.remove(); return;
+        }
+        const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed; right:0; bottom:0; width:0; height:0; border:0;'; document.body.appendChild(fr);
+        const d = fr.contentWindow.document; d.open(); d.write(layPrintDoc_(h, false)); d.close();
+        setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } finally { setTimeout(() => fr.remove(), 2000); } }, 300);
+      },
       set(v) { layout = v; try { localStorage.setItem(c.storeKey, v); } catch (e) { } api.apply(); },
       apply() {
         Array.from(document.querySelectorAll('#' + c.tabsId + ' .lay-tab')).forEach(b => b.classList.toggle('active', b.dataset.lay === layout));
@@ -14150,6 +14259,7 @@
         cards.classList.toggle('rec-grid', layout === 'grid');
         cards.classList.toggle('rec-full', layout === 'full');
         cards.classList.toggle('bud-carousel', !!c.group && asCards);          // Total cards are shown one scheme per swipeable frame
+        if (c.unitId) api.syncUnit();
         if (c.group && api.navUpdate) api.navUpdate();
         if (c.group && asCards && last.length) api.render(last);              // the record cards copy the layout class
       },
@@ -14198,7 +14308,7 @@
           const card = document.createElement('div');
           card.className = 'rec-card'; card.tabIndex = 0; card.setAttribute('role', 'button'); card.dataset.id = String(c.idOf(r));
           card.title = c.cardTitle;
-          card.innerHTML = '<div class="rec-bar"><span class="rec-dots"><i></i><i></i><i></i></span><span class="rec-bar-r"><span>' + esc(c.label) + ' /' + esc(c.idOf(r)) + '</span></span></div><div class="rec-body">' + c.body(r, esc) + '</div>';
+          card.innerHTML = '<div class="rec-bar"><span class="rec-dots"><i></i><i></i><i></i></span><span class="rec-bar-r"><span>' + esc(c.label) + ' /' + esc(c.idOf(r)) + '</span></span></div><div class="rec-body">' + c.body(r, esc, api.fmt) + '</div>';
           if (c.menu) card.querySelector('.rec-bar-r').appendChild(makeKebab_(r, c.menu));
           card.onclick = () => c.onPick(r);
           card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.onPick(r); } };
@@ -14213,7 +14323,7 @@
             slide.className = 'bud-slide'; box.appendChild(slide);
             tc.className = 'rec-card rec-total'; tc.style.cssText = 'border:2px solid #1F5FBF; background:linear-gradient(180deg,#F3F7FE,#fff); cursor:default;';
             tc.innerHTML = '<div class="rec-bar"><span class="rec-dots"><i></i><i></i><i></i></span><span class="rec-bar-r"><span style="font-weight:700; letter-spacing:.06em;">TOTAL</span></span></div>' +
-              '<div class="rec-body"><div class="rec-title">' + esc(k) + '</div><div class="rec-rule"></div>' + c.group.total(rs, esc) +
+              '<div class="rec-body"><div class="rec-title">' + esc(k) + '</div><div class="rec-rule"></div>' + c.group.total(rs, esc, api.fmt) +
               '<div class="rec-meta" style="margin-top:10px;"><span class="rec-badge">' + rs.length + ' record' + (rs.length === 1 ? '' : 's') + '</span></div></div>';
             const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'action'; btn.style.cssText = 'padding:4px 12px; font-size:12px; margin-left:auto;';
             btn.textContent = open ? 'Hide details' : 'Show details (' + rs.length + ' card' + (rs.length === 1 ? '' : 's') + ')';
@@ -14234,7 +14344,7 @@
         } else list.forEach(r => box.appendChild(mk(r)));
         api.mark(selected);
       },
-      count(rows) { const el = $(c.countId); if (el) el.innerHTML = c.countHtml(rows, esc); }
+      count(rows) { const el = $(c.countId); if (el) el.innerHTML = c.countHtml(rows, esc, api.fmt); }
     };
     return api;
   }
@@ -14287,53 +14397,95 @@
       '<tr style="border-top:1px solid #C9D3E6;">' + total.map((v, i) => td(i ? v : esc(v), i, true)).join('') + '</tr></tbody></table></div>';
   };
   const layHead_ = t => '<div style="font-size:10.5px; font-weight:700; letter-spacing:.06em; color:var(--muted); margin:10px 0 2px;">' + t + '</div>';
+  // Print / Word document shell: compact landscape page, tables sized to their content
+  function layPrintDoc_(inner, word) {
+    const css = 'body{font-family:"Segoe UI",Calibri,Arial,Helvetica,sans-serif;font-size:9pt;color:#1a1a1a;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;} ' +
+      'h1{font-size:15pt;margin:0 0 1px;color:#12306B;border-bottom:2px solid #12306B;padding-bottom:3px;} h2{font-size:12pt;margin:0 0 4px;color:#12306B;} ' +
+      'h3{font-size:9.5pt;margin:8px 0 2px;color:#12306B;text-transform:uppercase;letter-spacing:.4pt;} .sub{font-size:8.5pt;color:#555;font-weight:normal;margin:2px 0 6px;} ' +
+      'table{border-collapse:collapse;width:auto;margin:0 0 3px;table-layout:auto;} thead{display:table-header-group;} tr{page-break-inside:avoid;} ' +
+      'th,td{border:0.5pt solid #9AA3B5;padding:1.5pt 5pt;font-size:8.5pt;line-height:1.2;vertical-align:top;white-space:nowrap;} th{background:#E3EAF6;color:#12306B;text-align:left;font-weight:bold;} ' +
+      'tbody tr:nth-child(even) td{background:#F6F8FC;} .n{text-align:right;}';
+    if (word) return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Report</title>' +
+      '<style>@page Section1{size:841.9pt 595.3pt; mso-page-orientation:landscape; margin:21pt;} div.Section1{page:Section1;} ' + css + '</style></head><body><div class="Section1">' + inner + '</div></body></html>';
+    return '<html><head><meta charset="utf-8"><title>Report</title><style>@page{size:A4 landscape; margin:6mm;} ' + css + '</style></head><body>' + inner + '</body></html>';
+  }
+  // a table for the report; numeric = indexes of right-aligned columns, total = optional bold last row
+  const layRepTable_ = (head, rows, numeric, total, esc) => {
+    const n = new Set(numeric || []), cell = (v, i, b) => '<td' + (n.has(i) ? ' class="n"' : '') + (b ? ' style="font-weight:bold;"' : '') + '>' + esc(v) + '</td>';
+    return '<table><thead><tr>' + head.map((t, i) => '<th' + (n.has(i) ? ' class="n"' : '') + '>' + esc(t) + '</th>').join('') + '</tr></thead><tbody>' +
+      (rows.length ? rows.map(r => '<tr>' + r.map((v, i) => cell(v, i)).join('') + '</tr>').join('') : '<tr><td colspan="' + head.length + '">None</td></tr>') +
+      (total ? '<tr>' + total.map((v, i) => cell(v, i, true)).join('') + '</tr>' : '') + '</tbody></table>';
+  };
   const advGroup_ = {
     key: r => r.Scheme || '(no scheme)',
-    total: (rs, esc) => {
+    total: (rs, esc, fmt) => {
       const tk = rows => new Set(rows.map(r => String(r.Token_No || '').trim()).filter(Boolean)).size, cr = rows => rows.filter(r => r.Credited === 'Yes');
       const sum = rows => rows.reduce((t, r) => t + apoNum_(r.Amount), 0), cred = rows => cr(rows).reduce((t, r) => t + apoNum_(r.Credited_Amt), 0);
       const S = sum(rs), C = cred(rs), words = layWords_(S);
       const by = {}; rs.forEach(r => { const k = String(r.Hoa || '(no HOA)'); (by[k] = by[k] || []).push(r); });
-      return layStrip_([layStat_('Tokens', tk(rs), rs.length + ' record' + (rs.length === 1 ? '' : 's'), '#1F5FBF'), layStat_('Advance amount', esc(inr(S)), esc(words), '#B26A00'),
-          layStat_('Credited', esc(inr(C)), tk(cr(rs)) + ' token' + (tk(cr(rs)) === 1 ? '' : 's'), '#1E8449'), layStat_('To be credited', esc(inr(S - C)), 'Advance - Credited', S - C < 0 ? '#C0392B' : '#B26A00')]) +
-        layHead_('BY HOA') + layTable_(['HOA', 'Tokens', 'Amount', 'Credited', 'To be credited'], Object.keys(by).sort().map(k => [k, tk(by[k]), inr(sum(by[k])), inr(cred(by[k])), inr(sum(by[k]) - cred(by[k]))]),
-          ['Total', tk(rs), inr(S), inr(C), inr(S - C)], esc);
+      return layStrip_([layStat_('Tokens', tk(rs), rs.length + ' record' + (rs.length === 1 ? '' : 's'), '#1F5FBF'), layStat_('Advance amount', esc(fmt(S)), esc(words), '#B26A00'),
+          layStat_('Credited', esc(fmt(C)), tk(cr(rs)) + ' token' + (tk(cr(rs)) === 1 ? '' : 's'), '#1E8449'), layStat_('To be credited', esc(fmt(S - C)), 'Advance - Credited', S - C < 0 ? '#C0392B' : '#B26A00')]) +
+        layHead_('BY HOA') + layTable_(['HOA', 'Tokens', 'Amount', 'Credited', 'To be credited'], Object.keys(by).sort().map(k => [k, tk(by[k]), fmt(sum(by[k])), fmt(cred(by[k])), fmt(sum(by[k]) - cred(by[k]))]),
+          ['Total', tk(rs), fmt(S), fmt(C), fmt(S - C)], esc);
+    },
+    report: (rs, esc, fmt) => {
+      const tk = rows => new Set(rows.map(r => String(r.Token_No || '').trim()).filter(Boolean)).size, sum = rows => rows.reduce((t, r) => t + apoNum_(r.Amount), 0);
+      const cred = rows => rows.filter(r => r.Credited === 'Yes').reduce((t, r) => t + apoNum_(r.Credited_Amt), 0), S = sum(rs), C = cred(rs);
+      const by = {}; rs.forEach(r => { const k = String(r.Hoa || '(no HOA)'); (by[k] = by[k] || []).push(r); });
+      return layRepTable_(['Tokens', 'Records', 'Advance amount', 'Credited', 'To be credited'], [[tk(rs), rs.length, fmt(S), fmt(C), fmt(S - C)]], [0, 1, 2, 3, 4], null, esc) +
+        '<h3>Head-wise (HOA)</h3>' + layRepTable_(['HOA', 'Tokens', 'Amount', 'Credited', 'To be credited'], Object.keys(by).sort().map(k => [k, tk(by[k]), fmt(sum(by[k])), fmt(cred(by[k])), fmt(sum(by[k]) - cred(by[k]))]), [1, 2, 3, 4], ['Total', tk(rs), fmt(S), fmt(C), fmt(S - C)], esc) +
+        '<h3>Advance records</h3>' + layRepTable_(['Tid', 'Token No', 'Estimate', 'HOA', 'Amount', 'Credited', 'Credited amount', 'Credited on', 'Credited account', 'Date'],
+          rs.map(r => [r.Tid, r.Token_No, r.Trans_id, r.Hoa, fmt(r.Amount), r.Credited === 'Yes' ? 'Yes' : 'No', r.Credited === 'Yes' ? fmt(r.Credited_Amt) : '', r.Credited_Date || '', r.Credited_Account_No || '', r.Dt || '']), [4, 6], null, esc);
     }
   };
   const expGroup_ = {
     key: r => layScheme_(r).scheme || '(no scheme)',
-    total: (rs, esc) => {
+    total: (rs, esc, fmt) => {
       const tk = rows => new Set(rows.map(r => String(r.Adv_Token_No || '').trim()).filter(Boolean)).size, sum = rows => rows.reduce((t, r) => t + apoNum_(r.Amount), 0);
       const S = sum(rs), words = layWords_(S), estis = new Set(rs.map(r => estiNoForAdvToken(r.Adv_Token_No))).size;
       const by = {}; rs.forEach(r => { const k = String(layScheme_(r).hoa || '(no HOA)'); (by[k] = by[k] || []).push(r); });
-      return layStrip_([layStat_('Tokens', tk(rs), 'advance tokens', '#1F5FBF'), layStat_('Expenditure', esc(inr(S)), esc(words), '#B26A00'), layStat_('Records', rs.length, 'expenditure entries'), layStat_('Estimates', estis, 'covered')]) +
-        layHead_('BY HOA') + layTable_(['HOA', 'Tokens', 'Records', 'Amount'], Object.keys(by).sort().map(k => [k, tk(by[k]), by[k].length, inr(sum(by[k]))]), ['Total', tk(rs), rs.length, inr(S)], esc);
+      return layStrip_([layStat_('Tokens', tk(rs), 'advance tokens', '#1F5FBF'), layStat_('Expenditure', esc(fmt(S)), esc(words), '#B26A00'), layStat_('Records', rs.length, 'expenditure entries'), layStat_('Estimates', estis, 'covered')]) +
+        layHead_('BY HOA') + layTable_(['HOA', 'Tokens', 'Records', 'Amount'], Object.keys(by).sort().map(k => [k, tk(by[k]), by[k].length, fmt(sum(by[k]))]), ['Total', tk(rs), rs.length, fmt(S)], esc);
+    },
+    report: (rs, esc, fmt) => {
+      const tk = rows => new Set(rows.map(r => String(r.Adv_Token_No || '').trim()).filter(Boolean)).size, sum = rows => rows.reduce((t, r) => t + apoNum_(r.Amount), 0), S = sum(rs);
+      const by = {}; rs.forEach(r => { const k = String(layScheme_(r).hoa || '(no HOA)'); (by[k] = by[k] || []).push(r); });
+      return layRepTable_(['Tokens', 'Records', 'Expenditure', 'Estimates'], [[tk(rs), rs.length, fmt(S), new Set(rs.map(r => estiNoForAdvToken(r.Adv_Token_No))).size]], [0, 1, 2, 3], null, esc) +
+        '<h3>Head-wise (HOA)</h3>' + layRepTable_(['HOA', 'Tokens', 'Records', 'Amount'], Object.keys(by).sort().map(k => [k, tk(by[k]), by[k].length, fmt(sum(by[k]))]), [1, 2, 3], ['Total', tk(rs), rs.length, fmt(S)], esc) +
+        '<h3>Expenditure records</h3>' + layRepTable_(['Eid', 'Advance token', 'Estimate', 'HOA', 'Amount', 'Date'], rs.map(r => [r.Eid, r.Adv_Token_No, estiNoForAdvToken(r.Adv_Token_No), layScheme_(r).hoa, fmt(r.Amount), r.Dt || '']), [4], null, esc);
     }
   };
   const adjGroup_ = {
     key: r => layScheme_(r).scheme || '(no scheme)',
-    total: (rs, esc) => {
+    total: (rs, esc, fmt) => {
       const tk = rows => new Set(rows.map(r => String(r.Adv_Token_No || '').trim()).filter(Boolean)).size, sum = rows => rows.reduce((t, r) => t + apoNum_(r.Adj_Amt), 0);
       const S = sum(rs), words = layWords_(S);
       const by = {}; rs.forEach(r => { const k = String(layScheme_(r).hoa || '(no HOA)'); (by[k] = by[k] || []).push(r); });
-      return layStrip_([layStat_('Tokens', tk(rs), 'advance tokens', '#1F5FBF'), layStat_('Adjusted amount', esc(inr(S)), esc(words), '#B26A00'), layStat_('Records', rs.length, 'adjustment entries')]) +
-        layHead_('BY HOA') + layTable_(['HOA', 'Tokens', 'Records', 'Amount'], Object.keys(by).sort().map(k => [k, tk(by[k]), by[k].length, inr(sum(by[k]))]), ['Total', tk(rs), rs.length, inr(S)], esc);
+      return layStrip_([layStat_('Tokens', tk(rs), 'advance tokens', '#1F5FBF'), layStat_('Adjusted amount', esc(fmt(S)), esc(words), '#B26A00'), layStat_('Records', rs.length, 'adjustment entries')]) +
+        layHead_('BY HOA') + layTable_(['HOA', 'Tokens', 'Records', 'Amount'], Object.keys(by).sort().map(k => [k, tk(by[k]), by[k].length, fmt(sum(by[k]))]), ['Total', tk(rs), rs.length, fmt(S)], esc);
+    },
+    report: (rs, esc, fmt) => {
+      const tk = rows => new Set(rows.map(r => String(r.Adv_Token_No || '').trim()).filter(Boolean)).size, sum = rows => rows.reduce((t, r) => t + apoNum_(r.Adj_Amt), 0), S = sum(rs);
+      const by = {}; rs.forEach(r => { const k = String(layScheme_(r).hoa || '(no HOA)'); (by[k] = by[k] || []).push(r); });
+      return layRepTable_(['Tokens', 'Records', 'Adjusted amount'], [[tk(rs), rs.length, fmt(S)]], [0, 1, 2], null, esc) +
+        '<h3>Head-wise (HOA)</h3>' + layRepTable_(['HOA', 'Tokens', 'Records', 'Amount'], Object.keys(by).sort().map(k => [k, tk(by[k]), by[k].length, fmt(sum(by[k]))]), [1, 2, 3], ['Total', tk(rs), rs.length, fmt(S)], esc) +
+        '<h3>Adjustment records</h3>' + layRepTable_(['Aid', 'Token', 'Adjusted in token', 'HOA', 'Amount', 'Date'], rs.map(r => [r.Aid, r.Adv_Token_No, r.Adj_Token_No, layScheme_(r).hoa, fmt(r.Adj_Amt), r.Adj_Date || '']), [4], null, esc);
     }
   };
   const advLayout = makeRecordLayout_({
     storeKey: 'tbAdvLayout', tabsId: 'adv_layout_tabs', cardsId: 'adv_cards', wrapId: 'adv_rows_wrap', sortWrapId: 'adv_sort_wrap', sortId: 'adv_card_sort', countId: 'adv_count_line',
-    group: advGroup_, label: 'Token', idOf: r => r.Tid, emptyText: 'No advance records.', cardTitle: 'Click to edit this advance record',
+    group: advGroup_, unitId: 'adv_unit', reportTitle: 'Advance', reportFile: 'advance_scheme_total.doc', label: 'Token', idOf: r => r.Tid, emptyText: 'No advance records.', cardTitle: 'Click to edit this advance record',
     sorters: {
       amt_desc: (a, b) => apoNum_(b.Amount) - apoNum_(a.Amount), amt_asc: (a, b) => apoNum_(a.Amount) - apoNum_(b.Amount),
       scheme: (a, b) => String(a.Scheme).localeCompare(String(b.Scheme), undefined, { numeric: true, sensitivity: 'base' }),
       dt_desc: (a, b) => apoTime_(b.Dt) - apoTime_(a.Dt), cr_desc: (a, b) => apoTime_(b.Credited_Date) - apoTime_(a.Credited_Date)
     },
-    body: (r, esc) => {
+    body: (r, esc, fmt) => {
       const cr = r.Credited === 'Yes', words = layWords_(r.Amount);
       return '<div class="rec-title">' + esc(r.Scheme || '(no scheme)') + '</div><div class="rec-rule"></div>' +
         '<div class="rec-sub">Token ' + esc(r.Token_No) + (r.Trans_id ? ' &middot; Estimate ' + esc(r.Trans_id) : '') + '</div>' +
-        '<div class="rec-amt">' + esc(inr(r.Amount)) + '</div>' + (words ? '<div class="rec-words">' + esc(words) + '</div>' : '') +
-        '<div class="rec-kv"><span>Credited</span><b class="' + (cr ? 'pos' : '') + '">' + (cr ? esc(inr(r.Credited_Amt)) : 'Not yet') + '</b></div>' +
+        '<div class="rec-amt">' + esc(fmt(r.Amount)) + '</div>' + (words ? '<div class="rec-words">' + esc(words) + '</div>' : '') +
+        '<div class="rec-kv"><span>Credited</span><b class="' + (cr ? 'pos' : '') + '">' + (cr ? esc(fmt(r.Credited_Amt)) : 'Not yet') + '</b></div>' +
         (cr && r.Credited_Date ? '<div class="rec-kv rec-opt"><span>Credited on</span><b>' + esc(r.Credited_Date) + '</b></div>' : '') +
         (r.Credited_Account_No ? '<div class="rec-kv rec-opt"><span>Credited account</span><b>' + esc(r.Credited_Account_No) + '</b></div>' : '') +
         (r.Hoa ? '<div class="rec-kv rec-opt"><span>HOA</span><b>' + esc(r.Hoa) + '</b></div>' : '') +
@@ -14341,65 +14493,94 @@
     },
     onPick: r => loadAdvanceIntoForm(r),
     menu: r => rowMenuItems_('advance', r),
-    countHtml: (rows, esc) => {
+    countHtml: (rows, esc, fmt) => {
       const total = apoNum_(0) + (typeof advanceCache !== 'undefined' && advanceCache ? advanceCache.length : rows.length);
       const sum = rows.reduce((t, r) => t + apoNum_(r.Amount), 0), cred = rows.reduce((t, r) => t + (r.Credited === 'Yes' ? apoNum_(r.Credited_Amt) : 0), 0);
       const toks = new Set(rows.map(r => String(r.Token_No || '').trim()).filter(Boolean)).size;
-      return '<b>' + rows.length + '</b> of ' + total + ' advance records &middot; Total tokens <b>' + toks + '</b> &middot; Amount <b>' + esc(inr(sum)) + '</b> &middot; Credited <b>' + esc(inr(cred)) + '</b>';
+      return '<b>' + rows.length + '</b> of ' + total + ' advance records &middot; Total tokens <b>' + toks + '</b> &middot; Amount <b>' + esc(fmt(sum)) + '</b> &middot; Credited <b>' + esc(fmt(cred)) + '</b>';
     }
   });
   function setAdvLayout(v) { advLayout.set(v); }
   const expLayout = makeRecordLayout_({
     storeKey: 'tbExpLayout', tabsId: 'exp_layout_tabs', cardsId: 'exp_cards', wrapId: 'exp_rows_wrap', sortWrapId: 'exp_sort_wrap', sortId: 'exp_card_sort', countId: 'exp_count_line',
-    group: expGroup_, label: 'Expenditure', idOf: r => r.Eid, emptyText: 'No expenditure records.', cardTitle: 'Click to edit this expenditure record',
+    group: expGroup_, unitId: 'exp_unit', reportTitle: 'Expenditure', reportFile: 'expenditure_scheme_total.doc', label: 'Expenditure', idOf: r => r.Eid, emptyText: 'No expenditure records.', cardTitle: 'Click to edit this expenditure record',
     sorters: {
       amt_desc: (a, b) => apoNum_(b.Amount) - apoNum_(a.Amount), amt_asc: (a, b) => apoNum_(a.Amount) - apoNum_(b.Amount),
       scheme: (a, b) => String(layScheme_(a).scheme).localeCompare(String(layScheme_(b).scheme), undefined, { numeric: true, sensitivity: 'base' }),
       dt_desc: (a, b) => apoTime_(b.Dt) - apoTime_(a.Dt)
     },
-    body: (r, esc) => {
+    body: (r, esc, fmt) => {
       const sh = layScheme_(r), words = layWords_(r.Amount);
       return '<div class="rec-title">' + esc(sh.scheme || 'Token ' + r.Adv_Token_No) + '</div><div class="rec-rule"></div>' +
         '<div class="rec-sub">Advance token ' + esc(r.Adv_Token_No) + '</div>' +
-        '<div class="rec-amt">' + esc(inr(r.Amount)) + '</div>' + (words ? '<div class="rec-words">' + esc(words) + '</div>' : '') +
+        '<div class="rec-amt">' + esc(fmt(r.Amount)) + '</div>' + (words ? '<div class="rec-words">' + esc(words) + '</div>' : '') +
         (sh.hoa ? '<div class="rec-kv rec-opt"><span>HOA</span><b>' + esc(sh.hoa) + '</b></div>' : '') +
         '<div class="rec-kv rec-opt"><span>Estimate</span><b>' + esc(estiNoForAdvToken(r.Adv_Token_No)) + '</b></div>' +
         '<div class="rec-meta"><span class="rec-badge">Eid ' + esc(r.Eid) + '</span><span class="rec-date">' + esc(r.Dt || '') + '</span></div>';
     },
     onPick: r => loadExpenditureIntoForm(r),
     menu: r => rowMenuItems_('exp', r),
-    countHtml: (rows, esc) => {
+    countHtml: (rows, esc, fmt) => {
       const total = typeof expenditureCache !== 'undefined' && expenditureCache ? expenditureCache.length : rows.length;
       const toks = new Set(rows.map(r => String(r.Adv_Token_No || '').trim()).filter(Boolean)).size;
-      return '<b>' + rows.length + '</b> of ' + total + ' expenditure records &middot; Total tokens <b>' + toks + '</b> &middot; Amount <b>' + esc(inr(rows.reduce((t, r) => t + apoNum_(r.Amount), 0))) + '</b>';
+      return '<b>' + rows.length + '</b> of ' + total + ' expenditure records &middot; Total tokens <b>' + toks + '</b> &middot; Amount <b>' + esc(fmt(rows.reduce((t, r) => t + apoNum_(r.Amount), 0))) + '</b>';
     }
   });
   function setExpLayout(v) { expLayout.set(v); }
   const adjLayout = makeRecordLayout_({
     storeKey: 'tbAdjLayout', tabsId: 'adj_layout_tabs', cardsId: 'adj_cards', wrapId: 'adj_rows_wrap', sortWrapId: 'adj_sort_wrap', sortId: 'adj_card_sort', countId: 'adj_count_line',
-    group: adjGroup_, label: 'Adjustment', idOf: r => r.Aid, emptyText: 'No adjustment records.', cardTitle: 'Click to edit this adjustment record',
+    group: adjGroup_, unitId: 'adj_unit', reportTitle: 'Adjustment', reportFile: 'adjustment_scheme_total.doc', label: 'Adjustment', idOf: r => r.Aid, emptyText: 'No adjustment records.', cardTitle: 'Click to edit this adjustment record',
     sorters: {
       amt_desc: (a, b) => apoNum_(b.Adj_Amt) - apoNum_(a.Adj_Amt), amt_asc: (a, b) => apoNum_(a.Adj_Amt) - apoNum_(b.Adj_Amt),
       scheme: (a, b) => String(layScheme_(a).scheme).localeCompare(String(layScheme_(b).scheme), undefined, { numeric: true, sensitivity: 'base' }),
       dt_desc: (a, b) => apoTime_(b.Adj_Date) - apoTime_(a.Adj_Date)
     },
-    body: (r, esc) => {
+    body: (r, esc, fmt) => {
       const sh = layScheme_(r), words = layWords_(r.Adj_Amt);
       return '<div class="rec-title">' + esc(sh.scheme || 'Token ' + r.Adv_Token_No) + '</div><div class="rec-rule"></div>' +
         '<div class="rec-sub">Token ' + esc(r.Adv_Token_No) + ' &rarr; adjusted in ' + esc(r.Adj_Token_No) + '</div>' +
-        '<div class="rec-amt">' + esc(inr(r.Adj_Amt)) + '</div>' + (words ? '<div class="rec-words">' + esc(words) + '</div>' : '') +
+        '<div class="rec-amt">' + esc(fmt(r.Adj_Amt)) + '</div>' + (words ? '<div class="rec-words">' + esc(words) + '</div>' : '') +
         (sh.hoa ? '<div class="rec-kv rec-opt"><span>HOA</span><b>' + esc(sh.hoa) + '</b></div>' : '') +
         '<div class="rec-meta"><span class="rec-badge">Aid ' + esc(r.Aid) + '</span><span class="rec-date">' + esc(r.Adj_Date || '') + '</span></div>';
     },
     onPick: r => loadAdjustmentIntoForm(r),
     menu: r => rowMenuItems_('adj', r),
-    countHtml: (rows, esc) => {
+    countHtml: (rows, esc, fmt) => {
       const total = typeof adjustmentCache !== 'undefined' && adjustmentCache ? adjustmentCache.length : rows.length;
       const toks = new Set(rows.map(r => String(r.Adv_Token_No || '').trim()).filter(Boolean)).size;
-      return '<b>' + rows.length + '</b> of ' + total + ' adjustment records &middot; Total tokens <b>' + toks + '</b> &middot; Amount <b>' + esc(inr(rows.reduce((t, r) => t + apoNum_(r.Adj_Amt), 0))) + '</b>';
+      return '<b>' + rows.length + '</b> of ' + total + ' adjustment records &middot; Total tokens <b>' + toks + '</b> &middot; Amount <b>' + esc(fmt(rows.reduce((t, r) => t + apoNum_(r.Adj_Amt), 0))) + '</b>';
     }
   });
   function setAdjLayout(v) { adjLayout.set(v); }
+
+  // Fund Application tab: Rows / Grid / Full text, and the Rupees / Lakhs switch for the stats, the table and the cards
+  const faLayout = makeRecordLayout_({
+    storeKey: 'tbFaLayout', unitId: 'fa_unit', onUnit: () => applyFundAppFilters(),
+    tabsId: 'fa_layout_tabs', cardsId: 'fa_cards', wrapId: 'fa_rows_wrap', sortWrapId: 'fa_sort_wrap', sortId: 'fa_card_sort', countId: 'fa_count_line',
+    label: 'Estimate', idOf: r => r.Esti_no, emptyText: 'No fund application activity found.', cardTitle: 'Fund application status of this estimate',
+    sorters: {
+      amt_desc: (a, b) => apoNum_(b.Amount) - apoNum_(a.Amount),
+      scheme: (a, b) => String(a.Scheme).localeCompare(String(b.Scheme), undefined, { numeric: true, sensitivity: 'base' }),
+      fa_desc: (a, b) => apoNum_(b.Fund_Application_Amount_To_Be_Submitted) - apoNum_(a.Fund_Application_Amount_To_Be_Submitted),
+      vch_desc: (a, b) => apoNum_(b.Voucher_Amount_To_Be_Submitted) - apoNum_(a.Voucher_Amount_To_Be_Submitted),
+      adv_desc: (a, b) => apoNum_(b.Advance_Amount_To_Be_Generated) - apoNum_(a.Advance_Amount_To_Be_Generated)
+    },
+    body: (r, esc, fmt) => {
+      const words = layWords_(r.Amount), fa = apoNum_(r.Fund_Application_Amount_To_Be_Submitted), vc = apoNum_(r.Voucher_Amount_To_Be_Submitted);
+      const kv = (l, v, cls, opt) => '<div class="rec-kv' + (opt ? ' rec-opt' : '') + '"><span>' + l + '</span><b' + (cls ? ' style="color:' + cls + ';"' : '') + '>' + esc(fmt(v)) + '</b></div>';
+      return '<div class="rec-title">' + esc(r.Scheme || '(no scheme)') + '</div><div class="rec-rule"></div>' +
+        '<div class="rec-sub">Estimate ' + esc(r.Esti_no) + (r.Esti_Description ? ' &middot; ' + esc(r.Esti_Description) : '') + '</div>' +
+        '<div class="rec-amt">' + esc(fmt(r.Amount)) + '</div>' + (words ? '<div class="rec-words">' + esc(words) + '</div>' : '') +
+        kv('Expenditure', r.Expenditure, '#B26A00') +
+        kv('Fund application to be submitted', fa, fa > 0 ? 'var(--brand)' : '') + kv('Voucher to be submitted', vc, vc > 0 ? 'var(--danger)' : 'var(--success)') +
+        kv('Advance to be generated', r.Advance_Amount_To_Be_Generated, '', true) + kv('Advance credited', r.Total_Advance_Amount_Credited, '', true) +
+        kv('Total fund application', r.Total_Fund_Application_Amount, '', true) + kv('Vouchers submitted', r.Total_Voucher_Amount_Submitted, '', true) +
+        '<div class="rec-meta"><span class="rec-badge">' + esc(r.Esti_no) + '</span></div>';
+    },
+    onPick: r => { },
+    countHtml: (rows, esc, fmt) => '<b>' + rows.length + '</b> estimates &middot; Amount <b>' + esc(fmt(rows.reduce((t, r) => t + apoNum_(r.Amount), 0))) + '</b>'
+  });
+  function setFaLayout(v) { faLayout.set(v); }
 
   // opens the (possibly collapsed) section that holds a form field
   function openCardOf_(fieldId) {
@@ -14438,7 +14619,7 @@
       refreshApoTable(true);
     }).withFailureHandler(apoFail_).deleteApo(r.APO_id);
   }
-  apoLayout.apply(); advLayout.apply(); expLayout.apply(); adjLayout.apply();
+  apoLayout.apply(); advLayout.apply(); expLayout.apply(); adjLayout.apply(); faLayout.apply();
 
   function renderApoTable(rows) {
     const tbody = document.getElementById('apo_table');

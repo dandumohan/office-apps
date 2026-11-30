@@ -631,7 +631,13 @@ body.restricted input,body.restricted textarea,body.restricted select{-webkit-us
       <div class="section"><h3>🆔 Enquiry IDs — Month &amp; Applicant wise</h3>
         <div class="filters"><select id="eq-g-month" aria-label="Month" onchange="renderEqGroups()"></select><select id="eq-g-type" aria-label="Applicant type" onchange="renderEqGroups()"></select><select id="eq-g-mode" aria-label="Enquiry mode" onchange="renderEqGroups()"><option value="">-- All Modes --</option><option value="Online">🌐 Online</option><option value="Direct">🏢 Direct</option></select></div>
         <div id="eq-groups"><p class="empty">No enquiries yet.</p></div></div>
-      <div class="section"><h3>📬 Enquiries Received</h3><div id="eq-admin-list"><p class="empty">No enquiries yet.</p></div></div>
+      <div class="section"><h3>📬 Enquiries Received</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+          <button class="abtn ag" onclick="eqNewEnquiry()" title="Open the enquiry form to enter an enquiry for a walk-in applicant">➕ New Enquiry</button>
+          <input id="eq-adm-q" type="search" placeholder="🔍 Search Enquiry ID, name or mobile" aria-label="Search enquiries" oninput="eqAdminFilter()" style="flex:1;min-width:220px;max-width:380px;padding:7px 10px;border:1px solid #b5d4b5;border-radius:6px;font-size:13px">
+          <button class="abtn ao" onclick="renderEnquiryAdmin()">🔄 Refresh</button>
+        </div>
+        <div id="eq-admin-list"><p class="empty">No enquiries yet.</p></div></div>
     </div>
 
     <!-- DISTRIBUTION STATISTICS -->
@@ -1994,6 +2000,71 @@ async function eqStatusCheck(){
   h+='<div style="margin-top:10px"><button type="button" class="abtn agr" id="eq-pdf-btn" onclick="eqDocPdf(\''+safe+'\',this)">⬇️ Download enquiry form (PDF)</button></div>';
   out.innerHTML=h;
 }
+/* ── ENQUIRIES: create / read / update / delete (functions in nursery_enquiry_crud.sql) ── */
+function eqAdminFilter(){
+  const q=byId('eq-adm-q').value.trim().toLowerCase();
+  document.querySelectorAll('#eq-admin-list .eq-item').forEach(el=>{el.style.display=!q||(el.dataset.q||'').includes(q)?'':'none';});
+}
+// Create: staff enter an enquiry for a walk-in applicant on the normal enquiry form (it is stored as a Direct enquiry)
+function eqNewEnquiry(){showTab('enquiry',byId('tab-enquiry'));}
+let eqEFe=null;
+function eqeSame(){
+  const same=byId('eqe-same').checked;
+  [['district','ldistrict'],['mandal','lmandal'],['village','lvillage']].forEach(([a,l])=>{const el=byId('eqe-'+l);if(same)el.value=byId('eqe-'+a).value;el.readOnly=same;el.classList.toggle('eq-ro',same);});
+}
+function eqEdit(id){
+  if(!isStaff())return;
+  const e=enquiries.find(x=>String(x.id)===String(id));if(!e)return;
+  eqEFe=e;eqFillLists();
+  const L=(eqRecs[e.enquiry_code]||{}).land||null,A=L?L.a_village:(e.village||''),same=L?(L.same!==false):true;
+  const f=(i,l,val,x)=>'<div class="fg"><label>'+l+'</label><input id="eqe-'+i+'" value="'+esc(val)+'" '+(x||'')+'></div>';
+  byId('modal-body').style.maxWidth='900px';
+  byId('modal-body').innerHTML='<h3 style="color:#2d6a2d;margin-bottom:2px">✏️ Edit enquiry</h3><p class="note" style="margin-bottom:10px"><span class="eq-id">🆔 '+esc(e.enquiry_code)+'</span> Aadhaar '+esc(String(e.aadhaar_masked||'').replace(/-/g,' '))+' cannot be changed here.</p>'
+    +'<div class="eq-dec-box"><h4>1️⃣ Applicant Details</h4><div class="eq-dec-grid">'
+    +'<div class="fg"><label>Applicant Type</label><select id="eqe-type">'+EQ_TYPES.map(t=>'<option'+(t===e.applicant_type?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></div>'
+    +f('dept','Department / Organization name',e.department||'','maxlength="120"')+f('name','Name *',e.name,'maxlength="80"')+f('mobile','Mobile No. *',e.mobile,'inputmode="numeric" maxlength="10"')
+    +'<div class="fg"><label>Seedling Requirement Date</label><input type="date" id="eqe-req" value="'+esc(String(e.required_date||'').slice(0,10))+'"></div>'
+    +'<div class="fg" style="grid-column:1/-1"><label>Purpose / Remarks</label><textarea id="eqe-remarks" rows="2" maxlength="300">'+esc(e.remarks||'')+'</textarea></div></div></div>'
+    +'<div class="eq-dec-box"><h4>2️⃣ Applicant Address</h4><div class="eq-dec-grid">'
+    +f('district','District *',L?L.a_district:(e.district||''),'list="eq-dl-district" maxlength="80" oninput="eqeSame()"')+f('mandal','Mandal',L?L.a_mandal:'','list="eq-dl-mandal" maxlength="80" oninput="eqeSame()"')+f('village','Village *',A,'maxlength="120" oninput="eqeSame()"')+'</div></div>'
+    +'<div class="eq-dec-box"><h4>3️⃣ Land Details</h4><div class="eq-dec-grid">'
+    +f('passbook','Pass Book No.',L?L.passbook_no:'','maxlength="30"')+f('survey','Survey No.',L?L.survey_no:'','maxlength="30"')+f('area','Area',L&&L.area?L.area:'','inputmode="decimal" maxlength="11"')
+    +'<div class="fg"><label>Unit</label><select id="eqe-unit"><option value="">-- Unit --</option><option value="ha"'+(L&&L.unit==='ha'?' selected':'')+'>Hectares (ha)</option><option value="acres"'+(L&&L.unit==='acres'?' selected':'')+'>Acres</option></select></div></div></div>'
+    +'<div class="eq-dec-box"><h4>4️⃣ Land Location</h4><label class="eq-same"><input type="checkbox" id="eqe-same"'+(same?' checked':'')+' onchange="eqeSame()"> Same as the applicant address</label><div class="eq-dec-grid">'
+    +f('ldistrict','District',L?L.l_district:'','list="eq-dl-district" maxlength="80"')+f('lmandal','Mandal',L?L.l_mandal:'','list="eq-dl-mandal" maxlength="80"')+f('lvillage','Village',L?L.l_village:'','maxlength="120"')+'</div></div>'
+    +'<p class="note">The seedlings requested are not changed here. Changing the details does not change a decision that was already made.</p>'
+    +'<div class="btn-row"><button type="button" class="abtn ag" id="eqe-save" onclick="eqEditSave()">💾 Save changes</button><button type="button" class="abtn ao" onclick="closeModal()">Cancel</button></div><div id="eqe-msg" class="note" style="color:#c62828"></div>';
+  if(same)eqeSame();
+  byId('modal').style.display='flex';
+}
+async function eqEditSave(){
+  if(!isStaff()||!(await hasSession()))return;
+  const e=eqEFe,g=i=>byId('eqe-'+i).value.trim(),bad=m=>{byId('eqe-msg').textContent=m;},same=byId('eqe-same').checked;
+  if(g('name').length<2)return bad('Enter the name.');
+  if(!/^[6-9]\d{9}$/.test(g('mobile')))return bad('Enter a valid 10-digit mobile number.');
+  if(!g('req'))return bad('Enter the seedling requirement date.');
+  if(!g('district'))return bad('Enter the applicant district.');
+  if(!g('village'))return bad('Enter the applicant village.');
+  const ar=g('area'),un=g('unit');
+  if(ar&&!(/^\d{1,6}(\.\d{1,4})?$/.test(ar)&&Number(ar)>0))return bad('Enter a valid area greater than 0.');
+  if(!!ar!==!!un)return bad('Enter both the area and its unit, or leave both blank.');
+  const p={id:e.id,code:e.enquiry_code,applicant_id:e.applicant_id||null,applicant_type:g('type'),department:g('dept'),name:g('name'),mobile:g('mobile'),required_date:g('req'),remarks:g('remarks'),
+    district:g('district'),mandal:g('mandal'),village:g('village'),passbook_no:g('passbook'),survey_no:g('survey'),area:ar,unit:un,same,
+    l_district:same?g('district'):g('ldistrict'),l_mandal:same?g('mandal'):g('lmandal'),l_village:same?g('village'):g('lvillage')};
+  const btn=byId('eqe-save');btn.disabled=true;btn.textContent='Saving…';
+  const {error}=await sb.rpc('nursery_update_enquiry',{p});
+  if(error){btn.disabled=false;btn.textContent='💾 Save changes';bad(error.code==='PGRST202'||error.code==='42883'?'Editing is not set up yet (script nursery_enquiry_crud.sql).':error.message);return;}
+  closeModal();renderEnquiryAdmin();
+}
+async function eqDelete(kind,id){
+  if(currentRole!=='admin'||!(await hasSession()))return;
+  const e=kind==='enquiry'?enquiries.find(x=>String(x.id)===String(id)):null;
+  const what=kind==='enquiry'?'enquiry '+(e&&e.enquiry_code?e.enquiry_code+' ('+e.name+')':''):'these saved applicant details';
+  if(!confirm('Delete '+what+'?\n\nThis also removes its decision and sanction, and frees the mobile and Aadhaar numbers for a new enquiry. This cannot be undone.'))return;
+  const {error}=await sb.rpc('nursery_delete_enquiry',{p_kind:kind,p_id:String(id)});
+  if(error){alert('Could not delete: '+(error.code==='PGRST202'||error.code==='42883'?'deleting is not set up yet (script nursery_enquiry_crud.sql).':error.message));return;}
+  renderEnquiryAdmin();
+}
 async function renderEnquiryAdmin(){
   const el=document.getElementById('eq-admin-list');
   if(!(await hasSession()))return;
@@ -2003,13 +2074,13 @@ async function renderEnquiryAdmin(){
   const ap=await sb.from('nursery_enquiry_applicants').select('*').order('created_at',{ascending:false}).limit(500);
   const used=new Set(enquiries.map(e=>e.applicant_id).filter(Boolean));
   const waiting=(ap.data||[]).filter(a=>!a.submitted&&!used.has(a.id));
-  const extra=ap.error?'<p class="note">Saved applicant details could not be loaded: '+esc(ap.error.message)+'</p>':!waiting.length?'':'<h4 style="margin:16px 0 6px;color:#2d6a2d">Details saved, no seedlings requested yet ('+waiting.length+')</h4>'+waiting.map(a=>`<div class="eq-item"><span class="eq-name">${esc(a.name)}${a.enquiry_code?' <span class="eq-id">🆔 '+esc(a.enquiry_code)+'</span>':''} ${eqModeBadge(a.source)}</span><div class="eq-meta">🏷 ${esc(a.applicant_type)}${a.department?' — <strong>'+esc(a.department)+'</strong>':''} | Aadhaar: ${esc(a.aadhaar_masked)}</div><div class="eq-meta">📱 ${esc(a.mobile)} | 📍 ${esc(a.village)}, ${esc(a.district)} | 🗓 ${new Date(a.created_at).toLocaleDateString('en-IN')}${a.required_date?' | 🌱 Required by: <strong>'+esc(eqDMY(a.required_date))+'</strong>':''}</div><div class="eq-meta">💬 ${esc(a.remarks)}</div></div>`).join('');
+  const extra=ap.error?'<p class="note">Saved applicant details could not be loaded: '+esc(ap.error.message)+'</p>':!waiting.length?'':'<h4 style="margin:16px 0 6px;color:#2d6a2d">Details saved, no seedlings requested yet ('+waiting.length+')</h4>'+waiting.map(a=>`<div class="eq-item" data-q="${esc(((a.enquiry_code||'')+' '+(a.name||'')+' '+(a.mobile||'')).toLowerCase())}"><span class="eq-name">${esc(a.name)}${a.enquiry_code?' <span class="eq-id">🆔 '+esc(a.enquiry_code)+'</span>':''} ${eqModeBadge(a.source)}</span><div class="eq-meta">🏷 ${esc(a.applicant_type)}${a.department?' — <strong>'+esc(a.department)+'</strong>':''} | Aadhaar: ${esc(a.aadhaar_masked)}</div><div class="eq-meta">📱 ${esc(a.mobile)} | 📍 ${esc(a.village)}, ${esc(a.district)} | 🗓 ${new Date(a.created_at).toLocaleDateString('en-IN')}${a.required_date?' | 🌱 Required by: <strong>'+esc(eqDMY(a.required_date))+'</strong>':''}</div><div class="eq-meta">💬 ${esc(a.remarks)}</div>${currentRole==='admin'?`<div style="margin-top:4px"><button class="abtn" style="padding:3px 10px;font-size:12px;background:#c62828;color:#fff" onclick="eqDelete('applicant','${a.id}')">🗑 Delete</button></div>`:''}</div>`).join('');
   eqRecs=eqBuildRecs(enquiries,ap.data||[]);await eqAttachLand(eqRecs);await eqDecLoad();eqAttachDec(eqRecs);
   eqGroupRows=enquiries.map(e=>({code:e.enquiry_code,type:e.applicant_type,name:e.name,dept:e.department,mobile:e.mobile,at:e.created_at,req:e.required_date,status:eqDecLabel(e.enquiry_code),src:e.source,qty:(e.nursery_enquiry_items||[]).reduce((a,x)=>a+x.qty,0)||Number(e.qty)||0,sent:true}))
     .concat(waiting.map(a=>({code:a.enquiry_code,type:a.applicant_type,name:a.name,dept:a.department,mobile:a.mobile,at:a.created_at,req:a.required_date,status:'Saved, not submitted',src:a.source,qty:0,sent:false})));
   renderEqGroups();
   if(!enquiries.length){el.innerHTML='<p class="empty">No enquiries yet.</p>'+extra;return;}
-  el.innerHTML=enquiries.map(e=>`<div class="eq-item"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px"><span class="eq-name">${esc(e.name)}${e.enquiry_code?' <span class="eq-id">🆔 '+esc(e.enquiry_code)+'</span>':''} ${eqModeBadge(e.source)}</span><span>${eqDecBadge(e.enquiry_code)}${e.enquiry_code?`<button class="abtn ab" style="padding:3px 10px;font-size:12px;margin-left:8px" onclick="eqDocShow('${esc(e.enquiry_code)}')">👁 Preview</button><button class="abtn agr" style="padding:3px 10px;font-size:12px;margin-left:4px" onclick="eqDocPrint('${esc(e.enquiry_code)}')">🖨️ Print</button>`:''}${e.enquiry_code&&isStaff()?`<button class="abtn ag" style="padding:3px 10px;font-size:12px;margin-left:8px" onclick="eqDecEdit('${e.id}')">📝 Decision / Sanction</button>`:''}</span></div>${e.applicant_type?`<div class="eq-meta">🏷 ${esc(e.applicant_type)}${e.department?' — <strong>'+esc(e.department)+'</strong>':''}${e.aadhaar_masked?' | Aadhaar: '+esc(e.aadhaar_masked):''}</div>`:''}<div class="eq-meta">📱 ${esc(e.mobile)} | 📍 ${esc(e.village)||'—'}, ${esc(e.district)||'—'} | 🗓 ${new Date(e.created_at).toLocaleDateString('en-IN')}${e.required_date?' | 🌱 Required by: <strong>'+esc(eqDMY(e.required_date))+'</strong>':''}</div>${eqLandHtml(e.enquiry_code)}${eqDecHtml(e.enquiry_code)}${eqItemsHtml(e)}${e.remarks?`<div class="eq-meta">💬 ${esc(e.remarks)}</div>`:''}</div>`).join('')+extra;
+  el.innerHTML=enquiries.map(e=>`<div class="eq-item" data-q="${esc(((e.enquiry_code||'')+' '+(e.name||'')+' '+(e.mobile||'')).toLowerCase())}"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px"><span class="eq-name">${esc(e.name)}${e.enquiry_code?' <span class="eq-id">🆔 '+esc(e.enquiry_code)+'</span>':''} ${eqModeBadge(e.source)}</span><span>${eqDecBadge(e.enquiry_code)}${e.enquiry_code?`<button class="abtn ab" style="padding:3px 10px;font-size:12px;margin-left:8px" onclick="eqDocShow('${esc(e.enquiry_code)}')">👁 Preview</button><button class="abtn agr" style="padding:3px 10px;font-size:12px;margin-left:4px" onclick="eqDocPrint('${esc(e.enquiry_code)}')">🖨️ Print</button>`:''}${e.enquiry_code&&isStaff()?`<button class="abtn ag" style="padding:3px 10px;font-size:12px;margin-left:8px" onclick="eqDecEdit('${e.id}')">📝 Decision / Sanction</button>`:''}${isStaff()?`<button class="abtn ao" style="padding:3px 10px;font-size:12px;margin-left:4px" onclick="eqEdit('${e.id}')">✏️ Edit</button>`:''}${currentRole==='admin'?`<button class="abtn" style="padding:3px 10px;font-size:12px;margin-left:4px;background:#c62828;color:#fff" onclick="eqDelete('enquiry','${e.id}')">🗑 Delete</button>`:''}</span></div>${e.applicant_type?`<div class="eq-meta">🏷 ${esc(e.applicant_type)}${e.department?' — <strong>'+esc(e.department)+'</strong>':''}${e.aadhaar_masked?' | Aadhaar: '+esc(e.aadhaar_masked):''}</div>`:''}<div class="eq-meta">📱 ${esc(e.mobile)} | 📍 ${esc(e.village)||'—'}, ${esc(e.district)||'—'} | 🗓 ${new Date(e.created_at).toLocaleDateString('en-IN')}${e.required_date?' | 🌱 Required by: <strong>'+esc(eqDMY(e.required_date))+'</strong>':''}</div>${eqLandHtml(e.enquiry_code)}${eqDecHtml(e.enquiry_code)}${eqItemsHtml(e)}${e.remarks?`<div class="eq-meta">💬 ${esc(e.remarks)}</div>`:''}</div>`).join('')+extra;
 }
 let eqGroupRows=[];
 const EQ_TYPES=['Department','Organization','Public','Farmer','NGO','Others'];

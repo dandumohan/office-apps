@@ -14295,7 +14295,9 @@
         selected = (id == null) ? '' : String(id);
         Array.from(document.querySelectorAll('#' + c.cardsId + ' .rec-card')).forEach(el => el.classList.toggle('selected', el.dataset.id === selected));
       },
-      expanded: new Set(),                                           // groups whose record cards are opened (Show details)
+      expanded: new Set(),                                           // groups whose record cards are opened (Show details); with openByDefault it holds the groups that were closed
+      isOpen(k) { return c.group && c.group.openByDefault ? !api.expanded.has(k) : api.expanded.has(k); },
+      toggleOpen(k) { if (api.expanded.has(k)) api.expanded.delete(k); else api.expanded.add(k); },
       render(rows) {
         last = rows || [];
         const box = $(c.cardsId); if (!box) return;
@@ -14319,7 +14321,7 @@
           const detailClass = box.className.replace('bud-carousel', '').trim(), order = [], map = {};
           list.forEach(r => { const k = String(c.group.key(r)); if (!(k in map)) { map[k] = []; order.push(k); } map[k].push(r); });
           order.forEach(k => {
-            const rs = map[k], open = api.expanded.has(k), tc = document.createElement('div'), slide = document.createElement('div');
+            const rs = map[k], open = api.isOpen(k), tc = document.createElement('div'), slide = document.createElement('div');
             slide.className = 'bud-slide'; box.appendChild(slide);
             tc.className = 'rec-card rec-total'; tc.style.cssText = 'border:2px solid #1F5FBF; background:linear-gradient(180deg,#F3F7FE,#fff); cursor:default;';
             tc.innerHTML = '<div class="rec-bar"><span class="rec-dots"><i></i><i></i><i></i></span><span class="rec-bar-r"><span style="font-weight:700; letter-spacing:.06em;">TOTAL</span></span></div>' +
@@ -14327,7 +14329,7 @@
               '<div class="rec-meta" style="margin-top:10px;"><span class="rec-badge">' + rs.length + ' record' + (rs.length === 1 ? '' : 's') + '</span></div></div>';
             const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'action'; btn.style.cssText = 'padding:4px 12px; font-size:12px; margin-left:auto;';
             btn.textContent = open ? 'Hide details' : 'Show details (' + rs.length + ' card' + (rs.length === 1 ? '' : 's') + ')';
-            btn.onclick = e => { e.stopPropagation(); if (api.expanded.has(k)) api.expanded.delete(k); else api.expanded.add(k); api.render(last); };
+            btn.onclick = e => { e.stopPropagation(); api.toggleOpen(k); api.render(last); };
             tc.querySelector('.rec-meta').appendChild(btn);
             slide.appendChild(tc);
             if (open) {
@@ -14554,8 +14556,21 @@
   function setAdjLayout(v) { adjLayout.set(v); }
 
   // Fund Application tab: Rows / Grid / Full text, and the Rupees / Lakhs switch for the stats, the table and the cards
+  const faGroup_ = {
+    openByDefault: true,
+    key: r => r.Scheme || '(no scheme)',
+    total: (rs, esc, fmt) => {
+      const sum = k => rs.reduce((t, r) => t + apoNum_(r[k]), 0), words = layWords_(sum('Amount')), fa = sum('Fund_Application_Amount_To_Be_Submitted'), vc = sum('Voucher_Amount_To_Be_Submitted');
+      return layStrip_([
+        layStat_('Estimates', rs.length, 'in this scheme', '#1F5FBF'), layStat_('Amount', esc(fmt(sum('Amount'))), esc(words), '#1F5FBF'),
+        layStat_('Expenditure', esc(fmt(sum('Expenditure'))), 'spent', '#B26A00'), layStat_('Advance to be generated', esc(fmt(sum('Advance_Amount_To_Be_Generated'))), 'Amount - Advance', '#6B3FA0'),
+        layStat_('Advance credited', esc(fmt(sum('Total_Advance_Amount_Credited'))), 'total', '#6B3FA0'), layStat_('Total fund application', esc(fmt(sum('Total_Fund_Application_Amount'))), 'submitted'),
+        layStat_('Fund application to be submitted', esc(fmt(fa)), 'credited - submitted', fa > 0 ? '#1F5FBF' : '#1E8449'), layStat_('Vouchers submitted', esc(fmt(sum('Total_Voucher_Amount_Submitted'))), 'total'),
+        layStat_('Voucher to be submitted', esc(fmt(vc)), 'pending', vc > 0 ? '#C0392B' : '#1E8449')]);
+    }
+  };
   const faLayout = makeRecordLayout_({
-    storeKey: 'tbFaLayout', unitId: 'fa_unit', onUnit: () => applyFundAppFilters(),
+    group: faGroup_, storeKey: 'tbFaLayout', unitId: 'fa_unit', onUnit: () => applyFundAppFilters(),
     tabsId: 'fa_layout_tabs', cardsId: 'fa_cards', wrapId: 'fa_rows_wrap', sortWrapId: 'fa_sort_wrap', sortId: 'fa_card_sort', countId: 'fa_count_line',
     label: 'Estimate', idOf: r => r.Esti_no, emptyText: 'No fund application activity found.', cardTitle: 'Fund application status of this estimate',
     sorters: {

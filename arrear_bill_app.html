@@ -28,11 +28,6 @@ pre{background:var(--bg);padding:8px;overflow:auto;font-size:12px}.cfg{display:g
 :root{--bg:#fff;--card:#fff;--tx:#1e2a3b;--mu:#5d6b80;--br:#cbd6e3;--pr:#234f78;--dg:#dc2f2f;--head:#e2edf8;--th:#e2edf8;--zebra:#f7fafd;--pick:#e7f3fc;--field:#fff;--onpr:#fff;--accent:#14a0e4;--panel:#e2edf8;--navy:#234f78;--sky:#0e8fd4;--grid:#eef2f6;--chip:#eef8fe;--bad:#fdf0f0}
 body{font:14px/1.45 "Segoe UI",system-ui,"Noto Sans",Roboto,sans-serif;padding:0 16px 32px;font-variant-numeric:tabular-nums}
 .wrap{max-width:1280px}
-.apphead{position:relative;background:var(--head);color:#fff;margin:0 calc(50% - 50vw) 16px!important;padding:14px max(16px,calc(50vw - 640px));border-bottom:3px solid var(--accent)}
-.apphead h1{font-size:20px;font-weight:600;letter-spacing:.2px}
-.apphead #who,.apphead #unsaved{color:#cfe0d8!important;font-size:13px}
-.apphead button{background:#fff;border-color:#fff;color:#0f3d2e}
-.apphead button.s{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
 section{border-radius:8px;padding:18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(15,61,46,.06)}
 h2{font-size:16px;font-weight:600;color:var(--tx)}
 section h2:first-child{padding-bottom:10px;border-bottom:1px solid var(--br);margin-bottom:14px}
@@ -49,10 +44,6 @@ button.s{background:var(--card);border-color:#9db3a8;color:var(--pr)}
 button.s:hover:not(:disabled){background:var(--pick);filter:none}
 button.d{background:var(--card);border-color:var(--dg);color:var(--dg)}
 td button{padding:4px 9px;font-size:12.5px}
-.tabbar{gap:0!important;background:var(--card);border:1px solid var(--br);border-radius:8px;padding:0 6px;flex-wrap:nowrap!important;overflow-x:auto;margin-bottom:16px!important}
-.tabbar button,.tabbar button.s{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mu);padding:12px 16px 9px;white-space:nowrap}
-.tabbar button:not(.s){color:var(--pr);border-bottom-color:var(--pr)}
-.tabbar button:focus-visible{outline-offset:-3px}
 #strip{box-shadow:none}
 th,td{padding:6px 9px}
 th{background:var(--th);color:var(--tx);font-weight:600}
@@ -79,7 +70,7 @@ td input,td select{padding:5px 7px}
 #rep>.bar button.s{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
 #repbody.wide{max-width:1200px}#repbody{max-width:900px;margin:auto;background:var(--card);border:1px solid var(--br);border-radius:6px;padding:24px}
 #p4 .sheet,#p5 .sheet{padding:4px 0}
-@media(max-width:700px){body{padding:0 10px 24px}section{padding:12px}.apphead{padding:12px 10px}.apphead h1{width:100%;font-size:18px}#pt .act,#et tr>:last-child{position:static;box-shadow:none}#et td:nth-child(8){min-width:140px}#repbody{padding:12px}}
+@media(max-width:700px){body{padding:0 10px 24px}section{padding:12px}#pt .act,#et tr>:last-child{position:static;box-shadow:none}#et td:nth-child(8){min-width:140px}#repbody{padding:12px}}
 /* panel style: navy edge, pale blue panels, sky-blue selection, pill tags */
 body{font-family:Inter,Roboto,"Segoe UI",system-ui,sans-serif;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--bg)}
 section{border-radius:12px;box-shadow:none}
@@ -95,14 +86,6 @@ input,select,textarea{border-color:var(--br);border-radius:8px;padding:8px 11px}
 td input,td select{border-radius:6px}
 button{border-radius:8px}
 button.s{border-color:var(--br)}
-.apphead{background:var(--panel);color:var(--tx);border-bottom:1px solid var(--br)}
-.apphead h1{font-weight:700}
-.apphead #who,.apphead #unsaved{color:var(--mu)!important}
-.apphead button{background:var(--navy);border-color:var(--navy);color:#fff}
-.apphead button.s{background:var(--card);border-color:var(--br);color:var(--pr)}
-.tabbar{border-radius:12px;padding:0;gap:0!important}
-.tabbar button,.tabbar button.s{border-bottom:0;border-left:3px solid transparent;color:var(--mu);padding:12px 18px}
-.tabbar button:not(.s){color:var(--sky);border-left-color:var(--accent);background:var(--pick)}
 th{color:var(--tx)}
 .sc>table{border-radius:8px}
 #strip span span{color:var(--mu)}
@@ -122,7 +105,7 @@ th{color:var(--tx)}
 
 /* white background throughout */
 @media screen{:root{color-scheme:light;--bg:#fff;--card:#fff;--panel:#fff;--head:#fff}
-html,body,.apphead,#rep,#rep>.bar,section,#strip,.card,.tabbar,#p1>section:nth-of-type(2),#p2>section,#p3>section:first-of-type{background:#fff}
+html,body,#rep,#rep>.bar,section,#strip,.card,#p1>section:nth-of-type(2),#p2>section,#p3>section:first-of-type{background:#fff}
 #login,.logincard{background:#fff!important}}
 @media screen{#rn{width:min(720px,94vw);max-height:90vh;border:1px solid var(--br);border-left:4px solid var(--navy);border-radius:12px;padding:20px;background:#fff;color:var(--tx)}#rn::backdrop{background:rgba(30,42,59,.45)}.rngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));gap:10px}.rngrid input{display:block;width:100%;box-sizing:border-box;margin-top:4px}}
 .lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:10px}.lvgrid input,.lvgrid select{display:block;width:100%;box-sizing:border-box;margin-top:4px}
@@ -131,6 +114,40 @@ html,body,.apphead,#rep,#rep>.bar,section,#strip,.card,.tabbar,#p1>section:nth-o
 #r20 summary{cursor:pointer;font-weight:700;font-size:15px}#r20 h4{margin:14px 0 6px;color:var(--sky)}#r20 table{margin-bottom:6px}#r20 button{margin-top:10px}.r20note{color:var(--mu)}#r20 td:first-child{white-space:nowrap;width:90px}#r20 td:last-child,#r20 th:last-child{width:22%}
 .pnwide{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:10px 0}.pnwide label{flex:1 1 320px}.pnwide input,.pnmemo textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px}.pnmemo{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
 #condbox summary{cursor:pointer;font-weight:700;font-size:15px}#condbox td:first-child{white-space:nowrap;width:60px}
+@media screen{
+/* left sidebar menu */
+#side{position:fixed;top:0;bottom:0;left:0;width:260px;z-index:30;display:flex;flex-direction:column;background:#f9f9f7;border-right:1px solid #e4e4e0;color:#1f1f1d;font-size:15px}
+#side svg,#navtop svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.navhead{display:flex;align-items:center;gap:6px;padding:10px 8px 8px}
+#side h1{margin:0;font:600 21px/1.2 Georgia,"Times New Roman",serif}
+.navscroll{flex:1;overflow-y:auto;padding:2px 6px 12px}
+#side button,#side button.s,#navtop button.s{background:transparent;border:0;color:inherit;font-weight:400;border-radius:8px;filter:none}
+#side button:hover:not(:disabled),#navtop button:hover:not(:disabled){background:#efefec;filter:none}
+#side .navscroll button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:7px 10px;margin:1px 0}
+#side .navscroll button[id^=t]:not(.s),#side .navscroll button[id^=t]:not(.s):hover{background:#e4e4e1}
+#side .navtg,#navtop .navtg{display:flex;padding:7px}
+#unsaved{color:var(--mu);font-size:12px;padding:0 10px 0 40px;min-height:16px}
+#side details{margin-top:14px}
+#side summary{list-style:none;cursor:pointer;color:#6b6b66;font-size:13px;font-weight:600;padding:5px 10px;border-radius:8px}
+#side summary::-webkit-details-marker{display:none}
+#side summary::after{content:"";display:inline-block;width:5px;height:5px;margin-left:8px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg)}
+#side details:not([open]) summary::after{transform:translateY(-1px) rotate(-45deg)}
+#side summary:hover{background:#efefec}
+.navfoot{display:flex;align-items:center;gap:8px;border-top:1px solid #e4e4e0;padding:10px}
+#ava{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:600}
+#who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#side .navfoot button{white-space:nowrap;font-size:13px;padding:6px 8px}
+:is(#side,#navtop) :is(button,summary):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#navtop,#navshade{display:none}
+#navtop{position:fixed;top:0;left:0;right:0;height:48px;z-index:20;align-items:center;gap:8px;padding:0 10px;background:#fff;border-bottom:1px solid var(--br);font:600 18px Georgia,"Times New Roman",serif}
+.wrap{padding-top:16px}
+@media(min-width:801px){body{padding-left:276px}body.navoff{padding-left:16px;padding-top:48px}body.navoff #side{display:none}body.navoff #navtop{display:flex}body.navoff #strip{top:48px!important}}
+@media(max-width:800px){body{padding-top:48px}#navtop{display:flex}#strip{top:48px!important}
+#side{width:min(280px,84vw);visibility:hidden;transform:translateX(-100%);transition:transform .18s,visibility .18s}
+body.navopen #side{visibility:visible;transform:none;box-shadow:0 0 30px rgba(0,0,0,.2)}
+body.navopen #navshade{display:block;position:fixed;inset:0;z-index:25;background:rgba(20,20,20,.35)}}
+}
+@media screen and (prefers-reduced-motion:reduce){#side{transition:none!important}}
 @media screen and (prefers-reduced-motion:reduce){button{transition:none}}
 </style><style>.memo{max-width:720px;margin:auto;line-height:1.6}.memo p{margin:0 0 10px}.memo p span{float:right}.memo .sign{text-align:right;margin-top:40px;white-space:pre-line}.memo .pre{white-space:pre-wrap}.memo h4{text-align:center;margin:22px 0 8px}</style></head><body><div id="login" class="noprint" style="position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto" onkeydown="if(event.key==='Enter')doLogin()">
 <div class="card logincard" style="max-width:400px;width:100%;background:var(--card);margin:0"><h2 style="margin:0 0 4px">Arrear Bill — Sign in</h2>
@@ -141,8 +158,14 @@ html,body,.apphead,#rep,#rep>.bar,section,#strip,.card,.tabbar,#p1>section:nth-o
 <label style="margin-top:8px">Project URL</label><input id="lu" placeholder="https://xxxx.supabase.co"><div style="height:8px"></div><label>Anon public key</label><input id="lk"></details>
 <div id="lmsg" style="color:var(--dg);min-height:20px;margin:10px 0 4px"></div>
 <button id="lb" onclick="doLogin()" style="width:100%">Sign in</button></div></div>
+<div id="navtop" class="noprint"><button class="s navtg" onclick="navToggle()" aria-label="Show menu" title="Show menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button><b>Arrear Bill</b></div><div id="navshade" class="noprint" onclick="navToggle(false)"></div>
+<nav id="side" class="noprint" aria-label="Main menu"><div class="navhead"><button class="s navtg" onclick="navToggle()" aria-label="Hide menu" title="Hide menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button><h1>Arrear Bill</h1></div>
+<div class="navscroll"><button class="s navact" onclick="saveAll()" title="Save every unsaved employee row and the open bills to Supabase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg><span>Save All to Supabase</span></button><div id="unsaved"></div>
+<details open><summary>Arrear bill</summary><button id="t1" class="" onclick="gotab(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg><span>Employee Details</span></button><button id="t2" class="s" onclick="gotab(2)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Pay Drawing Particulars</span></button><button id="t3" class="s" onclick="gotab(3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Bill Type</span></button><button id="t4" class="s" onclick="gotab(4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview</span></button><button id="t5" class="s" onclick="gotab(5)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4v-8h16v8h-3"/><path d="M7 14h10v7H7z"/></svg><span>Print</span></button></details>
+<details open><summary>Service records</summary><button id="t7" class="s" onclick="gotab(7)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Leave</span></button><button id="t8" class="s" onclick="gotab(8)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><span>Increment</span></button><button id="t9" class="s" onclick="gotab(9)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16.5v.1"/></svg><span>Punishment</span></button></details>
+<details open><summary>Reference</summary><button id="t6" class="s" onclick="gotab(6)"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>Master</span></button></details></div>
+<div class="navfoot"><span id="ava" aria-hidden="true">?</span><span id="who"></span><button class="s" onclick="signOut()">Sign out</button></div></nav>
 <div class="wrap"><div id="msg"></div>
-<div class="bar noprint apphead" style="margin:0 0 12px"><h1 style="margin:0">Arrear Bill Preparation</h1><span style="flex:1"></span><span id="who" style="color:var(--mu)"></span><span id="unsaved" style="color:var(--mu)"></span><button onclick="saveAll()" title="Save every unsaved employee row and the open bills to Supabase">Save All to Supabase</button><button class="s" onclick="signOut()">Sign out</button></div>
 
 <section class="noprint"><details id="cfgd"><summary><b>Supabase connection</b> (set once)</summary>
 <div class="cfg" style="margin-top:8px"><div><label>Project URL</label><input id="sbu" placeholder="https://xxxx.supabase.co"></div>
@@ -176,7 +199,7 @@ create policy "auth_only" on master_data for all to authenticated using(true) wi
 notify pgrst, 'reload schema';</pre></details></section>
 
 <div id="strip" class="card noprint" style="position:sticky;top:0;z-index:5;margin:0 0 12px;background:var(--card);display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center"></div>
-<div id="tabs"><div class="bar tabbar noprint" style="margin:0 0 12px"><button id="t1" onclick="gotab(1)">1 · Employee Details</button><button id="t2" class="s" onclick="gotab(2)">2 · Pay Drawing Particulars</button><button id="t3" class="s" onclick="gotab(3)">3 · Bill Type</button><button id="t4" class="s" onclick="gotab(4)">4 · Preview</button><button id="t5" class="s" onclick="gotab(5)">5 · Print</button><button id="t6" class="s" onclick="gotab(6)">6 · Master</button><button id="t7" class="s" onclick="gotab(7)">7 · Leave</button><button id="t8" class="s" onclick="gotab(8)">8 · Increment</button><button id="t9" class="s" onclick="gotab(9)">9 · Punishment</button></div>
+<div id="tabs">
 
 <div id="p1"><section class="noprint"><h2>Employee Details</h2>
 <div class="bar" style="margin:0 0 8px"><input id="eq" placeholder="Search name, designation, ID, office…" oninput="renderET()" style="max-width:300px"><button onclick="addEmp()">+ New Employee</button></div>
@@ -437,7 +460,13 @@ function renderMaster(){const sh=MASTER[msi],q=$('mq').value.trim().toLowerCase(
  $('mt').innerHTML=h;
  $('mcnt').textContent=`${idx.length} of ${sh.rows.length-1} rows`;$('msrc').textContent='Source: '+msrc+(mlive?'':' — editing is enabled once the data is in Supabase')}
 let curTab=1,btype='A';
-function gotab(k){curTab=k;for(let i=1;i<=9;i++){$('p'+i).style.display=i===k?'':'none';$('t'+i).className=i===k?'':'s'}
+function navToggle(on){const b=document.body,m=matchMedia('(max-width:800px)').matches,c=m?'navopen':'navoff';
+ const show=on===undefined?(m?!b.classList.contains(c):b.classList.contains(c)):on;b.classList.toggle(c,m?show:!show);
+ if(!m)try{localStorage.setItem('navOff',show?'':'1')}catch(e){}}
+try{if(localStorage.getItem('navOff'))document.body.classList.add('navoff')}catch(e){}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('navopen')});
+new MutationObserver(()=>{const w=$('who').textContent;$('ava').textContent=(w[0]||'?').toUpperCase();$('who').title=w}).observe($('who'),{childList:true});
+function gotab(k){curTab=k;document.body.classList.remove('navopen');const grpEl=$('t'+k).closest('details');if(grpEl)grpEl.open=true;for(let i=1;i<=9;i++){$('p'+i).style.display=i===k?'':'none';$('t'+i).className=i===k?'':'s'}
  if(k===4||k===5){$('h'+k).appendChild($('pvsec'));setBt(btype)}if(k===2)renderPT();if(k===7)renderLeave();if(k===8)renderInc();if(k===9)renderPun();if(k===6){renderMaster();if(!mloaded){mloaded=true;loadMaster().then(renderMaster)}}if(k===1)renderET();window.scrollTo(0,0)}
 function setBt(x){btype=x;$('tabA').style.display=x==='A'?'':'none';$('tabB').style.display=x==='B'?'':'none';$('bA').className=x==='A'?'':'s';$('bB').className=x==='B'?'':'s';
  $('bill').style.display=x==='A'?'':'none';$('dbill').style.display=x==='B'?'':'none';$('incl').style.display=x==='A'?'flex':'none';if(x==='A')renderBill();else renderDiff()}

@@ -182,6 +182,55 @@ body.restricted input,body.restricted textarea,body.restricted select{-webkit-us
 .de-st{font-size:12.5px;color:#3d5f3d;background:#eef6ee;padding:2px 10px;border-radius:12px}
 .de-sec-body{padding:12px 14px 14px}
 </style>
+<style id="ui-claude-style">
+/* ── Look and feel inspired by the Claude app: left navigation, serif headings, soft rounded shapes, roomy spacing.
+      Only shapes, spacing and fonts are changed here; every colour of the portal is kept as it was. ── */
+:root{--ui-sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans','Noto Sans Telugu','Helvetica Neue',Arial,sans-serif;--ui-serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Noto Serif','Noto Serif Telugu','Times New Roman',serif;--sb:250px}
+body{font-family:var(--ui-sans);line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,.login-logo h2,.header h1{font-family:var(--ui-serif);font-weight:500;letter-spacing:-.01em}
+.section h3{font-size:20px;margin-bottom:16px}
+.header{padding:14px 28px}.header h1{font-size:19px}.header .sub{font-size:12px}
+.hbtn,.user-chip,.role-badge,.badge,.eqb,.eq-id{border-radius:999px}
+.hbtn{padding:6px 14px}
+.eq-id{padding:2px 9px}.eqb,.badge{padding:3px 10px}
+.banner{padding:10px 28px}
+
+/* cards, tables, inputs, buttons */
+.container{padding:22px 28px}
+.section{border-radius:16px;padding:22px;margin-bottom:18px}
+.stat-cards{gap:14px;margin-bottom:20px}.stat-card{border-radius:14px;padding:18px 14px}.stat-card .val{font-size:26px}
+.table-wrap{border-radius:14px}
+th{padding:11px 12px;font-size:12.5px;letter-spacing:.01em}td{padding:10px 12px}
+.chart-box{border-radius:14px;padding:16px}.eq-item{border-radius:12px;padding:14px 18px}
+.eq-sec,.eq-dec-box,.eq-gm,.eq-stat,.eq-idbar{border-radius:14px}
+.succ,.eq-save-msg,.eq-lock,.err-msg,.demo-hint{border-radius:12px}
+.login-card{border-radius:20px;padding:40px 34px}
+.fg label,.field label{font-size:12.5px;font-weight:500;margin-bottom:5px}
+.fg input,.fg select,.fg textarea,.filters select,.filters input,.field input{border-radius:10px;padding:9px 12px;font-size:14px;transition:border-color .15s,box-shadow .15s}
+.fg input:focus,.fg select:focus,.fg textarea:focus,.filters select:focus,.filters input:focus,.field input:focus{outline:none;border-color:#2d6a2d;box-shadow:0 0 0 3px rgba(45,106,45,.14)}
+.filters{gap:10px;margin-bottom:16px}
+.form-grid{gap:14px}
+.abtn,.btn-login,.eq-sms{border-radius:10px;transition:background .15s,transform .05s,box-shadow .15s}
+.abtn{padding:9px 18px}.abtn:active:not(:disabled){transform:scale(.98)}
+.btn-row{gap:10px;margin-top:14px}
+.note{font-size:12px;line-height:1.5}
+#modal-body{border-radius:18px!important}
+
+/* tabs: rounded pills on small screens ... */
+.tabs{gap:6px;padding:8px 14px;border-bottom-width:1px}
+.tab{border-radius:999px;border-bottom:none;margin:0;padding:8px 16px;font-size:13.5px}
+.tab.active{background:#e8f5e9;border-bottom:none}
+/* ... and a left navigation on wide screens, like the sidebar of the Claude app */
+@media (min-width:960px){
+  .tabs{position:fixed;top:0;left:0;bottom:0;width:var(--sb);flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px;padding:68px 12px 18px;border-bottom:none;border-right:1px solid #d4e8d4;overflow-x:hidden;overflow-y:auto;z-index:50}
+  .tabs::before{content:"🌱 Seedling Portal";position:absolute;top:18px;left:20px;right:12px;font-family:var(--ui-serif);font-size:21px;color:#2d6a2d;white-space:nowrap}
+  .tab{width:100%;text-align:left;border-radius:10px;padding:10px 14px;font-size:14px;white-space:normal;line-height:1.35}
+  .header,.banner{margin-left:var(--sb)}
+  .container{margin-left:var(--sb);width:calc(100% - var(--sb))!important;max-width:none!important}
+}
+@media print{.header,.banner,.container{margin-left:0!important}.container{width:100%!important}}
+tr.stk-grp>td{background:#e8f5e9!important;color:#2d6a2d;font-size:13px;padding:10px 12px;border-top:2px solid #2d6a2d}.stk-loc{float:right;font-size:12px;font-weight:400;color:#555}@media print{tr.stk-grp>td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
 </head>
 <body>
 
@@ -250,7 +299,7 @@ body.restricted input,body.restricted textarea,body.restricted select{-webkit-us
           <input type="date" id="f-date-to" onchange="applyFilters()" title="Date of Raising: to">
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
-          <button class="abtn agr" onclick="window.print()">🖨️ Print</button>
+          <button class="abtn agr" onclick="stockPrintOpen()">🖨️ Print</button>
           <button class="abtn ab" onclick="exportCSV()">📥 CSV</button>
           <button class="abtn ao" onclick="loadSheetData()">🔄 Refresh</button>
         </div>
@@ -263,7 +312,7 @@ body.restricted input,body.restricted textarea,body.restricted select{-webkit-us
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>ID</th><th>District</th><th>Mandal</th><th>Division</th><th>Range</th><th>Nursery</th><th>Scheme</th><th>Species</th><th>Bag Size</th><th>Date of Raising</th><th>Available</th><th>Distributed</th><th>Balance</th><th>Status</th></tr></thead>
+          <thead><tr><th>ID</th><th>Species</th><th>Bag Size</th><th>Date of Raising</th><th>Available</th><th>Distributed</th><th>Balance</th><th>Status</th></tr></thead>
           <tbody id="public-tbody"></tbody>
         </table>
       </div>
@@ -769,8 +818,9 @@ body.restricted input,body.restricted textarea,body.restricted select{-webkit-us
             <div class="fg"><label>Distributed Batch Month</label><select class="de-month" id="dp-month-f" onchange="deSetMonth(this.value)"></select></div>
             <div class="fg" style="grid-column:1/-1"><label>Beneficiary ID *</label><select id="dp-ben" onchange="dpAllot()"></select></div>
             <div id="dp-allot" style="grid-column:1/-1"></div>
-            <div class="fg"><label>Species (allotted to the beneficiary) *</label><select id="dp-species" onchange="dpSpPick()"></select></div>
-            <div class="fg"><label>No. of Seedlings Planted *</label><input id="dp-qty" type="number" min="1" step="1" placeholder="pick a species first"><div class="note" id="dp-qty-hint" style="margin-top:3px"></div></div>
+            <div id="dp-multi" style="grid-column:1/-1"></div>
+            <div class="fg" id="dp-sp-fg"><label>Species (allotted to the beneficiary) *</label><select id="dp-species" onchange="dpSpPick()"></select></div>
+            <div class="fg" id="dp-qty-fg"><label>No. of Seedlings Planted *</label><input id="dp-qty" type="number" min="1" step="1" placeholder="pick a species first"><div class="note" id="dp-qty-hint" style="margin-top:3px"></div></div>
             <div class="fg" style="grid-column:1/-1"><h4 class="de-sub" style="margin:4px 0 0">🗺️ Land Details</h4></div>
             <div class="fg"><label>Land Area</label><div style="display:flex;gap:6px"><input id="dp-land" type="number" min="0" step="any" placeholder="Land area" style="flex:1;min-width:0"><select id="dp-land-unit" style="width:90px"><option value="">Unit</option><option>acre</option><option>Ha</option></select></div></div>
             <div class="fg"><label>Survey No.</label><input id="dp-survey" placeholder="Survey no."></div>
@@ -1137,6 +1187,71 @@ function renderWiseTotals(data){
   const h=(id,en,tl)=>{const e=document.getElementById(id);if(e)e.textContent=te?tl:en;};
   h('sw-c-s','Category-wise','వర్గం వారీగా');h('sw-n-s','Nursery-wise','నర్సరీ వారీగా');h('sw-s-s','Scheme-wise','పథకం వారీగా');h('sw-c-h','Category-wise','వర్గం వారీగా');h('sw-n-h','Nursery-wise','నర్సరీ వారీగా');h('sw-s-h','Scheme-wise','పథకం వారీగా');h('sw-sp-h','Species-wise','జాతి వారీగా');
 }
+/* ── STOCK LIST PRINT: Detail or Abstract, Continuous or Single page ── */
+function stockPrintOpen(){
+  const n=getFiltered().length,r=(name,val,txt,chk)=>'<label style="display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-weight:400;font-size:13px;cursor:pointer"><input type="radio" name="'+name+'" value="'+val+'"'+(chk?' checked':'')+' style="width:auto;margin-top:3px"'+(name==='sp-mode'?' onchange="byId(\'sp-ori-'+(val==='detail'?'l':'p')+'\').checked=true"':'')+'><span>'+txt+'</span></label>';
+  byId('modal-body').style.maxWidth='520px';
+  byId('modal-body').innerHTML='<h3 style="color:#2d6a2d;margin-bottom:2px">🖨️ Print stock list</h3><p class="note" style="margin-bottom:10px">'+fmt(n)+' record(s) as filtered above.</p>'
+    +'<div class="eq-dec-box"><h4>Content</h4>'+r('sp-mode','detail','<strong>Detail</strong> – every record, with Scheme right after Sl.No (no scheme abstract)',true)+r('sp-mode','abstract','<strong>Abstract</strong> – Scheme and species wise totals (available, distributed, balance)',false)+'</div>'
+    +'<div class="eq-dec-box"><h4>Page</h4>'+r('sp-page','cont','<strong>Continuous</strong> – as many pages as needed, heading repeated on each page',true)+r('sp-page','single','<strong>Single page</strong> – all rows fitted on one page (print gets smaller as rows grow)',false)+'</div>'
+    +'<div class="eq-dec-box"><h4>Orientation</h4><div style="display:flex;gap:18px"><label style="display:flex;gap:6px;align-items:center;font-weight:400;font-size:13px"><input type="radio" name="sp-ori" id="sp-ori-l" value="landscape" checked style="width:auto"> Landscape</label><label style="display:flex;gap:6px;align-items:center;font-weight:400;font-size:13px"><input type="radio" name="sp-ori" id="sp-ori-p" value="portrait" style="width:auto"> Portrait</label></div></div>'
+    +'<div class="btn-row"><button type="button" class="abtn agr" onclick="stockPrintGo()">🖨️ Print</button><button type="button" class="abtn ao" onclick="closeModal()">Cancel</button></div>';
+  byId('modal').style.display='flex';
+}
+// table rows of the printout. Detail: one row per record, Scheme moved to the column after Sl.No. Abstract: scheme -> species totals.
+function stockPrintTable(mode,data){
+  const num=v=>'<td class="num">'+fmt(v)+'</td>',txt=v=>'<td>'+(esc(v)||'—')+'</td>';
+  if(mode==='detail'){
+    const tA=data.reduce((a,r)=>a+r.available,0),tD=data.reduce((a,r)=>a+r.distributed,0);
+    return '<table><thead><tr><th>Sl.No</th><th>Scheme</th><th>ID</th><th>District</th><th>Mandal</th><th>Division</th><th>Range</th><th>Nursery</th><th>Species</th><th>Bag Size</th><th>Date of Raising</th><th class="num">Available</th><th class="num">Distributed</th><th class="num">Balance</th><th>Status</th></tr></thead><tbody>'
+      +data.map((r,i)=>{const b=r.available-r.distributed;return '<tr><td>'+(i+1)+'</td>'+txt(r.scheme)+txt(r.id)+txt(r.district)+txt(r.mandal)+txt(r.division)+txt(r.range)+txt(r.nursery)+txt(r.species)+txt(r.bagSize)+txt(r.distDate)+num(r.available)+num(r.distributed)+num(b)+txt(String(statusBadge(b,r.available)).replace(/<[^>]+>/g,''))+'</tr>';}).join('')
+      +'<tr class="tot"><td colspan="11">Total</td>'+num(tA)+num(tD)+num(tA-tD)+'<td></td></tr></tbody></table>';
+  }
+  const m=new Map();
+  data.forEach(r=>{const k=r.scheme||'—';let sc=m.get(k);if(!sc){sc=new Map();m.set(k,sc);}const e=sc.get(r.species)||{a:0,d:0};e.a+=r.available;e.d+=r.distributed;sc.set(r.species,e);});
+  let i=0,GA=0,GD=0,out='';
+  [...m.keys()].sort((x,y)=>String(x).localeCompare(String(y))).forEach(k=>{
+    let sa=0,sd=0;
+    [...m.get(k).keys()].sort((x,y)=>String(x).localeCompare(String(y))).forEach(sp=>{const e=m.get(k).get(sp);sa+=e.a;sd+=e.d;out+='<tr><td>'+(++i)+'</td>'+txt(k)+txt(sp)+num(e.a)+num(e.d)+num(e.a-e.d)+'</tr>';});
+    out+='<tr class="sub"><td></td><td colspan="2">Total – '+esc(k)+'</td>'+num(sa)+num(sd)+num(sa-sd)+'</tr>';GA+=sa;GD+=sd;
+  });
+  return '<table><thead><tr><th>Sl.No</th><th>Scheme</th><th>Species</th><th class="num">Available</th><th class="num">Distributed</th><th class="num">Balance</th></tr></thead><tbody>'+out+'<tr class="tot"><td colspan="3">Grand Total</td>'+num(GA)+num(GD)+num(GA-GD)+'</tr></tbody></table>';
+}
+function stockPrintMeta(n){
+  const f=[];['f-district','f-mandal','f-division','f-range','f-nursery','f-scheme'].forEach(id=>{const e=byId(id);if(e&&e.value)f.push(e.options?e.options[e.selectedIndex].text:e.value);});
+  const sp=byId('f-species');if(sp&&sp.value.trim())f.push('Species: '+sp.value.trim());
+  return fmt(n)+' record(s)'+(f.length?' | '+f.join(' · '):'');
+}
+function stockPrintGo(){
+  const g=n=>document.querySelector('input[name="'+n+'"]:checked').value,mode=g('sp-mode'),page=g('sp-page'),ori=g('sp-ori');
+  const data=getFiltered();if(!data.length){alert('No records to print.');return;}
+  closeModal();
+  const title='Nursery Stock – '+(mode==='detail'?'Detail':'Abstract'),land=ori==='landscape';
+  const W=(land?297:210)-16,H=(land?210:297)-16;   // printable area in mm (A4, 8 mm margins)
+  const old=byId('stock-print-frame');if(old)old.remove();
+  const f=document.createElement('iframe');f.id='stock-print-frame';f.style.cssText='position:fixed;left:-10000px;top:0;border:0;width:'+W+'mm;height:'+H+'mm';
+  document.body.appendChild(f);
+  const w=f.contentWindow,d=w.document;
+  const css='@page{size:A4 '+ori+';margin:8mm 8mm 10mm;@bottom-center{content:"Page " counter(page) " of " counter(pages);font-size:9px;color:#555}}'
+    +'html,body{margin:0;padding:0}body{font-family:Arial,Helvetica,sans-serif;color:#111}:root{--fs:'+(mode==='detail'?10:11)+'px}'
+    +'table{width:100%;border-collapse:collapse;margin-top:6px}th,td{border:1px solid #777;padding:.2em .4em;font-size:var(--fs);text-align:left;vertical-align:top}'
+    +'th{background:#2d6a2d;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.num{text-align:right}'
+    +'tr.sub td{background:#e8f5e9;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}tr.tot td{background:#cfe5cf;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+    +(page==='single'?'table{page-break-inside:avoid;break-inside:avoid}':'thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}');
+  d.open();d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'</style></head><body>'
+    +rptHeaderHtml('abstract',stockPrintMeta(data.length),title)+stockPrintTable(mode,data)+'</body></html>');d.close();
+  const oldT=document.title,restore=()=>{document.title=oldT;f.remove();};
+  setTimeout(()=>{
+    if(page==='single'){   // shrink the type until everything fits one page
+      const limit=H*3.7795;let fs=mode==='detail'?10:11;
+      while(d.body.scrollHeight>limit&&fs>3.5){fs-=0.25;d.documentElement.style.setProperty('--fs',fs+'px');}
+      if(fs<5&&!confirm('All the rows fit on one page only in very small print ('+fs.toFixed(1)+' px). Print anyway?\n\nChoose Cancel and use Continuous for readable print.')){restore();return;}
+    }
+    document.title='Stock-'+(mode==='detail'?'Detail':'Abstract');   // the saved file name
+    w.onafterprint=restore;setTimeout(restore,180000);
+    try{w.focus();w.print();}catch(x){restore();alert('Could not open the print dialog.');}
+  },500);
+}
 function applyFilters(){
   const data=getFiltered();
   const tA=data.reduce((a,r)=>a+r.available,0),tD=data.reduce((a,r)=>a+r.distributed,0);
@@ -1145,8 +1260,16 @@ function applyFilters(){
   document.getElementById('s-bal').textContent=fmt(tA-tD);
   document.getElementById('s-species').textContent=new Set(data.map(r=>r.species)).size;
   const tb=document.getElementById('public-tbody');
-  if(!data.length){tb.innerHTML='<tr><td colspan="14" class="empty">No records found.</td></tr>';return;}
-  tb.innerHTML=data.map(r=>{const b=r.available-r.distributed;return`<tr><td>${r.id}</td><td>${r.district}</td><td>${r.mandal}</td><td>${r.division}</td><td>${r.range}</td><td>${r.nursery}</td><td>${r.scheme}</td><td>${r.species}</td><td>${r.bagSize||'—'}</td><td>${r.distDate||'—'}</td><td class="num avail">${fmt(r.available)}</td><td class="num dist">${fmt(r.distributed)}</td><td class="num bal">${fmt(b)}</td><td>${statusBadge(b,r.available)}</td></tr>`;}).join('');
+  if(!data.length){tb.innerHTML='<tr><td colspan="8" class="empty">No records found.</td></tr>';return;}
+  // Division, Range, Nursery and Scheme are shown once as a group heading; the table under it lists ID, Species, Bag Size ...
+  const gk=['division','range','nursery','scheme','district','mandal'],cmp=(x,y)=>String(x==null?'':x).localeCompare(String(y==null?'':y),undefined,{numeric:true});
+  const sorted=data.slice().sort((x,y)=>{for(const k of gk){const c=cmp(x[k],y[k]);if(c)return c;}return 0;});
+  let last=null;
+  tb.innerHTML=sorted.map(r=>{
+    const b=r.available-r.distributed,key=gk.map(k=>r[k]).join('\u0001');let h='';
+    if(key!==last){last=key;h='<tr class="stk-grp"><td colspan="8"><strong>Division:</strong> '+esc(r.division)+' &nbsp;|&nbsp; <strong>Range:</strong> '+esc(r.range)+' &nbsp;|&nbsp; <strong>Nursery:</strong> '+esc(r.nursery)+' &nbsp;|&nbsp; <strong>Scheme:</strong> '+esc(r.scheme)+'<span class="stk-loc">'+esc([r.district,r.mandal].filter(Boolean).join(' · '))+'</span></td></tr>';}
+    return h+`<tr><td>${esc(r.id)}</td><td>${esc(r.species)}</td><td>${esc(r.bagSize)||'—'}</td><td>${esc(r.distDate)||'—'}</td><td class="num avail">${fmt(r.available)}</td><td class="num dist">${fmt(r.distributed)}</td><td class="num bal">${fmt(b)}</td><td>${statusBadge(b,r.available)}</td></tr>`;
+  }).join('');
 }
 function renderAdmin(){
   const q=(document.getElementById('admin-search').value||'').toLowerCase();
@@ -2701,12 +2824,12 @@ function dsSanctionOf(x){
   return e?(resolvedDec[e.enquiry_code]||null):null;
 }
 // last 4 digits of the Enquiry ID the beneficiary came from (matched by Sanction ID, else mobile no.)
-function dsEnq4(x){
+function dsEnqCode(x){
   const d=Object.values(resolvedDec).find(v=>v.sanction_id&&v.sanction_id===x.sanction_id);
   const e=d?null:(resolvedEnq||[]).find(q=>String(q.mobile||'').trim()===String(x.ben_mobile_no||'').trim());
-  const c=d?d.enquiry_code:(e?e.enquiry_code:'');
-  return c?String(c).slice(-4):'';
+  return d?d.enquiry_code:(e?e.enquiry_code:'');
 }
+function dsEnq4(x){const c=dsEnqCode(x);return c?String(c).slice(-4):'';}
 // seedlings sanctioned in the enquiry, turned into stock rows + quantities; bal = running stock balance per stock id, left = most seedlings this beneficiary may still receive
 function dsPlanSanctioned(x,bal,left){
   const d=dsSanctionOf(x),out={items:[],sp:new Set(),short:[],done:0},sch=x.sanction_scheme||'';
@@ -2959,7 +3082,37 @@ function dpCtx(){
   }).sort((a,b)=>String(a.species).localeCompare(String(b.species)));
   return {bid,ben,rows,allot:rows.reduce((a,r)=>a+r.allot,0),planted:rows.reduce((a,r)=>a+r.planted,0)};
 }
-function dpAllot(){
+function dpAllot(){dpAllot0();dpMultiRender();dpAutoLand();}
+// Land details of the selected beneficiary come from the enquiry (address / land details entered there)
+function dpAutoLand(){
+  if(dpEdit)return;
+  const c=dpCtx();if(!c)return;
+  const code=dsEnqCode(c.ben),L=code?resolvedLand[code]:null;
+  byId('dp-land').value=L&&L.area!=null?L.area:'';
+  byId('dp-land-unit').value=L&&L.area!=null?(L.unit==='ha'?'Ha':'acre'):'';
+  byId('dp-survey').value=L?(L.survey_no||''):'';
+  byId('dp-passbook').value=L?(L.passbook_no||''):'';
+  byId('dp-allot').insertAdjacentHTML('beforeend',L?'<p class="note" style="margin-top:6px">🌾 Land details filled from enquiry '+esc(code)+' (Pass Book '+esc(L.passbook_no||'—')+', Survey '+esc(L.survey_no||'—')+'). You can change them.</p>':'');
+}
+// More than one species can be recorded in one go: one planting record is saved per ticked species
+function dpMultiRender(){
+  const el=byId('dp-multi'),c=dpCtx(),add=!dpEdit;
+  byId('dp-sp-fg').style.display=byId('dp-qty-fg').style.display=add?'none':'';
+  if(add&&!c){el.innerHTML='<p class="note">Select a Beneficiary ID first; the species allotted to them will be listed here.</p>';return;}
+  if(!add||!c.rows.length){el.innerHTML='';return;}
+  const open=c.rows.filter(r=>r.balance>0);
+  el.innerHTML='<label style="font-weight:600;font-size:13px">Species planted * <span style="font-weight:400;color:#777">(tick one or more, then enter the seedlings planted)</span></label>'
+    +(open.length?'<div class="table-wrap"><table><thead><tr><th></th><th>Species</th><th>Nursery</th><th>Bag Size</th><th>Balance</th><th>No. of Seedlings Planted</th></tr></thead><tbody>'
+      +open.map(r=>'<tr><td><input type="checkbox" id="dpm-c-'+r.master_id+'" aria-label="Plant '+esc(r.species)+'" onchange="dpMultiTick('+r.master_id+',this.checked)"></td><td>'+esc(r.species)+'</td><td>'+(esc(r.nursery)||'—')+'</td><td>'+(esc(r.bag)||'—')+'</td><td class="num">'+fmt(r.balance)+'</td>'
+        +'<td><input type="number" id="dpm-q-'+r.master_id+'" min="1" max="'+r.balance+'" step="1" disabled placeholder="max '+r.balance+'" style="width:110px"></td></tr>').join('')+'</tbody></table></div>'
+      :'<p class="note">All allotted seedlings of this beneficiary are already planted.</p>');
+}
+function dpMultiTick(mid,on){
+  const q=byId('dpm-q-'+mid);q.disabled=!on;
+  if(on&&!q.value){const c=dpCtx(),r=c&&c.rows.find(x=>x.master_id===mid);if(r)q.value=r.balance;}   // starts with everything left to plant
+  if(!on)q.value='';
+}
+function dpAllot0(){
   const c=dpCtx(),el=byId('dp-allot'),sp=byId('dp-species'),qty=byId('dp-qty'),keep=sp.value;
   if(!c){el.innerHTML='';sp.innerHTML='<option value="">-- Select a beneficiary first --</option>';qty.value='';byId('dp-qty-hint').textContent='';return;}
   const b=c.ben;
@@ -2988,9 +3141,19 @@ async function dpSave(again){
   if(!(await hasSession()))return;deErr('dp-error','');
   const bid=dpEdit?dpEdit.beneficiary_id:Number(byId('dp-ben').value);
   if(!bid)return deErr('dp-error','Select a Beneficiary ID.');
-  const c=dpCtx(),spv=byId('dp-species').value,qv=byId('dp-qty').value.trim(),legacy=!!(dpEdit&&!dpEdit.master_id&&!spv&&qv==='');
-  let spRow=null,qn=null;
-  if(!legacy){
+  const c=dpCtx(),multi=!dpEdit,spv=multi?'':byId('dp-species').value,qv=multi?'':byId('dp-qty').value.trim(),legacy=!!(dpEdit&&!dpEdit.master_id&&!spv&&qv==='');
+  let spRow=null,qn=null;const picks=[];
+  if(multi){
+    if(!c||!c.rows.length)return deErr('dp-error','No seedlings are allotted to this beneficiary yet. Select seedlings for them in step 2 first.');
+    for(const r of c.rows.filter(x=>x.balance>0)){
+      const cb=byId('dpm-c-'+r.master_id);if(!cb||!cb.checked)continue;
+      const v=byId('dpm-q-'+r.master_id).value.trim(),n=Number(v);
+      if(v===''||!Number.isInteger(n)||n<1)return deErr('dp-error','Enter the No. of Seedlings Planted for '+r.species+' (a whole number, 1 or more).');
+      if(n>r.balance)return deErr('dp-error','Only '+r.balance+' seedlings of '+r.species+' are left to plant (allotted '+r.allot+', already planted '+r.planted+').');
+      picks.push({r,n});
+    }
+    if(!picks.length)return deErr('dp-error','Tick at least one species that was planted.');
+  }else if(!legacy){
     if(!c||!c.rows.length)return deErr('dp-error','No seedlings are allotted to this beneficiary yet. Select seedlings for them in step 2 first.');
     if(!spv)return deErr('dp-error','Select the species that was planted.');
     spRow=c.rows.find(x=>String(x.master_id)===spv);if(!spRow)return deErr('dp-error','That species is not allotted to this beneficiary.');
@@ -3015,11 +3178,23 @@ async function dpSave(again){
       if(error)throw new Error('Photo upload failed: '+error.message);
       uploaded.push(path);return path;
     };
-    const pre=await up('dp-pre','pre'),post=await up('dp-post','post');
-    const row={beneficiary_id:bid,planted_dt:sv(byId('dp-planted').value),geo_lat:nn(lat),geo_long:nn(lng),land_area:la===''?null:Number(la),land_unit:la===''?null:lu,survey_no:sv(byId('dp-survey').value),passbook_no:sv(byId('dp-passbook').value)};
-    if(!legacy){row.master_id=spRow.master_id;row.species=spRow.species;row.seedlings_planted=qn;}
-    if(pre)row.pre_photo_path=pre;if(post)row.post_photo_path=post;
-    const q=dpEdit?sb.from('nursery_dist_planting').update({...row,updated_at:new Date().toISOString()}).eq('planting_id',dpEdit.planting_id):sb.from('nursery_dist_planting').insert(row);
+    const base={beneficiary_id:bid,planted_dt:sv(byId('dp-planted').value),geo_lat:nn(lat),geo_long:nn(lng),land_area:la===''?null:Number(la),land_unit:la===''?null:lu,survey_no:sv(byId('dp-survey').value),passbook_no:sv(byId('dp-passbook').value)};
+    let pre=null,post=null,q;
+    if(multi){
+      const rows=[];   // one planting record per species; each gets its own copy of the photos so deleting one record never removes another's photos
+      for(let i=0;i<picks.length;i++){
+        const a1=await up('dp-pre','pre'+i),a2=await up('dp-post','post'+i);
+        const row={...base,master_id:picks[i].r.master_id,species:picks[i].r.species,seedlings_planted:picks[i].n};
+        if(a1)row.pre_photo_path=a1;if(a2)row.post_photo_path=a2;rows.push(row);
+      }
+      q=sb.from('nursery_dist_planting').insert(rows);
+    }else{
+      pre=await up('dp-pre','pre');post=await up('dp-post','post');
+      const row={...base};
+      if(!legacy){row.master_id=spRow.master_id;row.species=spRow.species;row.seedlings_planted=qn;}
+      if(pre)row.pre_photo_path=pre;if(post)row.post_photo_path=post;
+      q=sb.from('nursery_dist_planting').update({...row,updated_at:new Date().toISOString()}).eq('planting_id',dpEdit.planting_id);
+    }
     const {data,error}=await q.select('planting_id');
     if(error)throw error;
     if(!data||!data.length)throw new Error('Not saved: please sign out and sign in again.');
@@ -3262,13 +3437,15 @@ function rptCSV(){
 
 
 /* ── RESOLVED ENQUIRIES → DISTRIBUTION ENTRY ── */
-let resolvedEnq=[],resolvedDec={};
+let resolvedEnq=[],resolvedDec={},resolvedLand={};
 async function loadResolvedEnquiries(){
   const sel=byId('de-enquiry');if(!sel)return;
   const {data,error}=await sb.from('nursery_enquiries').select('*,nursery_enquiry_items(stock_id,qty)').eq('status','Resolved').order('created_at',{ascending:false});
   if(error)return;
   resolvedEnq=data;resolvedDec={};
   try{const dd=await sb.from('nursery_enquiry_decision').select('*').eq('decision','Sanctioned');(dd.data||[]).forEach(x=>{resolvedDec[x.enquiry_code]=x;});}catch(x){}
+  resolvedLand={};
+  try{const ld=await sb.from('nursery_enquiry_land').select('*');(ld.data||[]).forEach(l=>{resolvedLand[l.enquiry_code]=l;});}catch(x){}
   deFillEnqSelect();
 }
 // An enquiry is already used once a beneficiary of a batch (saved, or being entered in the open form) carries its mobile no. / sanction ID.

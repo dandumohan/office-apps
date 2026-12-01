@@ -667,6 +667,138 @@
       .tab-nav { padding: 0 10px; }
     }
   </style>
+  <style id="claude-ui">
+    /* ===== Claude-style UI layer =====
+       Shapes, type, spacing and motion only: soft rounded surfaces, hairline dividers, a serif for headings,
+       roomy controls and gentle hover states. No colour is set here, so every colour stays exactly as it was. */
+    :root {
+      --radius: 16px;
+      --radius-sm: 10px;
+      --ui-sans: "Styrene B", "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --ui-serif: "Tiempos Headline", "Copernicus", "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    }
+    body { font-family: var(--ui-sans); font-size: 14px; line-height: 1.5; letter-spacing: -0.003em; text-rendering: optimizeLegibility; }
+    button, input, select, textarea { font-family: inherit; }
+    * { scrollbar-width: thin; }
+
+    /* headings use the serif, light and calm */
+    h1, h2, h3, .app-title, h2.section-title, .login-title, .rec-title, .nt-title, .scheme-card-title { font-family: var(--ui-serif); font-weight: 500; letter-spacing: -0.012em; }
+    h2.section-title { font-size: 20px; line-height: 1.25; }
+    .app-title { font-size: 18px; }
+    .login-title { font-size: 22px; }
+    .rec-title { font-size: 20px; }
+    .scheme-card-title { font-size: 15px; }
+
+    /* shell */
+    .app-header { padding: 12px 24px; }
+    .app-logo, .login-logo { border-radius: 12px; }
+    .screen { padding: 24px; }
+    .card { border-radius: 16px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(20, 20, 43, .04); }
+    .card-head { margin-bottom: 16px; }
+    .login-card { border-radius: 20px; }
+
+    /* tabs: rounded, roomy, no hard edges */
+    .tab-nav { gap: 6px; padding: 0 24px; scrollbar-width: none; }
+    .tab-nav::-webkit-scrollbar { display: none; }
+    .tab-btn { border-radius: 10px 10px 0 0; font-weight: 500; transition: background-color .15s, color .15s; }
+    .tab-nav.level-1 .tab-btn { border-radius: 10px; margin: 6px 0; border-bottom-width: 0; font-weight: 600; }
+    .tab-nav.level-1 .tab-btn.active { box-shadow: inset 0 -3px 0 var(--brand); }
+    .tab-nav.level-2 { padding: 10px 24px 10px; }
+    .tab-nav.level-2 .tab-btn { border-radius: 10px; padding: 8px 18px; font-weight: 500; }
+    .tab-nav.level-2 .tab-btn.active { top: 0; }
+    .tab-nav.level-3 { padding: 8px 24px; }
+    .tab-nav.level-3 .tab-btn { padding: 6px 16px; }
+    .lay-tabs { border-radius: 12px; }
+    .lay-tab { padding: 8px 20px; font-weight: 500; transition: background-color .15s; }
+    .login-tabs { border-radius: 14px; }
+    .login-tabs button { border-radius: 10px; }
+
+    /* controls */
+    button.action, .btn-ghost, .btn-primary, .nt-btn, .icon-btn, .um-actions button, .fm-btn { border-radius: 10px; transition: background-color .15s, opacity .15s, box-shadow .15s, transform .05s; }
+    button.action { padding: 8px 16px; font-weight: 500; }
+    button.action:active, .btn-primary:active, .nt-btn:active { transform: translateY(1px); }
+    .btn-ghost { padding: 7px 14px; }
+    .btn-primary { border-radius: 12px; font-weight: 600; }
+    .icon-btn { width: 32px; height: 32px; border-radius: 10px; }
+    input[type=text], input[type=number], input[type=date], input[type=email], input[type=password], input[type=search], select, textarea { border-radius: 12px; padding: 9px 12px; font-size: 13.5px; }
+    textarea { line-height: 1.45; }
+    select { padding-right: 8px; }
+    .field-row { gap: 6px; }
+    .field-row label { font-weight: 500; font-size: 12.5px; }
+    .form-grid { gap: 16px 22px; }
+    .btn-row { gap: 10px; margin-top: 18px; }
+    .status { border-radius: 10px; }
+
+    /* tables and lists: airy rows, hairlines only between rows */
+    .list-wrap { border: 1px solid var(--border); border-radius: 14px; margin-top: 12px; }
+    table.grid { margin-top: 0; }
+    table.grid th, table.grid td { border-left: 0; border-right: 0; padding: 10px 14px; font-size: 12.5px; }
+    table.grid th { font-weight: 600; letter-spacing: .01em; }
+    table.grid tr:last-child td { border-bottom: 0; }
+    tr, .row-actions { transition: background-color .12s; }
+
+    /* cards and chips */
+    .stat-card { border-radius: 16px; padding: 16px 18px; }
+    .scheme-card, .rec-card, .bal-banner { border-radius: 16px; }
+    .scheme-card-header { padding: 12px 18px; }
+    .rec-cards { gap: 14px; }
+    .rec-card { overflow: hidden; transition: box-shadow .15s, transform .15s; }
+    .rec-card:not(.rec-total):hover { box-shadow: 0 4px 16px rgba(20, 20, 43, .08); }
+    .rec-bar { padding: 8px 14px; }
+    .rec-badge, .strip-status-chip, .bal-chip, .um-badge, .visitor-chip { border-radius: 999px; }
+    .strip-status-chip { padding: 2px 10px; }
+
+    /* menus, popups and notices */
+    .fm-pop, .fm-sub { border-radius: 16px; padding: 8px; }
+    .fm-row, .fm-opt { border-radius: 10px; padding: 9px 12px; }
+    .nt-card { border-radius: 20px; padding: 24px 24px 18px; }
+    .nt-toast { border-radius: 14px; }
+    .nt-btn { padding: 9px 18px; font-weight: 500; }
+    .nt-actions { gap: 10px; }
+    .est-tip { border-radius: 12px; }
+    .row-menu { border-radius: 14px; padding: 6px; }
+    .row-menu-item { border-radius: 8px; width: 100%; }
+    .row-kebab { border-radius: 10px; }
+    .login-error, .login-info { border-radius: 12px; }
+
+    /* gentle focus and motion */
+    :focus-visible { outline-offset: 2px; border-radius: 10px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+  <style id="claude-nav">
+    /* ===== Left navigation (sidebar) =====
+       The existing tab bars move into a sidebar. Their buttons, handlers and colours are unchanged; only the position and shape change. */
+    #appScreen[style*="block"] { display: grid !important; grid-template-columns: 272px minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+    #appScreen[style*="block"] > .app-header { grid-column: 1 / -1; grid-row: 1; }
+    #appScreen[style*="block"] > .screen { grid-column: 2; grid-row: 2; width: 100%; min-width: 0; max-width: 1400px; }
+    #appScreen.side-collapsed[style*="block"] { grid-template-columns: 0 minmax(0, 1fr); }
+    #appScreen.side-collapsed > .side-nav { display: none; }
+    .side-nav { grid-column: 1; grid-row: 2; position: sticky; top: 58px; align-self: start; height: calc(100vh - 58px); overflow-y: auto; overflow-x: hidden;
+      display: flex; flex-direction: column; gap: 14px; padding: 16px 12px 24px 14px; border-right: 1px solid var(--border); box-sizing: border-box; }
+    .side-nav .tab-nav { flex-direction: column; align-items: stretch; gap: 3px; padding: 8px; margin: 0; border: 0; border-radius: 16px; overflow: visible; }
+    .side-nav .tab-nav .tab-btn { width: 100%; text-align: left; margin: 0; padding: 10px 14px; white-space: normal; border-radius: 10px; font-size: 13.5px; line-height: 1.3; }
+    .side-nav .tab-nav.level-1 .tab-btn { border-bottom-width: 0; }
+    .side-nav .tab-nav.level-1 .tab-btn.active { box-shadow: inset 3px 0 0 var(--brand); }
+    .side-nav .tab-nav.level-2 { border: 1px solid var(--border); }
+    .side-nav .tab-nav.level-2 .tab-btn { padding: 9px 14px; }
+    .side-nav .tab-nav.level-2 .tab-btn.active { top: 0; }
+    .side-nav .tab-nav.level-3 { border: 1px solid var(--border); margin-left: 12px; }
+    .side-nav .tab-nav.level-3 .tab-btn { border-radius: 10px; padding: 8px 14px; }
+    .side-nav .tab-nav[data-title]::before { content: attr(data-title); display: block; padding: 4px 8px 6px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    #sideToggle { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-right: 6px; padding: 0; border: 1px solid transparent; background: transparent; border-radius: 10px; cursor: pointer; color: var(--muted); }
+    #sideToggle:hover { background: var(--bg); color: var(--ink); }
+    #sideToggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    #sideBackdrop { display: none; }
+    @media (max-width: 900px) {
+      #appScreen[style*="block"] { grid-template-columns: minmax(0, 1fr); }
+      #appScreen[style*="block"] > .screen { grid-column: 1; max-width: 100%; }
+      .side-nav { position: fixed; left: 0; top: 58px; bottom: 0; height: auto; width: 288px; max-width: 86vw; z-index: 40; background: var(--surface); transform: translateX(-102%); transition: transform .2s ease; box-shadow: 0 10px 30px rgba(20, 20, 43, .18); }
+      #appScreen.side-open > .side-nav { transform: none; }
+      #appScreen.side-open #sideBackdrop { display: block; position: fixed; inset: 58px 0 0 0; z-index: 35; background: rgba(20, 20, 43, .35); }
+      #appScreen.side-collapsed[style*="block"] { grid-template-columns: minmax(0, 1fr); }
+      #appScreen.side-collapsed > .side-nav { display: flex; }
+    }
+  </style>
 </head>
 <body>
 
@@ -2946,6 +3078,11 @@
               <option value="adv_desc">Advance to be generated: high to low</option>
             </select>
           </div>
+          <span class="bud-print" style="margin-left:auto; display:inline-flex; align-items:center; gap:6px;">
+            <span class="lay-label" style="margin:0;">PRINT</span>
+            <button type="button" class="action" style="padding:4px 12px; font-size:12px;" onclick="faLayout.print('pdf')" title="Open the print dialog; choose Save as PDF">PDF</button>
+            <button type="button" class="action" style="padding:4px 12px; font-size:12px;" onclick="faLayout.print('word')" title="Download as a Word document">Word</button>
+          </span>
           <div class="lay-count" id="fa_count_line"></div>
         </div>
         <div id="fa_cards" class="rec-cards rec-grid" style="display:none;"></div>
@@ -14567,10 +14704,17 @@
         layStat_('Advance credited', esc(fmt(sum('Total_Advance_Amount_Credited'))), 'total', '#6B3FA0'), layStat_('Total fund application', esc(fmt(sum('Total_Fund_Application_Amount'))), 'submitted'),
         layStat_('Fund application to be submitted', esc(fmt(fa)), 'credited - submitted', fa > 0 ? '#1F5FBF' : '#1E8449'), layStat_('Vouchers submitted', esc(fmt(sum('Total_Voucher_Amount_Submitted'))), 'total'),
         layStat_('Voucher to be submitted', esc(fmt(vc)), 'pending', vc > 0 ? '#C0392B' : '#1E8449')]);
+    },
+    report: (rs, esc, fmt) => {
+      const sum = k => rs.reduce((t, r) => t + apoNum_(r[k]), 0), keys = ['Amount', 'Expenditure', 'Advance_Amount_To_Be_Generated', 'Total_Advance_Amount_Credited', 'Total_Fund_Application_Amount',
+        'Fund_Application_Amount_To_Be_Submitted', 'Total_Voucher_Amount_Submitted', 'Voucher_Amount_To_Be_Submitted'];
+      const head = ['Esti No', 'Description', 'Amount', 'Expenditure', 'Advance to be generated', 'Advance credited', 'Total fund application', 'Fund application to be submitted', 'Vouchers submitted', 'Voucher to be submitted'];
+      return layRepTable_(['Estimates'].concat(head.slice(2)), [[rs.length].concat(keys.map(k => fmt(sum(k))))], [0, 1, 2, 3, 4, 5, 6, 7, 8], null, esc) +
+        '<h3>Estimates</h3>' + layRepTable_(head, rs.map(r => [r.Esti_no, r.Esti_Description || ''].concat(keys.map(k => fmt(r[k])))), [2, 3, 4, 5, 6, 7, 8, 9], ['Total', ''].concat(keys.map(k => fmt(sum(k)))), esc);
     }
   };
   const faLayout = makeRecordLayout_({
-    group: faGroup_, storeKey: 'tbFaLayout', unitId: 'fa_unit', onUnit: () => applyFundAppFilters(),
+    group: faGroup_, reportTitle: 'Fund Application', reportFile: 'fund_application_scheme_total.doc', storeKey: 'tbFaLayout', unitId: 'fa_unit', onUnit: () => applyFundAppFilters(),
     tabsId: 'fa_layout_tabs', cardsId: 'fa_cards', wrapId: 'fa_rows_wrap', sortWrapId: 'fa_sort_wrap', sortId: 'fa_card_sort', countId: 'fa_count_line',
     label: 'Estimate', idOf: r => r.Esti_no, emptyText: 'No fund application activity found.', cardTitle: 'Fund application status of this estimate',
     sorters: {
@@ -16039,6 +16183,30 @@ __copyGuard();
       save(sc); g.focus(); if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
     });
   })();
+})();
+</script>
+
+<script>
+/* Left navigation: moves the tab bars into a sidebar (same buttons, same handlers) and adds a collapse / slide-over toggle */
+(function () {
+  const app = document.getElementById('appScreen'), header = app && app.querySelector('.app-header'); if (!app || !header) return;
+  const aside = document.createElement('aside'); aside.id = 'sideNav'; aside.className = 'side-nav'; aside.setAttribute('aria-label', 'Main navigation');
+  header.after(aside);
+  [['topNav', ''], ['acctNav', 'Accounts'], ['nurseryNav', 'Progress'], ['reportsNav', 'Reports'], ['tokNav', 'Tokens']].forEach(([id, t]) => { const n = document.getElementById(id); if (!n) return; if (t) n.dataset.title = t; aside.appendChild(n); });
+  const back = document.createElement('div'); back.id = 'sideBackdrop'; app.appendChild(back);
+  const btn = document.createElement('button'); btn.id = 'sideToggle'; btn.type = 'button'; btn.title = 'Show or hide the navigation'; btn.setAttribute('aria-label', 'Show or hide the navigation');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M9 4v16"></path></svg>';
+  const left = header.querySelector('.app-header-left'); if (left) left.insertBefore(btn, left.firstChild);
+  const narrow = () => window.matchMedia('(max-width: 900px)').matches;
+  let saved = ''; try { saved = localStorage.getItem('tbSideCollapsed') || ''; } catch (e) { }
+  if (saved === '1' && !narrow()) app.classList.add('side-collapsed');
+  btn.onclick = () => {
+    if (narrow()) { app.classList.toggle('side-open'); return; }
+    const c = app.classList.toggle('side-collapsed'); try { localStorage.setItem('tbSideCollapsed', c ? '1' : '0'); } catch (e) { }
+  };
+  back.onclick = () => app.classList.remove('side-open');
+  aside.addEventListener('click', e => { if (narrow() && e.target.closest('.tab-btn')) app.classList.remove('side-open'); });   // on a phone the panel closes after choosing
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') app.classList.remove('side-open'); });
 })();
 </script>
 </body>

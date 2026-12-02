@@ -228,6 +228,16 @@ th{padding:11px 12px;font-size:12.5px;letter-spacing:.01em}td{padding:10px 12px}
   .header,.banner{margin-left:var(--sb)}
   .container{margin-left:var(--sb);width:calc(100% - var(--sb))!important;max-width:none!important}
 }
+.tab-group{display:block;width:100%;background:none;border:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#888;padding:16px 14px 4px;text-align:left}
+.tab-group::before{content:"▾";display:inline-block;width:16px;font-size:11px;transition:transform .15s}
+.tab-group.closed::before{transform:rotate(-90deg)}
+.tab-group.admin-only{display:none}.tab.grp-hide{display:none!important}
+@media (max-width:959px){.tab-group{width:auto;padding:8px 6px 8px 12px}}
+.tab-row{position:relative}.tab-row.admin-only{display:none}.tab-row .tab{padding-right:96px}.tab-row.grp-hide{display:none!important}
+.tab-pm{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border:none;background:none;border-radius:10px;cursor:pointer;font-size:28px;font-weight:500;line-height:1;color:#555;padding:0;font-family:inherit}
+.tab-pm:hover{background:#e8f5e9;color:#2d6a2d}
+@media (max-width:959px){.tab-row{display:inline-flex!important;align-items:center;gap:2px}.tab-row .tab{padding-right:8px}.tab-pm{position:static;transform:none;right:auto!important}}
+@media (min-width:960px){.tabs .tab{padding-left:30px}.tabs #tab-masters{padding-left:14px}}
 @media print{.header,.banner,.container{margin-left:0!important}.container{width:100%!important}}
 tr.stk-grp>td{background:#e8f5e9!important;color:#2d6a2d;font-size:13px;padding:10px 12px;border-top:2px solid #2d6a2d}.stk-loc{float:right;font-size:12px;font-weight:400;color:#555}@media print{tr.stk-grp>td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
@@ -266,23 +276,29 @@ tr.stk-grp>td{background:#e8f5e9!important;color:#2d6a2d;font-size:13px;padding:
     <div class="header-right">
       <div class="user-chip">👤 <span id="user-label">—</span></div>
       <button class="hbtn" onclick="toggleLang()" id="lang-btn">తెలుగు</button>
-      <label class="hbtn" id="rs-toggle-wrap" style="display:none;align-items:center;gap:6px;cursor:pointer" title="Turn copy / select / right-click protection on or off for non-admin users"><input type="checkbox" id="rs-toggle" onchange="toggleRestrict(this.checked)" style="width:auto;margin:0">🔒 Copy protection</label>
       <button class="hbtn" onclick="logout()">Logout</button>
     </div>
   </div>
   <div class="banner" id="sheet-banner"></div>
   <div class="tabs">
-    <button class="tab active" onclick="showTab('public',this)">📊 Public View</button>
-    <button class="tab" onclick="showTab('charts',this)">📈 Charts</button>
-    <button class="tab" onclick="showTab('plant',this)">🌿 Plant Profile</button>
-    <button class="tab" id="tab-report" style="display:none" onclick="showTab('report',this)">📑 Reports</button>
-    <button class="tab" id="tab-enquiry" onclick="showTab('enquiry',this)">📝 Enquiry</button>
-    <button class="tab admin-only" onclick="showTab('admin',this)">🔧 Admin</button>
-    <button class="tab admin-only" onclick="showTab('eq-admin',this)">📬 Enquiries</button>
-    <button class="tab admin-only" onclick="showTab('dist-entry',this)">📋 Distribution Entry</button>
-    <button class="tab admin-only" onclick="showTab('stats',this)">📊 Stats</button>
-    <button class="tab" id="tab-contact" onclick="showTab('contact',this)">📞 Contacts</button>
-    <button class="tab admin-only" onclick="showTab('avenue',this)">🌳 Avenue Plantation</button>
+    <button type="button" class="tab-group" data-g="public" onclick="tabGroupToggle(this)">Public</button>
+    <button class="tab" data-g="public" id="tab-enquiry" onclick="showTab('enquiry',this)">📝 Enquiry</button>
+    <button class="tab" data-g="public" id="tab-contact" onclick="showTab('contact',this)">📞 Contacts</button>
+    <button class="tab admin-only" data-g="public" onclick="showTab('stats',this)">📊 Stats</button>
+    <button class="tab" data-g="public" onclick="showTab('charts',this)">📈 Charts</button>
+    <button class="tab" data-g="public" onclick="showTab('plant',this)">🌿 Plant Profile</button>
+    <button type="button" class="tab-group admin-only" data-g="trans" onclick="tabGroupToggle(this)">Transactions</button>
+    <button class="tab admin-only" data-g="trans" onclick="showTab('eq-admin',this)">📬 Enquiries &amp; Sanction</button>
+    <div class="tab-row admin-only" data-g="trans">
+      <button class="tab" id="tab-seedlings" onclick="showTab('admin',this)">🌱 <span id="seed-lbl">Seedlings</span></button>
+      <button type="button" class="tab-pm" style="right:48px" title="Seedlings + : add seedlings to stock" aria-label="Seedlings plus: add seedlings to stock" onclick="showTab('admin',byId('tab-seedlings'))">+</button>
+      <button type="button" class="tab-pm" style="right:8px" title="Seedlings - : distribute seedlings" aria-label="Seedlings minus: distribute seedlings" onclick="showTab('dist-entry',byId('tab-seedlings'))">&minus;</button>
+    </div>
+    <button class="tab admin-only" data-g="trans" onclick="showTab('avenue',this)">🌳 Plantation</button>
+    <button type="button" class="tab-group" data-g="rep" onclick="tabGroupToggle(this)">All reports</button>
+    <button class="tab active" data-g="rep" onclick="showTab('public',this)">📊 Public View</button>
+    <button class="tab" data-g="rep" id="tab-report" style="display:none" onclick="showTab('report',this)">📑 Nursery Reports</button>
+    <button class="tab" id="tab-masters" style="display:none;margin-top:12px" onclick="showTab('masters',this)">⚙️ Masters</button>
   </div>
   <div class="container">
     <div id="public-view">
@@ -344,24 +360,6 @@ tr.stk-grp>td{background:#e8f5e9!important;color:#2d6a2d;font-size:13px;padding:
       <div id="pl-body"></div>
     </div>
     <div id="contact-view" style="display:none">
-      <div class="section admin-only" id="ct-form-wrap" style="display:none">
-        <h3 id="ct-form-title">➕ Add Contact</h3>
-        <div class="form-grid">
-          <div class="fg"><label>Name of the Officer *</label><input id="ct-name" maxlength="150"></div>
-          <div class="fg"><label>Designation</label><input id="ct-desig" maxlength="150"></div>
-          <div class="fg"><label>Name of Office</label><input id="ct-office" maxlength="200"></div>
-          <div class="fg"><label>Mobile No(s).</label><div id="ct-mobile-list"></div></div>
-          <div class="fg"><label>Landline No(s).</label><div id="ct-landline-list"></div></div>
-          <div class="fg"><label>Email Address(es)</label><div id="ct-email-list"></div></div>
-          <div class="fg"><label>In-charge of Nurseries (one or more)</label><details class="ckdd"><summary id="ct-n-sum">Select nurseries ▾</summary><div id="ct-nurseries" style="max-height:220px;overflow:auto"></div></details></div>
-          <div class="fg" style="grid-column:1/-1"><label>Office Address</label><textarea id="ct-address" rows="2" maxlength="500" style="width:100%;padding:7px 9px;border:1px solid #b5d4b5;border-radius:6px;font-size:13px;font-family:inherit"></textarea></div>
-        </div>
-        <div class="btn-row">
-          <button class="abtn ag" id="ct-save-btn" onclick="saveContact()">Add Contact</button>
-          <button class="abtn ao" onclick="clearContactForm()">Clear</button>
-          <button class="abtn agr" id="ct-cancel-btn" style="display:none" onclick="clearContactForm()">Cancel Edit</button>
-        </div>
-      </div>
       <div class="section">
         <h3>📞 Contact Details</h3>
         <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;justify-content:space-between">
@@ -502,7 +500,7 @@ tr.stk-grp>td{background:#e8f5e9!important;color:#2d6a2d;font-size:13px;padding:
         <div class="sum-grid" id="sum-species" style="margin-bottom:0"></div>
         </details>
         <details class="abs"><summary id="sw-m-h">Month-wise Distribution Abstract</summary>
-        <p class="note" style="margin:0 0 8px">From Distribution Entry batches, by batch From Date. Date From / To apply to that date here.</p>
+        <p class="note" style="margin:0 0 8px">From Seedlings - batches, by batch From Date. Date From / To apply to that date here.</p>
         <div class="table-wrap" id="sum-month"></div>
         </details>
       </div>
@@ -530,8 +528,6 @@ tr.stk-grp>td{background:#e8f5e9!important;color:#2d6a2d;font-size:13px;padding:
             <select id="eq-id-sel" onchange="eqIdBtns()"><option value="">-- Select Enquiry ID --</option></select><small id="eq-id-hint" style="display:block;margin-top:3px;color:#666"></small></div>
           <button type="button" class="abtn ab" id="eq-id-prev" onclick="eqDocShow(byId('eq-id-sel').value)" disabled>👁 Preview</button>
           <button type="button" class="abtn agr" id="eq-id-print" onclick="eqDocPrint(byId('eq-id-sel').value)" disabled>🖨️ Print</button>
-          <button type="button" class="abtn ao" id="eq-aadhaar-btn" onclick="eqAadhaarEdit()" style="display:none" title="Decide whether the Aadhaar No. is compulsory or optional on the enquiry form">🔐 Aadhaar Rule</button>
-          <button type="button" class="abtn ao" id="eq-g-edit" onclick="eqGuideEdit()" style="display:none" title="Add, edit, reorder or delete the Do's and Don'ts printed on the enquiry form">⚙️ Do's &amp; Don'ts</button>
         </div>
         <div class="eq-secs">
         <div class="eq-sec"><h4>1️⃣ Applicant Details</h4><div class="form-grid">
@@ -594,16 +590,51 @@ tr.stk-grp>td{background:#e8f5e9!important;color:#2d6a2d;font-size:13px;padding:
         <div class="succ" id="eq-success">✅ Enquiry submitted! The nursery will contact you soon.</div>
       </div>
     </div>
-    <div id="admin-view" style="display:none">
+    <div id="masters-view" style="display:none">
+      <div class="section" id="mst-copy-box" style="display:none">
+        <h3>🔒 Copy Protection</h3>
+        <p style="font-size:13px;color:#555;margin-bottom:10px">Stops copying, selecting text and right-click for everyone except the administrator.</p>
+        <label id="rs-toggle-wrap" style="display:none;align-items:center;gap:10px;cursor:pointer;font-size:14px" title="Turn copy / select / right-click protection on or off for non-admin users"><input type="checkbox" id="rs-toggle" onchange="toggleRestrict(this.checked)" style="width:auto;margin:0"> Copy protection is on</label>
+      </div>
       <div class="section" id="rpt-access-box" style="display:none">
         <h3>📑 Reports Access</h3>
-        <p style="font-size:13px;color:#555;margin-bottom:10px">Reports are hidden from public users. Admins always have access. Add the login email of any staff user who should also see the Reports tab.</p>
+        <p style="font-size:13px;color:#555;margin-bottom:10px">Reports are hidden from public users. Admins always have access. Add the login email of any staff user who should also see the Nursery Reports tab.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
           <input id="rpt-acc-email" type="email" placeholder="user@example.com" style="max-width:280px;padding:7px 10px;border:1px solid #b5d4b5;border-radius:6px;font-size:13px" onkeydown="if(event.key==='Enter')addReportUser()">
           <button class="abtn ag" onclick="addReportUser()">➕ Allow</button>
         </div>
         <div id="rpt-acc-list"></div>
       </div>
+      <div class="section admin-only" id="ct-form-wrap" style="display:none">
+        <h3 id="ct-form-title">➕ Add Contact</h3>
+        <p class="note" style="margin-bottom:10px">Contacts are listed under Public › Contacts. Use ✏️ Edit there to change one.</p>
+        <div class="form-grid">
+          <div class="fg"><label>Name of the Officer *</label><input id="ct-name" maxlength="150"></div>
+          <div class="fg"><label>Designation</label><input id="ct-desig" maxlength="150"></div>
+          <div class="fg"><label>Name of Office</label><input id="ct-office" maxlength="200"></div>
+          <div class="fg"><label>Mobile No(s).</label><div id="ct-mobile-list"></div></div>
+          <div class="fg"><label>Landline No(s).</label><div id="ct-landline-list"></div></div>
+          <div class="fg"><label>Email Address(es)</label><div id="ct-email-list"></div></div>
+          <div class="fg"><label>In-charge of Nurseries (one or more)</label><details class="ckdd"><summary id="ct-n-sum">Select nurseries ▾</summary><div id="ct-nurseries" style="max-height:220px;overflow:auto"></div></details></div>
+          <div class="fg" style="grid-column:1/-1"><label>Office Address</label><textarea id="ct-address" rows="2" maxlength="500" style="width:100%;padding:7px 9px;border:1px solid #b5d4b5;border-radius:6px;font-size:13px;font-family:inherit"></textarea></div>
+        </div>
+        <div class="btn-row">
+          <button class="abtn ag" id="ct-save-btn" onclick="saveContact()">Add Contact</button>
+          <button class="abtn ao" onclick="clearContactForm()">Clear</button>
+          <button class="abtn agr" id="ct-cancel-btn" style="display:none" onclick="clearContactForm()">Cancel Edit</button>
+        </div>
+        <p id="ct-saved" class="note" style="display:none;color:#2d6a2d;margin-top:8px"></p>
+      </div>
+      <div class="section" id="mst-enq-box" style="display:none">
+        <h3>📝 Enquiry Form</h3>
+        <p style="font-size:13px;color:#555;margin-bottom:12px">Settings used by the enquiry form and its printout.</p>
+        <div class="btn-row" style="margin-top:0">
+          <button type="button" class="abtn ao" onclick="eqGuideEdit()" title="Add, edit, reorder or delete the Do's and Don'ts printed on the enquiry form">⚙️ Do's &amp; Don'ts</button>
+          <button type="button" class="abtn ao" onclick="eqAadhaarEdit()" title="Decide whether the Aadhaar No. is compulsory or optional on the enquiry form">🔐 Aadhaar Rule</button>
+        </div>
+      </div>
+    </div>
+    <div id="admin-view" style="display:none">
       <div class="section">
         <h3 id="stock-form-title">➕ Add Seedling Record</h3>
         <div class="form-grid">
@@ -1765,7 +1796,6 @@ async function eqIdFill(pick){
   const sel=byId('eq-id-sel');if(!sel)return;
   const keep=pick||sel.value,staff=(currentRole==='admin'||currentRole==='staff');
   let recs={},err='';
-  byId('eq-g-edit').style.display=byId('eq-aadhaar-btn').style.display=currentRole==='admin'?'':'none';
   if(staff){
     try{
       const {data:ss}=await sb.auth.getSession();
@@ -2129,6 +2159,10 @@ function eqAdminFilter(){
   document.querySelectorAll('#eq-admin-list .eq-item').forEach(el=>{el.style.display=!q||(el.dataset.q||'').includes(q)?'':'none';});
 }
 // Create: staff enter an enquiry for a walk-in applicant on the normal enquiry form (it is stored as a Direct enquiry)
+function tabGroupToggle(btn){   // the group headings of the left menu open and close their items
+  btn.classList.toggle('closed');
+  document.querySelectorAll('.tab[data-g="'+btn.dataset.g+'"],.tab-row[data-g="'+btn.dataset.g+'"]').forEach(t=>t.classList.toggle('grp-hide',btn.classList.contains('closed')));
+}
 function eqNewEnquiry(){showTab('enquiry',byId('tab-enquiry'));}
 let eqEFe=null;
 function eqeSame(){
@@ -2268,7 +2302,7 @@ function showTab(tab,btn){
   // anyone other than the administrator fills the Enquiry form before seeing the Public View
   let blocked=false;
   if(tab==='public'&&!eqUnlocked()){blocked=true;tab='enquiry';btn=byId('tab-enquiry');}
-  ['public-view','charts-view','plant-view','report-view','contact-view','avenue-view','enquiry-view','admin-view','eq-admin-view','dist-entry-view','stats-view'].forEach(id=>document.getElementById(id).style.display='none');
+  ['public-view','charts-view','plant-view','report-view','contact-view','avenue-view','enquiry-view','admin-view','eq-admin-view','dist-entry-view','stats-view','masters-view'].forEach(id=>document.getElementById(id).style.display='none');
   document.getElementById(tab+'-view').style.display='block';
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   btn.classList.add('active');
@@ -2278,6 +2312,8 @@ function showTab(tab,btn){
   if(tab==='eq-admin')renderEnquiryAdmin();
   if(tab==='dist-entry')deInit();
   if(tab==='stats')stInit();
+  if(tab==='masters'){initContactForm();syncRestrictUI();renderReportAccess();}
+  const sl=byId('seed-lbl');if(sl)sl.textContent=tab==='admin'?'Seedlings +':tab==='dist-entry'?'Seedlings −':'Seedlings';
   document.body.classList.remove('printing-report');
   if(tab==='report'){initReport();mdLoad();}
   if(tab==='contact')initContacts();
@@ -3273,6 +3309,9 @@ const canReport=()=>{
 function applyReportAccess(){
   const t=byId('tab-report');if(t)t.style.display=canReport()?'':'none';
   const b=byId('rpt-access-box');if(b)b.style.display=currentRole==='admin'?'block':'none';
+  const mt=byId('tab-masters');if(mt)mt.style.display=isStaff()?'':'none';   // Masters: staff get Add Contact, the administrator gets every setting
+  ['mst-copy-box','mst-enq-box'].forEach(id=>{const e=byId(id);if(e)e.style.display=currentRole==='admin'?'block':'none';});
+  if(!isStaff()&&byId('masters-view').style.display==='block')showTab('public',document.querySelector('.tab'));
   // if the report screen is open but access is gone, leave it
   const v=byId('report-view');
   if(v&&v.style.display==='block'&&!canReport())showTab('public',document.querySelector('.tab'));
@@ -3482,7 +3521,9 @@ function addMulti(kind){ctMulti[kind].push('');renderMulti(kind);}
 function removeMulti(kind,i){ctMulti[kind].splice(i,1);if(!ctMulti[kind].length)ctMulti[kind]=[''];renderMulti(kind);}
 function getMulti(kind){return [...new Set(ctMulti[kind].map(v=>v.trim()).filter(Boolean))];}
 function setMulti(kind,arr){ctMulti[kind]=(arr&&arr.length)?[...arr]:[''];renderMulti(kind);}
-function initContacts(){buildNurseryChecks();Object.keys(CT_KINDS).forEach(renderMulti);loadContacts();}
+let ctFormReady=false;
+function initContactForm(){if(ctFormReady)return;buildNurseryChecks();Object.keys(CT_KINDS).forEach(renderMulti);ctFormReady=true;}   // built once, so a contact being edited is not wiped
+function initContacts(){initContactForm();loadContacts();}
 async function loadContacts(){
   const {data,error}=await sb.from('nursery_contacts').select('*').order('officer_name');
   if(error){byId('ct-tbody').innerHTML='<tr><td colspan="10" class="empty">Could not load: '+esc(error.message)+'</td></tr>';return;}
@@ -3510,9 +3551,11 @@ async function saveContact(){
   if(error){alert('Could not save: '+error.message);return;}
   if(!data||!data.length){alert('Not saved: you are not signed in as staff.');return;}
   clearContactForm();loadContacts();
+  const sm=byId('ct-saved');if(sm){sm.textContent='✅ Contact saved. It is listed under Public › Contacts.';sm.style.display='block';setTimeout(()=>{sm.style.display='none';},6000);}
 }
 function editContact(id){
   const c=contacts.find(x=>x.id===id);if(!c)return;
+  initContactForm();showTab('masters',byId('tab-masters'));
   const m={'ct-name':c.officer_name,'ct-desig':c.designation,'ct-office':c.office_name,'ct-address':c.office_address};
   Object.entries(m).forEach(([k,v])=>byId(k).value=v==null?'':v);
   setMulti('mobile',c.mobile_nos);setMulti('landline',c.landline_nos);setMulti('email',c.email_addresses);

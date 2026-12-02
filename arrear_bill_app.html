@@ -107,6 +107,7 @@ th{color:var(--tx)}
 @media screen{:root{color-scheme:light;--bg:#fff;--card:#fff;--panel:#fff;--head:#fff}
 html,body,#rep,#rep>.bar,section,#strip,.card,#p1>section:nth-of-type(2),#p2>section,#p3>section:first-of-type{background:#fff}
 #login,.logincard{background:#fff!important}}
+@media screen{#imp{width:min(1000px,94vw);max-height:90vh;border:1px solid var(--br);border-left:4px solid var(--navy);border-radius:12px;padding:20px;background:#fff;color:var(--tx)}#imp::backdrop{background:rgba(30,42,59,.45)}#imp h2{margin-top:0}.impsc{max-height:50vh;overflow:auto}.impsc table{width:100%}.impsc th,.impsc td{text-align:left;vertical-align:top;white-space:pre-line}.impsc td.res{white-space:normal;min-width:190px}#impmode{display:block;max-width:100%}}
 @media screen{#rn{width:min(720px,94vw);max-height:90vh;border:1px solid var(--br);border-left:4px solid var(--navy);border-radius:12px;padding:20px;background:#fff;color:var(--tx)}#rn::backdrop{background:rgba(30,42,59,.45)}.rngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));gap:10px}.rngrid input{display:block;width:100%;box-sizing:border-box;margin-top:4px}}
 .lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:10px}.lvgrid input,.lvgrid select{display:block;width:100%;box-sizing:border-box;margin-top:4px}
 .lvtab th,.lvtab td,#rep .lvtab th,#rep .lvtab td{text-align:left;white-space:normal}.lvtab td.r,#rep .lvtab td.r{text-align:right}.lvtab td input{width:130px}.lvtab td.rule{color:var(--mu);font-size:12px;min-width:180px}.lvtab{width:100%}
@@ -161,8 +162,8 @@ body.navopen #navshade{display:block;position:fixed;inset:0;z-index:25;backgroun
 <div id="navtop" class="noprint"><button class="s navtg" onclick="navToggle()" aria-label="Show menu" title="Show menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button><b>Arrear Bill</b></div><div id="navshade" class="noprint" onclick="navToggle(false)"></div>
 <nav id="side" class="noprint" aria-label="Main menu"><div class="navhead"><button class="s navtg" onclick="navToggle()" aria-label="Hide menu" title="Hide menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button><h1>Arrear Bill</h1></div>
 <div class="navscroll"><button class="s navact" onclick="saveAll()" title="Save every unsaved employee row and the open bills to Supabase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg><span>Save All to Supabase</span></button><div id="unsaved"></div>
-<details open><summary>Arrear bill</summary><button id="t1" class="" onclick="gotab(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg><span>Employee Details</span></button><button id="t2" class="s" onclick="gotab(2)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Pay Drawing Particulars</span></button><button id="t3" class="s" onclick="gotab(3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Bill Type</span></button><button id="t4" class="s" onclick="gotab(4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview</span></button><button id="t5" class="s" onclick="gotab(5)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4v-8h16v8h-3"/><path d="M7 14h10v7H7z"/></svg><span>Print</span></button></details>
-<details open><summary>Service records</summary><button id="t7" class="s" onclick="gotab(7)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Leave</span></button><button id="t8" class="s" onclick="gotab(8)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><span>Increment</span></button><button id="t9" class="s" onclick="gotab(9)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16.5v.1"/></svg><span>Punishment</span></button></details>
+<details open><summary>Arrear bill</summary><button id="t1" class="" onclick="gotab(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg><span>Employee Details</span></button><button id="t11" class="s" onclick="gotab(11)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c1-3 5-3 6 0M15 10h3M15 14h3"/></svg><span>IDs &amp; Bank</span></button><button id="t2" class="s" onclick="gotab(2)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Pay Drawing Particulars</span></button><button id="t3" class="s" onclick="gotab(3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Bill Type</span></button><button id="t4" class="s" onclick="gotab(4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview</span></button><button id="t5" class="s" onclick="gotab(5)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4v-8h16v8h-3"/><path d="M7 14h10v7H7z"/></svg><span>Print</span></button></details>
+<details open><summary>Service records</summary><button id="t7" class="s" onclick="gotab(7)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Leave</span></button><button id="t8" class="s" onclick="gotab(8)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><span>Increment</span></button><button id="t10" class="s" onclick="gotab(10)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h11M7 9h11M8 5c7 0 7 9 0 9H7l8 6"/></svg><span>PRC Fixation</span></button><button id="t9" class="s" onclick="gotab(9)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16.5v.1"/></svg><span>Punishment</span></button></details>
 <details open><summary>Reference</summary><button id="t6" class="s" onclick="gotab(6)"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>Master</span></button></details></div>
 <div class="navfoot"><span id="ava" aria-hidden="true">?</span><span id="who"></span><button class="s" onclick="signOut()">Sign out</button></div></nav>
 <div class="wrap"><div id="msg"></div>
@@ -202,7 +203,7 @@ notify pgrst, 'reload schema';</pre></details></section>
 <div id="tabs">
 
 <div id="p1"><section class="noprint"><h2>Employee Details</h2>
-<div class="bar" style="margin:0 0 8px"><input id="eq" placeholder="Search name, designation, ID, office…" oninput="renderET()" style="max-width:300px"><button onclick="addEmp()">+ New Employee</button></div>
+<div class="bar" style="margin:0 0 8px"><input id="eq" placeholder="Search name, designation, ID, office…" oninput="renderET()" style="max-width:300px"><button onclick="addEmp()">+ New Employee</button><span style="flex:1"></span><button class="s" onclick="$('csvfile').click()" title="Add or update employees from a CSV file">⇧ Import CSV</button><button class="s" onclick="csvTemplate()" title="Blank CSV file with the column names">⇩ CSV template</button><input type="file" id="csvfile" accept=".csv,.tsv,.txt,text/csv" hidden onchange="csvPick(this)"></div>
 <div class="sc"><table id="et"></table></div></section>
 <section class="noprint"><h2>Selected employee — details</h2><div class="g6">
 <div><label>Name (e.g. Sri D.Mohan)</label><input id="nm" oninput="onEmp('name',this.value)"></div>
@@ -228,6 +229,7 @@ notify pgrst, 'reload schema';</pre></details></section>
 <h3>Arrear calculation (current bill) <span class="tip" tabindex="0" title="Whole rupees. Basic = Basic Pay ÷ days in the month × arrear days (a period spanning months is split month by month).&#10;DA, HRA and IR = arrear Basic × % (the % defaults to the Pay Drawing %, or type one for the period).&#10;Other pay heads = value entered (blank = pay drawing amount) ÷ days in the month × arrear days.&#10;Deductions = amount typed for the period (blank = 0; ⇩Ded fills the pay drawing amounts).&#10;CPS employees get 10% of (arrear Basic + arrear DA) automatically.">ⓘ</span></h3>
 
 <div class="sc"><table id="at"></table></div>
+<div style="margin-top:10px;max-width:420px"><label>Pay this bill to bank account</label><select id="bka" onchange="cur.bank=this.value;renderBill()"></select></div>
 <div style="margin-top:10px"><label>Narrative / remarks for this bill</label><textarea id="narr" rows="3" oninput="cur.narr=this.value;renderBill()"></textarea></div>
 <div class="bar"><button class="s" onclick="addPeriod()">+ Add Period</button><button class="s" onclick="addDojMonth()" title="Month start to day before joining, and joining date to month end">+ Periods for Date-of-Join month</button><button onclick="saveBill()">Save Bill</button>
 <b style="margin-left:auto">Gross Arrear: ₹ <span id="ta">0</span> &nbsp;|&nbsp; Net Arrear: ₹ <span id="tn">0</span></b></div></section>
@@ -253,6 +255,7 @@ notify pgrst, 'reload schema';</pre></details></section>
 <div id="dsum" class="sc" style="margin-top:10px"></div></div>
 <div id="dp"></div>
 <div class="bar"><button class="s" onclick="addBatch()">+ Add Batch</button><button onclick="saveDBill()">Save Bill</button><b style="margin-left:auto">Total Arrear: ₹ <span id="dta">0</span></b></div>
+<div style="margin-top:10px;max-width:420px"><label>Pay this bill to bank account</label><select id="bkd" onchange="curD.bank=this.value;renderDBill()"></select></div>
 <div style="margin-top:10px"><label>Narrative / remarks for this bill</label><textarea id="dnarr" rows="3" oninput="curD.narr=this.value;renderDBill()"></textarea></div></section>
 </div></div>
 
@@ -278,7 +281,7 @@ notify pgrst, 'reload schema';</pre></details></section>
 <div class="bar" style="margin:0"><button type="submit" id="lvsubmit">Add entry</button><button type="button" class="s" id="lvcancel" style="display:none" onclick="lvClear()">Cancel edit</button></div></form></section>
 <section><h2>Leave entries</h2><div class="sc" id="lvlist"></div></section></div>
 <div id="p8" style="display:none">
-<section><div class="bar" style="margin:0 0 10px"><h2 style="margin:0">Increments</h2><span id="incwho" style="color:var(--mu)"></span><span style="flex:1"></span><button type="button" class="s" onclick="incStatement()">Preview statement</button><label for="idm" style="margin:0">Due up to</label><input type="month" id="idm" style="width:170px"><button type="button" class="s" onclick="dueList()">Due list (all employees)</button><button type="button" onclick="saveEmp(sel)">Save</button></div>
+<section><div class="bar" style="margin:0 0 10px"><h2 style="margin:0">Increments</h2><span id="incwho" style="color:var(--mu)"></span><span style="flex:1"></span><button type="button" class="s" onclick="incStatement()">Preview statement</button><label for="idm" style="margin:0">Month</label><input type="month" id="idm" style="width:170px"><button type="button" class="s" onclick="dueList()">Due list up to this month</button><button type="button" onclick="saveEmp(sel)">Save</button></div>
 <div class="lvgrid">
 <label>Employee category<select id="icat" onchange="incSet('cat',this.value)"></select></label>
 <label>Pay grade (RPS 2022)<select id="igr" onchange="incSet('grade',this.value)"></select></label>
@@ -288,6 +291,11 @@ notify pgrst, 'reload schema';</pre></details></section>
 <label>Stagnation increments used<input type="number" id="istag" min="0" max="5" onchange="incSet('stag',this.value)"></label></div>
 <p id="inote" style="margin:8px 0 0;font-weight:600"></p>
 <p style="margin:8px 0 0;color:var(--mu)">An empty basic pay uses the latest pay drawing month. An empty post date uses the date of joining.</p></section>
+<section><h2>Increment report (all types)</h2><div class="lvgrid">
+<label>Employee<select id="irwho"></select></label>
+<label>Month<input type="month" id="irm"></label>
+<label>Period<select id="irall" onchange="$('irm').disabled=this.value==='all'"><option value="month">Chosen month</option><option value="all">All months</option></select></label></div>
+<div class="bar"><button type="button" onclick="monthInc()">Preview / Print report</button></div></section>
 <section><h2>Sanction an increment</h2><form onsubmit="recordInc(event)" novalidate><div class="lvgrid">
 <label>Type<select id="ist" onchange="incPreview('type')"></select></label>
 <label>Effective date<input type="date" id="isd" onchange="incPreview('date')"></label>
@@ -296,6 +304,7 @@ notify pgrst, 'reload schema';</pre></details></section>
 <label>Order / proceedings no.<input id="iso" maxlength="150"></label></div>
 <p id="ishint" aria-live="polite" style="margin:8px 0;font-weight:600"></p><button type="submit" id="isbtn">Record increment</button></form></section>
 <section><h2>Increment history</h2><div class="sc" id="inchist"></div></section>
+<section><h2>Increment proceedings</h2><div class="lvgrid"><label>Recorded annual increment<select id="ip_h" onchange="ipRender()"></select></label><label>Designation of DDO / competent authority<input id="ip_desig" type="text" oninput="ipSet('desig',this.value)"></label><label>Office / location<input id="ip_office" type="text" oninput="ipSet('office',this.value)"></label><label>Name of officer (Sri/Smt.)<input id="ip_officer" type="text" oninput="ipSet('officer',this.value)"></label><label>Proc. Rc. No. / year<input id="ip_rc" type="text" oninput="ipSet('rc',this.value)"></label><label>Dated<input id="ip_dated" type="date" oninput="ipSet('dated',this.value)"></label><label>Present pay drawn w.e.f.<input id="ip_prev" type="date" oninput="ipSet('prev',this.value)"></label><label>Date of next increment<input id="ip_dni" type="date" oninput="ipSet('dni',this.value)"></label><label>Department / office (subject)<input id="ip_dept" type="text" oninput="ipSet('dept',this.value)"></label><label>Treasury location<input id="ip_sto" type="text" oninput="ipSet('sto',this.value)"></label></div><div class="bar"><button type="button" id="ipbtn" onclick="ipMake()">Preview / Print proceedings</button><button type="button" class="s" onclick="saveEmp(sel)">Save</button></div></section>
 <section><h2>Automatic Advancement Scheme due dates</h2><div class="sc" id="incaas"></div></section></div>
 <div id="p9" style="display:none">
 <section><div class="bar" style="margin:0"><h2 style="margin:0">Disciplinary Cases</h2><span id="punwho" style="color:var(--mu)"></span><span style="flex:1"></span><button type="button" class="s" onclick="punReport()">Preview employee</button><button type="button" class="s" onclick="punReport(true)">Register (all employees)</button><button type="button" onclick="saveEmp(sel)">Save</button></div><p style="margin:8px 0 0;color:var(--mu)">A.P. Civil Services (Classification, Control and Appeal) Rules, 1991</p></section>
@@ -303,6 +312,25 @@ notify pgrst, 'reload schema';</pre></details></section>
 <section><details id="condbox"><summary>A.P. Civil Services (Conduct) Rules, 1964</summary><p class="r20note">Summary in plain words, not the legal text. Cite adds the rule to "Rules violated" in the case form. Check the current official rules before citing.</p><div class="bar" style="margin:0 0 8px"><input type="search" id="condq" placeholder="Search rules, e.g. gift, property, strike" aria-label="Search conduct rules" style="max-width:340px" oninput="condRender()"><button type="button" class="s" onclick="condPrint()">Preview and print</button></div><div class="sc" id="condlist"></div></details></section>
 <section><details id="r20"><summary>Rule 20 procedure for major penalties, step by step</summary><p class="r20note">Summary in plain words, not the legal text. Amendments have changed these steps and time limits: check the current official rules before acting.</p><div class="sc"><h4>Start the inquiry</h4><table class="lvtab"><tr><th>Rule</th><th>Step</th><th>Time limit</th></tr><tr><td>20(1)</td><td>Required before any major penalty, Rule 9(vi) to (x). It may instead be held under the Disciplinary Proceedings Tribunal Act or the Lokayukta Act where those apply.</td><td></td></tr><tr><td>20(2)</td><td>The disciplinary authority inquires itself or appoints an inquiring authority.</td><td></td></tr><tr><td>20(3)</td><td>Draw up numbered articles of charge, the statement of facts supporting them, and the lists of documents and witnesses.</td><td></td></tr></table><h4>Charges, plea and appointments</h4><table class="lvtab"><tr><th>Rule</th><th>Step</th><th>Time limit</th></tr><tr><td>20(4)</td><td>Deliver the charge papers. The employee files a written defence and says whether a personal hearing is wanted.</td><td>Not more than 10 working days, counted from the appearance date set</td></tr><tr><td>20(5)(a)</td><td>Take the defence and ask for the plea. Record admissions. If all charges are admitted, record findings and go to Rule 21.</td><td></td></tr><tr><td>20(5)(b)</td><td>If the employee denies the charges or does not plead, inquire or appoint an inquiring authority and a Presenting Officer.</td><td>Adjournment up to 5 days</td></tr><tr><td>20(5)(c)</td><td>Issue the appointment orders and tell the employee about the right to an assisting officer, subject to the restrictions in the rule.</td><td></td></tr><tr><td>20(5)(d)</td><td>The employee lists the documents needed, with reasons.</td><td>5 days</td></tr><tr><td>20(5)(e)–(g)</td><td>Irrelevant requests may be refused with recorded reasons. Custodians produce the others; public interest or security objections go to the Head of Department or Secretary.</td><td></td></tr><tr><td>20(6)</td><td>If the employee does not file a defence, appear or comply, proceed ex parte or appoint an inquiring authority.</td><td></td></tr></table><h4>Inquiry</h4><table class="lvtab"><tr><th>Rule</th><th>Step</th><th>Time limit</th></tr><tr><td>20(7)</td><td>Send the inquiring authority the charges, defence, witness statements, documents, proof of delivery and Presenting Officer order.</td><td></td></tr><tr><td>20(8)</td><td>The inquiring authority fixes the hearing and informs both sides.</td><td>Within 10 days</td></tr><tr><td>20(9)</td><td>The employee inspects documents; the case is then adjourned for the prosecution evidence.</td><td>Inspection 5 days; adjournment up to 10 days</td></tr><tr><td>20(10)</td><td>Record prosecution evidence, day to day where possible: examination, cross-examination, limited re-examination, and questions by the inquiring authority.</td><td></td></tr><tr><td>20(11)</td><td>New evidence or recall of witnesses may be allowed before the prosecution closes, but not to fill gaps.</td><td>3 clear days to prepare</td></tr><tr><td>20(12)</td><td>The employee states the defence and lists defence witnesses.</td><td>Up to 5 days, then up to 10 days for defence evidence</td></tr><tr><td>20(13)</td><td>Record the defence evidence. The employee may testify.</td><td></td></tr><tr><td>20(14)</td><td>If the employee did not testify, question the employee on the evidence against them.</td><td></td></tr><tr><td>20(15)</td><td>Hear both sides or accept written briefs.</td><td></td></tr></table><h4>Report</h4><table class="lvtab"><tr><th>Rule</th><th>Step</th><th>Time limit</th></tr><tr><td>20(16)</td><td>An authority without power to impose major penalties sends the file to the competent authority, which may rely on the record or recall witnesses.</td><td></td></tr><tr><td>20(17)</td><td>A successor inquiring authority may act on evidence already recorded and may recall witnesses.</td><td></td></tr><tr><td>20(18)</td><td>The report sets out the charges, defence, assessment of evidence and reasoned findings, and goes to the disciplinary authority with the record.</td><td></td></tr></table><h4>After the report (Rule 21)</h4><table class="lvtab"><tr><th>Rule</th><th>Step</th><th>Time limit</th></tr><tr><td>21</td><td>The disciplinary authority may send the case back for further inquiry, with reasons.</td><td></td></tr><tr><td>21</td><td>Give the employee the report, with any tentative reasons for disagreeing, and consider the representation.</td><td>Ordinarily not more than one month</td></tr><tr><td>21</td><td>Consult the Public Service Commission where required and pass orders. No further representation is given on the proposed penalty.</td><td></td></tr></table></div><button type="button" class="s" onclick="r20Print()">Preview and print</button></details></section>
 <section><h2>Cases</h2><div class="sc" id="punlist"></div></section></div>
+<div id="p10" style="display:none">
+<section><div class="bar" style="margin:0 0 10px"><h2 style="margin:0">PRC Pay Fixation — RPS 2022</h2><span id="prcwho" style="color:var(--mu)"></span></div>
+<div class="lvgrid">
+<label>Fix pay for<select id="prcmode" onchange="prcMode()"><option value="emp">Selected employee</option><option value="any">Any basic pay (not saved)</option></select></label>
+<label id="prcel">Employee<select id="prcemp" onchange="prcPick(+this.value)"></select></label>
+<label>Basic pay on 01-07-2018 (RPS 2015)<input type="number" id="prcb" min="0" step="1" oninput="prcSet('basic',this.value)"></label>
+<label>Pay grade (RPS 2022)<select id="prcg" onchange="prcSet('grade',this.value)"></select></label></div>
+<p id="prchint" style="margin:8px 0 0;color:var(--mu)"></p></section>
+<section><h2>Fixation</h2><div id="prcout" aria-live="polite"></div>
+<div class="bar"><button type="button" onclick="prcStatement()">Preview / Print statement</button><button type="button" id="prcsave" onclick="prcSave()">Save to employee</button><button type="button" class="s" id="prcinc" onclick="prcToInc()">Use in Increment</button></div></section>
+<section id="prcpro"><h2>Fixation proceedings</h2><div class="lvgrid"><label>Designation of DDO / Head of Office<input type="text" id="pp_ddoDesig" oninput="ppSet('ddoDesig',this.value)"></label><label>Office / school name<input type="text" id="pp_office" oninput="ppSet('office',this.value)"></label><label>Name of DDO (Sri/Smt.)<input type="text" id="pp_ddoName" oninput="ppSet('ddoName',this.value)"></label><label>Rc. No. (file number)<input type="text" id="pp_rc" oninput="ppSet('rc',this.value)"></label><label>Proceedings dated<input type="date" id="pp_dated" oninput="ppSet('dated',this.value)"></label><label>Pay Fixation Slip ID<input type="text" id="pp_slip" oninput="ppSet('slip',this.value)"></label><label>CFMS ID<input type="text" id="pp_cfms" oninput="ppSet('cfms',this.value)"></label><label>Existing scale (RPS 2015)<input type="text" id="pp_oldScale" oninput="ppSet('oldScale',this.value)"></label><label>First increment date after 01-07-2018<input type="date" id="pp_agi" min="2018-07-02" max="2019-07-01" oninput="ppSet('agi',this.value)"></label></div>
+<h3>Pay changes from 01-07-2018 to 01-01-2022</h3><div class="sc" id="ppev"></div>
+<div class="bar"><button type="button" class="s" onclick="ppAuto()">Fill annual increments</button><button type="button" class="s" onclick="ppAdd()">Add row</button><button type="button" onclick="ppMake()">Preview / Print proceedings</button></div></section></div>
+<div id="p11" style="display:none"><section><div class="bar" style="margin:0 0 10px"><h2 style="margin:0">IDs &amp; Bank Details</h2><span style="flex:1"></span><label style="margin:0">Employee</label><select id="idemp" style="width:260px" onchange="idPick(+this.value)"></select></div>
+<div class="sc" id="idtab"></div>
+<div class="bar"><button type="button" class="s" onclick="idAdd()">Add ID</button><button type="button" class="s" id="idshow" onclick="idToggle()">Show values</button><button type="button" onclick="saveEmp(sel)">Save</button></div>
+<p style="color:var(--mu);margin:8px 0 0">Aadhaar, CFMS ID and HRMS EMP ID are the same fields as on Employee Details. These are sensitive personal details: enter only what the office needs.</p></section>
+<section><h2>Bank accounts</h2><div class="sc" id="bktab"></div><div class="bar"><button type="button" class="s" onclick="bkAdd()">Add bank account</button><button type="button" onclick="saveEmp(sel)">Save</button></div>
+<h3>Which account receives each payment</h3><div class="lvgrid" id="bkmap"></div></section></div>
 <div id="p5" style="display:none"><div class="bar noprint" style="margin:0 0 10px"><h2 style="margin:0;font-size:15px">Print</h2><span style="flex:1"></span><label style="margin:0">Paper</label><select id="ori" onchange="setOri(this.value)" style="width:130px"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select><button onclick="window.print()">Print / Save PDF</button><button class="s" onclick="xlAny()">Download Excel</button></div>
 <div id="h5"></div></div>
 </div>
@@ -310,6 +338,7 @@ notify pgrst, 'reload schema';</pre></details></section>
 </div>
 
 <div id="rep" role="dialog" aria-label="Pay drawing preview"><div class="bar noprint" style="margin:0 0 12px"><b>Preview</b><span id="repnote" style="color:var(--mu)"></span><span style="flex:1"></span><button onclick="window.print()">Print / Save PDF</button><button class="s" onclick="closeRep()">× Close</button></div><div id="repbody"></div></div>
+<dialog id="imp" class="noprint" aria-labelledby="impt"><h2 id="impt">Import employees from CSV</h2><div id="impbody"></div></dialog>
 <dialog id="rn" aria-labelledby="rnt"><form method="dialog" onsubmit="saveRename(event)"><h2 id="rnt">Rename columns</h2><p style="margin:4px 0 0;color:var(--mu)">Leave a box empty to use the original name.</p><div id="rnbody"></div><div class="bar" style="margin:14px 0 0"><button type="submit">Save names</button><button type="button" class="s" onclick="$('rn').close()">Cancel</button><span style="flex:1"></span><button type="button" class="d" onclick="resetRename()">Reset all</button></div></form></dialog>
 <script>
 const PAY=["Basic Pay","DA","HRA","AHRA","CCA","PHA","Risk All","Dhobi","IR","Special Pay","Personal Pay","Other"],
@@ -466,8 +495,8 @@ function navToggle(on){const b=document.body,m=matchMedia('(max-width:800px)').m
 try{if(localStorage.getItem('navOff'))document.body.classList.add('navoff')}catch(e){}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('navopen')});
 new MutationObserver(()=>{const w=$('who').textContent;$('ava').textContent=(w[0]||'?').toUpperCase();$('who').title=w}).observe($('who'),{childList:true});
-function gotab(k){curTab=k;document.body.classList.remove('navopen');const grpEl=$('t'+k).closest('details');if(grpEl)grpEl.open=true;for(let i=1;i<=9;i++){$('p'+i).style.display=i===k?'':'none';$('t'+i).className=i===k?'':'s'}
- if(k===4||k===5){$('h'+k).appendChild($('pvsec'));setBt(btype)}if(k===2)renderPT();if(k===7)renderLeave();if(k===8)renderInc();if(k===9)renderPun();if(k===6){renderMaster();if(!mloaded){mloaded=true;loadMaster().then(renderMaster)}}if(k===1)renderET();window.scrollTo(0,0)}
+function gotab(k){curTab=k;document.body.classList.remove('navopen');const grpEl=$('t'+k).closest('details');if(grpEl)grpEl.open=true;for(let i=1;i<=11;i++){$('p'+i).style.display=i===k?'':'none';$('t'+i).className=i===k?'':'s'}
+ if(k===4||k===5){$('h'+k).appendChild($('pvsec'));setBt(btype)}if(k===2)renderPT();if(k===7)renderLeave();if(k===8)renderInc();if(k===9)renderPun();if(k===10)renderPrc();if(k===11)renderIds();if(k===6){renderMaster();if(!mloaded){mloaded=true;loadMaster().then(renderMaster)}}if(k===1)renderET();window.scrollTo(0,0)}
 function setBt(x){btype=x;$('tabA').style.display=x==='A'?'':'none';$('tabB').style.display=x==='B'?'':'none';$('bA').className=x==='A'?'':'s';$('bB').className=x==='B'?'':'s';
  $('bill').style.display=x==='A'?'':'none';$('dbill').style.display=x==='B'?'':'none';$('incl').style.display=x==='A'?'flex':'none';if(x==='A')renderBill();else renderDiff()}
 const xlAny=()=>btype==='A'?xl():xlD();
@@ -479,18 +508,95 @@ function addEmp(){emps.push(newEmp());selEmp(emps.length-1)}
 function copyEmp(i){const e=emps[i],c=newEmp();c.pay={...e.pay};c.ded={...e.ded};c.emp={...e.emp};c.pct={...e.pct};c.cps=e.cps;c.month=e.month;c.hist=JSON.parse(JSON.stringify(e.hist||[]));emps.splice(i+1,0,c);selEmp(i+1)}
 async function saveEmp(i){if(!sb)return msg('Connect Supabase first',1);const e=emps[i];
  if(!idOk(e))return msg('Enter the name or an ID (CFMS ID, HRMS EMP ID or Aadhar no)',1);
- const b={cfms_id:e.cfms.trim(),emp_hrm_id:e.hrm.trim(),pay:e.pay,ded:e.ded,emp:{...e.emp,pct:e.pct,cps:e.cps,hrms:e.hrms,doj:e.doj,month:e.month,hist:e.hist,leave:e.leave,inc:e.inc,pun:e.pun}};
+ const b={cfms_id:e.cfms.trim(),emp_hrm_id:e.hrm.trim(),pay:e.pay,ded:e.ded,emp:{...e.emp,pct:e.pct,cps:e.cps,hrms:e.hrms,doj:e.doj,month:e.month,hist:e.hist,leave:e.leave,inc:e.inc,pun:e.pun,prc:e.prc,idl:e.idl,bank:e.bank}};
  const r=e.id?await sb.from('pay_drawings').update(b).eq('id',e.id).select().single():await sb.from('pay_drawings').insert(b).select().single();
  if(r.error){msg(r.error.message,1);return false}e.id=r.data.id;e.dirty=false;msg('Employee saved');updRow(i);setEh();renderET();if(i===sel)await fetchBills(),renderBills(),renderDBills();return true}
 async function delEmp(i){const e=emps[i];if(!confirm('Delete this row'+(e.id?' and all its arrear bills':'')+'?'))return;
  if(e.id&&sb){await sb.from('arrear_bills').delete().eq('pay_id',e.id);const r=await sb.from('pay_drawings').delete().eq('id',e.id);if(r.error)return msg(r.error.message,1)}
  emps.splice(i,1);if(!emps.length)emps.push(newEmp());await selEmp(Math.min(sel>i?sel-1:sel,emps.length-1),true)}
 async function fetchEmps(){await loadNames();const{data,error}=await sb.from('pay_drawings').select('*').order('created_at');if(error)return msg(error.message,1);
- emps=data.map(r=>({id:r.id,cfms:r.cfms_id||'',hrm:r.emp_hrm_id||'',pay:r.pay||{},ded:r.ded||{},pct:(r.emp||{}).pct||{},cps:!!(r.emp||{}).cps,hrms:(r.emp||{}).hrms||'',doj:(r.emp||{}).doj||'',month:(r.emp||{}).month||'',hist:(r.emp||{}).hist||[],leave:(r.emp||{}).leave||{ob:{},tx:[]},inc:(r.emp||{}).inc||{},pun:(r.emp||{}).pun||[],emp:(({pct,cps,hrms,doj,month,hist,leave,inc,pun,...x})=>({name:'',desig:'',sig:DEFSIG,...x,office:x.office||DEFOFF}))(r.emp||{}),dirty:false}));
+ emps=data.map(r=>({id:r.id,cfms:r.cfms_id||'',hrm:r.emp_hrm_id||'',pay:r.pay||{},ded:r.ded||{},pct:(r.emp||{}).pct||{},cps:!!(r.emp||{}).cps,hrms:(r.emp||{}).hrms||'',doj:(r.emp||{}).doj||'',month:(r.emp||{}).month||'',hist:(r.emp||{}).hist||[],leave:(r.emp||{}).leave||{ob:{},tx:[]},inc:(r.emp||{}).inc||{},pun:(r.emp||{}).pun||[],prc:(r.emp||{}).prc||null,idl:(r.emp||{}).idl||[],bank:(r.emp||{}).bank||null,emp:(({pct,cps,hrms,doj,month,hist,leave,inc,pun,prc,idl,bank,...x})=>({name:'',desig:'',sig:DEFSIG,...x,office:x.office||DEFOFF}))(r.emp||{}),dirty:false}));
  if(!emps.length)emps=[newEmp()];await selEmp(0,true)}
 async function selEmp(i,force){if(!force&&i!==sel&&dirtyBills()&&!confirm('The open bills have unsaved changes. Switch employee and discard them?\n(Cancel, then use Save All to keep them.)')){renderPT();return}sel=i;newBill();const e=emps[sel];$('nm').value=e.emp.name;$('ds').value=e.emp.desig;$('of').value=e.emp.office;$('sig').value=e.emp.sig;$('cf').value=e.cfms;$('hs').value=e.hrms;$('ad').value=e.hrm;$('dj').value=e.doj||'';$('narr').value='';
- setEh();renderET();renderPT();renderArrear();newDBill();renderDiff();if($('lvform')){lvClear();renderLeave()}if($('inchist'))renderInc();if($('punform')){punClear();renderPun()}await fetchBills();renderBills();renderDBills()}
+ setEh();renderET();renderPT();renderArrear();newDBill();renderDiff();if($('lvform')){lvClear();renderLeave()}if($('inchist'))renderInc();if($('punform')){punClear();renderPun()}if($('prcout'))renderPrc();if($('idtab')){idsVisible=false;renderIds()}await fetchBills();renderBills();renderDBills()}
 function onEmp(k,v){emps[sel].emp[k]=v;dirty(sel);renderET();setEh();renderBill();renderDBill()}
+/* ---------- CSV import of employee details ---------- */
+const CSVF=[ /* key, column name, other accepted headings */
+['name','Name',['employeename','empname','nameoftheemployee','nameofemployee']],
+['desig','Designation',['desig','post','cadre']],
+['cfms','CFMS ID',['cfms','cfmsno','cfmscode']],
+['hrms','HRMS EMP ID',['hrmsid','hrms','hrmsempid','hrmsemployeeid','empid','employeeid','hrmsno']],
+['hrm','Aadhar no',['aadhar','aadhaar','aadhaarno','aadharnumber','aadhaarnumber','uid']],
+['doj','Date of Join',['doj','dateofjoining','joiningdate','joindate']],
+['office','Office / Division',['office','division','officedivision','officename','officedivisionbilltitle']],
+['sig','Signature block',['signature','sig']]];
+const IDK=['cfms','hrms','hrm'];let impRows=[],impBusy={};
+const hkey=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,'');
+function csvParse(t){const first=t.split(/\r?\n/).find(l=>l.trim())||'',d=[',',';','\t'].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ const R=[];let row=[],v='',q=false,line=1,start=1;
+ for(let i=0;i<t.length;i++){const c=t[i];if(c==='\n')line++;
+  if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
+  else if(c==='"'&&v.trim()===''){q=true;v=''}
+  else if(c===d){row.push(v);v=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n'){i++;line++}row.push(v);R.push({line:start,c:row});row=[];v='';start=line}
+  else v+=c}
+ if(q)throw new Error('A quotation mark opened near line '+start+' is never closed');
+ if(v!==''||row.length){row.push(v);R.push({line:start,c:row})}
+ return R.filter(r=>r.c.some(x=>x.trim()))}
+function csvDate(v){let y,m,d,x;const M=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+ if(x=v.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/))[,y,m,d]=x;
+ else if(x=v.match(/^(\d{1,2})[-\/. ](\d{1,2}|[a-z]{3,9})[-\/. ](\d{4})$/i)){[,d,m,y]=x;if(isNaN(m))m=M.indexOf(m.slice(0,3).toLowerCase())+1}
+ else return null;
+ y=+y;m=+m;d=+d;const t=new Date(Date.UTC(y,m-1,d));
+ if(y<1900||t.getUTCMonth()!==m-1||t.getUTCDate()!==d)return null;
+ return`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+const idNorm=(k,v)=>String(v||'').trim().toLowerCase().replace(k==='hrm'?/[\s-]/g:/\s/g,'');
+function csvPlan(text){const R=csvParse(text.replace(/^\uFEFF/,''));if(!R.length)throw new Error('The file is empty');
+ const cols={},unused=[];R[0].c.forEach((h,j)=>{const k=hkey(h),F=CSVF.find(([key,label,al])=>k===hkey(label)||al.includes(k));if(F&&cols[F[0]]==null)cols[F[0]]=j;else if(h.trim())unused.push(h.trim())});
+ if(cols.name==null&&!IDK.some(k=>cols[k]!=null))throw new Error('The first line must hold column names, including Name or an ID column (CFMS ID, HRMS EMP ID, Aadhar no). Use “CSV template” to get the right headings.');
+ if(R.length<2)throw new Error('The file has column names but no employee rows');
+ const seen={},hit=new Set();
+ const rows=R.slice(1).map(r=>{const o={},bad=[],warn=[];
+  for(const k in cols){let v=(r.c[cols[k]]||'').trim().replace(/^="(.*)"$/,'$1').replace(/^'/,'').trim();if(v)o[k]=v}
+  IDK.forEach(k=>{if(!o[k])return;if(/^\d+(\.\d+)?e\+?\d+$/i.test(o[k]))bad.push(`${CSVF.find(f=>f[0]===k)[1]} is in scientific form (${o[k]}) — format that column as Text and save the CSV again`);else if(k==='hrm'){o[k]=o[k].replace(/[\s-]/g,'');if(!/^\d{12}$/.test(o[k]))warn.push('Aadhar no is not 12 digits')}});
+  if(o.doj){const d=csvDate(o.doj);if(d)o.doj=d;else{warn.push(`Date of Join “${o.doj}” not understood — left blank`);delete o.doj}}
+  if(!o.name&&!IDK.some(k=>o[k]))bad.push('No name or ID');
+  const ids=IDK.filter(k=>o[k]).map(k=>k+':'+idNorm(k,o[k]));
+  const m=emps.filter(e=>IDK.some(k=>o[k]&&idNorm(k,e[k])===idNorm(k,o[k])));
+  if(m.length>1)bad.push('IDs match more than one employee in the list');
+  const dup=ids.map(i=>seen[i]).find(Boolean);if(dup)bad.push('Same ID as line '+dup);
+  if(!bad.length&&m.length===1){if(hit.has(m[0]))bad.push('A second line for the same employee');else{hit.add(m[0]);const clash=IDK.filter(k=>o[k]&&m[0][k]&&idNorm(k,m[0][k])!==idNorm(k,o[k]));if(clash.length)warn.push('Changes the existing '+clash.map(k=>CSVF.find(f=>f[0]===k)[1]).join(', '))}}
+  if(!bad.length){ids.forEach(i=>seen[i]=r.line);if(!ids.length)warn.push(emps.some(e=>(e.emp.name||'').trim().toLowerCase()===o.name.toLowerCase())?'No ID, and this name is already in the list — will be added again':'No ID')}
+  return{line:r.line,o,bad,warn,match:bad.length?null:m[0]||null}});
+ return{rows,cols,unused}}
+async function csvPick(inp){const file=inp.files[0];inp.value='';if(!file)return;
+ try{if(file.size>2e6)throw new Error('The file is larger than 2 MB');const b=new Uint8Array(await file.arrayBuffer());
+  if(b[0]===0x50&&b[1]===0x4B||b[0]===0xD0&&b[1]===0xCF)throw new Error('This is an Excel workbook. In Excel use Save As → CSV UTF-8, then import that file.');
+  let t;if(b[0]===0xFF&&b[1]===0xFE)t=new TextDecoder('utf-16le').decode(b);else try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){t=new TextDecoder('windows-1252').decode(b)}
+  impBusy={file:file.name,...csvPlan(t)};csvShow()}
+ catch(e){impBusy={};$('impbody').innerHTML=`<p role="alert" style="color:var(--dg)">${esc(e.message)}</p><div class="bar"><button class="s" onclick="$('imp').close()">Close</button></div>`;if(!$('imp').open)$('imp').showModal()}}
+function csvShow(){const{rows,cols,unused,file}=impBusy,nw=rows.filter(r=>!r.bad.length&&!r.match).length,up=rows.filter(r=>r.match).length,sk=rows.filter(r=>r.bad.length).length,F=CSVF.filter(f=>cols[f[0]]!=null);
+ $('impbody').innerHTML=`<p><b>${esc(file)}</b> — ${nw} new, ${up} already in the list, ${sk} cannot be imported.</p>${unused.length?`<p style="color:var(--mu)">Columns ignored: ${unused.map(esc).join(', ')}</p>`:''}
+ ${up?'<div style="margin:0 0 10px"><label for="impmode">Employees already in the list</label><select id="impmode" onchange="csvCount()"><option value="update">Update their details (empty cells change nothing)</option><option value="skip">Skip them</option></select></div>':''}
+ <div class="sc impsc"><table><tr><th>Line</th><th>Result</th>${F.map(f=>`<th>${f[1]}</th>`).join('')}</tr>${rows.map(r=>`<tr><td>${r.line}</td><td class="res">${r.bad.length?`<b style="color:var(--dg)">Not imported</b><br>${r.bad.map(esc).join('<br>')}`:`<b>${r.match?'Existing':'New'}</b>${r.warn.map(w=>'<br>'+esc(w)).join('')}`}</td>${F.map(f=>`<td>${esc(f[0]==='doj'?dmy(r.o.doj):r.o[f[0]]||'')}</td>`).join('')}</tr>`).join('')}</table></div>
+ <div class="bar" style="margin:14px 0 0"><button id="impgo" onclick="csvApply()"></button><button class="s" onclick="$('imp').close()">Cancel</button></div>`;
+ csvCount();if(!$('imp').open)$('imp').showModal()}
+function csvCount(){const m=($('impmode')||{}).value,k=impBusy.rows.filter(r=>!r.bad.length&&!(r.match&&m==='skip')).length,b=$('impgo');b.textContent=`Import ${k} employee${k===1?'':'s'}`;b.disabled=!k}
+async function csvApply(){if(!impBusy.rows)return;const mode=($('impmode')||{}).value;let added=0,updated=0,first=null;const cur0=emps[sel];
+ for(const r of impBusy.rows){if(r.bad.length||(r.match&&mode==='skip'))continue;const o=r.o,e=r.match||newEmp();
+  if(r.match&&!emps.includes(e))continue;
+  let changed=!r.match;
+  [...IDK,'doj'].forEach(k=>{if(o[k]&&e[k]!==o[k]){e[k]=o[k];changed=true}});
+  ['name','desig','office','sig'].forEach(k=>{if(o[k]&&e.emp[k]!==o[k]){e.emp[k]=o[k];changed=true}});
+  if(!changed)continue;e.dirty=true;if(r.match)updated++;else{emps.push(e);added++;first=first||e}}
+ $('imp').close();impBusy={};
+ /* drop the untouched blank row the app starts with */
+ const blank=e=>!e.id&&!idOk(e)&&!empHas(e),dropSel=added&&blank(cur0)&&!dirtyBills();
+ if(added)emps=emps.filter(e=>!blank(e)||(e===cur0&&!dropSel));
+ if(dropSel)await selEmp(emps.indexOf(first),true);
+ else{sel=emps.indexOf(cur0);const e=cur0;$('nm').value=e.emp.name;$('ds').value=e.emp.desig;$('of').value=e.emp.office;$('sig').value=e.emp.sig;$('cf').value=e.cfms;$('hs').value=e.hrms;$('ad').value=e.hrm;$('dj').value=e.doj||'';setEh();renderET();renderPT();renderBill();renderDBill()}
+ updUnsaved();msg(added||updated?`Imported: ${added} added, ${updated} updated — press “Save All to Supabase” to keep them`:'Nothing to change — the list already matches the file')}
+function csvTemplate(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+CSVF.map(f=>f[1]).join(',')+'\r\n'],{type:'text/csv;charset=utf-8'}));a.download='employee_import_template.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 /* ---------- leave account ---------- */
 /* mode: run = carried balance, year = calendar year, life = whole service, spell = limit each time, count = availed only */
 const LT=[
@@ -640,10 +746,62 @@ function aasTable(e){const x=incOf(e),c=ICAT.find(c=>c.k===x.cat),start=x.post||
 function renderInc(){const e=emps[sel];if(!e||!$('inchist'))return;const x=incOf(e),c=ICAT.find(c=>c.k===x.cat);$('incwho').textContent=[e.emp.name||'(no name)',e.emp.desig].filter(Boolean).join(', ');
  $('icat').value=x.cat;$('igr').innerHTML='<option value="">Select grade</option>'+grades().map(g=>`<option value="${esc(g.g)}">${esc(g.g)} (${g.min}–${g.max})</option>`).join('');$('igr').value=x.grade;
  $('isg').innerHTML=$('igr').innerHTML;$('ibp').value=x.basic;$('ibp').placeholder=latestBasic(e);$('ipost').value=x.post;$('idue').value=x.due;$('istag').value=x.stag;
- $('inote').textContent=c.note;$('inchist').innerHTML=incTable(e,true);$('incaas').innerHTML=aasTable(e);incPreview('load')}
+ irFill();ipRender();$('inote').textContent=c.note;$('inchist').innerHTML=incTable(e,true);$('incaas').innerHTML=aasTable(e);incPreview('load')}
 function showReport(title,body,note,wide){$('repbody').innerHTML=`<h3>${title}</h3>${body}<div class="rsign">${esc((emps[sel]||newEmp()).emp.sig)}</div>`;$('repnote').textContent=note;$('repbody').classList.toggle('wide',!!wide);setOri(wide?'landscape':'portrait');$('rep').style.display='block';$('rep').scrollTop=0;document.body.classList.add('prep')}
 function incStatement(){const e=emps[sel],d=e.emp,x=incOf(e);
  showReport('Increment Statement',`<div class="remp"><h4>${esc([d.name||'(no name)',d.desig].filter(Boolean).join(', '))}</h4><div class="rinfo">${esc([d.office,e.cfms&&'CFMS ID: '+e.cfms,e.doj&&'DOJ: '+dmy(e.doj),'Category: '+ICAT.find(c=>c.k===x.cat).n,x.grade&&'Pay grade: '+x.grade,curBasic(e)&&'Current basic pay: '+curBasic(e),x.due&&'Next increment date: '+dmy(x.due)].filter(Boolean).join('\n'))}</div></div><h4>Increments</h4>${incTable(e,false)}<h4 style="margin-top:16px">Automatic Advancement Scheme</h4>${aasTable(e)}`,'Increment statement')}
+/* all increment types, for one or all employees, in one month or all months */
+function monthInc(){const all=$('irall').value==='all',m=$('irm').value,who=$('irwho').value;if(!all&&!m)return msg('Choose the month for the report',1);
+ const R=[],L=who==='all'?emps:[emps[+who]],inM=d=>d&&(all||d.slice(0,7)===m),G=grades();let noDate=0;
+ L.forEach(e=>{const x=incOf(e),c=ICAT.find(c=>c.k===x.cat),start=x.post||e.doj;
+  x.hist.filter(h=>inM(h.date)).forEach(h=>R.push({e,date:h.date,type:ITYPE[h.type]+(h.stag?' (stagnation)':''),grade:h.grade,from:n(h.from),to:n(h.to),status:'Sanctioned',note:h.order}));
+  const due=(k,d,grade)=>{if(d>addYears(today(),1))return R.push({e,date:d,type:ITYPE[k],grade:'',from:0,to:0,status:'Upcoming',note:'Pay to be worked out nearer the date'});const p=propose(e,k,grade);R.push({e,date:d,type:ITYPE[k]+(p.stag?' (stagnation)':''),grade:p.error?x.grade:p.grade,from:n(curBasic(e)),to:p.error?0:n(p.pay),status:d<=today()?'Due':'Upcoming',note:p.error||punWarn(e,d).trim()})};
+  if(c.inc&&inM(x.due))due('agi',x.due);
+  if(c.aas){if(!start)noDate++;const i=G.findIndex(g=>g.g===x.grade);
+   Object.entries(AASY).forEach(([k,y])=>{const d=addYears(start,y);if(inM(d)&&!x.hist.some(h=>h.type===k))due(k,d,['sg','ia','iia'].includes(k)&&i>=0?G[Math.min(i+1,G.length-1)].g:x.grade)})}});
+ const period=all?'All months':monYr(m),name=who==='all'?'All employees':L[0].emp.name||'(no name)';
+ if(!R.length)return msg(`No increments found for ${name}, ${period}.${noDate?' Date of joining is missing, so Automatic Advancement dates could not be worked out.':' Check the details on the Increment screen.'}`,1);
+ R.sort((a,b)=>a.date.localeCompare(b.date)||(a.e.emp.name||'').localeCompare(b.e.emp.name||''));
+ const done=R.filter(r=>r.status==='Sanctioned');
+ showReport(`Increments — ${esc(name)} — ${period}`,`<table class="lvtab"><tr><th>#</th><th>Name and designation</th><th>CFMS ID</th><th>Effective date</th><th>Type</th><th>Pay grade</th><th>From pay</th><th>To pay</th><th>Increase</th><th>Status</th><th>Order no. / remarks</th></tr>${R.map((r,i)=>`<tr><td>${i+1}</td><td>${esc([r.e.emp.name||'(no name)',r.e.emp.desig].filter(Boolean).join(', '))}</td><td>${esc(r.e.cfms)}</td><td>${dmy(r.date)}</td><td>${esc(r.type)}</td><td>${esc(r.grade)}</td><td class="r">${r.from||''}</td><td class="r">${r.to||''}</td><td class="r">${r.from&&r.to?r.to-r.from:''}</td><td>${r.status}</td><td>${esc(r.note)}</td></tr>`).join('')}</table><p>Due and Upcoming figures are proposals worked on the present basic pay.${noDate?` Automatic Advancement dates are left out for ${noDate} employee(s) without a date of joining.`:''}</p>`,`${done.length} sanctioned, ${R.length-done.length} not yet sanctioned`,true)}
+function irFill(){const v=$('irwho').value;$('irwho').innerHTML='<option value="all">All employees</option>'+emps.map((e,i)=>`<option value="${i}">${esc([e.emp.name||'(no name)',e.emp.desig].filter(Boolean).join(', '))}</option>`).join('');$('irwho').value=emps[+v]?v:'all';if(!$('irm').value)$('irm').value=today().slice(0,7)}
+/* ---------- annual increment proceedings ---------- */
+const IPK=['desig','office','officer','rc','dated','prev','dni','dept','sto'],IPOFF=['desig','office','officer','dept','sto'];
+const ipHist=()=>incOf(emps[sel]).hist.find(h=>h.id===$('ip_h').value);
+function ipVal(h,k){const e=emps[sel],v=(h.proc||{})[k];if(v!==undefined)return v;
+ let last={},prc={};try{last=JSON.parse(localStorage.getItem('incOff'))||{};prc=JSON.parse(localStorage.getItem('prcOff'))||{}}catch(x){}
+ if(k==='desig')return last[k]||prc.ddoDesig||'';if(k==='officer')return last[k]||prc.ddoName||'';
+ if(k==='office'||k==='dept')return last[k]||e.emp.office;if(k==='sto')return last[k]||'';
+ if(k==='dni')return addYears(h.date,1);
+ if(k==='prev'){const H=incOf(e).hist,p=H[H.indexOf(h)-1];return p?p.date:''}
+ return''}
+function ipSet(k,v){const h=ipHist();if(!h)return;h.proc={...h.proc,[k]:v};dirty(sel);renderET();
+ if(IPOFF.includes(k))try{localStorage.setItem('incOff',JSON.stringify(Object.fromEntries(IPOFF.map(x=>[x,ipVal(h,x)]))))}catch(x){}}
+function ipRender(){const L=incOf(emps[sel]).hist.filter(h=>h.type==='agi'),v=$('ip_h').value;
+ $('ip_h').innerHTML=L.slice().reverse().map(h=>`<option value="${h.id}">${dmy(h.date)}: ${h.from} → ${h.to}</option>`).join('')||'<option value="">Record an annual increment first</option>';
+ if(L.some(h=>h.id===v))$('ip_h').value=v;const h=ipHist();$('ipbtn').disabled=!h;
+ IPK.forEach(k=>{$('ip_'+k).disabled=!h;$('ip_'+k).value=h?ipVal(h,k):''})}
+/* scale written as min-increment-stage-...-max, equal steps run together */
+function scaleText(grade){const g=grades().find(g=>g.g===grade);if(!g)return'';const S=stages().filter(x=>x>=g.min&&x<=g.max);let t=String(S[0]);
+ for(let i=1;i<S.length;i++){const d=S[i]-S[i-1];if(i===S.length-1||S[i+1]-S[i]!==d)t+=`-${d}-${S[i]}`}return t}
+function ipMake(){const h=ipHist(),e=emps[sel],d=e.emp;if(!h)return msg('Record an annual increment first',1);
+ const missing=[],val=(v,l)=>{if(String(v||'').trim())return esc(v);missing.push(l);return'__________'},V=k=>ipVal(h,k);
+ const name=val(d.name,'employee name'),desig=val(d.desig,'designation'),auth=val(V('desig'),'authority designation'),off=val(V('office'),'office'),officer=val(V('officer'),'officer name'),
+  rc=val(V('rc'),'Rc. No.'),dated=val(dmy(V('dated')),'proceedings date'),dept=val(V('dept'),'department'),sto=val(V('sto'),'treasury location'),
+  scale=val(scaleText(h.grade),'pay grade'),prev=val(dmy(V('prev')),'present pay date'),dni=val(dmy(V('dni')),'next increment date'),
+  kind=h.stag?'Stagnation Increment':'Annual Grade Increment';
+ showReport(`PROCEEDINGS OF THE ${auth.toUpperCase()}, ${off.toUpperCase()}`,`<div class="memo">
+<p style="text-align:center"><b>Present: Sri/Smt. ${officer}</b></p>
+<p>Proc. Rc. No. ${rc}<span>Dated: ${dated}</span></p>
+<p><b>Sub:</b> Establishment – ${dept} – Sanction of ${kind} to Sri/Smt. ${name}, ${desig} – Orders issued.</p>
+<p><b>Ref:</b><br>1. AP Fundamental Rules (FR 24, FR 26) &amp; applicable PRC orders.<br>2. Service Register of the individual / verification of qualifying service.</p>
+<p style="text-align:center"><b>ORDER:</b></p>
+<p>Under the powers delegated, sanction is hereby accorded for the grant of ${kind} to Sri/Smt. ${name}, ${desig}, as detailed below:</p>
+<ul><li>Scale of Pay: Rs. ${scale}</li><li>Present Basic Pay: Rs. ${inr(h.from)} (w.e.f. ${prev})</li><li>Increment Sanctioned: Rs. ${inr(h.to-h.from)}</li><li>Revised Basic Pay: Rs. ${inr(h.to)} (w.e.f. ${dmy(h.date)})</li><li>Date of Next Increment (DNI): ${dni}</li></ul>
+<p>The increment is subject to post-audit and recovery of excess payment, if any, noticed at a later date. Necessary entries shall be recorded in the Service Register of the individual.</p>
+<p class="sign" style="margin-top:60px">Signature<br>${officer}<br>${auth}</p>
+<p>To:<br>1. The individual concerned.<br>2. The Sub-Treasury Officer / Treasury Officer, ${sto} (along with bill &amp; Form 49).<br>3. Stock file / Copy to higher authority (if applicable).</p></div>`,missing.length?'Blank: '+missing.join(', '):'Increment proceedings');
+ $('repbody').querySelector('.rsign').remove()}
 function dueList(){const m=$('idm').value;if(!m)return msg('Choose the month for the due list',1);
  const L=emps.filter(e=>{const x=incOf(e);return x.due&&x.due.slice(0,7)<=m&&ICAT.find(c=>c.k===x.cat).inc});
  if(!L.length)return msg(`No annual increments due up to ${monYr(m)}. Enter each employee's next increment date first`,1);
@@ -651,6 +809,137 @@ function dueList(){const m=$('idm').value;if(!m)return msg('Choose the month for
 $('icat').innerHTML=ICAT.map(c=>`<option value="${c.k}">${esc(c.n)}</option>`).join('');
 $('ist').innerHTML=Object.entries(ITYPE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('idm').value=today().slice(0,7);
+/* ---------- PRC pay fixation: RPS 2022 (G.O.Ms.No.1 Fin. (PC-TA) dt.17-01-2022) ---------- */
+const PRC_DA=30.392,PRC_FIT=23;
+let prcAny={basic:'',grade:''};
+const inr=v=>Number(v).toLocaleString('en-IN');
+/* returns null for no input. Grade is optional; with it, the grade minimum, maximum and 5 stagnation increments apply */
+function prcFix(basic,grade){const b=n(basic);if(!(b>0))return null;
+ const da=r0(b*PRC_DA/100),fit=r0(b*PRC_FIT/100),total=b+da+fit,S=stages(),G=grades().find(g=>g.g===grade),top=S[S.length-1];
+ let pay=S.find(x=>x>=total),pp=0,stag=0,note='';
+ if(pay===undefined)pay=top;
+ if(G&&total<G.min){pay=G.min;note='Total is below the grade minimum, so pay is fixed at the minimum.'}
+ else if(!G&&total<S[0])note='Total is below the scale minimum, so pay is fixed at the minimum.';
+ else if(pay===total)note='Total equals a master scale stage. Check with the Treasury whether the next stage applies.';
+ if(G&&pay>G.max){const above=S.filter(x=>x>G.max).slice(0,5);pay=Math.min(pay,above.length?above[above.length-1]:G.max);stag=above.indexOf(pay)+1;
+  note=`Total exceeds the grade maximum ${inr(G.max)}: ${stag} stagnation increment${stag===1?'':'s'} allowed.`}
+ if(total>pay){pp=total-pay;note+=` The balance ${inr(pp)} is shown as Personal Pay.`}
+ return{basic:b,da,fit,total,pay,pp,stag,grade:G?G.g:'',min:G?G.min:'',max:G?G.max:'',note:note.trim()}}
+const prcState=()=>{if($('prcmode').value==='any')return prcAny;const e=emps[sel];
+ if(e.prc)return e.prc;const r=allMonths(e).find(r=>r.month==='2018-07'&&has(r.pay['Basic Pay']));
+ return{basic:r?String(r.pay['Basic Pay']):'',grade:incOf(e).grade}};
+function prcTable(r){const R=[['Basic pay on 01-07-2018 (RPS 2015)',r.basic],[`Dearness Allowance merged @ ${PRC_DA}%`,r.da],[`Fitment @ ${PRC_FIT}%`,r.fit],['Total',r.total]];
+ if(r.grade)R.push([`Pay grade ${r.grade}: ${inr(r.min)} – ${inr(r.max)}`,null]);
+ R.push(['Pay fixed in RPS 2022 as on 01-07-2018',r.pay]);if(r.pp)R.push(['Personal Pay',r.pp]);
+ return`<table class="lvtab">${R.map(([k,v])=>`<tr><td style="text-align:left">${esc(k)}</td><td class="r">${v===null?'':'₹ '+inr(v)}</td></tr>`).join('')}</table>${r.note?`<p>${esc(r.note)}</p>`:''}<p>Notional effect from 01-07-2018; monetary benefit from 01-04-2020.</p>`}
+function prcShow(){const s=prcState(),r=prcFix(s.basic,s.grade),emp=$('prcmode').value==='emp',e=emps[sel];
+ $('prcout').innerHTML=r?prcTable(r):'<p style="color:var(--mu)">Enter the basic pay to see the fixation.</p>';
+ $('prcsave').style.display=$('prcinc').style.display=emp?'':'none';
+ const saved=emp&&e.prc;$('prchint').textContent=!emp?'Quick calculation: nothing is stored against any employee.':saved?'Figures kept for this employee. Press Save to employee after any change.':s.basic?'Basic pay taken from the July 2018 pay drawing. Check it before saving.':'No July 2018 pay drawing found: type the RPS 2015 basic pay on 01-07-2018.';
+ $('prcwho').textContent=emp?[e.emp.name||'(no name)',e.emp.desig].filter(Boolean).join(', '):''}
+function renderPrc(){const emp=$('prcmode').value==='emp',s=prcState();$('prcel').style.display=emp?'':'none';
+ $('prcemp').innerHTML=emps.map((e,i)=>`<option value="${i}">${esc([e.emp.name||'(no name)',e.emp.desig].filter(Boolean).join(', '))}</option>`).join('');$('prcemp').value=sel;
+ $('prcg').innerHTML='<option value="">Not selected (master scale only)</option>'+grades().map(g=>`<option value="${esc(g.g)}">${esc(g.g)} (${g.min}–${g.max})</option>`).join('');
+ $('prcg').value=s.grade;$('prcb').value=s.basic;prcShow();ppRender()}
+const prcMode=()=>renderPrc();
+async function prcPick(i){await selEmp(i);renderPrc()}
+function prcSet(k,v){if($('prcmode').value==='any')prcAny[k]=v;else{const e=emps[sel];e.prc={...prcState(),[k]:v};dirty(sel);renderET()}prcShow()}
+async function prcSave(){const e=emps[sel],s=prcState();if(!prcFix(s.basic,s.grade))return msg('Enter the basic pay first',1);
+ e.prc={...s};dirty(sel);renderET();prcShow();
+ if(sb)await saveEmp(sel);else msg('Kept on this screen only — connect Supabase to store it',1)}
+function prcToInc(){const e=emps[sel],s=prcState(),r=prcFix(s.basic,s.grade),x=incOf(e);if(!r)return msg('Enter the basic pay first',1);
+ if(x.hist.length)return msg('Increments are already recorded for this employee, so the current pay is not replaced',1);
+ if(!confirm(`Set ${r.pay} as the current basic pay on the Increment screen? This is the pay on 01-07-2018, before any later increments.`))return;
+ e.prc={...s};x.basic=String(r.pay);if(r.grade)x.grade=r.grade;x.stag=r.stag;dirty(sel);renderET();renderInc();prcShow();msg('Increment screen updated — press Save to keep it')}
+function prcStatement(){const s=prcState(),r=prcFix(s.basic,s.grade);if(!r)return msg('Enter the basic pay first',1);
+ const emp=$('prcmode').value==='emp',e=emps[sel],d=e.emp;
+ showReport('Pay Fixation under RPS 2022',`<div class="remp">${emp?`<h4>${esc([d.name||'(no name)',d.desig].filter(Boolean).join(', '))}</h4><div class="rinfo">${esc([d.office,e.cfms&&'CFMS ID: '+e.cfms,e.hrms&&'HRMS EMP ID: '+e.hrms].filter(Boolean).join('\n'))}</div>`:''}<p>Ref: G.O.Ms.No.1, Finance (PC-TA) Department, dated 17-01-2022.</p>${prcTable(r)}</div>`,'Pay fixation statement')}
+/* ---------- PRC fixation proceedings ---------- */
+const PPK=['ddoDesig','office','ddoName','rc','dated','slip','cfms','oldScale','agi'],PPOFF=['ddoDesig','office','ddoName'];
+function ppVal(k){const e=emps[sel],v=(e.prc||{})[k];if(v!==undefined)return v;
+ let last={};try{last=JSON.parse(localStorage.getItem('prcOff'))||{}}catch(x){}
+ if(PPOFF.includes(k))return last[k]||(k==='office'?e.emp.office:'');
+ return k==='cfms'?e.cfms:k==='slip'?(e.cfms||e.hrms):''}
+function ppSet(k,v){const e=emps[sel];e.prc={...prcState(),[k]:v};dirty(sel);renderET();
+ if(PPOFF.includes(k))try{localStorage.setItem('prcOff',JSON.stringify(Object.fromEntries(PPOFF.map(x=>[x,ppVal(x)]))))}catch(x){}}
+const ppEvents=()=>(emps[sel].prc||{}).events||[];
+function ppRender(){const emp=$('prcmode').value==='emp';$('prcpro').style.display=emp?'':'none';if(!emp)return;PPK.forEach(k=>$('pp_'+k).value=ppVal(k));ppTable()}
+function ppTable(){const L=ppEvents();$('ppev').innerHTML=`<table class="lvtab"><tr><th>With effect from</th><th>Basic pay</th><th>Reason</th><th></th></tr>${L.map((v,i)=>`<tr><td><input type="date" value="${esc(v.date)}" onchange="ppEdit(${i},'date',this.value)"></td><td><input type="number" value="${esc(v.pay)}" onchange="ppEdit(${i},'pay',this.value)"></td><td><input value="${esc(v.why)}" onchange="ppEdit(${i},'why',this.value)"></td><td><button type="button" class="d" onclick="ppDel(${i})" aria-label="Delete row">×</button></td></tr>`).join('')||'<tr><td colspan="4">No rows yet. Enter the first increment date, then press Fill annual increments.</td></tr>'}</table>`}
+function ppEdit(i,k,v){const L=ppEvents().map(x=>({...x}));L[i][k]=v;ppSet('events',L)}
+function ppDel(i){ppSet('events',ppEvents().filter((_,j)=>j!==i));ppTable()}
+function ppAdd(){ppSet('events',[...ppEvents(),{date:'',pay:'',why:''}]);ppTable()}
+/* one master scale stage per year; above the grade maximum counts as stagnation, 5 in all */
+function ppAuto(){const s=prcState(),r=prcFix(s.basic,s.grade),first=ppVal('agi');
+ if(!r||!r.grade)return msg('Enter the basic pay and select the pay grade first',1);
+ if(!(first>'2018-07-01'&&first<='2019-07-01'))return msg('Enter the first increment date, between 02-07-2018 and 01-07-2019',1);
+ if(ppEvents().length&&!confirm('Replace the rows already entered?'))return;
+ const S=stages(),L=[];let pay=r.pay,stag=r.stag;
+ for(let y=0,d=first;d<='2022-01-01';d=addYears(first,++y)){const nx=S.find(x=>x>pay),over=pay>=r.max;if(!nx||(over&&stag>=5))break;if(over)stag++;pay=nx;L.push({date:d,pay:String(pay),why:over?'Stagnation Increment':'Annual Grade Increment'})}
+ ppSet('events',L);ppTable()}
+function ppMake(){const s=prcState(),r=prcFix(s.basic,s.grade),e=emps[sel],d=e.emp;
+ if(!r||!r.grade)return msg('Enter the basic pay and select the pay grade first',1);
+ const missing=[],val=(v,label)=>{if(String(v||'').trim())return esc(v);missing.push(label);return'__________'};
+ const name=val(d.name,'employee name'),desig=val(d.desig,'designation'),empOff=val(d.office,'employee office'),
+  ddoD=val(ppVal('ddoDesig'),'DDO designation'),off=val(ppVal('office'),'office name'),ddoN=val(ppVal('ddoName'),'DDO name'),rc=val(ppVal('rc'),'Rc. No.'),
+  dated=val(dmy(ppVal('dated')),'proceedings date'),slip=val(ppVal('slip'),'slip ID'),cfms=val(ppVal('cfms'),'CFMS ID'),old=val(ppVal('oldScale'),'existing scale'),agi=val(dmy(ppVal('agi')),'next increment date');
+ const ev=ppEvents().filter(v=>v.date&&n(v.pay)>0).sort((a,b)=>a.date.localeCompare(b.date));
+ const rows=[['Existing Scale of Pay (RPS 2015)','₹ '+old],['Basic Pay as on 01-07-2018 (RPS 2015)','₹ '+inr(r.basic)],[`Dearness Allowance @ ${PRC_DA}% (as on 01-07-2018)`,'₹ '+inr(r.da)],[`Fitment Benefit @ ${PRC_FIT}%`,'₹ '+inr(r.fit)],['Total Indicative Pay (2 + 3 + 4)','₹ '+inr(r.total)],['Corresponding Revised Scale (RPS 2022)',`₹ ${r.min}–${r.max}`],[`Pay Fixed in RPS 2022 (${r.pp?'with Personal Pay ₹ '+inr(r.pp):r.stag?r.stag+' stagnation increment(s)':r.total<r.min?'Minimum of the Scale':'Next Higher Stage'})`,'₹ '+inr(r.pay)],['Date of Next Annual Grade Increment (AGI)',agi]];
+ showReport(`PROCEEDINGS OF THE ${ddoD.toUpperCase()}, ${off.toUpperCase()}`,`<div class="memo">
+<p style="text-align:center"><b>Present: Sri/Smt. ${ddoN}</b></p>
+<p>Rc.No. ${rc}<span>Dated: ${dated}</span></p>
+<p><b>Sub:</b> Public Services – Revision of Pay Scales, 2022 – Fixation of Pay in respect of Sri/Smt. ${name}, ${desig}, ${empOff} – Orders – Issued.</p>
+<p><b>Ref:</b><br>1. G.O.Ms.No.1, Finance (PC-TA) Department, dated 17-01-2022.<br>2. Circular Memo No.1249673/11/755/2020/PC-TA/2022, dated 19-01-2022.<br>3. System Generated Pay Fixation Slip ID: ${slip}.</p>
+<p style="text-align:center"><b>ORDER:</b></p>
+<p>In pursuance of the Government Orders cited above, the pay of Sri/Smt. ${name}, working as ${desig} (CFMS ID: ${cfms}), is hereby fixed in the Revised Pay Scales, 2022 with notional effect from 01-07-2018 and monetary benefit from 01-04-2020 as detailed below:</p>
+<table><tr><th style="text-align:left">Particulars</th><th>Amount / Scale</th></tr>${rows.map((x,i)=>`<tr><td style="text-align:left">${i+1}. ${x[0]}</td><td class="r">${x[1]}</td></tr>`).join('')}</table>
+${ev.length?`<p style="margin-top:12px"><b>Subsequent Pay Change Events (01-07-2018 to 01-01-2022):</b></p><ul>${ev.map(v=>`<li>w.e.f. ${dmy(v.date)}: ₹ ${inr(n(v.pay))}${v.why?` (${esc(v.why)})`:''}</li>`).join('')}</ul>`:''}
+<p>The above pay fixation is subject to audit and verification. Any excess payment detected later due to erroneous fixation shall be recovered from the individual without prior notice.</p>
+<p class="sign" style="margin-top:60px">Signature &amp; Seal of DDO</p>
+<p>To: The Individual Concerned / Copy to Service Register / STO / PAO.</p></div>`,missing.length?'Blank: '+missing.join(', '):'PRC fixation proceedings');
+ $('repbody').querySelector('.rsign').remove()}
+/* ---------- IDs and bank details ---------- */
+/* the three IDs the app already holds stay in their own fields */
+const IDFIX=[['Aadhaar','hrm','hs0'],['CFMS ID','cfms','cf'],['HRMS EMP ID','hrms','hs']];
+const IDTYPES=['PAN','GPF Account No.','CPS PRAN','APGLI Policy No.','GIS No.','EHS Card No.','Voter ID','Passport No.','Driving Licence No.','Mobile No.','Email','Other'];
+const IDRULE={'Aadhaar':[/^\d{12}$/,'12 digits'],'PAN':[/^[A-Z]{5}\d{4}[A-Z]$/i,'5 letters, 4 digits, 1 letter'],'CPS PRAN':[/^\d{12}$/,'12 digits'],'Mobile No.':[/^\d{10}$/,'10 digits']};
+let idsVisible=false;
+const idList=e=>{if(!e.idl||!e.idl.length)e.idl=['PAN'].map(t=>({type:t,name:'',value:''}));return e.idl};
+const idWarn=(t,v)=>{const r=IDRULE[t],c=String(v||'').replace(/\s/g,'');return r&&c&&!r[0].test(c)?'Check format: '+r[1]:''};
+function renderIds(){const e=emps[sel];if(!e)return;
+ $('idemp').innerHTML=emps.map((e,i)=>`<option value="${i}">${esc([e.emp.name||'(no name)',e.emp.desig].filter(Boolean).join(', '))}</option>`).join('');$('idemp').value=sel;
+ const inp=(t,v,on,i)=>`<td><input type="${idsVisible?'text':'password'}" autocomplete="new-password" aria-label="${esc(t)} value" value="${esc(v)}" oninput="${on};$('idw${i}').textContent=idWarn(this.dataset.t,this.value)" data-t="${esc(t)}"></td><td id="idw${i}" style="color:var(--dg);text-align:left">${idWarn(t,v)}</td>`;
+ $('idtab').innerHTML=`<table class="lvtab"><tr><th>ID type</th><th>Value</th><th>Check</th><th></th></tr>${IDFIX.map(([t,k],i)=>`<tr><td style="text-align:left">${t}</td>${inp(t,e[k],`idFixed('${k}',this.value)`,'f'+i)}<td></td></tr>`).join('')}${idList(e).map((r,i)=>`<tr><td style="text-align:left"><select aria-label="ID type" onchange="idSet(${i},'type',this.value);renderIds()">${IDTYPES.map(t=>`<option${t===r.type?' selected':''}>${esc(t)}</option>`).join('')}</select>${r.type==='Other'?`<input placeholder="Name of ID" value="${esc(r.name)}" oninput="idSet(${i},'name',this.value)">`:''}</td>${inp(r.type,r.value,`idSet(${i},'value',this.value)`,i)}<td><button type="button" class="d" aria-label="Delete row" onclick="idDel(${i})">×</button></td></tr>`).join('')}</table>`;
+ $('idshow').textContent=idsVisible?'Hide values':'Show values';renderBanks()}
+function idSet(i,k,v){idList(emps[sel])[i][k]=v;dirty(sel);renderET()}
+function idFixed(k,v){const e=emps[sel];e[k]=v;const box={cfms:'cf',hrms:'hs',hrm:'ad'}[k];$(box).value=v;dirty(sel);renderET();setEh()}
+function idAdd(){idList(emps[sel]).push({type:'Other',name:'',value:''});dirty(sel);renderET();renderIds()}
+function idDel(i){const L=idList(emps[sel]);if(L[i].value&&!confirm('Delete this ID?'))return;L.splice(i,1);if(!L.length)L.push({type:'Other',name:'',value:''});dirty(sel);renderET();renderIds()}
+function idToggle(){idsVisible=!idsVisible;renderIds()}
+async function idPick(i){await selEmp(i);renderIds()}
+/* ---------- bank accounts and payment mapping ---------- */
+const BKUSE={salary:'Monthly salary',arrear:'Period arrear bill',diff:'Pay difference bill'};
+/* bank rows typed earlier on the ID list become the first account */
+function bankOf(e){if(!e.bank){const take=t=>{const k=(e.idl||[]).findIndex(r=>r.type===t);return k<0?'':e.idl.splice(k,1)[0].value},a={id:'b1',no:take('Bank Account No.'),bank:take('Bank Name & Branch'),ifsc:take('IFSC Code')};
+ e.bank={list:a.no||a.bank||a.ifsc?[a]:[],map:{}}}return e.bank}
+const bkLabel=(a,i)=>`${i+1}. ${a.bank||'Bank not entered'}${a.no?' - ending '+a.no.slice(-4):''}`;
+/* the account a payment goes to: bill choice, then mapping, then the only account */
+function bankFor(e,use,pick){const B=bankOf(e),by=id=>B.list.find(a=>a.id===id);return by(pick)||by(B.map[use])||(B.list.length===1?B.list[0]:null)}
+const bankLine=a=>a?[a.no&&'A/c No: '+a.no,a.bank,a.ifsc&&'IFSC: '+a.ifsc.toUpperCase()].filter(Boolean).join('\n'):'';
+const bkOpts=(e,v,first)=>`<option value="">${first}</option>`+bankOf(e).list.map((a,i)=>`<option value="${a.id}"${a.id===v?' selected':''}>${esc(bkLabel(a,i))}</option>`).join('');
+function renderBanks(){const e=emps[sel],B=bankOf(e);
+ const cell=(a,i,k,label,secret)=>`<input type="${secret&&!idsVisible?'password':'text'}" autocomplete="new-password" aria-label="${label}" value="${esc(a[k])}" oninput="bkSet(${i},'${k}',this.value)">`;
+ $('bktab').innerHTML=`<table class="lvtab"><tr><th>#</th><th>Account number</th><th>Bank and branch</th><th>IFSC code</th><th></th></tr>${B.list.map((a,i)=>`<tr><td>${i+1}</td><td>${cell(a,i,'no','Account number',1)}</td><td>${cell(a,i,'bank','Bank and branch')}</td><td>${cell(a,i,'ifsc','IFSC code')}</td><td><button type="button" class="d" aria-label="Delete account" onclick="bkDel(${i})">×</button></td></tr>`).join('')||'<tr><td colspan="5">No bank accounts yet.</td></tr>'}</table>`;
+ bkMapRender()}
+function bkMapRender(){const e=emps[sel],B=bankOf(e);$('bkmap').innerHTML=Object.entries(BKUSE).map(([k,v])=>`<label>${v}<select onchange="bkMap('${k}',this.value)">${bkOpts(e,B.map[k],B.list.length===1?'The only account':'Not mapped')}</select></label>`).join('')}
+function bkDone(){dirty(sel);renderET();billBankFill();renderBill();renderDBill()}
+function bkSet(i,k,v){bankOf(emps[sel]).list[i][k]=v.trim();bkMapRender();bkDone()}
+function bkAdd(){bankOf(emps[sel]).list.push({id:'b'+Date.now().toString(36),no:'',bank:'',ifsc:''});renderBanks();bkDone()}
+function bkMap(k,v){bankOf(emps[sel]).map[k]=v;bkDone()}
+function bkDel(i){const B=bankOf(emps[sel]),a=B.list[i];if((a.no||a.bank)&&!confirm('Delete this bank account? Bills mapped to it will need another account.'))return;
+ B.list.splice(i,1);Object.keys(B.map).forEach(k=>{if(B.map[k]===a.id)delete B.map[k]});renderBanks();bkDone()}
+function billBankFill(){const e=emps[sel];if(!e||!$('bka'))return;
+ [['bka','arrear',cur],['bkd','diff',curD]].forEach(([id,use,bill])=>{const B=bankOf(e),m=B.list.findIndex(a=>a.id===B.map[use]);
+  $(id).innerHTML=bkOpts(e,bill.bank,m>=0?'As mapped: '+esc(bkLabel(B.list[m],m)):B.list.length===1?'The only account':B.list.length?'Not mapped: choose an account':'No bank account entered')})}
 /* ---------- disciplinary cases: A.P.C.S. (CC&A) Rules, 1991 ---------- */
 /* eff: inc = affects increments, pay = reduces pay; dur = needs a period */
 const PEN=[
@@ -794,13 +1083,13 @@ function renderBills(){const e=emps[sel],A=bills.filter(b=>(b.details||{}).type!
   <td><button class="s" onclick="openBill('${b.id}',1)">Preview</button> <button class="s" onclick="openBill('${b.id}')">Edit</button> <button class="d" onclick="delBill('${b.id}')">Delete</button></td></tr>`});
  $('bt').innerHTML=h}
 function newBill(){cur={id:null,narr:''};periods=[{from:'',to:'',pcts:{},note:''}];const x=$('narr');if(x)x.value='';savedA=snapA()}
-function openBill(id,go){const b=bills.find(x=>x.id===id);if(!b)return;cur={id,narr:(b.details||{}).narr||''};$('narr').value=cur.narr;savedA='';
+function openBill(id,go){const b=bills.find(x=>x.id===id);if(!b)return;cur={id,narr:(b.details||{}).narr||'',bank:(b.details||{}).bankId||''};$('narr').value=cur.narr;savedA='';
  periods=(b.arrear_periods||[]).map(x=>({from:x.from,to:x.to,pcts:x.pcts||{},note:x.note||''}));savedA=snapA();renderArrear();renderBills();go?genBill():msg('Editing saved bill — press Save Bill to update')}
 async function delBill(id){if(!confirm('Delete this arrear bill?'))return;const{error}=await sb.from('arrear_bills').delete().eq('id',id);if(error)return msg(error.message,1);
  if(cur.id===id){newBill();renderArrear()}if(curD.id===id){newDBill();renderDiff()}msg('Bill deleted');await fetchBills();renderBills();renderDBills()}
 async function saveBill(){if(!sb)return msg('Connect Supabase first',1);const e=emps[sel];if(!e.id||e.dirty){if(!await saveEmp(sel))return}
  const P=rowsSel('pay'),D=rowsSel('ded'),b={pay_id:e.id,emp_hrm_id:e.hrm,cfms_id:e.cfms,payments:P,deductions:D,
- net_payable:P.reduce((s,x)=>s+x.amount,0)-D.reduce((s,x)=>s+x.amount,0),arrear_periods:periods.map(p=>({...p,...comp(p)})),total_arrear:periods.reduce((s,p)=>s+comp(p).gross,0),details:details()};
+ net_payable:P.reduce((s,x)=>s+x.amount,0)-D.reduce((s,x)=>s+x.amount,0),arrear_periods:periods.map(p=>({...p,...comp(p)})),total_arrear:periods.reduce((s,p)=>s+comp(p).gross,0),details:{...details(),bankId:(bankFor(e,'arrear',cur.bank)||{}).id||''}};
  const r=cur.id?await sb.from('arrear_bills').update(b).eq('id',cur.id).select().single():await sb.from('arrear_bills').insert(b).select().single();
  if(r.error){msg(r.error.message,1);return false}cur.id=r.data.id;savedA=snapA();msg('Bill saved');await fetchBills();renderBills();return true}
 function monthFactor(a,b){if(!a||!b)return 0;let d=new Date(a+'T00:00:00Z'),e=new Date(b+'T00:00:00Z'),fct=0;
@@ -823,9 +1112,9 @@ function addPeriod(){periods.push({from:'',to:'',pcts:{},note:''});renderArrear(
 function fillDed(i){const D=secHeads('ded');Object.keys(D).filter(h=>!(h==='CPS'&&emps[sel].cps)).forEach(h=>periods[i].pcts['d:'+h]=String(D[h]));renderArrear()}
 function setP(i,k,v){periods[i][k]=v;renderArrear()}
 function setPct(i,k,v){periods[i].pcts[k]=v;renderArrear()}
-const snapA=()=>JSON.stringify([periods,cur.narr]),snapB=()=>JSON.stringify([dbatches,curD.narr]),hasA=()=>periods.some(p=>p.from&&p.to),hasB=()=>dbatches.some(b=>b.periods.some(p=>p.from&&p.to));
+const snapA=()=>JSON.stringify([periods,cur.narr,cur.bank||'']),snapB=()=>JSON.stringify([dbatches,curD.narr,curD.bank||'']),hasA=()=>periods.some(p=>p.from&&p.to),hasB=()=>dbatches.some(b=>b.periods.some(p=>p.from&&p.to));
 const dirtyBills=()=>(hasA()&&snapA()!==savedA)||(hasB()&&snapB()!==savedB),empHas=e=>e.hrm||e.cfms||e.hrms||Object.keys(e.pay).length||Object.keys(e.ded).length;
-const anyUnsaved=()=>emps.some(e=>e.dirty&&empHas(e))||dirtyBills();
+const anyUnsaved=()=>emps.some(e=>e.dirty&&(empHas(e)||(e.emp.name||'').trim()))||dirtyBills();
 function updUnsaved(){const u=$('unsaved');if(u)u.textContent=anyUnsaved()?'● Unsaved changes':'✓ All saved'}
 setInterval(updUnsaved,1000);addEventListener('beforeunload',e=>{if(anyUnsaved()){e.preventDefault();e.returnValue=''}});
 async function saveAll(){if(!sb)return msg('Connect Supabase first',1);let ne=0,bad=0,skip=0;
@@ -834,7 +1123,7 @@ async function saveAll(){if(!sb)return msg('Connect Supabase first',1);let ne=0,
  if(!bad){if(hasA()&&(snapA()!==savedA||!cur.id)){if(await saveBill())parts.push('period bill');else bad++}
   if(!bad&&hasB()&&(snapB()!==savedB||!curD.id)){if(await saveDBill())parts.push('difference bill');else bad++}}
  if(bad)return;msg('Saved: '+(parts.join(', ')||'nothing new to save')+(skip?` · ${skip} row(s) skipped — enter a name or ID`:''));updUnsaved()}
-function renderArrear(){const P=Object.keys(secHeads('pay')).filter(h=>h!=='Basic Pay'),D=Object.keys(secHeads('ded')),H0=secHeads('pay'),HD=secHeads('ded'),e0=emps[sel]||newEmp();
+function renderArrear(){billBankFill();const P=Object.keys(secHeads('pay')).filter(h=>h!=='Basic Pay'),D=Object.keys(secHeads('ded')),H0=secHeads('pay'),HD=secHeads('ded'),e0=emps[sel]||newEmp();
  const T={basic:0,pay:{},ded:{},gross:0,dedt:0,net:0,days:0};P.forEach(h=>T.pay[h]=0);D.forEach(h=>T.ded[h]=0);
  let h=`<tr><th>#</th><th>From</th><th>To</th><th>Note</th><th>Days</th><th>Basic Pay</th>${P.map(x=>`<th>${x} ${PCT.includes(x)?'%':'value'}</th><th>${x}</th>`).join('')}<th>Gross</th>${D.map(x=>`<th>${x}</th>`).join('')}<th>Total Ded.</th><th>Net</th><th></th></tr>`;
  const pc=(i,p,k,ph)=>`<td><input type="number" step="0.01" style="min-width:70px" placeholder="${ph}" value="${p.pcts[k]??''}" onchange="setPct(${i},'${k}',this.value)"></td>`;
@@ -868,7 +1157,7 @@ function billModel(){const P=secHeads('pay'),D=secHeads('ded'),ph=['Basic Pay',.
  const net=tv[nc-1];
  return{N:nc+2,heads,items,total:['Grand Total:',mt,...tv],hrm:e.hrm,
  title:`Arrear salary bill of ${d.name}${d.desig?', '+d.desig:''}${d.office?', '+d.office:''} for the period from ${dmy(fr)} to ${dmy(to)}`,
- info:[e.hrm?'Aadhar no: '+e.hrm:'',e.cfms?'CFMS ID: '+e.cfms:'',e.hrms?'HRMS EMP ID: '+e.hrms:'',e.doj?'DOJ: '+dmy(e.doj):'',d.name+(d.desig?', '+d.desig:''),'Pay: '+bp,...ex].filter(Boolean).join('\n'),
+ info:[e.hrm?'Aadhar no: '+e.hrm:'',e.cfms?'CFMS ID: '+e.cfms:'',e.hrms?'HRMS EMP ID: '+e.hrms:'',e.doj?'DOJ: '+dmy(e.doj):'',d.name+(d.desig?', '+d.desig:''),'Pay: '+bp,...ex,bankLine(bankFor(e,'arrear',cur.bank))].filter(Boolean).join('\n'),
  narr:d.narr,words:`Rs.${net}/-(Rupees ${words(net)} only)`,sign:d.sig}}
 const monYr=v=>{const[y,m]=v.split('-');return`${['January','February','March','April','May','June','July','August','September','October','November','December'][m-1]||m} ${y}`};
 const allMonths=e=>[mrec(e),...(e.hist||[])].sort((a,b)=>a.month.localeCompare(b.month));
@@ -918,7 +1207,7 @@ function payReport(print){const m=$('rMon').value,all=$('rEmp').value==='all',ty
  const L=repEmps().map(e=>({e,R:allMonths(e).filter(r=>(!m||r.month===m)&&[...PAY.map(h=>r.pay[h]),...DED.map(h=>r.ded[h])].some(has))})).filter(x=>x.R.length||(skip++,false));
  if(!L.length)return msg('No pay drawing amounts to show for this selection',1);
  const info=e=>{const d=e.emp,ids=[['CFMS ID',e.cfms],['HRMS EMP ID',e.hrms],['Aadhar no',e.hrm],['DOJ',dmy(e.doj)]].filter(x=>x[1]).map(x=>`${x[0]}: ${x[1]}`).join('   |   ');
-  return`<h4>${esc([d.name||'(no name)',d.desig].filter(Boolean).join(', '))}</h4><div class="rinfo">${esc([d.office,ids].filter(Boolean).join('\n'))}</div>`};
+  return`<h4>${esc([d.name||'(no name)',d.desig].filter(Boolean).join(', '))}</h4><div class="rinfo">${esc([d.office,ids,bankLine(bankFor(e,'salary')).replace(/\n/g,'   |   ')].filter(Boolean).join('\n'))}</div>`};
  const ml=r=>r.month?monYr(r.month):'Month not set',months=R=>[...R].sort((a,b)=>a.month.localeCompare(b.month)).map(ml),uniq=a=>[...new Set(a)].join(', ');
  const total=(title,R)=>`<div class="remp">${title}<div class="rinfo">Months included: ${esc(uniq(months(R)))}</div>${slip(R,R.length===1)}</div>`;
  const grand=()=>total(all?`<h4>All employees — ${L.length}</h4><div class="rinfo">${esc(L.map(x=>x.e.emp.name||'(no name)').join(', '))}</div>`:info(L[0].e).replace('<h4>','<h4>Cumulative — '),L.flatMap(x=>x.R));
@@ -1045,7 +1334,7 @@ function renderDSum(){let shown=0;
  if(V==='all'||V==='ar'){const t={};used.forEach(h=>t[h]=data.reduce((s,d)=>s+d.ar[h],0));h+=`<tr style="font-weight:700;background:var(--bg)"><td colspan="3">Total arrear (shown)</td><td style="text-align:left">Arrear</td>${cell(t)}</tr>`}
  if(!data.length)h+=`<tr><td colspan="${used.length+5}" style="text-align:left;color:var(--mu)">Nothing matches the search / filter.</td></tr>`;
  $('dsum').innerHTML=h+'</table>'}
-function renderDiff(){let tot=0,h='';syncF();
+function renderDiff(){billBankFill();let tot=0,h='';syncF();
  dbatches.forEach((B,bi)=>{if(!batchVis(B,bi))return;const A=damt(B);
   h+=`<div class="card"><div class="bar" style="margin:0 0 8px"><b>Batch ${bi+1} — pay particulars (common to its periods)</b><button class="s" onclick="fillDrawn(${bi})" title="Copy the selected employee's pay drawing into Already drawn">⇩ Drawn from Pay Drawing</button><button class="s" onclick="copyDrawn(${bi})" title="Copy Already drawn into To be drawn">⇩ Copy to To-be-drawn</button><button class="d" onclick="delBatch(${bi})">× Batch</button></div>
   <div class="sc">${payTable(B,A,(t,k,x)=>`setDp(${bi},'${t}','${k}','${x}',this.value)`)}</div>`;
@@ -1073,15 +1362,15 @@ function diffModel(){const e=emps[sel]||newEmp(),d=details(),F=dfl.rep,bs=dbatch
  fr=ps.map(p=>p.from).filter(Boolean).sort()[0],to=ps.map(p=>p.to).filter(Boolean).sort().pop();
  return{N:used.length+2,hdr:['ID & Name and Designation',...used,'Total'],rows,total:['Grand Total (Arrear):',...tv,tot],hrm:e.hrm,
  title:`Arrear bill (difference of pay) of ${d.name}${d.desig?', '+d.desig:''}${d.office?', '+d.office:''} for the period from ${dmy(fr)} to ${dmy(to)}`,
- info:[e.hrm?'Aadhar no: '+e.hrm:'',e.cfms?'CFMS ID: '+e.cfms:'',e.hrms?'HRMS EMP ID: '+e.hrms:'',e.doj?'DOJ: '+dmy(e.doj):'',d.name+(d.desig?', '+d.desig:'')].filter(Boolean).join('\n'),
+ info:[e.hrm?'Aadhar no: '+e.hrm:'',e.cfms?'CFMS ID: '+e.cfms:'',e.hrms?'HRMS EMP ID: '+e.hrms:'',e.doj?'DOJ: '+dmy(e.doj):'',d.name+(d.desig?', '+d.desig:''),bankLine(bankFor(e,'diff',curD.bank))].filter(Boolean).join('\n'),
  narr:curD.narr,words:`Rs.${tot}/-(Rupees ${words(tot)} only)`,sign:d.sig}}
-function openDBill(id,go){const b=bills.find(x=>x.id===id);if(!b)return;const d=b.details||{};curD={id,narr:d.narr||''};$('dnarr').value=curD.narr;savedB='';
+function openDBill(id,go){const b=bills.find(x=>x.id===id);if(!b)return;const d=b.details||{};curD={id,narr:d.narr||'',bank:d.bankId||''};$('dnarr').value=curD.narr;savedB='';
  dbatches=dfBatches(d.diff).map(x=>({dr:x.dr||{pay:{},pct:{}},tb:x.tb||{pay:{},pct:{}},periods:(x.periods||[]).map(p=>({...newDP(),from:p.from,to:p.to,unit:p.unit,qty:p.qty,note:p.note,pct:p.pct||{},...(p.own?{own:p.own}:{})}))}));
  dbatches.forEach(B=>{if(!B.periods.length)B.periods=[newDP()]});if(!dbatches.length)dbatches=[newBatch()];
  savedB=snapB();renderDiff();renderDBills();go?(setBt('B'),gotab(4)):msg('Editing saved bill — press Save Bill to update')}
 async function saveDBill(){if(!sb)return msg('Connect Supabase first',1);const e=emps[sel];if(!e.id||e.dirty){if(!await saveEmp(sel))return}
  const tot=dbatches.reduce((t,B)=>t+B.periods.reduce((u,p)=>u+dcomp(p,B).gross,0),0),
- b={pay_id:e.id,emp_hrm_id:e.hrm,cfms_id:e.cfms,payments:[],deductions:[],net_payable:0,arrear_periods:[],total_arrear:tot,details:{...details(),type:'diff',narr:curD.narr,diff:{batches:dbatches}}};
+ b={pay_id:e.id,emp_hrm_id:e.hrm,cfms_id:e.cfms,payments:[],deductions:[],net_payable:0,arrear_periods:[],total_arrear:tot,details:{...details(),type:'diff',narr:curD.narr,bankId:(bankFor(e,'diff',curD.bank)||{}).id||'',diff:{batches:dbatches}}};
  const r=curD.id?await sb.from('arrear_bills').update(b).eq('id',curD.id).select().single():await sb.from('arrear_bills').insert(b).select().single();
  if(r.error){msg(r.error.message,1);return false}curD.id=r.data.id;savedB=snapB();msg('Difference bill saved');await fetchBills();renderBills();renderDBills();return true}
 function renderDBill(){if(!allP().some(p=>diff(p.from,p.to)>0)){$('dbill').innerHTML='<p style="color:var(--mu)">Enter the period dates to see the bill preview.</p>';return}

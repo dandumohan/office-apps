@@ -734,6 +734,15 @@ tr.stk-grp>td{background:#e8f5e9!important;color:#2d6a2d;font-size:13px;padding:
 
     <!-- DISTRIBUTION ENTRY : 3 screens -->
     <div id="dist-entry-view" style="display:none">
+      <div class="section" style="padding:14px 18px;margin-bottom:14px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <strong>🔳 Enquiry slip</strong>
+          <input id="qr-in" placeholder="Scan the slip's QR code with a scanner, or type the Enquiry ID, then press Enter" aria-label="Scan QR code or type Enquiry ID" onkeydown="if(event.key==='Enter'){qrScanHandle(this.value);this.value='';}" style="flex:1;min-width:260px;max-width:560px;padding:8px 12px;border:1px solid #b5d4b5;border-radius:10px;font-size:14px" autocomplete="off">
+          <select id="qr-sel" aria-label="Choose a sanctioned enquiry slip" onchange="qrPick(this)" style="min-width:260px;max-width:460px;padding:8px 12px;border:1px solid #b5d4b5;border-radius:10px;font-size:14px"><option value="">-- Or choose a sanctioned enquiry slip --</option></select>
+          <button type="button" class="abtn ag" onclick="qrCamOpen()">📷 Scan with camera</button>
+        </div>
+        <div id="qr-msg" class="note" style="margin-top:8px;font-size:13px"></div>
+      </div>
       <div class="de-steps">
         <button class="de-step active" id="des-1" onclick="deShow(1)">1️⃣ Distribution Details</button>
         <button class="de-step" id="des-2" onclick="deShow(2)">2️⃣ Select Seedlings</button>
@@ -1885,7 +1894,51 @@ async function eqGSave(){
   const m=byId('eq-g-msg');m.style.color=failed?'#c62828':'#2d6a2d';
   m.textContent='✅ Saved. '+(added?'Telugu was added automatically for '+added+' point(s): please review it and correct if needed, then Save again. ':'')+(failed?failed+' point(s) could not be translated (no connection or service busy): type the Telugu yourself and Save again.':'');
 }
-const EQ_DOC_CSS='.costbox{border:1.5px solid #e65100;background:#fff8e1;border-radius:6px;padding:8px 12px;margin:8px 0;font-size:12.5px;line-height:1.5;color:#3e2723}.eqdoc{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:13px}.eqdoc h2{margin:0;text-align:center;font-size:18px;color:#1b5e20}.eqdoc .sub{text-align:center;font-size:12px;color:#444;margin:2px 0 10px}.eqdoc .idb{text-align:center;margin:8px 0 12px;font-size:15px}.eqdoc .idb b{border:1.5px solid #1b5e20;border-radius:4px;padding:3px 12px;letter-spacing:.5px}.eqdoc table{width:100%;border-collapse:collapse;margin:6px 0 12px}.eqdoc th,.eqdoc td{border:1px solid #777;padding:5px 8px;text-align:left;vertical-align:top;font-size:12.5px}.eqdoc .kv th{width:34%;background:#eef5ee}.eqdoc .it th{background:#2d6a2d;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.eqdoc .num{text-align:right}.eqdoc h4{margin:12px 0 4px;color:#1b5e20;font-size:13px}.eqdoc .nt{border:1px solid #999;border-radius:4px;padding:6px 10px;font-size:11.5px}.eqdoc .nt ul{margin:3px 0 6px;padding-left:18px}.eqdoc .dd{margin-top:10px;page-break-inside:avoid;break-inside:avoid}.eqdoc .dd th{text-align:left;width:50%;-webkit-print-color-adjust:exact;print-color-adjust:exact}.eqdoc .dd .do{background:#e8f5e9;color:#1b5e20}.eqdoc .dd .dn{background:#ffebee;color:#b71c1c}.eqdoc .dd ul{margin:0;padding-left:16px;font-size:11.5px}.eqdoc .dd li{margin-bottom:3px}.eqdoc .sg{display:flex;justify-content:space-between;margin-top:46px;font-size:12px}.eqdoc .sg div{border-top:1px solid #333;padding-top:4px;min-width:170px;text-align:center}.eqdoc .ft{margin-top:10px;font-size:10.5px;color:#666;text-align:right}';
+const EQ_DOC_CSS='.costbox{border:1.5px solid #e65100;background:#fff8e1;border-radius:6px;padding:8px 12px;margin:8px 0;font-size:12.5px;line-height:1.5;color:#3e2723}.eqdoc{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:13px}.eqdoc h2{margin:0;text-align:center;font-size:18px;color:#1b5e20}.eqdoc .sub{text-align:center;font-size:12px;color:#444;margin:2px 0 10px}.eqdoc .idb{text-align:center;margin:8px 0 12px;font-size:15px}.eqdoc .idb b{border:1.5px solid #1b5e20;border-radius:4px;padding:3px 12px;letter-spacing:.5px}.eqdoc table{width:100%;border-collapse:collapse;margin:6px 0 12px}.eqdoc th,.eqdoc td{border:1px solid #777;padding:5px 8px;text-align:left;vertical-align:top;font-size:12.5px}.eqdoc .kv th{width:34%;background:#eef5ee}.eqdoc .it th{background:#2d6a2d;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.eqdoc .num{text-align:right}.eqdoc h4{margin:12px 0 4px;color:#1b5e20;font-size:13px}.eqdoc .nt{border:1px solid #999;border-radius:4px;padding:6px 10px;font-size:11.5px}.eqdoc .nt ul{margin:3px 0 6px;padding-left:18px}.eqdoc .dd{margin-top:10px;page-break-inside:avoid;break-inside:avoid}.eqdoc .dd th{text-align:left;width:50%;-webkit-print-color-adjust:exact;print-color-adjust:exact}.eqdoc .dd .do{background:#e8f5e9;color:#1b5e20}.eqdoc .dd .dn{background:#ffebee;color:#b71c1c}.eqdoc .dd ul{margin:0;padding-left:16px;font-size:11.5px}.eqdoc .dd li{margin-bottom:3px}.eqdoc .sg{display:flex;justify-content:space-between;margin-top:46px;font-size:12px}.eqdoc .sg div{border-top:1px solid #333;padding-top:4px;min-width:170px;text-align:center}.eqdoc .tear{margin-top:22px;page-break-inside:avoid;break-inside:avoid}.eqdoc .perf{border-top:2px dashed #444;text-align:center;height:0;margin:0 0 14px}.eqdoc .perf span{position:relative;top:-9px;background:#fff;padding:0 10px;font-size:11px;color:#444}.eqdoc .slip{display:flex;gap:14px;align-items:center;border:1px dashed #999;border-radius:6px;padding:8px 12px}.eqdoc .slip .qrs svg{width:32mm;height:32mm;display:block}.eqdoc .slip .si{font-size:12px;line-height:1.55}.eqdoc .slip .si b{font-size:13.5px}.eqdoc .ft{margin-top:10px;font-size:10.5px;color:#666;text-align:right}';
+/* tear-off slip with a QR code of the Enquiry ID (qrcode-generator is loaded from a CDN the first time a form is shown or printed) */
+let eqQrP=null;
+function eqQrLoad(){
+  if(window.qrcode)return Promise.resolve();
+  if(eqQrP)return eqQrP;
+  const load=u=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=()=>no(new Error('qr'));document.head.appendChild(sc);});
+  eqQrP=load('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js').catch(()=>load('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js')).catch(()=>{eqQrP=null;});
+  return eqQrP;
+}
+function eqQrSvg(text){
+  if(!window.qrcode)return '';
+  try{
+    const q=window.qrcode(0,'M');q.addData(String(text));q.make();
+    const n=q.getModuleCount(),m=2;let d='';
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+m)+' '+(r+m)+'h1v1h-1z';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(n+2*m)+' '+(n+2*m)+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+  }catch(x){return '';}
+}
+// text inside the QR code: Enquiry ID, and for a sanctioned enquiry the sanction and the species / quantities (kept short so the code stays easy to scan)
+function eqQrText(r){
+  const D=r.dec,L=['Enquiry: '+r.code];
+  if(D&&D.decision==='Sanctioned'){
+    const it=Array.isArray(D.items)?D.items:[],build=(bag,max)=>{
+      const a=['Enquiry: '+r.code,'Sanction: '+D.sanction_id+' ('+(D.sanction_scheme||'')+', '+eqDMY(D.sanction_dt)+')','For: '+D.sanctioned_for+' | Qty: '+D.sanction_qnty];
+      if(D.nursery)a.push('Nursery: '+D.nursery);
+      if(it.length){const sh=it.slice(0,max).map(x=>x.species+(bag&&x.bag_size?' ('+x.bag_size+')':'')+' '+x.qty).join('; ');a.push('Species: '+sh+(it.length>max?'; +'+(it.length-max)+' more':''));}
+      if(eqCostAmt(D))a.push('DD Rs '+eqCostAmt(D)+' to '+EQ_DD_NAME);
+      return a.join('\n');
+    };
+    let t=build(true,99);if(t.length>380)t=build(false,99);if(t.length>380)t=build(false,6);
+    return t;
+  }
+  L.push(D&&D.decision==='Rejected'?'Status: Rejected':'Status: Pending');
+  return L.join('\n');
+}
+function eqSlipHtml(r){
+  if(!r.code||/^Generated/.test(r.code))return '';   // no Enquiry ID yet (form not saved): nothing to detach
+  if(!(r.dec&&r.dec.decision==='Sanctioned'))return '';   // the QR slip is issued only once the enquiry is sanctioned
+  const svg=eqQrSvg(eqQrText(r))||eqQrSvg(r.code),mob=String(r.mobile||'').replace(/\d(?=\d{4})/g,'X');
+  return '<div class="tear"><div class="perf"><span>✂ &nbsp;Cut / tear along this line to detach the slip</span></div>'
+    +'<div class="slip"><div class="qrs">'+svg+'</div><div class="si"><b>Enquiry Slip</b><br>Enquiry ID: <b>'+esc(r.code)+'</b><br>Name: '+(esc(r.name)||'—')+' &nbsp;|&nbsp; Mobile: '+esc(mob)
+    +(r.at?'<br>Date: '+new Date(r.at).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'}):'')
+    +'<br><span style="font-size:11px">The QR code holds the Enquiry ID, the sanction and the species sanctioned. Keep this slip and show it when you visit the nursery or office.<br><span lang="te">ఈ స్లిప్‌ను భద్రపరచుకొని, నర్సరీ / కార్యాలయానికి వచ్చినప్పుడు ఈ QR కోడ్ / ఎంక్వైరీ ఐడీని చూపించండి.</span></span></div></div></div>';
+}
 function eqDocBody(r){
   const d=v=>esc(v)||'—',rows=eqSecRows(r,true);
   const it=r.items||[],tot=it.reduce((a,x)=>a+(Number(x.qty)||0),0);
@@ -1898,10 +1951,10 @@ function eqDocBody(r){
     +'<div class="nt"><strong>Important Note</strong><ul>'+EQ_NOTE_EN.map(x=>'<li>'+x+'</li>').join('')+'</ul><strong lang="te">ముఖ్య గమనిక</strong><ul lang="te">'+EQ_NOTE_TE.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'
     +(()=>{const g=eqGuide||eqGuideDefault(),li=x=>'<li>'+esc(x.en)+(x.te?'<br><span lang="te">'+esc(x.te)+'</span>':'')+'</li>',ul=a=>a.length?'<ul>'+a.map(li).join('')+'</ul>':'<p style="margin:0;color:#777">—</p>';return '<table class="dd"><thead><tr><th class="do">✔ Do\'s / చేయవలసినవి</th><th class="dn">✘ Don\'ts / చేయకూడనివి</th></tr></thead><tbody><tr><td>'+ul(g.dos)+'</td><td>'+ul(g.donts)+'</td></tr></tbody></table>';})()
     +'<div class="sg"><div>Signature of the Applicant</div><div>Nursery / FRO Signature</div></div>'
-    +'<div class="ft">Printed on '+new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+'</div></div>';
+    +'<div class="ft">Printed on '+new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+'</div>'+eqSlipHtml(r)+'</div>';
 }
 async function eqDocShow(code){
-  await eqGuideLoad();
+  await eqGuideLoad();await eqQrLoad();
   const r=eqRecFor(code);if(!r){alert('Enquiry details are not available for this Enquiry ID.');return;}
   byId('modal-body').style.maxWidth='820px';
   byId('modal-body').innerHTML='<style>'+EQ_DOC_CSS+'</style><div class="btn-row" style="margin-bottom:10px"><button type="button" class="abtn agr" id="eq-doc-print">🖨️ Print</button><button type="button" class="abtn ab" id="eq-doc-pdf">⬇️ Download PDF</button><button type="button" class="abtn ao" onclick="closeModal()">✖ Close</button></div><div id="eq-doc" style="border:1px solid #ccc;border-radius:6px;padding:16px">'+eqDocBody(r)+'</div>';
@@ -1915,7 +1968,7 @@ function eqLoadPdfLib(){
 }
 const eqFileBase=c=>'Enquiry-'+String(c||'form').replace(/[^A-Za-z0-9_-]/g,'-');   // file name: Enquiry-<ID>  (the print dialog uses the page title as the file name too)
 async function eqDocPdf(code,btn){
-  await eqGuideLoad();
+  await eqGuideLoad();await eqQrLoad();
   const r=eqRecFor(code);if(!r){alert('Enquiry details are not available for this Enquiry ID.');return;}
   const old=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Preparing PDF…';}
   // the form is drawn at the top-left of the page (behind everything), 794 px wide = A4: an off-screen or scrolled box gives a blank PDF
@@ -1936,7 +1989,7 @@ async function eqDocPdf(code,btn){
   }finally{host.remove();if(btn){btn.disabled=false;btn.textContent=old;}}
 }
 async function eqDocPrint(code){
-  await eqGuideLoad();
+  await eqGuideLoad();await eqQrLoad();
   const r=eqRecFor(code);if(!r){alert('Enquiry details are not available for this Enquiry ID.');return;}
   const old=byId('eq-print-frame');if(old)old.remove();
   const f=document.createElement('iframe');f.id='eq-print-frame';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
@@ -2363,7 +2416,7 @@ function deToggleMs(i,k,oi,on){
 }
 let deMonth='',deBatches=[],dePlant=[],deScr=1,deForm=null,deSel={},deOrig={},deBatchId='',dpEdit=null;
 
-function closeModal(){byId('modal').style.display='none';byId('modal-body').style.maxWidth='760px';}
+function closeModal(){if(typeof qrCamStop==='function')qrCamStop();byId('modal').style.display='none';byId('modal-body').style.maxWidth='760px';}
 const deIso=v=>v?String(v).slice(0,10):'';
 const deBal=r=>r.available-r.distributed+(deOrig[r.id]||0);
 function deSecOpen(k){const e=byId('db-sec-'+k);if(e)e.open=true;}
@@ -2840,6 +2893,95 @@ function dsAutoDeselect(sp){
   dsNote='';
 }
 function dsSpClear(){dsSpSel.clear();[...dsAuto].forEach(id=>delete deSel[id]);dsAuto.clear();dsNote='';dsFillSpecies();dsRender();}
+/* ── QR SLIP SCAN in Seedlings - : the code on a sanctioned enquiry slip opens that beneficiary for seedling selection ── */
+function qrMsg(t,bad){const m=byId('qr-msg');if(m){m.style.color=bad?'#c62828':'#2d6a2d';m.innerHTML=t;}}
+// dropdown of the sanctioned enquiries: choosing one does the same as scanning its slip
+function qrFillList(){
+  const sel=byId('qr-sel');if(!sel)return;
+  const bens=deAllBens(),rows=Object.values(resolvedDec).map(d=>{
+    const e=(resolvedEnq||[]).find(x=>x.enquiry_code===d.enquiry_code);
+    const b=bens.find(x=>(d.sanction_id&&x.sanction_id===d.sanction_id)||(e&&String(x.ben_mobile_no||'').trim()===String(e.mobile||'').trim()));
+    return {code:d.enquiry_code,san:d.sanction_id,name:e?e.name:'',batch:b?b.batch_id:null,qty:d.sanction_qnty};
+  }).filter(r=>r.code).sort((a,b)=>String(b.san).localeCompare(String(a.san)));
+  const opt=r=>'<option value="'+esc(r.code)+'|'+esc(r.san)+'">'+esc(r.code)+' — '+esc(r.name)+' — '+esc(r.san)+(r.qty?' ('+fmt(r.qty)+')':'')+(r.batch?' — Batch #'+esc(r.batch):'')+'</option>';
+  const free=rows.filter(r=>!r.batch),inb=rows.filter(r=>r.batch);
+  sel.innerHTML='<option value="">-- Or choose a sanctioned enquiry slip ('+rows.length+') --</option>'
+    +(free.length?'<optgroup label="Not in a batch yet">'+free.map(opt).join('')+'</optgroup>':'')
+    +(inb.length?'<optgroup label="Already in a batch">'+inb.map(opt).join('')+'</optgroup>':'');
+}
+function qrPick(sel){
+  const v=sel.value;if(!v)return;
+  const [code,san]=v.split('|');
+  sel.value='';
+  qrScanHandle('Enquiry: '+code+'\nSanction: '+(san||''));
+}
+function qrParse(t){
+  t=String(t||'').trim();
+  const code=(/Enquiry:\s*([A-Za-z0-9\-\/_]+)/.exec(t)||[])[1]||(/^[A-Za-z0-9\-_]{5,40}$/.test(t)?t:'');
+  const san=(/Sanction:\s*(SAN\/\d{4}\/\d+)/.exec(t)||[])[1]||(/^SAN\/\d{4}\/\d+$/.test(t)?t:'');
+  return {code,san};
+}
+async function qrScanHandle(text){
+  const {code,san}=qrParse(text);
+  if(!code&&!san)return qrMsg('This is not an enquiry slip QR code.',true);
+  const label=(code||'')+(san?' · '+san:'');
+  // 1. already a beneficiary of a batch: open Select Seedlings for that beneficiary (their sanctioned species are pre-selected)
+  const hit=deAllBens().find(b=>(san&&b.sanction_id===san)||(code&&dsEnqCode(b)===code));
+  if(hit){
+    const id=String(hit.batch_id);
+    if(!deBatches.some(b=>String(b.batch_id)===id&&deInMonth(b)))deSetMonth('');
+    deShow(2);byId('ds-batch').value=id;dsPick(id);dsSelBen(String(hit.beneficiary_id));
+    const al=dsAlloc(hit.beneficiary_id);
+    return qrMsg('✅ '+esc(label)+': Batch #'+esc(id)+', beneficiary #'+esc(hit.beneficiary_id)+' '+esc(hit.ben_name)+' selected.'+(al>0?' Seedlings are already saved for this beneficiary ('+fmt(al)+').':' The sanctioned species are pre-selected: check them and click Save.'));
+  }
+  // 2. a sanctioned enquiry that is not in any batch yet: add it as a beneficiary
+  const d=Object.values(resolvedDec).find(x=>(san&&x.sanction_id===san)||(code&&x.enquiry_code===code));
+  const e=(resolvedEnq||[]).find(x=>(d&&x.enquiry_code===d.enquiry_code)||(code&&x.enquiry_code===code));
+  if(!e||!d)return qrMsg('⚠️ '+esc(label)+': this enquiry is not sanctioned yet (or was not found). Sanction it first under Transactions › Enquiries &amp; Sanction.',true);
+  deShow(1);
+  const adding=deForm?'to the batch you are entering':'in a new batch';
+  if(!confirm('Enquiry '+e.enquiry_code+' ('+e.name+', sanction '+d.sanction_id+') is not in any batch yet.\n\nAdd it as a beneficiary '+adding+'?'))return qrMsg('Nothing added.');
+  if(!deForm)deNewBatch();
+  byId('de-enquiry').value=e.id;applyEnquiry(e.id);
+  qrMsg('✅ '+esc(label)+': '+esc(e.name)+' added as a beneficiary with the sanction and the nursery / scheme line. Fill in the batch dates, save the batch, then use Step 2 to select seedlings.');
+}
+// camera scanning (the browser's own QR detector when it has one, otherwise the jsQR library)
+let qrStream=null,qrRun=false,qrLibP=null;
+function qrLoadLib(){
+  if(window.jsQR)return Promise.resolve();
+  if(qrLibP)return qrLibP;
+  const load=u=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=()=>no(new Error('jsQR'));document.head.appendChild(sc);});
+  qrLibP=load('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js').catch(()=>{qrLibP=null;throw new Error('The QR reader could not be loaded.');});
+  return qrLibP;
+}
+function qrCamStop(){qrRun=false;if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null;}}
+async function qrCamOpen(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return qrMsg('The camera cannot be used here (it needs a secure https page and a camera). Use a scanner or type the Enquiry ID.',true);
+  byId('modal-body').style.maxWidth='480px';
+  byId('modal-body').innerHTML='<h3 style="color:#2d6a2d;margin-bottom:6px">📷 Scan the enquiry slip</h3><p class="note" style="margin-bottom:8px">Hold the QR code of the slip in front of the camera.</p><video id="qr-video" playsinline muted style="width:100%;border-radius:12px;background:#000"></video><canvas id="qr-canvas" style="display:none"></canvas><div class="btn-row"><button type="button" class="abtn ao" onclick="closeModal()">Cancel</button></div><div id="qr-cam-msg" class="note" style="color:#c62828"></div>';
+  byId('modal').style.display='flex';
+  const err=t=>{const m=byId('qr-cam-msg');if(m)m.textContent=t;};
+  try{
+    qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const v=byId('qr-video');v.srcObject=qrStream;await v.play();
+    let det=null;if('BarcodeDetector' in window){try{det=new window.BarcodeDetector({formats:['qr_code']});}catch(x){}}
+    if(!det)await qrLoadLib();
+    const cv=byId('qr-canvas'),cx=cv.getContext('2d',{willReadFrequently:true});qrRun=true;
+    const tick=async()=>{
+      if(!qrRun)return;
+      if(v.readyState>=2){
+        try{
+          let txt='';
+          if(det){const r=await det.detect(v);if(r.length)txt=r[0].rawValue;}
+          else{cv.width=v.videoWidth;cv.height=v.videoHeight;cx.drawImage(v,0,0);const im=cx.getImageData(0,0,cv.width,cv.height),q=window.jsQR(im.data,im.width,im.height);if(q)txt=q.data;}
+          if(txt){qrCamStop();closeModal();qrScanHandle(txt);return;}
+        }catch(x){}
+      }
+      requestAnimationFrame(tick);
+    };
+    tick();
+  }catch(x){qrCamStop();err(x&&x.name==='NotAllowedError'?'Camera permission was refused. Allow the camera for this page, or use a scanner.':((x&&x.message)||'The camera could not be started.'));}
+}
 function dsPick(id){
   dsBenSet=new Set();deBatchId=id;const b=dsBatch(),bens=dsBenList();
   deBenId=bens.length?String(bens[0].beneficiary_id):'';
@@ -3495,6 +3637,7 @@ function deEnqUsed(e){
   return [...saved,...(deForm?deForm.bens:[])].some(b=>(mob&&String(b.ben_mobile_no||'').trim()===mob)||(sid&&b.sanction_id===sid));
 }
 function deFillEnqSelect(){
+  qrFillList();
   const sel=byId('de-enquiry');if(!sel)return;
   const cur=sel.value,list=(resolvedEnq||[]).filter(e=>!deEnqUsed(e));
   sel.innerHTML='<option value="">-- Select resolved enquiry ('+list.length+' available) --</option>';

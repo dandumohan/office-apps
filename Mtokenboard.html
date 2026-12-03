@@ -822,8 +822,25 @@
     .side-nav [data-top="establishment"] { order: 300; } .side-nav [data-top="vehicle"] { order: 400; } .side-nav [data-top="procurement"] { order: 500; }
     .side-nav [data-top="reports"] { order: 600; } .side-nav [data-report="establishment"] { order: 601; } .side-nav [data-report="scheme"] { order: 602; }
     /* the user name, Users and Log out now live in the sidebar's user row, so they are hidden in the header (kept in the page for the code that uses them) */
-    .app-header-right #userChip, .app-header-right #userMgmtBtn, .app-header-right button[onclick="doLogout()"] { display: none !important; }
-    #sideToggle { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-right: 6px; padding: 0; border: 1px solid transparent; background: transparent; border-radius: 10px; cursor: pointer; color: var(--muted); }
+    .app-header-right #userChip, .app-header-right #userMgmtBtn, .app-header-right #voucherSuiteExportBtn, .app-header-right button[onclick="doLogout()"] { display: none !important; }
+    /* only the open main menu is listed (with its sub-options); the Menu row's arrows move between main menus */
+    .side-nav .tab-nav.level-1 .tab-btn:not(.active) { display: none !important; }
+    .side-nav .side-label { display: flex; align-items: center; gap: 4px; }
+    .side-nav .side-label .sp { flex: 1; }
+    .side-nav .side-label .cnt { font-size: 11.5px; margin-right: 4px; }
+    .side-nav .side-label button { width: 28px; height: 28px; border: 1px solid transparent; background: none; border-radius: 9px; cursor: pointer; color: var(--muted); font-size: 18px; line-height: 1; padding: 0; }
+    .side-nav .side-label button:hover { background: var(--bg); color: var(--ink); }
+    /* Visits / visitors sit under the title */
+    .app-title-wrap { display: flex; flex-direction: column; gap: 1px; line-height: 1.15; }
+    .app-title-wrap .visitor-chip { border: 0; padding: 0; border-radius: 0; font-size: 11.5px; }
+    /* header icon buttons: expand and show / hide the sidebar */
+    .hdr-icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid transparent; background: transparent; border-radius: 10px; cursor: pointer; color: var(--muted); }
+    .hdr-icon:hover { background: var(--bg); color: var(--ink); }
+    .hdr-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    #appScreen.expanded > .side-nav, #appScreen.expanded > #sideBackdrop { display: none !important; }      /* expanded: the sidebar goes, the top header stays */
+    #appScreen.expanded[style*="block"] { grid-template-columns: minmax(0, 1fr); }
+    #appScreen.expanded[style*="block"] > .screen { grid-column: 1; max-width: none; }
+    #sideToggle { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-right: 0; padding: 0; border: 1px solid transparent; background: transparent; border-radius: 10px; cursor: pointer; color: var(--muted); }
     #sideToggle:hover { background: var(--bg); color: var(--ink); }
     #sideToggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
     #sideBackdrop { display: none; }
@@ -16243,7 +16260,14 @@ __copyGuard();
     const ic = ICONS[b.dataset.top]; if (!ic || b.querySelector('svg')) return;
     b.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg>');
   });
-  const lab = document.createElement('div'); lab.className = 'side-label'; lab.textContent = 'Menu'; lab.style.order = '0'; aside.appendChild(lab);
+  const lab = document.createElement('div'); lab.className = 'side-label'; lab.style.order = '0';
+  lab.innerHTML = '<span>Menu</span><span class="sp"></span><span class="cnt" id="menuCnt"></span><button type="button" id="menuPrev" title="Previous main menu" aria-label="Previous main menu">&lsaquo;</button><button type="button" id="menuNext" title="Next main menu" aria-label="Next main menu">&rsaquo;</button>';
+  aside.appendChild(lab);
+  const mains = () => Array.from(document.querySelectorAll('#topNav .tab-btn[data-top]')).filter(b => b.style.display !== 'none' && !b.hidden);
+  const stepMain = d => { const l = mains(); if (!l.length) return; let i = l.findIndex(b => b.classList.contains('active')); if (i < 0) i = 0; l[(i + d + l.length) % l.length].click(); };
+  document.getElementById('menuPrev').onclick = () => stepMain(-1); document.getElementById('menuNext').onclick = () => stepMain(1);
+  const menuCount = () => { const l = mains(), i = l.findIndex(b => b.classList.contains('active')); document.getElementById('menuCnt').textContent = l.length ? (i + 1) + ' / ' + l.length : ''; };
+  menuCount(); const top = document.getElementById('topNav'); if (top) new MutationObserver(menuCount).observe(top, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
   const chip = document.getElementById('userChip');
   const user = document.createElement('div'); user.className = 'side-user';
   user.innerHTML = '<button type="button" id="sideUserBtn" aria-haspopup="menu"><span class="av" id="sideUserAv">?</span><span class="nm" id="sideUserNm"></span><span class="chev">&#9662;</span></button>';
@@ -16271,17 +16295,32 @@ __copyGuard();
   const back = document.createElement('div'); back.id = 'sideBackdrop'; app.appendChild(back);
   const btn = document.createElement('button'); btn.id = 'sideToggle'; btn.type = 'button'; btn.title = 'Show or hide the navigation'; btn.setAttribute('aria-label', 'Show or hide the navigation');
   btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M9 4v16"></path></svg>';
-  const left = header.querySelector('.app-header-left'); if (left) left.insertBefore(btn, left.firstChild);
+  btn.className = 'hdr-icon';
+  const left = header.querySelector('.app-header-left'), right = header.querySelector('.app-header-right');
+  const title = left && left.querySelector('.app-title'), vis = header.querySelector('[data-visitors]');
+  if (title) { const wrap = document.createElement('div'); wrap.className = 'app-title-wrap'; title.before(wrap); wrap.appendChild(title); if (vis) wrap.appendChild(vis); }   // Visits / visitors under "Token Dashboard"
+  const EXPAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>', SHRINK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/></svg>';
+  const exp = document.createElement('button'); exp.id = 'expandBtn'; exp.type = 'button'; exp.className = 'hdr-icon'; exp.title = 'Expand: use the whole window for the content'; exp.setAttribute('aria-label', 'Expand'); exp.innerHTML = EXPAND;
+  if (right) { right.appendChild(exp); right.appendChild(btn); }
   const narrow = () => window.matchMedia('(max-width: 900px)').matches;
   const setH = () => { const h = header.offsetHeight; if (h) app.style.setProperty('--hdr-h', h + 'px'); };        // the sidebar starts right under the (sticky) header, whatever its height
   setH(); window.addEventListener('resize', setH); if (window.ResizeObserver) new ResizeObserver(setH).observe(header);
   let saved = ''; try { saved = localStorage.getItem('tbSideCollapsed') || ''; } catch (e) { }
   if (saved === '1' && !narrow()) app.classList.add('side-collapsed');
   btn.onclick = () => {
+    if (app.classList.contains('expanded')) { setExpanded(false); return; }              // the sidebar button also leaves the expanded view
     if (narrow()) { app.classList.toggle('side-open'); return; }
     const c = app.classList.toggle('side-collapsed'); try { localStorage.setItem('tbSideCollapsed', c ? '1' : '0'); } catch (e) { }
   };
   back.onclick = () => app.classList.remove('side-open');
+  // Expand: the content takes the full width (the sidebar is hidden); the top header stays where it is, so nothing goes above the top frame
+  const setExpanded = on => {
+    app.classList.toggle('expanded', on); app.classList.remove('side-open');
+    exp.innerHTML = on ? SHRINK : EXPAND; exp.title = on ? 'Restore the sidebar' : 'Expand: use the full width for the content'; exp.setAttribute('aria-label', on ? 'Restore' : 'Expand');
+  };
+  exp.onclick = () => setExpanded(!app.classList.contains('expanded'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.classList.contains('expanded')) setExpanded(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.classList.contains('expanded')) setExpanded(false); });
   aside.addEventListener('click', e => { if (narrow() && e.target.closest('.tab-btn')) app.classList.remove('side-open'); });   // on a phone the panel closes after choosing
   document.addEventListener('keydown', e => { if (e.key === 'Escape') app.classList.remove('side-open'); });
 })();

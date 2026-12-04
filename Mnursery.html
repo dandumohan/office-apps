@@ -245,7 +245,7 @@ th{padding:11px 12px;font-size:12.5px;letter-spacing:.01em}td{padding:10px 12px}
 @media (max-width:959px){.tab-row{display:inline-flex!important;align-items:center;gap:2px}.tab-row .tab{padding-right:8px}.tab-pm{position:static;transform:none;right:auto!important}}
 @media (min-width:960px){.tabs .tab{padding-left:30px}.tabs #tab-masters{padding-left:14px}}
 @media print{.header,.banner,.container{margin-left:0!important}.container{width:100%!important}}
-tr.stk-grp>td{background:#e8f5e9!important;color:#2d6a2d;font-size:13px;padding:10px 12px;border-top:2px solid #2d6a2d}.stk-loc{float:right;font-size:12px;font-weight:400;color:#555}@media print{tr.stk-grp>td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px 26px}tr.stk-grp>td{background:#e8f5e9!important;color:#2d6a2d;font-size:13px;padding:10px 12px;border-top:2px solid #2d6a2d}.stk-loc{float:right;font-size:12px;font-weight:400;color:#555}@media print{tr.stk-grp>td,tr.stk-bag>td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -335,7 +335,7 @@ tr.stk-grp>td{background:#e8f5e9!important;color:#2d6a2d;font-size:13px;padding:
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>ID</th><th>Species</th><th>Bag Size</th><th>Date of Raising</th><th>Available</th><th>Distributed</th><th>Balance</th><th>Status</th></tr></thead>
+          <thead><tr><th>ID</th><th>Species</th><th>Balance</th><th>Status</th></tr></thead>
           <tbody id="public-tbody"></tbody>
         </table>
       </div>
@@ -610,6 +610,7 @@ tr.stk-grp>td{background:#e8f5e9!important;color:#2d6a2d;font-size:13px;padding:
         <div id="isu-msg" class="note" style="margin-top:8px;font-size:14px"></div>
         <div id="isu-card"></div>
       </div>
+      <div class="section" id="isu-enq-box" style="display:none"><div id="isu-enq"></div></div>
       <div class="section" id="isu-stock-box" style="display:none"><div id="isu-stock"></div></div>
     </div>
 
@@ -1333,15 +1334,16 @@ function applyFilters(){
   document.getElementById('s-bal').textContent=fmt(tA-tD);
   document.getElementById('s-species').textContent=new Set(data.map(r=>r.species)).size;
   const tb=document.getElementById('public-tbody');
-  if(!data.length){tb.innerHTML='<tr><td colspan="8" class="empty">No records found.</td></tr>';return;}
-  // Division, Range, Nursery and Scheme are shown once as a group heading; the table under it lists ID, Species, Bag Size ...
+  if(!data.length){tb.innerHTML='<tr><td colspan="4" class="empty">No records found.</td></tr>';return;}
+  // Division, Range, Nursery and Scheme are shown once as a group heading, the Bag Size once as a sub-heading; the rows list ID, Species, Balance and Status
   const gk=['division','range','nursery','scheme','district','mandal'],cmp=(x,y)=>String(x==null?'':x).localeCompare(String(y==null?'':y),undefined,{numeric:true});
-  const sorted=data.slice().sort((x,y)=>{for(const k of gk){const c=cmp(x[k],y[k]);if(c)return c;}return 0;});
-  let last=null;
+  const sorted=data.slice().sort((x,y)=>{for(const k of gk.slice(0,4).concat(['bagSize'],gk.slice(4))){const c=cmp(x[k],y[k]);if(c)return c;}return 0;});
+  let last=null,lastBag=null;
   tb.innerHTML=sorted.map(r=>{
     const b=r.available-r.distributed,key=gk.map(k=>r[k]).join('\u0001');let h='';
-    if(key!==last){last=key;h='<tr class="stk-grp"><td colspan="8"><strong>Division:</strong> '+esc(r.division)+' &nbsp;|&nbsp; <strong>Range:</strong> '+esc(r.range)+' &nbsp;|&nbsp; <strong>Nursery:</strong> '+esc(r.nursery)+' &nbsp;|&nbsp; <strong>Scheme:</strong> '+esc(r.scheme)+'<span class="stk-loc">'+esc([r.district,r.mandal].filter(Boolean).join(' · '))+'</span></td></tr>';}
-    return h+`<tr><td>${esc(r.id)}</td><td>${esc(r.species)}</td><td>${esc(r.bagSize)||'—'}</td><td>${esc(r.distDate)||'—'}</td><td class="num avail">${fmt(r.available)}</td><td class="num dist">${fmt(r.distributed)}</td><td class="num bal">${fmt(b)}</td><td>${statusBadge(b,r.available)}</td></tr>`;
+    if(key!==last){last=key;lastBag=null;h='<tr class="stk-grp"><td colspan="4"><strong>Division:</strong> '+esc(r.division)+' &nbsp;|&nbsp; <strong>Range:</strong> '+esc(r.range)+' &nbsp;|&nbsp; <strong>Nursery:</strong> '+esc(r.nursery)+' &nbsp;|&nbsp; <strong>Scheme:</strong> '+esc(r.scheme)+'<span class="stk-loc">'+esc([r.district,r.mandal].filter(Boolean).join(' · '))+'</span></td></tr>';}
+    if(r.bagSize!==lastBag){lastBag=r.bagSize;h+='<tr class="stk-bag"><td colspan="4"><strong>Bag Size:</strong> '+(esc(r.bagSize)||'not specified')+'</td></tr>';}
+    return h+`<tr><td>${esc(r.id)}</td><td>${esc(r.species)}</td><td class="num bal">${fmt(b)}</td><td>${statusBadge(b,r.available)}</td></tr>`;
   }).join('');
 }
 function renderAdmin(){
@@ -3099,9 +3101,50 @@ async function isuInit(){
   }
   isuMsg(asst?'Nursery: <strong>'+esc(asstNursery)+'</strong>. Only sanctioned enquiries for your nursery are listed.':'');
   qrFillList();isuStock();
+  if(asst){await isuLoadEnq();isuEnqRender();}
   if(asst){const f=byId('f-nursery');if(f&&[...f.options].some(o=>o.value===asstNursery)){f.value=asstNursery;applyFilters();}}   // the stock list also opens on this nursery
 }
 // the stock of the assistant's nursery, shown under the issue card
+// enquiries of the assistant's nursery: Pending (awaiting sanction), Sanctioned (to be issued), Allotted (issued) and Rejected
+let asstEnq=[],asstEnqErr='',asstEnqTab='sanctioned';
+async function isuLoadEnq(){
+  const {data,error}=await sb.rpc('nursery_assistant_enquiries');
+  asstEnqErr=error?(error.code==='PGRST202'||error.code==='42883'?'Not set up yet: please ask the administrator to run the updated nursery_assistant.sql.':error.message):'';
+  asstEnq=data||[];
+}
+const isuStatus=r=>r.issued_at?'allotted':r.decision==='Sanctioned'?'sanctioned':r.decision==='Rejected'?'rejected':'pending';
+function isuEnqTab(t){asstEnqTab=t;isuEnqRender();}
+function isuEnqRender(){
+  const box=byId('isu-enq-box'),el=byId('isu-enq');
+  if(currentRole!=='assistant'||!asstNursery){box.style.display='none';return;}
+  box.style.display='';
+  const q=((byId('isu-enq-q')||{}).value||'').trim().toLowerCase();
+  const all=asstEnq,cnt=k=>all.filter(r=>isuStatus(r)===k).length;
+  const rows=all.filter(r=>isuStatus(r)===asstEnqTab&&(!q||((r.enquiry_code||'')+' '+(r.name||'')+' '+(r.mobile||'')+' '+(r.village||'')).toLowerCase().includes(q)));
+  const tab=(k,l)=>'<button type="button" class="abtn '+(asstEnqTab===k?'ag':'ao')+'" style="padding:8px 16px" onclick=\"isuEnqTab(\''+k+'\')\">'+l+' ('+cnt(k)+')</button>';
+  const mine=r=>(Array.isArray(r.requested)?r.requested:[]).filter(x=>x.nursery===asstNursery);
+  const reqTxt=r=>{const m=mine(r);return m.length?m.map(x=>esc(x.species)+(x.bag_size?' ('+esc(x.bag_size)+')':'')+' × '+fmt(x.qty)).join('<br>'):'—';};
+  const det=r=>{
+    const k=isuStatus(r);
+    if(k==='allotted')return '📦 Issued '+esc(eqDMY(r.issued_at))+(r.issued_qty?': <strong>'+fmt(r.issued_qty)+'</strong> seedlings':'')+(r.issued_batch?' (batch #'+esc(r.issued_batch)+')':'');
+    if(k==='sanctioned'){
+      const si=(Array.isArray(r.sanction_items)?r.sanction_items:[]).filter(x=>x.nursery===asstNursery);
+      return '<strong>'+esc(r.sanction_id)+'</strong> · '+esc(r.sanction_scheme||'')+' · '+esc(r.sanctioned_for||'')+' · '+esc(eqDMY(r.sanction_dt))+(r.sanction_qnty?' · Qty '+fmt(r.sanction_qnty):'')
+        +(si.length?'<br>'+si.map(x=>esc(x.species)+' × '+fmt(x.qty)).join(', '):'');
+    }
+    if(k==='rejected')return '❌ <strong>Rejected</strong>'+(r.reason?'<br>Reason: '+esc(r.reason):'');
+    return '⏳ Awaiting sanction'+(r.required_date?'<br>Needed by '+esc(eqDMY(r.required_date)):'');
+  };
+  el.innerHTML='<h3 style="margin-bottom:8px">📋 Enquiries of '+esc(asstNursery)+'</h3>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">'+tab('sanctioned','Sanctioned')+tab('allotted','Allotted')+tab('pending','Pending')+tab('rejected','Rejected')
+    +'<input id="isu-enq-q" type="search" value="'+esc(q)+'" placeholder="🔍 Search ID, name, mobile, village" aria-label="Search enquiries" oninput=\"isuEnqRender();const i=byId(\'isu-enq-q\');i.focus();i.setSelectionRange(i.value.length,i.value.length)\" style="flex:1;min-width:200px;max-width:340px;padding:9px 12px;border:1px solid #b5d4b5;border-radius:10px;font-size:15px"></div>'
+    +(asstEnqErr?'<p class="note" style="color:#c62828">'+esc(asstEnqErr)+'</p>':'')
+    +(rows.length?'<div class="table-wrap" style="max-height:480px;overflow:auto"><table><thead><tr><th>Enquiry ID</th><th>Name / Mobile</th><th>Village, District</th><th>Seedlings asked (this nursery)</th><th>'+(asstEnqTab==='allotted'?'Allotted':asstEnqTab==='sanctioned'?'Sanction':asstEnqTab==='rejected'?'Reason':'Status')+'</th>'+(asstEnqTab==='sanctioned'?'<th></th>':'')+'</tr></thead><tbody>'
+      +rows.map(r=>'<tr><td><span class="eq-id">'+esc(r.enquiry_code)+'</span></td><td>'+esc(r.name)+'<br><span class="note">'+esc(r.mobile)+'</span></td><td>'+esc([r.village,r.district].filter(Boolean).join(', '))+'</td><td>'+reqTxt(r)+'</td><td style="font-size:13px">'+det(r)+'</td>'
+        +(asstEnqTab==='sanctioned'?'<td><button type="button" class="abtn ag" style="padding:7px 14px" onclick=\"isuOpenCode(\''+esc(r.enquiry_code)+'\')\">Issue</button></td>':'')+'</tr>').join('')+'</tbody></table></div>'
+      :'<p class="note">'+(asstEnqErr?'':'No '+({sanctioned:'sanctioned',allotted:'allotted',pending:'pending',rejected:'rejected'}[asstEnqTab])+' enquiries'+(q?' match the search':' for this nursery')+'.')+'</p>');
+}
+function isuOpenCode(code){isuScan('Enquiry: '+code);window.scrollTo({top:0,behavior:'smooth'});}
 function isuStock(){
   const box=byId('isu-stock-box'),el=byId('isu-stock');
   if(currentRole!=='assistant'||!asstNursery){box.style.display='none';return;}
@@ -3124,6 +3167,7 @@ async function isuAfter(S,total,batchId,reused,note){
   await loadSheetData();
   if(currentRole==='assistant')await isuLoadAssistant();else{await deLoadAll();await loadResolvedEnquiries();}
   qrFillList();isuStock();
+  if(currentRole==='assistant'){await isuLoadEnq();isuEnqRender();}
   isuBusy=false;isuS=null;byId('isu-card').innerHTML='';
   isuMsg('✅ '+fmt(total)+' seedlings issued to '+esc(S.e.name)+' ('+esc(S.e.enquiry_code)+'), batch #'+esc(batchId)+(reused?' (today’s batch of this nursery)':' (new batch)')+'. Stock updated.'+(note||''));
 }

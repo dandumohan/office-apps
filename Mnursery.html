@@ -3101,48 +3101,55 @@ async function isuInit(){
   }
   isuMsg(asst?'Nursery: <strong>'+esc(asstNursery)+'</strong>. Only sanctioned enquiries for your nursery are listed.':'');
   qrFillList();isuStock();
-  if(asst){await isuLoadEnq();isuEnqRender();}
+  if(asst||isStaff()){await isuLoadEnq();isuEnqRender();}
   if(asst){const f=byId('f-nursery');if(f&&[...f.options].some(o=>o.value===asstNursery)){f.value=asstNursery;applyFilters();}}   // the stock list also opens on this nursery
 }
 // the stock of the assistant's nursery, shown under the issue card
-// enquiries of the assistant's nursery: Pending (awaiting sanction), Sanctioned (to be issued), Allotted (issued) and Rejected
+// enquiries on the Issue page: Sanctioned (to be issued), Allotted (issued), Pending (awaiting sanction) and Rejected.
+// A nursery assistant sees those of the own nursery; the administrator / staff see all, and can narrow them to one nursery.
 let asstEnq=[],asstEnqErr='',asstEnqTab='sanctioned';
 async function isuLoadEnq(){
   const {data,error}=await sb.rpc('nursery_assistant_enquiries');
-  asstEnqErr=error?(error.code==='PGRST202'||error.code==='42883'?'Not set up yet: please ask the administrator to run the updated nursery_assistant.sql.':error.message):'';
+  asstEnqErr=error?(error.code==='PGRST202'||error.code==='42883'?(currentRole==='assistant'?'Not set up yet: please ask the administrator to run the updated nursery_assistant.sql.':'Not set up yet: run the updated nursery_assistant.sql in Supabase.'):error.message):'';
   asstEnq=data||[];
 }
 const isuStatus=r=>r.issued_at?'allotted':r.decision==='Sanctioned'?'sanctioned':r.decision==='Rejected'?'rejected':'pending';
 function isuEnqTab(t){asstEnqTab=t;isuEnqRender();}
 function isuEnqRender(){
-  const box=byId('isu-enq-box'),el=byId('isu-enq');
-  if(currentRole!=='assistant'||!asstNursery){box.style.display='none';return;}
+  const box=byId('isu-enq-box'),el=byId('isu-enq'),asst=currentRole==='assistant';
+  if(!(asst?asstNursery:isStaff())){box.style.display='none';return;}
   box.style.display='';
-  const q=((byId('isu-enq-q')||{}).value||'').trim().toLowerCase();
-  const all=asstEnq,cnt=k=>all.filter(r=>isuStatus(r)===k).length;
-  const rows=all.filter(r=>isuStatus(r)===asstEnqTab&&(!q||((r.enquiry_code||'')+' '+(r.name||'')+' '+(r.mobile||'')+' '+(r.village||'')).toLowerCase().includes(q)));
-  const tab=(k,l)=>'<button type="button" class="abtn '+(asstEnqTab===k?'ag':'ao')+'" style="padding:8px 16px" onclick=\"isuEnqTab(\''+k+'\')\">'+l+' ('+cnt(k)+')</button>';
-  const mine=r=>(Array.isArray(r.requested)?r.requested:[]).filter(x=>x.nursery===asstNursery);
-  const reqTxt=r=>{const m=mine(r);return m.length?m.map(x=>esc(x.species)+(x.bag_size?' ('+esc(x.bag_size)+')':'')+' × '+fmt(x.qty)).join('<br>'):'—';};
+  const q=((byId('isu-enq-q')||{}).value||'').trim().toLowerCase(),nf=asst?asstNursery:((byId('isu-enq-n')||{}).value||'');
+  const arr=x=>Array.isArray(x)?x:[];
+  const inNur=r=>!nf||arr(r.requested).some(x=>x.nursery===nf)||r.sanction_nursery===nf||arr(r.sanction_items).some(x=>x.nursery===nf);
+  const base=asstEnq.filter(inNur),cnt=k=>base.filter(r=>isuStatus(r)===k).length;
+  const rows=base.filter(r=>isuStatus(r)===asstEnqTab&&(!q||((r.enquiry_code||'')+' '+(r.name||'')+' '+(r.mobile||'')+' '+(r.village||'')).toLowerCase().includes(q)));
+  const tab=(k,l)=>'<button type="button" class="abtn '+(asstEnqTab===k?'ag':'ao')+'" style="padding:8px 16px" onclick="isuEnqTab(\''+k+'\')">'+l+' ('+cnt(k)+')</button>';
+  const reqTxt=r=>{const m=arr(r.requested).filter(x=>!nf||x.nursery===nf);return m.length?m.map(x=>esc(x.species)+(x.bag_size?' ('+esc(x.bag_size)+')':'')+' × '+fmt(x.qty)+(nf?'':' <span class="note">'+esc(x.nursery||'')+'</span>')).join('<br>'):'—';};
   const det=r=>{
     const k=isuStatus(r);
     if(k==='allotted')return '📦 Issued '+esc(eqDMY(r.issued_at))+(r.issued_qty?': <strong>'+fmt(r.issued_qty)+'</strong> seedlings':'')+(r.issued_batch?' (batch #'+esc(r.issued_batch)+')':'');
     if(k==='sanctioned'){
-      const si=(Array.isArray(r.sanction_items)?r.sanction_items:[]).filter(x=>x.nursery===asstNursery);
+      const si=arr(r.sanction_items).filter(x=>!nf||x.nursery===nf);
       return '<strong>'+esc(r.sanction_id)+'</strong> · '+esc(r.sanction_scheme||'')+' · '+esc(r.sanctioned_for||'')+' · '+esc(eqDMY(r.sanction_dt))+(r.sanction_qnty?' · Qty '+fmt(r.sanction_qnty):'')
         +(si.length?'<br>'+si.map(x=>esc(x.species)+' × '+fmt(x.qty)).join(', '):'');
     }
     if(k==='rejected')return '❌ <strong>Rejected</strong>'+(r.reason?'<br>Reason: '+esc(r.reason):'');
     return '⏳ Awaiting sanction'+(r.required_date?'<br>Needed by '+esc(eqDMY(r.required_date)):'');
   };
-  el.innerHTML='<h3 style="margin-bottom:8px">📋 Enquiries of '+esc(asstNursery)+'</h3>'
-    +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">'+tab('sanctioned','Sanctioned')+tab('allotted','Allotted')+tab('pending','Pending')+tab('rejected','Rejected')
-    +'<input id="isu-enq-q" type="search" value="'+esc(q)+'" placeholder="🔍 Search ID, name, mobile, village" aria-label="Search enquiries" oninput=\"isuEnqRender();const i=byId(\'isu-enq-q\');i.focus();i.setSelectionRange(i.value.length,i.value.length)\" style="flex:1;min-width:200px;max-width:340px;padding:9px 12px;border:1px solid #b5d4b5;border-radius:10px;font-size:15px"></div>'
+  let nurSel='';
+  if(!asst){
+    const ns=[...new Set([...records.map(r=>r.nursery),...asstEnq.flatMap(r=>[...arr(r.requested).map(x=>x.nursery),r.sanction_nursery])].filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));
+    nurSel='<select id="isu-enq-n" aria-label="Nursery" onchange="isuEnqRender()" style="padding:9px 12px;border:1px solid #b5d4b5;border-radius:10px;font-size:15px"><option value="">All nurseries</option>'+ns.map(n=>'<option'+(n===nf?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>';
+  }
+  el.innerHTML='<h3 style="margin-bottom:8px">📋 Enquiries'+(asst?' of '+esc(asstNursery):'')+'</h3>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">'+nurSel+tab('sanctioned','Sanctioned')+tab('allotted','Allotted')+tab('pending','Pending')+tab('rejected','Rejected')
+    +'<input id="isu-enq-q" type="search" value="'+esc(q)+'" placeholder="🔍 Search ID, name, mobile, village" aria-label="Search enquiries" oninput="isuEnqRender();const i=byId(\'isu-enq-q\');i.focus();i.setSelectionRange(i.value.length,i.value.length)" style="flex:1;min-width:200px;max-width:340px;padding:9px 12px;border:1px solid #b5d4b5;border-radius:10px;font-size:15px"></div>'
     +(asstEnqErr?'<p class="note" style="color:#c62828">'+esc(asstEnqErr)+'</p>':'')
-    +(rows.length?'<div class="table-wrap" style="max-height:480px;overflow:auto"><table><thead><tr><th>Enquiry ID</th><th>Name / Mobile</th><th>Village, District</th><th>Seedlings asked (this nursery)</th><th>'+(asstEnqTab==='allotted'?'Allotted':asstEnqTab==='sanctioned'?'Sanction':asstEnqTab==='rejected'?'Reason':'Status')+'</th>'+(asstEnqTab==='sanctioned'?'<th></th>':'')+'</tr></thead><tbody>'
+    +(rows.length?'<div class="table-wrap" style="max-height:480px;overflow:auto"><table><thead><tr><th>Enquiry ID</th><th>Name / Mobile</th><th>Village, District</th><th>Seedlings asked'+(nf?' ('+esc(nf)+')':'')+'</th><th>'+(asstEnqTab==='allotted'?'Allotted':asstEnqTab==='sanctioned'?'Sanction':asstEnqTab==='rejected'?'Reason':'Status')+'</th>'+(asstEnqTab==='sanctioned'?'<th></th>':'')+'</tr></thead><tbody>'
       +rows.map(r=>'<tr><td><span class="eq-id">'+esc(r.enquiry_code)+'</span></td><td>'+esc(r.name)+'<br><span class="note">'+esc(r.mobile)+'</span></td><td>'+esc([r.village,r.district].filter(Boolean).join(', '))+'</td><td>'+reqTxt(r)+'</td><td style="font-size:13px">'+det(r)+'</td>'
-        +(asstEnqTab==='sanctioned'?'<td><button type="button" class="abtn ag" style="padding:7px 14px" onclick=\"isuOpenCode(\''+esc(r.enquiry_code)+'\')\">Issue</button></td>':'')+'</tr>').join('')+'</tbody></table></div>'
-      :'<p class="note">'+(asstEnqErr?'':'No '+({sanctioned:'sanctioned',allotted:'allotted',pending:'pending',rejected:'rejected'}[asstEnqTab])+' enquiries'+(q?' match the search':' for this nursery')+'.')+'</p>');
+        +(asstEnqTab==='sanctioned'?'<td><button type="button" class="abtn ag" style="padding:7px 14px" onclick="isuOpenCode(\''+esc(r.enquiry_code)+'\')">Issue</button></td>':'')+'</tr>').join('')+'</tbody></table></div>'
+      :'<p class="note">'+(asstEnqErr?'':'No '+({sanctioned:'sanctioned',allotted:'allotted',pending:'pending',rejected:'rejected'}[asstEnqTab])+' enquiries'+(q?' match the search':nf?' for this nursery':'')+'.')+'</p>');
 }
 function isuOpenCode(code){isuScan('Enquiry: '+code);window.scrollTo({top:0,behavior:'smooth'});}
 function isuStock(){
@@ -3167,7 +3174,7 @@ async function isuAfter(S,total,batchId,reused,note){
   await loadSheetData();
   if(currentRole==='assistant')await isuLoadAssistant();else{await deLoadAll();await loadResolvedEnquiries();}
   qrFillList();isuStock();
-  if(currentRole==='assistant'){await isuLoadEnq();isuEnqRender();}
+  if(currentRole==='assistant'||isStaff()){await isuLoadEnq();isuEnqRender();}
   isuBusy=false;isuS=null;byId('isu-card').innerHTML='';
   isuMsg('✅ '+fmt(total)+' seedlings issued to '+esc(S.e.name)+' ('+esc(S.e.enquiry_code)+'), batch #'+esc(batchId)+(reused?' (today’s batch of this nursery)':' (new batch)')+'. Stock updated.'+(note||''));
 }

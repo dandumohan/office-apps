@@ -666,6 +666,48 @@
       .screen { padding: 14px; }
       .tab-nav { padding: 0 10px; }
     }
+    /* ---- Bank Statement ---- */
+    .bs-bar { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:flex-end; margin:6px 0 4px; }
+    .bs-f { display:flex; flex-direction:column; gap:4px; font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.03em; }
+    .bs-f input[type=text], .bs-f select { width:190px; text-transform:none; font-weight:400; }
+    .bs-f.bs-file input { width:260px; font-size:12px; }
+    .bs-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; margin-top:12px; }
+    .bs-card { background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--brand); border-radius:var(--radius); padding:12px 14px; }
+    .bs-month { font-weight:800; font-size:15px; color:var(--accent); display:flex; justify-content:space-between; align-items:baseline; }
+    .bs-month small { color:var(--muted); font-weight:600; font-size:11px; }
+    .bs-meta { margin:6px 0 8px; font-size:12px; line-height:1.5; }
+    .bs-meta b { color:var(--muted); font-weight:600; font-size:10.5px; text-transform:uppercase; letter-spacing:.03em; display:block; }
+    .bs-row { display:flex; justify-content:space-between; padding:4px 0; border-top:1px dashed var(--border); font-size:13px; }
+    .bs-row span:first-child { color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.03em; align-self:center; }
+    .bs-row .dep { color:var(--success); font-weight:700; }
+    .bs-row .wd { color:var(--danger); font-weight:700; }
+    .bs-row .bal { font-weight:800; }
+    .bs-det { margin-top:14px; }
+    .bs-det summary { cursor:pointer; font-weight:600; }
+    .bs-tw { overflow:auto; max-height:380px; margin-top:8px; border:1px solid var(--border); border-radius:var(--radius-sm); }
+    .bs-t { border-collapse:collapse; width:100%; font-size:12px; }
+    .bs-t th, .bs-t td { padding:5px 8px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap; }
+    .bs-t td:nth-child(3) { white-space:normal; min-width:220px; }
+    .bs-t th { position:sticky; top:0; background:#F1F2F5; }
+    .bs-t .n { text-align:right; font-variant-numeric:tabular-nums; }
+    .bs-cb-head { display:flex; justify-content:space-between; align-items:center; margin:16px 0 6px; gap:8px; }
+    .bs-cbm { margin-bottom:16px; }
+    .bs-cbm h4 { margin:0 0 6px; font-size:13px; color:var(--accent); }
+    .bs-cbt { border-collapse:collapse; width:100%; font-size:12px; background:var(--surface); }
+    .bs-cbt th, .bs-cbt td { border:1px solid var(--border); padding:4px 8px; vertical-align:top; }
+    .bs-cbt th { background:#F1F2F5; text-align:left; }
+    .bs-cbt td.n, .bs-cbt th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .bs-cbt td.d { white-space:nowrap; }
+    .bs-cbt tr.tot td { font-weight:800; background:#FAFAFB; border-top:2px solid var(--ink); }
+    .bs-cbt tr.ob td, .bs-cbt tr.cb td { font-weight:700; }
+    .bs-cbt .lside { border-right:2px solid var(--ink); }
+    .bs-files { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .bs-chip { display:inline-flex; align-items:center; gap:6px; background:#F1F2F5; border:1px solid var(--border); border-radius:999px; padding:3px 6px 3px 10px; font-size:11.5px; }
+    .bs-chip button { border:0; background:transparent; cursor:pointer; color:var(--danger); font-weight:800; font-size:13px; line-height:1; padding:0 4px; }
+    .bs-int-sum { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; margin:8px 0 12px; }
+    .bs-int-sum .stat-card { padding:10px 12px; }
+    .bs-int-sum .stat-value { font-size:17px; }
+    .bs-cbm h4 + .mb-note { margin-top:-2px; }
   </style>
   <style id="claude-ui">
     /* ===== Claude-style UI layer =====
@@ -2103,6 +2145,50 @@
           <span class="bt-rep-hint">Leave the month blank for all months.</span>
         </div>
         <div class="status" id="bt_rep_status"></div>
+      </div>
+
+      <div class="card" id="bank_stmt_card">
+        <div class="card-head">
+          <h2 class="section-title">Bank Statement</h2>
+          <button class="icon-btn" title="Clear all extracted statements" onclick="bsClearAll_()">&#128465;</button>
+        </div>
+        <div class="mb-note">Upload bank statements (PDF / Excel / CSV) and press <b>Extract Tables</b>. Statements are combined bank-wise; pick a bank to see its month-wise cards. Bank, branch and account no. are read from the statement &mdash; fill the boxes below only to override them.</div>
+        <div class="bs-bar">
+          <label class="bs-f">Bank <input type="text" id="bs_bank" list="wa_bank_list" autocomplete="off" placeholder="auto-detect"></label>
+          <label class="bs-f">Branch <input type="text" id="bs_branch" autocomplete="off" placeholder="auto-detect"></label>
+          <label class="bs-f">Account No <input type="text" id="bs_acct" autocomplete="off" placeholder="auto-detect"></label>
+          <label class="bs-f bs-file">Statement files <input type="file" id="bs_files" accept=".pdf,.xls,.xlsx,.xlsm,.csv" multiple></label>
+          <button type="button" class="action primary" id="bs_extract" onclick="bsExtract_()">Extract Tables</button>
+        </div>
+        <div class="status" id="bs_status"></div>
+        <div class="bs-bar" id="bs_view_bar" style="display:none;">
+          <label class="bs-f">Select Bank <select id="bs_sel_bank" onchange="bsBankChanged_()"></select></label>
+          <label class="bs-f">Account <select id="bs_sel_acct" onchange="bsRender_()"></select></label>
+          <button type="button" class="action" onclick="bsExportXlsx_()">Download Excel</button>
+          <label class="bs-f">Cash Book month <select id="bs_cb_month"></select></label>
+          <button type="button" class="action primary" onclick="bsCashBook_()">Generate Cash Book</button>
+        </div>
+        <div id="bs_cb" style="display:none;">
+          <div class="bs-cb-head"><div class="scheme-card-title" style="font-size:14px;">Cash Book <span class="stat-label" id="bs_cb_sub"></span></div>
+            <span><button type="button" class="action" onclick="bsCbXlsx_()">Excel</button> <button type="button" class="action" onclick="bsCbPdf_()">PDF</button> <button type="button" class="action" onclick="bsCbPrint_()">Print</button></span></div>
+          <div id="bs_cb_body"></div>
+        </div>
+        <div class="bs-bar" id="bs_int_bar" style="display:none;">
+          <label class="bs-f">Interest from <input type="date" id="bs_int_from"></label>
+          <label class="bs-f">to <input type="date" id="bs_int_to"></label>
+          <label class="bs-f">Extra keywords <input type="text" id="bs_int_kw" placeholder="e.g. SB CR, CAPITALISED" title="Comma separated. Deposits whose description contains any of these are also counted as interest."></label>
+          <button type="button" class="action primary" onclick="bsInterest_()">Interest Report</button>
+        </div>
+        <div id="bs_int" style="display:none;">
+          <div class="bs-cb-head"><div class="scheme-card-title" style="font-size:14px;">Interest Credited <span class="stat-label" id="bs_int_sub"></span></div>
+            <span><button type="button" class="action" onclick="bsIntXlsx_()">Excel</button> <button type="button" class="action" onclick="bsIntPrint_()">Print</button></span></div>
+          <div id="bs_int_body"></div>
+        </div>
+        <div id="bs_files_list" class="bs-files"></div>
+        <div class="bs-cards" id="bs_cards"></div>
+        <details class="bs-det" id="bs_det" style="display:none;"><summary>Extracted transactions of selected bank <span id="bs_det_n"></span></summary>
+          <div class="bs-tw"><table class="bs-t"><thead><tr><th>Date</th><th>Account No</th><th>Description</th><th class="n">Deposits</th><th class="n">Withdrawals</th><th class="n">Balance</th><th>File</th></tr></thead><tbody id="bs_tbody"></tbody></table></div>
+        </details>
       </div>
     </div>
 
@@ -16323,6 +16409,549 @@ __copyGuard();
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.classList.contains('expanded')) setExpanded(false); });
   aside.addEventListener('click', e => { if (narrow() && e.target.closest('.tab-btn')) app.classList.remove('side-open'); });   // on a phone the panel closes after choosing
   document.addEventListener('keydown', e => { if (e.key === 'Escape') app.classList.remove('side-open'); });
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+/* ============================================================
+   BANK STATEMENT: upload PDF/Excel/CSV -> extract tables -> combine bank-wise -> month-wise cards
+   ============================================================ */
+(function () {
+  const KEY = 'nt_bank_statements_v1';
+  let DATA = [];            // {bank, branch, account, date:'YYYY-MM-DD', desc, dep, wd, bal, file, seq}
+  let SEQ = 0;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const MON = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+  const MN = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fmt = n => (Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const z = n => String(n).padStart(2, '0');
+
+  const TBL = 'bank_statement_txns';
+  let REMOTE_OK = false, LOADING = null;
+  function load() { try { const r = JSON.parse(localStorage.getItem(KEY) || '[]'); if (Array.isArray(r)) DATA = r; } catch (e) { DATA = []; } SEQ = DATA.reduce((m, r) => Math.max(m, r.seq || 0), 0); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(DATA)); } catch (e) { /* storage unavailable: data stays for this session */ } }
+  function status(msg, bad) { const e = $('bs_status'); if (!e) return; e.className = 'status ' + (bad ? 'err' : 'ok'); e.textContent = msg; }
+
+  /* ---------- parsing helpers ---------- */
+  function iso(y, m, d) { y = +y; m = +m; d = +d; if (y < 100) y += 2000; if (m < 1 || m > 12 || d < 1 || d > 31 || y < 1990 || y > 2100) return ''; return y + '-' + z(m) + '-' + z(d); }
+  function parseDate(s) {
+    if (s instanceof Date) { const t = new Date(s.getTime() + 12 * 3600e3); return iso(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); }
+    s = String(s == null ? '' : s).trim(); let m;
+    if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return iso(m[1], m[2], m[3]);
+    if ((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})(?!\d)/))) return iso(m[3], m[2], m[1]);
+    if ((m = s.match(/^(\d{1,2})[\s\-\/]([A-Za-z]{3,9})[\s\-\/,.]*(\d{2,4})(?!\d)/)) && MON[m[2].slice(0, 3).toLowerCase()]) return iso(m[3], MON[m[2].slice(0, 3).toLowerCase()], m[1]);
+    return '';
+  }
+  const AMT = /^-?\(?[\d,]*\d\.\d{1,2}\)?(?:Cr|Dr|CR|DR)?$/;
+  function num(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    let s = String(v == null ? '' : v).replace(/[₹,\s]|Rs\.?/gi, '').replace(/(Cr|Dr)$/i, '');
+    if (!s) return null; let neg = false;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+    if (!/^-?\d*\.?\d+$/.test(s)) return null;
+    const n = parseFloat(s); return neg ? -n : n;
+  }
+  const BANKS = [[/state bank of india|\bSBI\b/i, 'State Bank of India'], [/hdfc/i, 'HDFC Bank'], [/icici/i, 'ICICI Bank'], [/axis bank/i, 'Axis Bank'], [/canara/i, 'Canara Bank'],
+    [/union bank/i, 'Union Bank of India'], [/bank of baroda/i, 'Bank of Baroda'], [/punjab national|\bPNB\b/i, 'Punjab National Bank'], [/andhra pragathi/i, 'Andhra Pragathi Grameena Bank'],
+    [/telangana grameena/i, 'Telangana Grameena Bank'], [/indian overseas/i, 'Indian Overseas Bank'], [/indian bank/i, 'Indian Bank'], [/kotak/i, 'Kotak Mahindra Bank'], [/idbi/i, 'IDBI Bank'],
+    [/bank of india/i, 'Bank of India'], [/central bank of india/i, 'Central Bank of India'], [/\bUCO\b/i, 'UCO Bank'], [/karnataka bank/i, 'Karnataka Bank'], [/yes bank/i, 'Yes Bank'],
+    [/indusind/i, 'IndusInd Bank'], [/federal bank/i, 'Federal Bank'], [/south indian bank/i, 'South Indian Bank'], [/bank of maharashtra/i, 'Bank of Maharashtra'], [/india post payments/i, 'India Post Payments Bank']];
+  function detectMeta(text) {
+    const out = { bank: '', branch: '', account: '' }; let m;
+    for (const [re, nm] of BANKS) if (re.test(text)) { out.bank = nm; break; }
+    if (!out.bank && (m = text.match(/([A-Z][A-Za-z&.]*(?: [A-Z][A-Za-z&.]*){0,4} Bank(?: Ltd\.?| Limited)?)/))) out.bank = m[1].trim();
+    const ac = /(?:a\/c|acct|account)\s*(?:no\.?|number|#)?\s*[:.\-]?\s*([0-9Xx*]+(?:[ \-][0-9Xx*]+){0,3})/ig;
+    while ((m = ac.exec(text))) { const v = m[1].replace(/[\s\-]/g, ''); if (v.length >= 6 && /\d/.test(v)) { out.account = v; break; } }
+    if ((m = text.match(/branch(?:\s*name|\s*details)?\s*[:\-]\s*([^\n]{2,80})/i))) out.branch = m[1].split(/\s{2,}|\b(?:IFSC|MICR|Address|A\/c|Account|Customer|Cust|Date|Phone|Email|Code)\b/i)[0].replace(/[,:\-\s]+$/, '').trim();
+    return out;
+  }
+  const isDebitHdr = s => /withdraw|debit|\bdr\b/i.test(s), isCreditHdr = s => /deposit|credit|\bcr\b/i.test(s);
+
+  /* rows: [{date, desc, amts:[{v,x?}], bal, dir:'dep'|'wd'|null}] -> final records with dep / wd */
+  function settle(rows) {
+    const out = []; let prev = null;
+    rows.forEach(r => { r.dep = 0; r.wd = 0; });
+    // first pass: rows whose direction is already known
+    rows.forEach(r => {
+      if (r.dir === 'dep') r.dep = r.amt; else if (r.dir === 'wd') r.wd = r.amt;
+    });
+    // second pass: infer from balance movement
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (!r.dir && r.amt != null) {
+        let pb = null;
+        if (i > 0 && rows[i - 1].bal != null) pb = rows[i - 1].bal;
+        else if (i + 1 < rows.length && rows[i + 1].bal != null) { const n = rows[i + 1]; pb = r.bal != null ? r.bal : null; }
+        if (pb != null && r.bal != null) { const d = r.bal - pb; if (Math.abs(d - r.amt) < 0.015) r.dep = r.amt; else if (Math.abs(d + r.amt) < 0.015) r.wd = r.amt; else if (d >= 0) r.dep = r.amt; else r.wd = r.amt; }
+        else if (i + 1 < rows.length && rows[i + 1].bal != null && r.bal != null) { r.wd = r.amt; }
+        else r.wd = r.amt;
+      }
+    }
+    return rows;
+  }
+
+  /* ---------- Excel / CSV ---------- */
+  async function parseSheet(file) {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+    let all = [], meta = { bank: '', branch: '', account: '' };
+    wb.SheetNames.forEach(sn => {
+      const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: '' });
+      let hi = -1, cols = null;
+      for (let i = 0; i < Math.min(aoa.length, 80); i++) {
+        const c = aoa[i].map(x => String(x == null ? '' : x).toLowerCase().trim());
+        const di = c.findIndex(x => /date/.test(x) && !/value/.test(x)), di2 = c.findIndex(x => /date/.test(x));
+        const bi = c.findIndex(x => /balance/.test(x));
+        const wi = c.findIndex(x => /withdraw|debit|\bdr\b/.test(x)), ci = c.findIndex(x => /deposit|credit|\bcr\b/.test(x));
+        const ai = c.findIndex(x => /^(txn |transaction )?amount/.test(x));
+        if ((di >= 0 || di2 >= 0) && bi >= 0 && (wi >= 0 || ci >= 0 || ai >= 0)) {
+          cols = { d: di >= 0 ? di : di2, b: bi, w: wi, c: ci, a: ai, t: c.findIndex(x => /^(dr\s*\/\s*cr|type|cr\s*\/\s*dr)/.test(x)), n: c.findIndex(x => /narration|description|particulars|details|remarks/.test(x)) };
+          hi = i; break;
+        }
+      }
+      if (hi < 0) return;
+      const head = aoa.slice(0, hi).map(r => r.filter(x => x !== '').join('  ')).join('\n');
+      const m = detectMeta(head); ['bank', 'branch', 'account'].forEach(k => { if (!meta[k]) meta[k] = m[k]; });
+      const rows = [];
+      for (let i = hi + 1; i < aoa.length; i++) {
+        const r = aoa[i], d = parseDate(r[cols.d]); if (!d) continue;
+        const w = cols.w >= 0 ? num(r[cols.w]) : null, c = cols.c >= 0 ? num(r[cols.c]) : null, b = num(r[cols.b]);
+        const row = { date: d, desc: cols.n >= 0 ? String(r[cols.n] || '').trim() : '', bal: b, amt: null, dir: null };
+        if (w || c) { if (c && !w) { row.amt = c; row.dir = 'dep'; } else if (w && !c) { row.amt = w; row.dir = 'wd'; } else { row.amt = (w || 0) + (c || 0); row.dir = 'wd'; } }
+        else if (cols.a >= 0 && num(r[cols.a])) {
+          row.amt = Math.abs(num(r[cols.a]));
+          const t = cols.t >= 0 ? String(r[cols.t]).toLowerCase() : '';
+          if (/cr/.test(t)) row.dir = 'dep'; else if (/dr/.test(t)) row.dir = 'wd';
+        } else if (w === 0 || c === 0) { row.amt = 0; row.dir = 'wd'; } else continue;
+        rows.push(row);
+      }
+      all = all.concat(rows);
+    });
+    return { meta, rows: all };
+  }
+
+  /* ---------- PDF ---------- */
+  async function ensurePdfJs() {
+    if (!window.pdfjsLib) throw new Error('The PDF library could not be loaded. Check your internet connection.');
+    if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      const url = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      try { const t = await (await fetch(url)).text(); pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([t], { type: 'text/javascript' })); }
+      catch (e) { pdfjsLib.GlobalWorkerOptions.workerSrc = url; }
+    }
+  }
+  function tokensOf(item) {
+    const s = item.str; if (!s || !s.trim()) return [];
+    const x0 = item.transform[4], w = item.width || 0, len = s.length, out = [], re = /\S+/g; let m;
+    while ((m = re.exec(s))) out.push({ t: m[0], x: x0 + w * m.index / len, x2: x0 + w * (m.index + m[0].length) / len });
+    return out;
+  }
+  async function parsePdf(file) {
+    await ensurePdfJs();
+    const buf = await file.arrayBuffer();
+    let pdf;
+    try { pdf = await pdfjsLib.getDocument({ data: buf }).promise; }
+    catch (e) { throw new Error(/password/i.test(e.message || '') ? 'is password-protected (remove the password and upload again)' : (e.message || 'could not be opened')); }
+    let hdr = null, meta = { bank: '', branch: '', account: '' }; const rows = []; let textAll = '';
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const pg = await pdf.getPage(p), tc = await pg.getTextContent();
+      const toks = []; tc.items.forEach(it => { const y = it.transform[5]; tokensOf(it).forEach(t => { t.y = y; toks.push(t); }); });
+      toks.sort((a, b) => b.y - a.y || a.x - b.x);
+      const lines = []; toks.forEach(t => { const L = lines[lines.length - 1]; if (L && Math.abs(L.y - t.y) <= 3) L.t.push(t); else lines.push({ y: t.y, t: [t] }); });
+      lines.forEach(L => { L.t.sort((a, b) => a.x - b.x); L.text = L.t.map((t, i) => (i && t.x - L.t[i - 1].x2 > 9 ? '  ' : (i ? ' ' : '')) + t.t).join(''); });
+      if (p <= 2) textAll += lines.map(L => L.text).join('\n') + '\n';
+      for (let i = 0; i < lines.length; i++) {
+        const L = lines[i], low = L.text.toLowerCase();
+        if (!hdr && /date/.test(low) && /balance/.test(low)) {
+          hdr = { d: null, w: null, c: null };
+          for (let k = Math.max(0, i - 2); k <= Math.min(lines.length - 1, i + 2); k++) lines[k].t.forEach(t => {
+            if (isDebitHdr(t.t) && hdr.w == null) hdr.w = (t.x + t.x2) / 2; else if (isCreditHdr(t.t) && hdr.c == null) hdr.c = (t.x + t.x2) / 2;
+          });
+          continue;
+        }
+        const d = parseDate(L.t[0].t + (L.t[1] ? ' ' + L.t[1].t + (L.t[2] ? ' ' + L.t[2].t : '') : ''));
+        const d1 = parseDate(L.t[0].t) || d; if (!d1) continue;
+        // tokens: skip date tokens at start, collect amounts
+        let start = 1; if (!parseDate(L.t[0].t) && d) start = L.t.length > 2 && parseDate(L.t[0].t + ' ' + L.t[1].t + ' ' + L.t[2].t) ? 3 : 1;
+        let rest = L.t.slice(start); if (rest.length && parseDate(rest[0].t)) rest = rest.slice(1);   // value date
+        const amts = []; let firstAmt = rest.length;
+        rest.forEach((t, k) => { if (AMT.test(t.t)) { if (firstAmt === rest.length) firstAmt = k; const sfx = (rest[k + 1] && /^(cr|dr)\.?$/i.test(rest[k + 1].t)) ? rest[k + 1].t : ''; amts.push({ v: num(t.t), x: (t.x + t.x2) / 2, sfx: (t.t.match(/(Cr|Dr)$/i) || [sfx])[0] || '' }); } });
+        if (!amts.length) continue;
+        const bal = amts[amts.length - 1], txn = amts.slice(0, -1).filter(a => a.v != null);
+        const row = { date: d1, desc: rest.slice(0, firstAmt).map(t => t.t).join(' '), bal: bal.v, amt: null, dir: null };
+        if (txn.length === 1 || (txn.length === 2 && txn.some(a => !a.v))) {
+          const a = txn.find(a => a.v) || txn[0]; row.amt = Math.abs(a.v || 0);
+          if (hdr && hdr.w != null && hdr.c != null) row.dir = Math.abs(a.x - hdr.c) < Math.abs(a.x - hdr.w) ? 'dep' : 'wd';
+        } else if (txn.length >= 2) {
+          const a = txn[txn.length - 2], b = txn[txn.length - 1];
+          const big = Math.abs(b.v) >= Math.abs(a.v) ? b : a; row.amt = Math.abs(big.v);
+          if (hdr && hdr.w != null && hdr.c != null) row.dir = Math.abs(big.x - hdr.c) < Math.abs(big.x - hdr.w) ? 'dep' : 'wd';
+        } else { continue; }
+        if (!(row.desc || row.amt)) continue;
+        rows.push(row);
+      }
+    }
+    meta = detectMeta(textAll);
+    return { meta, rows };
+  }
+
+  /* ---------- extract button ---------- */
+  function canonBank(name) {
+    const n = String(name || '').replace(/\s+/g, ' ').trim(); if (!n) return '';
+    const known = (typeof withdrawalAccountsCache !== 'undefined' && withdrawalAccountsCache) ? Array.from(new Set(withdrawalAccountsCache.map(a => String(a.Bank || '').trim()).filter(Boolean))) : [];
+    const k = n.toLowerCase();
+    return known.find(b => b.replace(/\s+/g, ' ').toLowerCase() === k) || known.find(b => k.includes(b.toLowerCase()) || b.toLowerCase().includes(k)) || n;
+  }
+  function lookupAccount(acct) {
+    if (!acct || typeof withdrawalAccountsCache === 'undefined') return null;
+    const a = String(acct).replace(/\D/g, ''); if (a.length < 4) return null;
+    return (withdrawalAccountsCache || []).find(r => { const x = String(r.Account_No || '').replace(/\D/g, ''); return x && (x === a || (/[Xx*]/.test(acct) && x.endsWith(a.slice(-4)))); }) || null;
+  }
+  window.bsExtract_ = async function () {
+    const files = Array.from($('bs_files').files || []);
+    if (!files.length) { status('Choose one or more PDF / Excel statements first.', true); return; }
+    const btn = $('bs_extract'); btn.disabled = true;
+    status('Checking saved statements …'); await bsLoadRemote_(true);
+    const ov = { bank: $('bs_bank').value.trim(), branch: $('bs_branch').value.trim(), account: $('bs_acct').value.trim() };
+    let added = 0, dup = 0; const problems = [], fresh = [];
+    for (const f of files) {
+      status('Reading ' + f.name + ' …');
+      try {
+        const isPdf = /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
+        const res = isPdf ? await parsePdf(f) : await parseSheet(f);
+        if (!res.rows.length) { problems.push(f.name + ': no transaction table found'); continue; }
+        // statements listed newest-first are put back in date order
+        if (res.rows.length > 1 && res.rows[0].date > res.rows[res.rows.length - 1].date) res.rows.reverse();
+        settle(res.rows);
+        const m = res.meta;
+        const account = (ov.account || m.account || '').replace(/\s+/g, '');
+        const hit = lookupAccount(account);
+        const bank = canonBank(ov.bank || (hit && hit.Bank) || m.bank) || 'Unknown Bank';
+        const branch = ov.branch || (hit && hit.Branch) || m.branch || '';
+        const acc = account || (hit && String(hit.Account_No)) || 'Unknown';
+        const seen = new Set(DATA.map(r => [r.bank, r.account, r.date, r.desc, r.dep, r.wd, r.bal].join('|')));
+        res.rows.forEach(r => {
+          const rec = { bank, branch, account: acc, date: r.date, desc: r.desc, dep: Math.round(r.dep * 100) / 100, wd: Math.round(r.wd * 100) / 100, bal: r.bal, file: f.name, seq: ++SEQ };
+          const k = [rec.bank, rec.account, rec.date, rec.desc, rec.dep, rec.wd, rec.bal].join('|');
+          if (seen.has(k)) { dup++; return; } seen.add(k); DATA.push(rec); fresh.push(rec); added++;
+        });
+      } catch (e) { problems.push(f.name + ' ' + (e.message || e)); }
+    }
+    let saved = '';
+    if (fresh.length) {
+      status('Saving ' + fresh.length + ' rows to Supabase …');
+      try { await remoteInsert(fresh); saved = ' Saved to Supabase.'; }
+      catch (e) {
+        DATA = DATA.filter(r => !fresh.includes(r));   // not stored: drop them so the same file can be extracted again
+        added = 0; problems.push('Supabase: ' + remoteMsg(e));
+      }
+    }
+    save(); btn.disabled = false; $('bs_files').value = '';
+    refreshSelectors();
+    status('Extracted ' + added + ' transaction' + (added === 1 ? '' : 's') + (dup ? ' (' + dup + ' duplicate row' + (dup === 1 ? '' : 's') + ' skipped)' : '') + (problems.length ? '. Problems: ' + problems.join('; ') : '.') + saved, !added && problems.length > 0);
+  };
+
+  /* ---------- selectors + month cards ---------- */
+  const banks = () => Array.from(new Set(DATA.map(r => r.bank))).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  function refreshSelectors() {
+    const bar = $('bs_view_bar'), bs = banks();
+    bar.style.display = bs.length ? '' : 'none'; if ($('bs_int_bar')) $('bs_int_bar').style.display = bs.length ? '' : 'none';
+    const sel = $('bs_sel_bank'), keep = sel.value;
+    sel.innerHTML = bs.map(b => '<option>' + esc(b) + '</option>').join('');
+    if (bs.includes(keep)) sel.value = keep;
+    bsBankChanged_(); renderFiles();
+  }
+  window.bsBankChanged_ = function () {
+    const b = $('bs_sel_bank').value, accs = Array.from(new Set(DATA.filter(r => r.bank === b).map(r => r.account))).sort();
+    const sel = $('bs_sel_acct'), keep = sel.value;
+    sel.innerHTML = '<option value="">All accounts</option>' + accs.map(a => '<option>' + esc(a) + '</option>').join('');
+    if (accs.includes(keep)) sel.value = keep;
+    bsRender_();
+  };
+  function monthly(bank, acct) {
+    const rows = DATA.filter(r => r.bank === bank && (!acct || r.account === acct));
+    const g = new Map();
+    rows.forEach(r => { const k = r.date.slice(0, 7) + '|' + r.account; if (!g.has(k)) g.set(k, []); g.get(k).push(r); });
+    return Array.from(g.keys()).sort().map(k => {
+      const rs = g.get(k).slice().sort((a, b) => a.date.localeCompare(b.date) || a.seq - b.seq), last = rs[rs.length - 1];
+      const branches = Array.from(new Set(rs.map(r => r.branch).filter(Boolean)));
+      return { ym: k.split('|')[0], account: rs[0].account, bank, branch: branches.join(' / '), dep: rs.reduce((s, r) => s + r.dep, 0), wd: rs.reduce((s, r) => s + r.wd, 0), bal: last.bal, n: rs.length };
+    });
+  }
+  window.bsRender_ = function () {
+    cbMonths();
+    const host = $('bs_cards'), b = $('bs_sel_bank').value, a = $('bs_sel_acct').value;
+    if (!DATA.length || !b) { host.innerHTML = ''; $('bs_det').style.display = 'none'; return; }
+    const ms = monthly(b, a);
+    host.innerHTML = ms.map(m => {
+      const y = m.ym.slice(0, 4), mo = +m.ym.slice(5);
+      return '<div class="bs-card"><div class="bs-month"><span>' + MN[mo] + ' ' + y + '</span><small>' + m.n + ' txn' + (m.n === 1 ? '' : 's') + '</small></div>' +
+        '<div class="bs-meta"><b>Bank Name</b>' + esc(m.bank) + '<b style="margin-top:4px;">Branch Details</b>' + (esc(m.branch) || '&mdash;') + '<b style="margin-top:4px;">Account No.</b>' + esc(m.account) + '</div>' +
+        '<div class="bs-row"><span>Deposits</span><span class="dep">' + fmt(m.dep) + '</span></div>' +
+        '<div class="bs-row"><span>Withdrawals</span><span class="wd">' + fmt(m.wd) + '</span></div>' +
+        '<div class="bs-row"><span>Balance</span><span class="bal">' + (m.bal == null ? '&mdash;' : fmt(m.bal)) + '</span></div></div>';
+    }).join('') || '<div class="mb-note">No transactions for this selection.</div>';
+    const rows = DATA.filter(r => r.bank === b && (!a || r.account === a)).sort((x, y) => x.date.localeCompare(y.date) || x.seq - y.seq);
+    $('bs_det').style.display = '';
+    $('bs_det_n').textContent = '(' + rows.length + ')';
+    $('bs_tbody').innerHTML = rows.slice(0, 1500).map(r => '<tr><td>' + r.date.split('-').reverse().join('-') + '</td><td>' + esc(r.account) + '</td><td>' + esc(r.desc) + '</td><td class="n">' + (r.dep ? fmt(r.dep) : '') + '</td><td class="n">' + (r.wd ? fmt(r.wd) : '') + '</td><td class="n">' + (r.bal == null ? '' : fmt(r.bal)) + '</td><td>' + esc(r.file) + '</td></tr>').join('') + (rows.length > 1500 ? '<tr><td colspan="7">Showing the first 1500 rows. Use Download Excel for all of them.</td></tr>' : '');
+  };
+  window.bsClearAll_ = function () {
+    if (!DATA.length) return;
+    if (!confirm('Delete ALL extracted bank statement data, including what is saved in Supabase? This cannot be undone.')) return;
+    remoteDelete(null).then(() => { DATA = []; save(); refreshSelectors(); status('All bank statement data deleted.'); })
+      .catch(e => status('Could not delete: ' + remoteMsg(e), true));
+  };
+  window.bsExportXlsx_ = function () {
+    const b = $('bs_sel_bank').value; if (!b || !window.XLSX) return;
+    const a = $('bs_sel_acct').value, wb = XLSX.utils.book_new();
+    const sm = monthly(b, a).map(m => ({ Month: MN[+m.ym.slice(5)] + ' ' + m.ym.slice(0, 4), Bank_Name: m.bank, Branch_details: m.branch, 'Account No.': m.account, Deposits: Math.round(m.dep * 100) / 100, Withdrawals: Math.round(m.wd * 100) / 100, Balance: m.bal }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sm), 'Month-wise');
+    const tx = DATA.filter(r => r.bank === b && (!a || r.account === a)).sort((x, y) => x.date.localeCompare(y.date) || x.seq - y.seq).map(r => ({ Date: r.date, Bank_Name: r.bank, Branch_details: r.branch, 'Account No.': r.account, Description: r.desc, Deposits: r.dep, Withdrawals: r.wd, Balance: r.bal }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tx), 'Transactions');
+    XLSX.writeFile(wb, 'Bank_Statement_' + b.replace(/[^\w]+/g, '_') + '.xlsx');
+  };
+
+  /* ---------- Cash Book from the uploaded statements ---------- */
+  let CB = null;   // last generated cash book (for Excel / PDF)
+  const dmy = d => d.split('-').reverse().join('-');
+  const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
+  function cbMonths() {
+    const b = $('bs_sel_bank').value, a = $('bs_sel_acct').value, sel = $('bs_cb_month'); if (!sel) return;
+    const keep = sel.value, yms = Array.from(new Set(DATA.filter(r => r.bank === b && (!a || r.account === a)).map(r => r.date.slice(0, 7)))).sort();
+    sel.innerHTML = '<option value="">All months</option>' + yms.map(y => '<option value="' + y + '">' + MN[+y.slice(5)] + ' ' + y.slice(0, 4) + '</option>').join('');
+    if (yms.includes(keep)) sel.value = keep;
+  }
+  function buildCashBook(bank, acct, only) {
+    const rows = DATA.filter(r => r.bank === bank && (!acct || r.account === acct));
+    const accts = Array.from(new Set(rows.map(r => r.account))).sort(), multi = accts.length > 1;
+    const sorted = x => x.slice().sort((p, q) => p.date.localeCompare(q.date) || p.seq - q.seq);
+    // per account, per month: opening = balance before the month's first transaction, closing = balance after the last
+    const info = {};
+    accts.forEach(ac => {
+      const rs = sorted(rows.filter(r => r.account === ac)), by = new Map();
+      rs.forEach(r => { const k = r.date.slice(0, 7); if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
+      let prevClose = null; info[ac] = {};
+      Array.from(by.keys()).sort().forEach(k => {
+        const m = by.get(k), f = m[0], l = m[m.length - 1];
+        let open = f.bal != null ? r2(f.bal - f.dep + f.wd) : (prevClose != null ? prevClose : 0);
+        let close = l.bal != null ? l.bal : r2(open + m.reduce((t, r) => t + r.dep - r.wd, 0));
+        info[ac][k] = { open, close }; prevClose = close;
+      });
+    });
+    const yms = Array.from(new Set(rows.map(r => r.date.slice(0, 7)))).sort(), months = [];
+    yms.forEach(ym => {
+      if (only && ym !== only) return;
+      let open = 0, close = 0;
+      accts.forEach(ac => {   // an account with no transactions this month carries its last known closing balance
+        const ks = Object.keys(info[ac]).sort(); let v = null;
+        if (info[ac][ym]) { open += info[ac][ym].open; close += info[ac][ym].close; return; }
+        const before = ks.filter(k => k < ym); if (before.length) { v = info[ac][before[before.length - 1]].close; open += v; close += v; }
+      });
+      const tx = sorted(rows.filter(r => r.date.slice(0, 7) === ym));
+      const rec = [], pay = [];
+      tx.forEach(r => {
+        const nm = (r.desc || '').replace(/\s+/g, ' ').trim().slice(0, 90) + (multi ? ' [' + r.account + ']' : '');
+        if (r.dep) rec.push({ date: r.date, desc: nm || 'Deposit', amt: r.dep });
+        if (r.wd) pay.push({ date: r.date, desc: nm || 'Withdrawal', amt: r.wd });
+      });
+      open = r2(open); close = r2(close);
+      const L = rec.slice(), R = pay.slice();
+      if (open >= 0) L.unshift({ date: '', desc: 'To Opening Balance b/d', amt: open, kind: 'ob' }); else R.unshift({ date: '', desc: 'By Opening Balance b/d (overdrawn)', amt: -open, kind: 'ob' });
+      if (close >= 0) R.push({ date: '', desc: 'By Closing Balance c/d', amt: close, kind: 'cb' }); else L.push({ date: '', desc: 'To Closing Balance c/d (overdrawn)', amt: -close, kind: 'cb' });
+      const tl = r2(L.reduce((t, r) => t + r.amt, 0)), tr = r2(R.reduce((t, r) => t + r.amt, 0));
+      months.push({ ym, open, close, L, R, tl, tr, totDep: r2(rec.reduce((t, r) => t + r.amt, 0)), totWd: r2(pay.reduce((t, r) => t + r.amt, 0)), diff: r2(tl - tr) });
+    });
+    const bs = Array.from(new Set(rows.map(r => r.branch).filter(Boolean)));
+    return { bank, acct: acct || (accts.length === 1 ? accts[0] : 'All accounts'), branch: bs.join(' / '), months };
+  }
+  window.bsCashBook_ = function () {
+    const b = $('bs_sel_bank').value; if (!b) { status('Extract a statement first.', true); return; }
+    CB = buildCashBook(b, $('bs_sel_acct').value, $('bs_cb_month').value);
+    $('bs_cb').style.display = '';
+    $('bs_cb_sub').textContent = '\u00b7 ' + CB.bank + (CB.branch ? ' \u00b7 ' + CB.branch : '') + ' \u00b7 A/c ' + CB.acct;
+    $('bs_cb_body').innerHTML = CB.months.map(m => {
+      const n = Math.max(m.L.length, m.R.length); let h = '';
+      for (let i = 0; i < n; i++) {
+        const l = m.L[i], r = m.R[i];
+        h += '<tr class="' + ((l && l.kind) || (r && r.kind) || '') + '">' +
+          '<td class="d">' + (l ? dmy(l.date) : '') + '</td><td>' + (l ? esc(l.desc) : '') + '</td><td class="n lside">' + (l ? fmt(l.amt) : '') + '</td>' +
+          '<td class="d">' + (r ? dmy(r.date) : '') + '</td><td>' + (r ? esc(r.desc) : '') + '</td><td class="n">' + (r ? fmt(r.amt) : '') + '</td></tr>';
+      }
+      return '<div class="bs-cbm"><h4>' + MN[+m.ym.slice(5)] + ' ' + m.ym.slice(0, 4) + '</h4><div class="bs-tw"><table class="bs-cbt"><thead><tr><th>Date</th><th>Receipts (Dr.) &ndash; Particulars</th><th class="n lside">Amount</th><th>Date</th><th>Payments (Cr.) &ndash; Particulars</th><th class="n">Amount</th></tr></thead><tbody>' + h +
+        '<tr class="tot"><td></td><td>Total</td><td class="n lside">' + fmt(m.tl) + '</td><td></td><td>Total</td><td class="n">' + fmt(m.tr) + '</td></tr></tbody></table></div>' +
+        (Math.abs(m.diff) > 0.01 ? '<div class="mb-note" style="color:var(--danger);margin-top:4px;">The two sides differ by ' + fmt(Math.abs(m.diff)) + ' &mdash; some rows of this month may not have been extracted correctly (check the extracted transactions).</div>' : '') + '</div>';
+    }).join('') || '<div class="mb-note">No transactions for this selection.</div>';
+    $('bs_cb').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  window.bsCbXlsx_ = function () {
+    if (!CB || !CB.months.length) return;
+    const aoa = [['CASH BOOK'], [CB.bank + (CB.branch ? ', ' + CB.branch : '') + ' \u2013 A/c ' + CB.acct], []];
+    CB.months.forEach(m => {
+      aoa.push([MN[+m.ym.slice(5)] + ' ' + m.ym.slice(0, 4)]);
+      aoa.push(['Date', 'Receipts - Particulars', 'Amount', 'Date', 'Payments - Particulars', 'Amount']);
+      const n = Math.max(m.L.length, m.R.length);
+      for (let i = 0; i < n; i++) { const l = m.L[i], r = m.R[i]; aoa.push([l ? dmy(l.date) : '', l ? l.desc : '', l ? l.amt : '', r ? dmy(r.date) : '', r ? r.desc : '', r ? r.amt : '']); }
+      aoa.push(['', 'Total', m.tl, '', 'Total', m.tr], []);
+    });
+    const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 11 }, { wch: 52 }, { wch: 14 }, { wch: 11 }, { wch: 52 }, { wch: 14 }];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Cash Book');
+    XLSX.writeFile(wb, 'Cash_Book_' + CB.bank.replace(/[^\w]+/g, '_') + '.xlsx');
+  };
+  window.bsCbPdf_ = function () {
+    if (!CB || !CB.months.length) return;
+    if (!window.jspdf || !window.jspdf.jsPDF) { status('The PDF library could not be loaded. Check your internet connection.', true); return; }
+    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    CB.months.forEach((m, k) => {
+      if (k) doc.addPage();
+      doc.setFontSize(14); doc.text('CASH BOOK', 148, 12, { align: 'center' });
+      doc.setFontSize(10); doc.text(CB.bank + (CB.branch ? ', ' + CB.branch : '') + '  -  A/c ' + CB.acct, 148, 18, { align: 'center' });
+      doc.text(MN[+m.ym.slice(5)] + ' ' + m.ym.slice(0, 4), 148, 24, { align: 'center' });
+      const n = Math.max(m.L.length, m.R.length), body = [];
+      for (let i = 0; i < n; i++) { const l = m.L[i], r = m.R[i]; body.push([l ? dmy(l.date) : '', l ? l.desc : '', l ? fmt(l.amt) : '', r ? dmy(r.date) : '', r ? r.desc : '', r ? fmt(r.amt) : '']); }
+      body.push([{ content: '' }, { content: 'Total', styles: { fontStyle: 'bold' } }, { content: fmt(m.tl), styles: { fontStyle: 'bold', halign: 'right' } }, '', { content: 'Total', styles: { fontStyle: 'bold' } }, { content: fmt(m.tr), styles: { fontStyle: 'bold', halign: 'right' } }]);
+      doc.autoTable({ startY: 28, head: [['Date', 'Receipts - Particulars', 'Amount', 'Date', 'Payments - Particulars', 'Amount']], body, theme: 'grid', styles: { fontSize: 8, cellPadding: 1.5 }, headStyles: { fillColor: [224, 122, 31] },
+        columnStyles: { 0: { cellWidth: 20 }, 1: { cellWidth: 75 }, 2: { cellWidth: 28, halign: 'right' }, 3: { cellWidth: 20 }, 4: { cellWidth: 75 }, 5: { cellWidth: 28, halign: 'right' } } });
+    });
+    doc.save('Cash_Book_' + CB.bank.replace(/[^\w]+/g, '_') + '.pdf');
+  };
+
+  window.bsCbPrint_ = function () {
+    if (!CB || !CB.months.length) return;
+    const css = '@page{size:A4 landscape;margin:12mm}body{font:12px Arial,Helvetica,sans-serif;color:#000;margin:0}h1{font-size:18px;text-align:center;margin:0 0 4px}.sub{text-align:center;margin:0 0 2px;font-size:13px}.mon{text-align:center;font-weight:bold;margin:2px 0 8px;font-size:13px}.pg{page-break-after:always}.pg:last-child{page-break-after:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:3px 6px;vertical-align:top}th{background:#eee;text-align:left}td.n,th.n{text-align:right;white-space:nowrap}td.d{white-space:nowrap}tr.tot td{font-weight:bold;border-top:2px solid #000}tr.ob td,tr.cb td{font-weight:bold}thead{display:table-header-group}tr{page-break-inside:avoid}';
+    const pages = CB.months.map(m => {
+      const n = Math.max(m.L.length, m.R.length); let h = '';
+      for (let i = 0; i < n; i++) {
+        const l = m.L[i], r = m.R[i];
+        h += '<tr class="' + ((l && l.kind) || (r && r.kind) || '') + '"><td class="d">' + (l ? dmy(l.date) : '') + '</td><td>' + (l ? esc(l.desc) : '') + '</td><td class="n">' + (l ? fmt(l.amt) : '') + '</td><td class="d">' + (r ? dmy(r.date) : '') + '</td><td>' + (r ? esc(r.desc) : '') + '</td><td class="n">' + (r ? fmt(r.amt) : '') + '</td></tr>';
+      }
+      return '<div class="pg"><h1>CASH BOOK</h1><p class="sub">' + esc(CB.bank + (CB.branch ? ', ' + CB.branch : '') + ' - A/c ' + CB.acct) + '</p><p class="mon">' + MN[+m.ym.slice(5)] + ' ' + m.ym.slice(0, 4) + '</p>' +
+        '<table><thead><tr><th>Date</th><th>Receipts (Dr.) - Particulars</th><th class="n">Amount</th><th>Date</th><th>Payments (Cr.) - Particulars</th><th class="n">Amount</th></tr></thead><tbody>' + h +
+        '<tr class="tot"><td></td><td>Total</td><td class="n">' + fmt(m.tl) + '</td><td></td><td>Total</td><td class="n">' + fmt(m.tr) + '</td></tr></tbody></table></div>';
+    }).join('');
+    const old = document.getElementById('bs_print_frame'); if (old) old.remove();
+    const f = document.createElement('iframe'); f.id = 'bs_print_frame';
+    f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+    document.body.appendChild(f);
+    const d = f.contentWindow.document; d.open();
+    d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Cash Book - ' + esc(CB.bank) + '</title><style>' + css + '</style></head><body>' + pages + '</body></html>');
+    d.close();
+    setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { status('Could not open the print dialog. Use the PDF button and print that.', true); } }, 300);
+  };
+
+  /* ---------- Supabase storage ---------- */
+  const SQL_HINT = ' Create the table first: run bank_statement_txns.sql in the Supabase SQL editor.';
+  function remoteMsg(e) {
+    const m = (e && e.message) || String(e);
+    return /does not exist|schema cache|relation|PGRST205|42P01/i.test(m + ' ' + ((e && e.code) || '')) ? 'the table "' + TBL + '" was not found.' + SQL_HINT : m;
+  }
+  const toRow = r => ({ bank: r.bank, branch: r.branch || '', account_no: r.account, txn_date: r.date, description: r.desc || '', deposit: r.dep || 0, withdrawal: r.wd || 0, balance: r.bal == null ? null : r.bal, source_file: r.file || '', seq: r.seq || 0 });
+  const fromRow = x => ({ id: x.bs_id, bank: x.bank, branch: x.branch || '', account: x.account_no || '', date: String(x.txn_date).slice(0, 10), desc: x.description || '', dep: Number(x.deposit) || 0, wd: Number(x.withdrawal) || 0, bal: x.balance == null ? null : Number(x.balance), file: x.source_file || '', seq: Number(x.seq) || 0 });
+  async function remoteInsert(recs) {
+    for (let i = 0; i < recs.length; i += 500) {
+      const res = await db().from(TBL).insert(recs.slice(i, i + 500).map(toRow)).select('bs_id');
+      ck_(res);
+    }
+  }
+  async function remoteDelete(file, bank) {
+    let q = db().from(TBL).delete();
+    q = file == null ? q.gt('bs_id', 0) : q.eq('source_file', file).eq('bank', bank);
+    ck_(await q.select('bs_id'));
+  }
+  // load every saved row (the database is the source of truth; the browser copy is only a fallback)
+  window.bsLoadRemote_ = function (quiet) {
+    if (LOADING) return LOADING;
+    LOADING = (async () => {
+      try {
+        const rows = await fetchAll_(TBL, ['txn_date', 'bs_id']);
+        DATA = rows.map(fromRow); SEQ = DATA.reduce((m, r) => Math.max(m, r.seq || 0), 0);
+        REMOTE_OK = true; save(); refreshSelectors();
+        if (!quiet && DATA.length) status('Loaded ' + DATA.length + ' saved transaction' + (DATA.length === 1 ? '' : 's') + ' from Supabase.');
+      } catch (e) {
+        REMOTE_OK = false;
+        if (!quiet || !/Supabase is not configured|could not be loaded/i.test(e.message || '')) status('Could not load saved statements from Supabase: ' + remoteMsg(e), true);
+      } finally { LOADING = null; }
+    })();
+    return LOADING;
+  };
+  function renderFiles() {
+    const host = $('bs_files_list'); if (!host) return;
+    const g = new Map(); DATA.forEach(r => { const k = r.bank + '\u0001' + r.file; g.set(k, (g.get(k) || 0) + 1); });
+    host.innerHTML = Array.from(g.keys()).map(k => { const [b, f] = k.split('\u0001'); return '<span class="bs-chip" title="' + esc(b) + '">' + esc(f) + ' &middot; ' + g.get(k) + ' rows<button type="button" title="Delete this statement" data-bank="' + esc(b) + '" data-file="' + esc(f) + '">&times;</button></span>'; }).join('');
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('#bs_files_list button[data-file]'); if (!b) return;
+    const bank = b.dataset.bank, file = b.dataset.file;
+    if (!confirm('Delete the rows of "' + file + '" (' + bank + ') from Supabase?')) return;
+    remoteDelete(file, bank).then(() => { DATA = DATA.filter(r => !(r.bank === bank && r.file === file)); save(); refreshSelectors(); status('Deleted ' + file + '.'); })
+      .catch(err => status('Could not delete: ' + remoteMsg(err), true));
+  });
+  // load saved data whenever the Bank tab is opened or refreshed
+  if (typeof refreshBankScreen === 'function') {
+    const orig = refreshBankScreen;
+    window.refreshBankScreen = function () { orig.apply(this, arguments); bsLoadRemote_(true); };
+  }
+
+  /* ---------- Interest credited report ---------- */
+  let INT = null;
+  const INT_RE = /\bint(?:erest|\.)?(?![a-z])|\bsb\s*int|capitali[sz]/i;
+  const INT_NOT = /int(?:erest|\.)?\s*(?:debit|recover|charged|on\s*loan|dr\b)|penal/i;
+  const fyOf = d => { const y = +d.slice(0, 4), m = +d.slice(5, 7), a = m >= 4 ? y : y - 1; return a + '-' + String(a + 1).slice(-2); };
+  window.bsInterest_ = function () {
+    const b = $('bs_sel_bank').value; if (!b) { status('Extract a statement first.', true); return; }
+    const a = $('bs_sel_acct').value, from = $('bs_int_from').value, to = $('bs_int_to').value;
+    const kws = $('bs_int_kw').value.split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+    const rows = DATA.filter(r => r.bank === b && (!a || r.account === a) && r.dep > 0 && (!from || r.date >= from) && (!to || r.date <= to) &&
+      ((INT_RE.test(r.desc) && !INT_NOT.test(r.desc)) || kws.some(k => (r.desc || '').toLowerCase().includes(k))))
+      .sort((x, y) => x.date.localeCompare(y.date) || x.seq - y.seq);
+    const accts = Array.from(new Set(rows.map(r => r.account))), br = Array.from(new Set(DATA.filter(r => r.bank === b && (!a || r.account === a)).map(r => r.branch).filter(Boolean)));
+    const fy = new Map(), mo = new Map();
+    rows.forEach(r => { fy.set(fyOf(r.date), r2((fy.get(fyOf(r.date)) || 0) + r.dep)); const k = r.date.slice(0, 7); mo.set(k, r2((mo.get(k) || 0) + r.dep)); });
+    INT = { bank: b, acct: a || (accts.length === 1 ? accts[0] : 'All accounts'), branch: br.join(' / '), rows, total: r2(rows.reduce((t, r) => t + r.dep, 0)), fy: Array.from(fy.entries()).sort(), mo: Array.from(mo.entries()).sort(), from, to, multi: !a && new Set(DATA.filter(r => r.bank === b).map(r => r.account)).size > 1 };
+    $('bs_int').style.display = '';
+    $('bs_int_sub').textContent = '\u00b7 ' + b + (INT.branch ? ' \u00b7 ' + INT.branch : '') + ' \u00b7 A/c ' + INT.acct + (from || to ? ' \u00b7 ' + (from ? dmy(from) : 'start') + ' to ' + (to ? dmy(to) : 'end') : '');
+    if (!rows.length) { $('bs_int_body').innerHTML = '<div class="mb-note">No interest credits found in the extracted statements for this selection. If the bank words them differently, add the wording under Extra keywords.</div>'; return; }
+    $('bs_int_body').innerHTML =
+      '<div class="bs-int-sum"><div class="stat-card"><div class="stat-label">Total interest credited</div><div class="stat-value">' + fmt(INT.total) + '</div></div>' +
+      '<div class="stat-card"><div class="stat-label">Credit entries</div><div class="stat-value">' + rows.length + '</div></div>' +
+      INT.fy.map(([k, v]) => '<div class="stat-card"><div class="stat-label">FY ' + k + '</div><div class="stat-value">' + fmt(v) + '</div></div>').join('') + '</div>' +
+      '<div class="bs-cbm"><h4>Month-wise</h4><div class="bs-tw"><table class="bs-cbt"><thead><tr><th>Month</th><th class="n">Interest credited</th></tr></thead><tbody>' +
+      INT.mo.map(([k, v]) => '<tr><td>' + MN[+k.slice(5)] + ' ' + k.slice(0, 4) + '</td><td class="n">' + fmt(v) + '</td></tr>').join('') +
+      '<tr class="tot"><td>Total</td><td class="n">' + fmt(INT.total) + '</td></tr></tbody></table></div></div>' +
+      '<div class="bs-cbm"><h4>Entries</h4><div class="bs-tw"><table class="bs-cbt"><thead><tr><th>Date</th>' + (INT.multi ? '<th>Account No</th>' : '') + '<th>Particulars</th><th class="n">Interest credited</th><th class="n">Balance</th></tr></thead><tbody>' +
+      rows.map(r => '<tr><td class="d">' + dmy(r.date) + '</td>' + (INT.multi ? '<td>' + esc(r.account) + '</td>' : '') + '<td>' + esc(r.desc) + '</td><td class="n">' + fmt(r.dep) + '</td><td class="n">' + (r.bal == null ? '' : fmt(r.bal)) + '</td></tr>').join('') +
+      '<tr class="tot"><td colspan="' + (INT.multi ? 3 : 2) + '">Total</td><td class="n">' + fmt(INT.total) + '</td><td></td></tr></tbody></table></div></div>';
+    $('bs_int').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  window.bsIntXlsx_ = function () {
+    if (!INT || !INT.rows.length) return;
+    const aoa = [['INTEREST CREDITED'], [INT.bank + (INT.branch ? ', ' + INT.branch : '') + ' \u2013 A/c ' + INT.acct], [], ['Financial year', 'Interest credited']];
+    INT.fy.forEach(([k, v]) => aoa.push([k, v])); aoa.push(['Total', INT.total], [], ['Month', 'Interest credited']);
+    INT.mo.forEach(([k, v]) => aoa.push([MN[+k.slice(5)] + ' ' + k.slice(0, 4), v])); aoa.push(['Total', INT.total], [], ['Date', 'Account No', 'Particulars', 'Interest credited', 'Balance']);
+    INT.rows.forEach(r => aoa.push([dmy(r.date), r.account, r.desc, r.dep, r.bal == null ? '' : r.bal])); aoa.push(['', '', 'Total', INT.total, '']);
+    const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 16 }, { wch: 20 }, { wch: 60 }, { wch: 18 }, { wch: 16 }];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Interest');
+    XLSX.writeFile(wb, 'Interest_' + INT.bank.replace(/[^\w]+/g, '_') + '_' + INT.acct.replace(/[^\w]+/g, '_') + '.xlsx');
+  };
+  window.bsIntPrint_ = function () {
+    if (!INT || !INT.rows.length) return;
+    const css = '@page{size:A4 portrait;margin:12mm}body{font:12px Arial,Helvetica,sans-serif;color:#000;margin:0}h1{font-size:18px;text-align:center;margin:0 0 4px}.sub{text-align:center;margin:0 0 10px;font-size:13px}h3{font-size:13px;margin:14px 0 4px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:3px 6px;vertical-align:top}th{background:#eee;text-align:left}td.n,th.n{text-align:right;white-space:nowrap}td.d{white-space:nowrap}tr.tot td{font-weight:bold;border-top:2px solid #000}thead{display:table-header-group}tr{page-break-inside:avoid}';
+    const body = '<h1>INTEREST CREDITED</h1><p class="sub">' + esc(INT.bank + (INT.branch ? ', ' + INT.branch : '') + ' - A/c ' + INT.acct + (INT.from || INT.to ? ' (' + (INT.from ? dmy(INT.from) : 'start') + ' to ' + (INT.to ? dmy(INT.to) : 'end') + ')' : '')) + '</p>' +
+      '<h3>Financial year-wise</h3><table><thead><tr><th>Financial year</th><th class="n">Interest credited</th></tr></thead><tbody>' + INT.fy.map(([k, v]) => '<tr><td>' + k + '</td><td class="n">' + fmt(v) + '</td></tr>').join('') + '<tr class="tot"><td>Total</td><td class="n">' + fmt(INT.total) + '</td></tr></tbody></table>' +
+      '<h3>Month-wise</h3><table><thead><tr><th>Month</th><th class="n">Interest credited</th></tr></thead><tbody>' + INT.mo.map(([k, v]) => '<tr><td>' + MN[+k.slice(5)] + ' ' + k.slice(0, 4) + '</td><td class="n">' + fmt(v) + '</td></tr>').join('') + '<tr class="tot"><td>Total</td><td class="n">' + fmt(INT.total) + '</td></tr></tbody></table>' +
+      '<h3>Entries</h3><table><thead><tr><th>Date</th>' + (INT.multi ? '<th>Account No</th>' : '') + '<th>Particulars</th><th class="n">Interest credited</th></tr></thead><tbody>' +
+      INT.rows.map(r => '<tr><td class="d">' + dmy(r.date) + '</td>' + (INT.multi ? '<td>' + esc(r.account) + '</td>' : '') + '<td>' + esc(r.desc) + '</td><td class="n">' + fmt(r.dep) + '</td></tr>').join('') +
+      '<tr class="tot"><td colspan="' + (INT.multi ? 3 : 2) + '">Total</td><td class="n">' + fmt(INT.total) + '</td></tr></tbody></table>';
+    const old = document.getElementById('bs_print_frame'); if (old) old.remove();
+    const f = document.createElement('iframe'); f.id = 'bs_print_frame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+    document.body.appendChild(f); const d = f.contentWindow.document; d.open();
+    d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Interest - ' + esc(INT.bank) + '</title><style>' + css + '</style></head><body>' + body + '</body></html>'); d.close();
+    setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { status('Could not open the print dialog.', true); } }, 300);
+  };
+
+  load();
+  document.addEventListener('DOMContentLoaded', refreshSelectors);
+  if (document.readyState !== 'loading') refreshSelectors();
 })();
 </script>
 </body>

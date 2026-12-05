@@ -244,6 +244,19 @@ th{padding:11px 12px;font-size:12.5px;letter-spacing:.01em}td{padding:10px 12px}
 .tab-pm:hover{background:#e8f5e9;color:#2d6a2d}
 @media (max-width:959px){.tab-row{display:inline-flex!important;align-items:center;gap:2px}.tab-row .tab{padding-right:8px}.tab-pm{position:static;transform:none;right:auto!important}}
 @media (min-width:960px){.tabs .tab{padding-left:30px}.tabs #tab-masters{padding-left:14px}}
+.eq-tools{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;margin:0 0 12px}.eq-tool{display:flex;flex-direction:column;gap:6px}.eq-tl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#888;font-weight:600}
+.eq-tool input[type=search],.eq-tool select{padding:10px 14px;border:1px solid #b5d4b5;border-radius:12px;font-size:14px;background:#fff}
+.eq-seg{display:inline-flex;border:1px solid #b5d4b5;border-radius:12px;overflow:hidden;background:#fff}.eq-seg button{border:none;background:#fff;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;font-family:inherit;color:#444}.eq-seg button.on{background:#e8f5e9;color:#2d6a2d;border-bottom-color:#2d6a2d}
+.eq-fbtn{width:42px;height:42px;border:1px solid #b5d4b5;border-radius:12px;background:#fff;cursor:pointer;font-size:18px;line-height:1}
+.eq-gh,.eq-bh{border-radius:10px;padding:9px 14px;margin-top:10px;font-size:13.5px}.eq-gh{background:#e8f5e9;color:#2d6a2d;border-top:2px solid #2d6a2d}.eq-bh{background:#f1f8e9;margin-top:6px;padding-left:26px;font-size:12.5px}
+.eq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:10px 0 14px}.eq-card{border:1px solid #c5e1a5;border-radius:14px;padding:12px 14px;background:#fff;display:flex;flex-direction:column;gap:5px}
+.eq-card .eq-ct{display:flex;gap:8px;align-items:center;font-size:15px}.eq-card .eq-cm{font-size:12.5px;color:#555}.eq-card .eq-cb{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.eq-fts{margin:6px 0 12px}.eq-ft{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #e0ece0;font-size:14px;line-height:1.5}.eq-ft .eq-fx{flex:1;min-width:220px}
+.eq-balx{color:#1565c0;font-weight:600;font-size:12.5px}.eq-qm{display:block;color:#c62828;font-size:12px;margin-top:3px;font-weight:600}.eq-bad{border-color:#c62828!important;background:#fff5f5}.eq-qw{display:flex;flex-direction:column}
+.stk-ghead{background:#e8f5e9;color:#2d6a2d;font-size:13px;padding:10px 14px;border-top:2px solid #2d6a2d;margin-top:14px;border-radius:10px 10px 0 0}.stk-ghead .stk-loc{float:right;font-size:12px;font-weight:400;color:#555}
+.stk-tw{overflow-x:auto;margin-bottom:4px}.stk-t{width:auto;min-width:340px;max-width:100%;border-collapse:collapse}.stk-t th,.stk-t td{padding:6px 12px;white-space:nowrap;text-align:left}.stk-t th.num,.stk-t td.num{text-align:right}.stk-t th:first-child,.stk-t td:first-child{padding-left:14px}
+.stk-t tr.stk-bag>td{background:#f1f8e9;font-size:12.5px;padding:6px 14px}
+@media print{.stk-ghead{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media print{.header,.banner,.container{margin-left:0!important}.container{width:100%!important}}
 tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px 26px}tr.stk-grp>td{background:#e8f5e9!important;color:#2d6a2d;font-size:13px;padding:10px 12px;border-top:2px solid #2d6a2d}.stk-loc{float:right;font-size:12px;font-weight:400;color:#555}@media print{tr.stk-grp>td,tr.stk-bag>td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
@@ -333,12 +346,7 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
         <div class="stat-card bal"><div class="val" id="s-bal">0</div><div class="lbl" id="lbl-bal">Balance Stock</div></div>
         <div class="stat-card"><div class="val" id="s-species">0</div><div class="lbl" id="lbl-species">Species</div></div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>ID</th><th>Species</th><th>Balance</th><th>Status</th></tr></thead>
-          <tbody id="public-tbody"></tbody>
-        </table>
-      </div>
+      <div id="public-tbody" class="stk-public"></div>
     </div>
     <div id="charts-view" style="display:none">
       <div class="section"><h3>📊 Division-wise Summary</h3>
@@ -577,15 +585,14 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
         <div class="form-grid" style="max-width:340px;margin:6px 0 12px"><div class="fg"><label for="eq-reqdate">Seedling Requirement Date *</label><input id="eq-reqdate" type="date" oninput="eqCheck()" onblur="eqTouch(this)"><small class="eq-err" id="eq-reqdate-err"></small></div></div>
         <div class="eq-chip" role="note"><span class="eq-chip-tag">📢 Important Note</span><span class="eq-chip-text"><span>🕘 Seedlings are delivered at the nurseries <strong>only between 9:00 AM and 5:00 PM</strong>.</span><span>🚚 The applicant must arrange <strong>loading and transportation</strong> of the seedlings <strong>at his / her own cost</strong>.</span><span>🆔 Please <strong>carry your Enquiry ID</strong> when collecting the seedlings.</span><span>📞 Please <strong>contact the nursery or FRO before your visit</strong>.</span><span class="eq-chip-te" lang="te"><strong>ముఖ్య గమనిక</strong><span>🕘 నర్సరీలలో మొక్కలు <strong>ఉదయం 9:00 నుండి సాయంత్రం 5:00 గంటల వరకు మాత్రమే</strong> పంపిణీ చేయబడతాయి.</span><span>🚚 మొక్కల <strong>లోడింగ్ మరియు రవాణాను</strong> దరఖాస్తుదారు <strong>తమ సొంత ఖర్చుతో</strong> ఏర్పాటు చేసుకోవాలి.</span><span>🆔 మొక్కలు తీసుకునేటప్పుడు దయచేసి <strong>మీ ఎంక్వైరీ ఐడీని</strong> వెంట తీసుకురండి.</span><span>📞 వచ్చే ముందు దయచేసి <strong>నర్సరీని లేదా FRO ను సంప్రదించండి</strong>.</span></span></span></div>
         <p class="note" style="margin-bottom:8px">Tick one or more species and enter the quantity you need for each.</p>
-        <div class="filters">
+        <div id="eq-tools"></div>
+        <div class="filters" id="eq-filters" style="display:none">
           <select id="eq-f-district" onchange="renderEqTable()"></select>
           <select id="eq-f-mandal" onchange="renderEqTable()"></select>
           <select id="eq-f-nursery" onchange="renderEqTable()"></select>
           <select id="eq-f-species" onchange="renderEqTable()"></select>
         </div>
-        <div class="table-wrap" style="max-height:340px;overflow:auto"><table>
-          <thead><tr><th></th><th>District</th><th>Mandal</th><th>Nursery</th><th>Scheme</th><th>Species</th><th>Bag Size</th><th>Balance</th><th>Qty Required</th></tr></thead>
-          <tbody id="eq-tbody"></tbody></table></div>
+        <div class="table-wrap" style="max-height:420px;overflow:auto"><div id="eq-list"></div></div>
         <div id="eq-step-note" class="note" role="status"></div>
         <div id="eq-summary" style="display:none;margin:10px 0;padding:10px 14px;background:#e8f5e9;border-radius:8px;font-size:13px;color:#2d6a2d"></div>
         <div class="btn-row">
@@ -861,9 +868,8 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
             <select id="ds-f-nursery" onchange="dsFilt()"></select>
             <details class="ckdd" style="flex:1;min-width:170px"><summary id="ds-sp-sum">All species ▾</summary><div id="ds-f-species" style="max-height:260px;overflow:auto"></div></details>
           </div>
-          <div class="table-wrap" style="max-height:420px;overflow:auto"><table>
-            <thead><tr><th>Select</th><th>ID</th><th>District</th><th>Mandal</th><th>Nursery</th><th>Scheme</th><th>Species</th><th>Bag Size</th><th>Balance</th><th>Qty to Give</th></tr></thead>
-            <tbody id="ds-tbody"></tbody></table></div>
+          <div id="ds-tools" style="margin-top:12px"></div>
+          <div class="table-wrap" style="max-height:420px;overflow:auto"><div id="ds-list"></div></div>
           <div id="ds-summary" class="de-info" style="display:none;margin-top:10px"></div>
           <div id="ds-error" class="de-err" style="display:none"></div>
           <div class="btn-row">
@@ -1334,17 +1340,24 @@ function applyFilters(){
   document.getElementById('s-bal').textContent=fmt(tA-tD);
   document.getElementById('s-species').textContent=new Set(data.map(r=>r.species)).size;
   const tb=document.getElementById('public-tbody');
-  if(!data.length){tb.innerHTML='<tr><td colspan="4" class="empty">No records found.</td></tr>';return;}
-  // Division, Range, Nursery and Scheme are shown once as a group heading, the Bag Size once as a sub-heading; the rows list ID, Species, Balance and Status
+  if(!data.length){tb.innerHTML='<p class="empty" style="padding:18px">No records found.</p>';return;}
+  // Division, Range, Nursery and Scheme are a heading band shown once; under it a compact table (ID, Species, Balance, Status) with the Bag Size once as a sub-heading
   const gk=['division','range','nursery','scheme','district','mandal'],cmp=(x,y)=>String(x==null?'':x).localeCompare(String(y==null?'':y),undefined,{numeric:true});
   const sorted=data.slice().sort((x,y)=>{for(const k of gk.slice(0,4).concat(['bagSize'],gk.slice(4))){const c=cmp(x[k],y[k]);if(c)return c;}return 0;});
-  let last=null,lastBag=null;
-  tb.innerHTML=sorted.map(r=>{
-    const b=r.available-r.distributed,key=gk.map(k=>r[k]).join('\u0001');let h='';
-    if(key!==last){last=key;lastBag=null;h='<tr class="stk-grp"><td colspan="4"><strong>Division:</strong> '+esc(r.division)+' &nbsp;|&nbsp; <strong>Range:</strong> '+esc(r.range)+' &nbsp;|&nbsp; <strong>Nursery:</strong> '+esc(r.nursery)+' &nbsp;|&nbsp; <strong>Scheme:</strong> '+esc(r.scheme)+'<span class="stk-loc">'+esc([r.district,r.mandal].filter(Boolean).join(' · '))+'</span></td></tr>';}
-    if(r.bagSize!==lastBag){lastBag=r.bagSize;h+='<tr class="stk-bag"><td colspan="4"><strong>Bag Size:</strong> '+(esc(r.bagSize)||'not specified')+'</td></tr>';}
-    return h+`<tr><td>${esc(r.id)}</td><td>${esc(r.species)}</td><td class="num bal">${fmt(b)}</td><td>${statusBadge(b,r.available)}</td></tr>`;
-  }).join('');
+  let html='',last=null,lastBag=null,open=false;
+  const close=()=>{if(open){html+='</tbody></table></div>';open=false;}};
+  sorted.forEach(r=>{
+    const b=r.available-r.distributed,key=gk.map(k=>r[k]).join('\u0001');
+    if(key!==last){
+      close();last=key;lastBag=null;
+      html+='<div class="stk-ghead"><strong>Division:</strong> '+esc(r.division)+' &nbsp;|&nbsp; <strong>Range:</strong> '+esc(r.range)+' &nbsp;|&nbsp; <strong>Nursery:</strong> '+esc(r.nursery)+' &nbsp;|&nbsp; <strong>Scheme:</strong> '+esc(r.scheme)+'<span class="stk-loc">'+esc([r.district,r.mandal].filter(Boolean).join(' · '))+'</span></div>'
+        +'<div class="stk-tw"><table class="stk-t"><thead><tr><th>ID</th><th>Species</th><th class="num">Balance</th><th>Status</th></tr></thead><tbody>';open=true;
+    }
+    if(r.bagSize!==lastBag){lastBag=r.bagSize;html+='<tr class="stk-bag"><td colspan="4"><strong>Bag Size:</strong> '+(esc(r.bagSize)||'not specified')+'</td></tr>';}
+    html+='<tr><td>'+esc(r.id)+'</td><td>'+esc(r.species)+'</td><td class="num bal">'+fmt(b)+'</td><td>'+statusBadge(b,r.available)+'</td></tr>';
+  });
+  close();
+  tb.innerHTML=html;
 }
 function renderAdmin(){
   const q=(document.getElementById('admin-search').value||'').toLowerCase();
@@ -1512,13 +1525,91 @@ function populateEqFilters(){
   fill('eq-f-district','district','Districts');fill('eq-f-mandal','mandal','Mandals');fill('eq-f-nursery','nursery','Nurseries');fill('eq-f-species','species','Species');
 }
 function populateSpeciesDropdown(){populateEqFilters();renderEqTable();}
+/* ── STOCK PICKER LAYOUTS: Rows / Grid / Full text with search, filters and sort (enquiry form and Seedlings - step 2) ── */
+const stkLayS={eq:'rows',ds:'rows'};
+function stkTools(p,f){
+  if(byId(p+'-q'))return;
+  const seg=(l,t)=>'<button type="button" data-l="'+l+'" class="'+(stkLayS[p]===l?'on':'')+'" onclick="stkSetLay(\''+p+'\',\''+l+'\')">'+t+'</button>';
+  byId(p+'-tools').innerHTML=(p==='ds'?'<div class="eq-tools">':'<div class="eq-tools">')
+    +'<div class="eq-tool" style="flex:1;min-width:220px;max-width:340px"><span class="eq-tl">Search</span><input id="'+p+'-q" type="search" placeholder="Search scheme, species, nursery…" aria-label="Search" oninput="'+f.render+'()"></div>'
+    +(f.filters?'<div class="eq-tool"><span class="eq-tl">Filters</span><div style="display:flex;align-items:center;gap:10px"><button type="button" class="eq-fbtn" aria-label="Show or hide the filters" onclick="stkToggleFilters(\''+p+'\')">☰</button><span id="'+p+'-ftxt" class="note">No filter</span></div></div>':'')
+    +'<div class="eq-tool"><span class="eq-tl">Layout</span><div class="eq-seg" id="'+p+'-seg">'+seg('rows','Rows')+seg('grid','Grid')+seg('text','Full text')+'</div></div>'
+    +'<div class="eq-tool"><span class="eq-tl">Sort by</span><select id="'+p+'-sort" aria-label="Sort by" onchange="'+f.render+'()"><option value="">Default order</option><option value="species">Species A–Z</option><option value="balance">Balance (high to low)</option><option value="nursery">Nursery A–Z</option><option value="district">District A–Z</option></select></div></div>';
+}
+function stkSetLay(p,l){stkLayS[p]=l;byId(p+'-seg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));(p==='eq'?renderEqTable:dsRender)();}
+function stkToggleFilters(p){const f=byId(p+'-filters');f.style.display=f.style.display==='none'?'':'none';}
+function stkPrep(data,p,balOf,group){
+  const q=(byId(p+'-q').value||'').trim().toLowerCase(),sk=byId(p+'-sort').value;
+  const d=q?data.filter(r=>[r.scheme,r.species,r.nursery,r.district,r.mandal,r.bagSize].join(' ').toLowerCase().includes(q)):data.slice();
+  const c=(a,b)=>String(a==null?'':a).localeCompare(String(b==null?'':b),undefined,{numeric:true});
+  d.sort((a,b)=>{
+    if(group==='one'){const x=c(a.district,b.district)||c(a.mandal,b.mandal)||c(a.nursery,b.nursery)||c(a.scheme,b.scheme)||c(a.bagSize,b.bagSize);if(x)return x;}
+    else if(group){const x=c(a.scheme,b.scheme)||c(a.bagSize,b.bagSize);if(x)return x;}
+    if(sk==='species')return c(a.species,b.species);
+    if(sk==='nursery')return c(a.nursery,b.nursery)||c(a.species,b.species);
+    if(sk==='district')return c(a.district,b.district)||c(a.mandal,b.mandal);
+    if(sk==='balance')return balOf(b)-balOf(a);
+    return 0;
+  });
+  return d;
+}
+// x = {id (element id), sel, tick, qty, bal}; group: Scheme / Bag Size are headings, otherwise they are repeated in the card / line
+function stkCard(r,x,group){
+  if(group==='one')return '<div class="eq-card" id="'+x.id+'" style="'+(x.sel?'background:#e8f5e9;border-color:#2d6a2d':'')+'"><label class="eq-ct">'+x.tick+'<strong>'+esc(r.species)+'</strong></label><div class="eq-cb"><span></span><div class="eq-qw">'+x.qty+'</div></div></div>';
+  return '<div class="eq-card" id="'+x.id+'" style="'+(x.sel?'background:#e8f5e9;border-color:#2d6a2d':'')+'"><label class="eq-ct">'+x.tick+'<strong>'+esc(r.species)+'</strong></label>'
+    +'<div class="eq-cm">📍 '+esc([r.district,r.mandal].filter(Boolean).join(' · '))+'</div><div class="eq-cm">🌳 '+esc(r.nursery)+(group?'':' · '+esc(r.scheme)+(r.bagSize?' · '+esc(r.bagSize):''))+'</div>'
+    +'<div class="eq-cb"><span class="eq-balx">Balance '+fmt(x.bal)+'</span>'+x.qty+'</div></div>';
+}
+function stkLine(r,x,group){
+  if(group==='one')return '<div class="eq-ft" id="'+x.id+'" style="'+(x.sel?'background:#e8f5e9':'')+'">'+x.tick+'<div class="eq-fx"><strong>'+esc(r.species)+'</strong></div><div class="eq-qw">'+x.qty+'</div></div>';
+  return '<div class="eq-ft" id="'+x.id+'" style="'+(x.sel?'background:#e8f5e9':'')+'">'+x.tick+'<div class="eq-fx"><strong>'+esc(r.species)+'</strong> — Nursery '+esc(r.nursery)+', Mandal '+esc(r.mandal)+', District '+esc(r.district)
+    +(group?'':'. Scheme '+esc(r.scheme)+(r.bagSize?', Bag Size '+esc(r.bagSize):''))+'. <span class="eq-balx">Balance '+fmt(x.bal)+'</span></div>'+x.qty+'</div>';
+}
+function stkView(p,data,cfg){
+  const lay=stkLayS[p],n=cfg.n;let out=lay==='rows'?'<table><thead><tr>'+cfg.head+'</tr></thead><tbody>':'',open=false,ls=null,lb=null;
+  data.forEach(r=>{
+    if(cfg.group==='one'){
+      const k=[r.district,r.mandal,r.nursery,r.scheme,r.bagSize].join('\u0001');
+      if(k!==ls){
+        if(lay!=='rows'&&open){out+='</div>';open=false;}
+        const hd='<strong>District:</strong> '+esc(r.district)+' &nbsp;|&nbsp; <strong>Mandal:</strong> '+esc(r.mandal)+' &nbsp;|&nbsp; <strong>Nursery:</strong> '+esc(r.nursery)+' &nbsp;|&nbsp; <strong>Scheme:</strong> '+esc(r.scheme)+' &nbsp;|&nbsp; <strong>Bag Size:</strong> '+(esc(r.bagSize)||'not specified');
+        out+=lay==='rows'?'<tr class="stk-grp"><td colspan="'+n+'">'+hd+'</td></tr>':'<div class="eq-gh">'+hd+'</div>';
+        ls=k;
+      }
+    }else if(cfg.group&&(r.scheme!==ls||r.bagSize!==lb)){
+      if(lay!=='rows'&&open){out+='</div>';open=false;}
+      if(r.scheme!==ls)out+=lay==='rows'?'<tr class="stk-grp"><td colspan="'+n+'"><strong>Scheme:</strong> '+esc(r.scheme)+'</td></tr>':'<div class="eq-gh"><strong>Scheme:</strong> '+esc(r.scheme)+'</div>';
+      out+=lay==='rows'?'<tr class="stk-bag"><td colspan="'+n+'"><strong>Bag Size:</strong> '+(esc(r.bagSize)||'not specified')+'</td></tr>':'<div class="eq-bh"><strong>Bag Size:</strong> '+(esc(r.bagSize)||'not specified')+'</div>';
+      ls=r.scheme;lb=r.bagSize;
+    }
+    if(lay!=='rows'&&!open){out+=lay==='grid'?'<div class="eq-grid">':'<div class="eq-fts">';open=true;}
+    const x=cfg.x(r);
+    out+=lay==='rows'?cfg.row(r,x):lay==='grid'?stkCard(r,x,cfg.group):stkLine(r,x,cfg.group);
+  });
+  if(lay!=='rows'&&open)out+='</div>';
+  return out+(lay==='rows'?'</tbody></table>':'');
+}
+// the quantity box never accepts more than the balance: the extra digit is refused and the available balance is told
+function eqQtyInput(id,el){
+  const r=records.find(x=>x.id===id);if(!r)return;
+  const b=r.available-r.distributed,m=byId('eqm-'+id),n=parseInt(el.value)||0;
+  if(n>b||n<0){el.value=el.dataset.ok||'';if(m)m.textContent='Only '+fmt(b)+' seedlings are available.';el.classList.add('eq-bad');return;}
+  el.dataset.ok=el.value;if(m)m.textContent='';el.classList.remove('eq-bad');
+}
 function renderEqTable(){
-  const v=id=>byId(id).value;
-  const data=records.filter(r=>r.available-r.distributed>0&&(!v('eq-f-district')||r.district===v('eq-f-district'))&&(!v('eq-f-mandal')||r.mandal===v('eq-f-mandal'))&&(!v('eq-f-nursery')||r.nursery===v('eq-f-nursery'))&&(!v('eq-f-species')||r.species===v('eq-f-species')));
-  const tb=byId('eq-tbody');
-  if(!data.length){tb.innerHTML='<tr><td colspan="9" class="empty">No seedlings in stock for this selection.</td></tr>';updateEqSummary();return;}
-  tb.innerHTML=data.map(r=>{const b=r.available-r.distributed,sel=eqSel[r.id];
-    return `<tr style="${sel?'background:#e8f5e9':''}"><td><input type="checkbox" ${sel?'checked':''} onchange="toggleEq(${r.id},this)"></td><td>${esc(r.district)}</td><td>${esc(r.mandal)}</td><td>${esc(r.nursery)}</td><td>${esc(r.scheme)}</td><td>${esc(r.species)}</td><td>${esc(r.bagSize)||'—'}</td><td class="num" style="color:#1565c0">${fmt(b)}</td><td><input type="number" min="1" max="${b}" value="${sel?sel.qty:''}" placeholder="0" style="width:90px;padding:4px 6px;border:1px solid #b5d4b5;border-radius:4px;font-size:13px" onchange="setEqQty(${r.id},this.value)"></td></tr>`;}).join('');
+  stkTools('eq',{render:'renderEqTable',filters:true});
+  const v=id=>byId(id).value,bal=r=>r.available-r.distributed;
+  const nf=['eq-f-district','eq-f-mandal','eq-f-nursery','eq-f-species'].filter(id=>v(id)).length;byId('eq-ftxt').textContent=nf?nf+' filter'+(nf>1?'s':''):'No filter';
+  // species with no balance are not listed at all
+  const base=records.filter(r=>bal(r)>0&&(!v('eq-f-district')||r.district===v('eq-f-district'))&&(!v('eq-f-mandal')||r.mandal===v('eq-f-mandal'))&&(!v('eq-f-nursery')||r.nursery===v('eq-f-nursery'))&&(!v('eq-f-species')||r.species===v('eq-f-species')));
+  const data=stkPrep(base,'eq',bal,'one'),el=byId('eq-list');
+  if(!data.length){el.innerHTML='<p class="empty" style="padding:16px">No seedlings in stock for this selection.</p>';updateEqSummary();return;}
+  // District, Mandal, Nursery, Scheme and Bag Size are one heading line; under it only the Species and the Qty Required
+  const x=r=>{const b=bal(r),sel=eqSel[r.id];return {id:'eqr-'+r.id,sel:!!sel,bal:b,
+    tick:'<input type="checkbox" '+(sel?'checked':'')+' aria-label="Select '+esc(r.species)+'" onchange="toggleEq('+r.id+',this)">',
+    qty:'<input type="number" min="1" max="'+b+'" value="'+(sel?sel.qty:'')+'" data-ok="'+(sel?sel.qty:'')+'" placeholder="0" aria-label="Quantity required: '+esc(r.species)+'" style="width:96px;padding:6px 8px;border:1px solid #b5d4b5;border-radius:8px;font-size:13px" oninput="eqQtyInput('+r.id+',this)" onchange="setEqQty('+r.id+',this.value)"><span class="eq-qm" id="eqm-'+r.id+'" role="alert"></span>'};};
+  el.innerHTML=stkView('eq',data,{n:3,group:'one',x,head:'<th></th><th>Species</th><th>Qty Required</th>',
+    row:(r,x)=>'<tr id="'+x.id+'" style="'+(x.sel?'background:#e8f5e9':'')+'"><td>'+x.tick+'</td><td><strong>'+esc(r.species)+'</strong></td><td>'+x.qty+'</td></tr>'});
   updateEqSummary();
 }
 function toggleEq(id,cb){const r=records.find(x=>x.id===id);if(!r)return;if(cb.checked)eqSel[id]={record:r,qty:1};else delete eqSel[id];renderEqTable();}
@@ -3336,7 +3427,7 @@ function dsSelBen(g){
   if(String(g)===String(deBenId))return;
   if(dsDirty()&&!confirm('The unsaved selection for the current beneficiary will be lost. Continue?'))return;
   deBenId=String(g);byId('ds-f-scheme').disabled=false;byId('ds-f-scheme').value='';dsLoadGroup();
-  byId('ds-tbody').scrollIntoView({behavior:'smooth',block:'nearest'});
+  byId('ds-list').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function dsInfo(){
   const el=byId('ds-info'),b=dsBatch();
@@ -3418,13 +3509,16 @@ function dsFiltered(){
   return records.filter(r=>(deBal(r)>0||deSel[r.id])&&(!ns.length||ns.includes(r.nursery)||deSel[r.id])&&(!dsSchemeVal()||r.scheme===dsSchemeVal())&&(!v('ds-f-district')||r.district===v('ds-f-district'))&&(!v('ds-f-mandal')||r.mandal===v('ds-f-mandal'))&&(!v('ds-f-nursery')||r.nursery===v('ds-f-nursery'))&&(!dsSpSel.size||dsSpSel.has(r.species)));
 }
 function dsRender(){
-  const tb=byId('ds-tbody');
-  if(!deBatchId){tb.innerHTML='<tr><td colspan="10" class="empty">Select a Batch ID to choose seedlings.</td></tr>';byId('ds-summary').style.display='none';return;}
-  const data=dsFiltered();
-  if(!data.length){tb.innerHTML='<tr><td colspan="10" class="empty">No seedlings in stock for this selection.</td></tr>';dsSummary();return;}
-  tb.innerHTML=data.map(r=>{const b=deBal(r),q=deSel[r.id]||'';
-    return `<tr id="dsr-${r.id}" style="${q?'background:#e8f5e9':''}"><td><input type="checkbox" ${q?'checked':''} onchange="dsTog(${r.id},this)"></td><td>${r.id}</td><td>${esc(r.district)}</td><td>${esc(r.mandal)}</td><td>${esc(r.nursery)}</td><td>${esc(r.scheme)}</td><td>${esc(r.species)}</td><td>${esc(r.bagSize)||'—'}</td><td class="num" style="color:#1565c0">${fmt(b)}</td>
-      <td><input type="number" id="dsq-${r.id}" min="1" max="${b}" value="${q}" placeholder="0" style="width:90px;padding:4px 6px;border:1px solid #b5d4b5;border-radius:4px;font-size:13px" onchange="dsQty(${r.id},this.value)"></td></tr>`;}).join('');
+  stkTools('ds',{render:'dsRender',filters:false});
+  const el=byId('ds-list');
+  if(!deBatchId){el.innerHTML='<p class="empty" style="padding:16px">Select a Batch ID to choose seedlings.</p>';byId('ds-summary').style.display='none';return;}
+  const data=stkPrep(dsFiltered(),'ds',deBal,false);
+  if(!data.length){el.innerHTML='<p class="empty" style="padding:16px">No seedlings in stock for this selection.</p>';dsSummary();return;}
+  const x=r=>{const b=deBal(r),q=deSel[r.id]||'';return {id:'dsr-'+r.id,sel:!!q,bal:b,
+    tick:'<input type="checkbox" '+(q?'checked':'')+' aria-label="Select '+esc(r.species)+'" onchange="dsTog('+r.id+',this)">',
+    qty:'<input type="number" id="dsq-'+r.id+'" min="1" max="'+b+'" value="'+q+'" placeholder="0" aria-label="Quantity to give: '+esc(r.species)+'" style="width:90px;padding:4px 6px;border:1px solid #b5d4b5;border-radius:4px;font-size:13px" onchange="dsQty('+r.id+',this.value)">'};};
+  el.innerHTML=stkView('ds',data,{n:10,group:false,x,head:'<th>Select</th><th>ID</th><th>District</th><th>Mandal</th><th>Nursery</th><th>Scheme</th><th>Species</th><th>Bag Size</th><th>Balance</th><th>Qty to Give</th>',
+    row:(r,x)=>'<tr id="'+x.id+'" style="'+(x.sel?'background:#e8f5e9':'')+'"><td>'+x.tick+'</td><td>'+r.id+'</td><td>'+esc(r.district)+'</td><td>'+esc(r.mandal)+'</td><td>'+esc(r.nursery)+'</td><td>'+esc(r.scheme)+'</td><td>'+esc(r.species)+'</td><td>'+(esc(r.bagSize)||'—')+'</td><td class="num" style="color:#1565c0">'+fmt(x.bal)+'</td><td>'+x.qty+'</td></tr>'});
   dsSummary();
 }
 function dsRowUi(id){

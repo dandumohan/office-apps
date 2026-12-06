@@ -257,6 +257,16 @@ th{padding:11px 12px;font-size:12.5px;letter-spacing:.01em}td{padding:10px 12px}
 .stk-tw{overflow-x:auto;margin-bottom:4px}.stk-t{width:auto;min-width:340px;max-width:100%;border-collapse:collapse}.stk-t th,.stk-t td{padding:6px 12px;white-space:nowrap;text-align:left}.stk-t th.num,.stk-t td.num{text-align:right}.stk-t th:first-child,.stk-t td:first-child{padding-left:14px}
 .stk-t tr.stk-bag>td{background:#f1f8e9;font-size:12.5px;padding:6px 14px}
 @media print{.stk-ghead{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.nur-nav{display:flex;align-items:center;gap:10px;margin:6px 0 10px;flex-wrap:wrap}.nur-b{width:40px;height:40px;border:1px solid #b5d4b5;border-radius:12px;background:#fff;cursor:pointer;font-size:15px;color:#2d6a2d}.nur-b:hover{background:#e8f5e9}
+.nur-nav select{padding:9px 12px;border:1px solid #b5d4b5;border-radius:10px;font-size:14px;max-width:280px}
+.nur-slider{position:relative;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;align-items:flex-start;scrollbar-width:thin}
+.nur-frame{flex:0 0 100%;width:100%;min-width:0;max-width:none;box-sizing:border-box;scroll-snap-align:start;border:1px solid #c5e1a5;border-radius:16px;background:#fff;overflow:hidden}
+.nur-fh{background:#e8f5e9;color:#2d6a2d;padding:11px 16px;border-bottom:2px solid #2d6a2d;font-size:13.5px;line-height:1.5}.nur-fh .nur-fn{font-size:16px;font-weight:700}.nur-fh .nur-fs{font-size:12px;color:#555}
+.nur-fb{padding:4px 14px 14px}.nur-fb .eq-gh{background:#f1f8e9;color:#2d6a2d;border-top:none;border-left:3px solid #2d6a2d;border-radius:8px;margin-top:10px;padding:7px 12px;font-size:13px}
+.nur-cards{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.nur-card{width:fit-content;border:1px solid #c5e1a5;border-radius:12px;padding:8px 12px;background:#fff;display:flex;flex-direction:column;gap:3px}.nur-card label{display:flex;gap:8px;align-items:center;font-size:14.5px}
+.nur-fb .stk-t{margin:8px 0 4px}.nur-fb .eq-fts{margin:6px 0 4px}
+.nur-fb .eq-gh.cat{margin-top:12px;padding:8px 14px;border-radius:10px;border-left:5px solid;font-size:13.5px;letter-spacing:.01em}.nur-card .eq-ci{font-size:12px;color:#555}
+.te-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.te-tools select,.te-tools input{padding:8px 12px;border:1px solid #b5d4b5;border-radius:10px;font-size:14px}
 @media print{.header,.banner,.container{margin-left:0!important}.container{width:100%!important}}
 tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px 26px}tr.stk-grp>td{background:#e8f5e9!important;color:#2d6a2d;font-size:13px;padding:10px 12px;border-top:2px solid #2d6a2d}.stk-loc{float:right;font-size:12px;font-weight:400;color:#555}@media print{tr.stk-grp>td,tr.stk-bag>td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
@@ -346,6 +356,7 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
         <div class="stat-card bal"><div class="val" id="s-bal">0</div><div class="lbl" id="lbl-bal">Balance Stock</div></div>
         <div class="stat-card"><div class="val" id="s-species">0</div><div class="lbl" id="lbl-species">Species</div></div>
       </div>
+      <div id="pv-tools"></div>
       <div id="public-tbody" class="stk-public"></div>
     </div>
     <div id="charts-view" style="display:none">
@@ -592,7 +603,7 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
           <select id="eq-f-nursery" onchange="renderEqTable()"></select>
           <select id="eq-f-species" onchange="renderEqTable()"></select>
         </div>
-        <div class="table-wrap" style="max-height:420px;overflow:auto"><div id="eq-list"></div></div>
+        <div id="eq-list"></div>
         <div id="eq-step-note" class="note" role="status"></div>
         <div id="eq-summary" style="display:none;margin:10px 0;padding:10px 14px;background:#e8f5e9;border-radius:8px;font-size:13px;color:#2d6a2d"></div>
         <div class="btn-row">
@@ -618,7 +629,7 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
         <div id="isu-card"></div>
       </div>
       <div class="section" id="isu-enq-box" style="display:none"><div id="isu-enq"></div></div>
-      <div class="section" id="isu-stock-box" style="display:none"><div id="isu-stock"></div></div>
+      <div class="section" id="isu-stock-box" style="display:none"><h3 id="isu-stock-h" style="margin-bottom:8px">📦 Stock</h3><div id="is-tools"></div><div id="isu-stock"></div></div>
     </div>
 
     <div id="masters-view" style="display:none">
@@ -661,6 +672,19 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
         <p style="font-size:13px;color:#555;margin-bottom:10px">One login for each nursery. Create the login first in Supabase › Authentication › Users (email and password), then enter that email against the nursery and click Save. The assistant sees only the Issue Seedlings page and only the seedlings of their own nursery.</p>
         <div class="table-wrap"><table><thead><tr><th>Nursery</th><th>Assistant login (email)</th><th></th></tr></thead><tbody id="asst-tbody"><tr><td colspan="3" class="empty">Loading…</td></tr></tbody></table></div>
         <div id="asst-msg" class="note" style="margin-top:8px"></div>
+      </div>
+      <div class="section" id="mst-te-box" style="display:none">
+        <h3>🔤 Telugu Names</h3>
+        <p style="font-size:13px;color:#555;margin-bottom:10px">Telugu names of species, nurseries, mandals and districts, shown when the language is switched to తెలుగు. Names without a Telugu name are shown in English. “Fill known names” uses the built-in list; “Auto-translate blanks” asks a free online translator (check its result before saving).</p>
+        <div class="te-tools">
+          <select id="te-kind" onchange="teAdminRender()" aria-label="Type"><option value="species">Species</option><option value="nursery">Nursery</option><option value="mandal">Mandal</option><option value="district">District</option></select>
+          <input id="te-q" type="search" placeholder="🔍 Search" oninput="teAdminRender()" aria-label="Search names">
+          <button type="button" class="abtn ao" onclick="teFill()">Fill known names</button>
+          <button type="button" class="abtn ao" id="te-auto" onclick="teAuto()">Auto-translate blanks</button>
+          <button type="button" class="abtn ag" id="te-save" onclick="teSave()">💾 Save</button>
+        </div>
+        <div class="table-wrap" style="max-height:420px;overflow:auto"><table><thead><tr><th>English</th><th>Telugu</th></tr></thead><tbody id="te-body"></tbody></table></div>
+        <div id="te-msg" class="note" style="margin-top:8px"></div>
       </div>
       <div class="section" id="mst-enq-box" style="display:none">
         <h3>📝 Enquiry Form</h3>
@@ -869,7 +893,7 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
             <details class="ckdd" style="flex:1;min-width:170px"><summary id="ds-sp-sum">All species ▾</summary><div id="ds-f-species" style="max-height:260px;overflow:auto"></div></details>
           </div>
           <div id="ds-tools" style="margin-top:12px"></div>
-          <div class="table-wrap" style="max-height:420px;overflow:auto"><div id="ds-list"></div></div>
+          <div id="ds-list"></div>
           <div id="ds-summary" class="de-info" style="display:none;margin-top:10px"></div>
           <div id="ds-error" class="de-err" style="display:none"></div>
           <div class="btn-row">
@@ -1046,7 +1070,7 @@ function toggleLang(){
   document.getElementById('lbl-species').textContent=te?'జాతులు':'Species';
   document.getElementById('lang-btn').textContent=te?'English':'తెలుగు';
   document.getElementById('f-species').placeholder=te?'జాతిని వెతకండి...':'Search species...';
-  applyFilters();
+  applyFilters();stkSyncLang();
 }
 
 let records=[],nextId=1,enquiries=[],eqId=1,charts={};
@@ -1339,25 +1363,17 @@ function applyFilters(){
   document.getElementById('s-dist').textContent=fmt(tD);
   document.getElementById('s-bal').textContent=fmt(tA-tD);
   document.getElementById('s-species').textContent=new Set(data.map(r=>r.species)).size;
-  const tb=document.getElementById('public-tbody');
-  if(!data.length){tb.innerHTML='<p class="empty" style="padding:18px">No records found.</p>';return;}
-  // Division, Range, Nursery and Scheme are a heading band shown once; under it a compact table (ID, Species, Balance, Status) with the Bag Size once as a sub-heading
-  const gk=['division','range','nursery','scheme','district','mandal'],cmp=(x,y)=>String(x==null?'':x).localeCompare(String(y==null?'':y),undefined,{numeric:true});
-  const sorted=data.slice().sort((x,y)=>{for(const k of gk.slice(0,4).concat(['bagSize'],gk.slice(4))){const c=cmp(x[k],y[k]);if(c)return c;}return 0;});
-  let html='',last=null,lastBag=null,open=false;
-  const close=()=>{if(open){html+='</tbody></table></div>';open=false;}};
-  sorted.forEach(r=>{
-    const b=r.available-r.distributed,key=gk.map(k=>r[k]).join('\u0001');
-    if(key!==last){
-      close();last=key;lastBag=null;
-      html+='<div class="stk-ghead"><strong>Division:</strong> '+esc(r.division)+' &nbsp;|&nbsp; <strong>Range:</strong> '+esc(r.range)+' &nbsp;|&nbsp; <strong>Nursery:</strong> '+esc(r.nursery)+' &nbsp;|&nbsp; <strong>Scheme:</strong> '+esc(r.scheme)+'<span class="stk-loc">'+esc([r.district,r.mandal].filter(Boolean).join(' · '))+'</span></div>'
-        +'<div class="stk-tw"><table class="stk-t"><thead><tr><th>ID</th><th>Species</th><th class="num">Balance</th><th>Status</th></tr></thead><tbody>';open=true;
-    }
-    if(r.bagSize!==lastBag){lastBag=r.bagSize;html+='<tr class="stk-bag"><td colspan="4"><strong>Bag Size:</strong> '+(esc(r.bagSize)||'not specified')+'</td></tr>';}
-    html+='<tr><td>'+esc(r.id)+'</td><td>'+esc(r.species)+'</td><td class="num bal">'+fmt(b)+'</td><td>'+statusBadge(b,r.available)+'</td></tr>';
-  });
-  close();
-  tb.innerHTML=html;
+  stkTools('pv',{render:'applyFilters',only:true});
+  const tb=document.getElementById('public-tbody'),live=data.filter(r=>r.available-r.distributed>0);   // species with no balance are not shown
+  if(!live.length){tb.innerHTML='<p class="empty" style="padding:18px">No records found.</p>';return;}
+  const sv=stkSave('pv'),sorted=stkPrep(live,'pv',r=>r.available-r.distributed);
+  // one frame per nursery with all its information; the species are grouped by category (one colour each); no IDs; a slider moves between the nurseries
+  tb.innerHTML=stkFrames('pv',sorted,{frameKey:r=>[r.division,r.range,r.nursery,r.district,r.mandal].join('\u0001'),frameName:r=>tn('nursery',r.nursery),showId:false,showBal:false,
+    x:r=>({id:'pvr-'+r.id,sel:false,bal:0,tick:'',qty:''}),
+    frameHead:(r,items)=>'<div class="nur-fn">'+esc(tn('nursery',r.nursery))+'</div><div class="nur-fs"><strong>'+(lang==='te'?'డివిజన్':'Division')+':</strong> '+esc(r.division)+' &nbsp;|&nbsp; <strong>'+(lang==='te'?'రేంజ్':'Range')+':</strong> '+esc(r.range)+'</div><div class="nur-fs"><strong>'+(lang==='te'?'జిల్లా':'District')+':</strong> '+esc(tn('district',r.district))+' &nbsp;|&nbsp; <strong>'+(lang==='te'?'మండలం':'Mandal')+':</strong> '+esc(tn('mandal',r.mandal))+'</div><div class="nur-fs">'+new Set(items.map(i=>i.species)).size+(lang==='te'?' జాతులు':' species')+'</div>',
+    head:'<th>Species</th><th>Scheme</th><th>Bag Size</th>',
+    row:(r,x)=>'<tr><td>'+esc(tn('species',r.species))+'</td><td>'+esc(r.scheme)+'</td><td>'+(esc(r.bagSize)||'—')+'</td></tr>'});
+  stkRestore('pv',sv);
 }
 function renderAdmin(){
   const q=(document.getElementById('admin-search').value||'').toLowerCase();
@@ -1525,70 +1541,143 @@ function populateEqFilters(){
   fill('eq-f-district','district','Districts');fill('eq-f-mandal','mandal','Mandals');fill('eq-f-nursery','nursery','Nurseries');fill('eq-f-species','species','Species');
 }
 function populateSpeciesDropdown(){populateEqFilters();renderEqTable();}
-/* ── STOCK PICKER LAYOUTS: Rows / Grid / Full text with search, filters and sort (enquiry form and Seedlings - step 2) ── */
-const stkLayS={eq:'rows',ds:'rows'};
-function stkTools(p,f){
-  if(byId(p+'-q'))return;
-  const seg=(l,t)=>'<button type="button" data-l="'+l+'" class="'+(stkLayS[p]===l?'on':'')+'" onclick="stkSetLay(\''+p+'\',\''+l+'\')">'+t+'</button>';
-  byId(p+'-tools').innerHTML=(p==='ds'?'<div class="eq-tools">':'<div class="eq-tools">')
-    +'<div class="eq-tool" style="flex:1;min-width:220px;max-width:340px"><span class="eq-tl">Search</span><input id="'+p+'-q" type="search" placeholder="Search scheme, species, nursery…" aria-label="Search" oninput="'+f.render+'()"></div>'
-    +(f.filters?'<div class="eq-tool"><span class="eq-tl">Filters</span><div style="display:flex;align-items:center;gap:10px"><button type="button" class="eq-fbtn" aria-label="Show or hide the filters" onclick="stkToggleFilters(\''+p+'\')">☰</button><span id="'+p+'-ftxt" class="note">No filter</span></div></div>':'')
-    +'<div class="eq-tool"><span class="eq-tl">Layout</span><div class="eq-seg" id="'+p+'-seg">'+seg('rows','Rows')+seg('grid','Grid')+seg('text','Full text')+'</div></div>'
-    +'<div class="eq-tool"><span class="eq-tl">Sort by</span><select id="'+p+'-sort" aria-label="Sort by" onchange="'+f.render+'()"><option value="">Default order</option><option value="species">Species A–Z</option><option value="balance">Balance (high to low)</option><option value="nursery">Nursery A–Z</option><option value="district">District A–Z</option></select></div></div>';
+/* ── TELUGU NAMES of species, nurseries, mandals and districts (built-in list + the administrator's own list in Masters) ── */
+const TE_DEFAULT={
+ species:{'teak':'టేకు','neem':'వేప','mango':'మామిడి','guava':'జామ','tamarind':'చింత','red sanders':'ఎర్రచందనం','red sandalwood':'ఎర్రచందనం','sandalwood':'చందనం','bamboo':'వెదురు','pongamia':'కానుగ','gulmohar':'గుల్మోహర్','jamun':'నేరేడు','amla':'ఉసిరి','custard apple':'సీతాఫలం','pomegranate':'దానిమ్మ','lemon':'నిమ్మ','jackfruit':'పనస','coconut':'కొబ్బరి','cashew':'జీడిమామిడి','ber':'రేగు','wood apple':'వెలగ','bael':'మారేడు','sapota':'సపోటా','eucalyptus':'నీలగిరి','casuarina':'సరుగుడు','subabul':'సుబాబుల్','silver oak':'సిల్వర్ ఓక్','mahogany':'మహాగని','rain tree':'నిద్రగన్నేరు','banyan':'మర్రి','peepal':'రావి','almond':'బాదం','ashoka':'అశోక','kadamba':'కదంబ','parijatham':'పారిజాతం','oleander':'గన్నేరు','nerium':'గన్నేరు','hibiscus':'మందార','jasmine':'మల్లె','rose':'గులాబీ','champa':'సంపెంగ','mahua':'ఇప్ప','indian laburnum':'రేల','butea':'మోదుగ','papaya':'బొప్పాయి','banana':'అరటి','lime':'నిమ్మ','orange':'నారింజ','fig':'అంజీర'},
+ mandal:{'chittoor':'చిత్తూరు','gudipala':'గుడిపాల','puthalapattu':'పూతలపట్టు','yadamarri':'యాదమరి','bangarupalem':'బంగారుపాళెం','palamaner':'పలమనేరు','baireddipalle':'బైరెడ్డిపల్లె','gangavaram':'గంగవరం','venkatagirikota':'వెంకటగిరికోట','punganur':'పుంగనూరు','chowdepalle':'చౌడేపల్లె','somala':'సోమల','sodam':'సోదం','pulicherla':'పులిచెర్ల','kuppam':'కుప్పం','santhipuram':'శాంతిపురం','ramakuppam':'రామకుప్పం','gudupalle':'గుడుపల్లె','nagari':'నగరి','vijayapuram':'విజయపురం','nindra':'నిండ్ర','karvetinagar':'కార్వేటినగరం','srirangarajapuram':'శ్రీరంగరాజపురం','penumuru':'పెనుమూరు','vedurukuppam':'వెదురుకుప్పం','thavanampalle':'తవణంపల్లె','irala':'ఇరాల','rompicherla':'రొంపిచెర్ల','peddapanjani':'పెద్దపంజాణి','ramachandrapuram':'రామచంద్రాపురం','tirupati':'తిరుపతి','srikalahasti':'శ్రీకాళహస్తి','renigunta':'రేణిగుంట','chandragiri':'చంద్రగిరి','yerpedu':'ఏర్పేడు','thottambedu':'తొట్టంబేడు','satyavedu':'సత్యవేడు','varadaiahpalem':'వరదయ్యపాళెం','nagalapuram':'నాగలాపురం','pichatur':'పిచ్చాటూరు','narayanavanam':'నారాయణవనం','vadamalapeta':'వడమాలపేట','puttur':'పుత్తూరు','madanapalle':'మదనపల్లె','kalikiri':'కలికిరి','piler':'పీలేరు','vayalpad':'వాయల్పాడు','gurramkonda':'గుర్రంకొండ','nimmanapalle':'నిమ్మనపల్లె','thamballapalle':'తంబళ్లపల్లె','mulakalacheruvu':'ములకలచెరువు','peddamandyam':'పెద్దమండ్యం','ramasamudram':'రామసముద్రం'},
+ district:{'chittoor':'చిత్తూరు','tirupati':'తిరుపతి','annamayya':'అన్నమయ్య','sri sathya sai':'శ్రీ సత్యసాయి'},
+ nursery:{}
+};
+const TE_WORDS={'nursery':'నర్సరీ','central':'సెంట్రల్','model':'మోడల్','mother':'మదర్','forest':'అటవీ','range':'రేంజ్','division':'డివిజన్','block':'బ్లాక్','plantation':'ప్లాంటేషన్','depot':'డిపో','farm':'ఫామ్'};
+let TE_SAVED={species:{},nursery:{},mandal:{},district:{}},teDraft=null;
+const teKey=v=>String(v==null?'':v).toLowerCase().replace(/\s+/g,' ').trim();
+const teGet=(kind,v)=>{const k=teKey(v);return (TE_SAVED[kind]&&TE_SAVED[kind][k])||TE_DEFAULT[kind][k]||'';};
+// English or Telugu, following the language switch; a name without a Telugu name stays in English
+const tn=(kind,v)=>{if(typeof lang==='undefined'||lang!=='te'||!v)return v;return teGet(kind,v)||teGuess(kind,v)||v;};   // saved name, then built-in list, then a name made of known words, else English
+// a name made of known words (e.g. "Chittoor Nursery") can be filled in without a translator
+function teGuess(kind,v){
+  const direct=TE_DEFAULT[kind][teKey(v)];if(direct)return direct;
+  const parts=teKey(v).split(' ').map(w=>TE_DEFAULT.mandal[w]||TE_DEFAULT.district[w]||TE_DEFAULT.species[w]||TE_WORDS[w]||'');
+  return parts.length&&parts.every(Boolean)?parts.join(' '):'';
 }
-function stkSetLay(p,l){stkLayS[p]=l;byId(p+'-seg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));(p==='eq'?renderEqTable:dsRender)();}
+async function teLoad(){
+  try{
+    const {data}=await sb.from('nursery_app_settings').select('value').eq('key','telugu_names').maybeSingle();
+    if(data&&data.value)['species','nursery','mandal','district'].forEach(k=>{TE_SAVED[k]=(data.value[k]&&typeof data.value[k]==='object')?data.value[k]:{};});
+  }catch(e){}
+}
+const teNames=kind=>[...new Set(records.map(r=>kind==='species'?r.species:kind==='nursery'?r.nursery:kind==='mandal'?r.mandal:r.district).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));
+function teAdminRender(){
+  if(currentRole!=='admin'||!byId('te-body'))return;
+  if(!teDraft)teDraft=JSON.parse(JSON.stringify(TE_SAVED));
+  const kind=byId('te-kind').value,q=(byId('te-q').value||'').trim().toLowerCase();
+  const names=teNames(kind).filter(n=>!q||n.toLowerCase().includes(q)||(teDraft[kind][teKey(n)]||TE_DEFAULT[kind][teKey(n)]||'').includes(q));
+  byId('te-body').innerHTML=names.length?names.map(n=>{const k=teKey(n),v=teDraft[kind][k]!==undefined?teDraft[kind][k]:(TE_SAVED[kind][k]||TE_DEFAULT[kind][k]||'');
+    return '<tr><td>'+esc(n)+'</td><td><input value="'+esc(v)+'" lang="te" placeholder="తెలుగు" style="width:100%;min-width:200px;padding:7px 10px;border:1px solid '+(v?'#b5d4b5':'#e0a0a0')+';border-radius:8px" oninput="teSet(\''+kind+'\',decodeURIComponent(\''+encodeURIComponent(k)+'\'),this.value)"></td></tr>';}).join(''):'<tr><td colspan="2" class="empty">No names.</td></tr>';
+  byId('te-msg').textContent=names.filter(n=>!(teDraft[kind][teKey(n)]!==undefined?teDraft[kind][teKey(n)]:(TE_SAVED[kind][teKey(n)]||TE_DEFAULT[kind][teKey(n)]))).length+' of '+names.length+' without a Telugu name (shown in English).';
+}
+function teSet(kind,k,v){if(!teDraft)teDraft=JSON.parse(JSON.stringify(TE_SAVED));teDraft[kind][k]=v.trim();}
+function teFill(){
+  if(!teDraft)teDraft=JSON.parse(JSON.stringify(TE_SAVED));
+  const kind=byId('te-kind').value;let n=0;
+  teNames(kind).forEach(nm=>{const k=teKey(nm);if(!teDraft[kind][k]&&!TE_SAVED[kind][k]){const g=teGuess(kind,nm);if(g){teDraft[kind][k]=g;n++;}}});
+  teAdminRender();byId('te-msg').textContent='Filled '+n+' name(s) from the built-in list. Check them, then Save.';
+}
+async function teAuto(){
+  if(!teDraft)teDraft=JSON.parse(JSON.stringify(TE_SAVED));
+  const kind=byId('te-kind').value,btn=byId('te-auto'),todo=teNames(kind).filter(nm=>{const k=teKey(nm);return !(teDraft[kind][k]||TE_SAVED[kind][k]||TE_DEFAULT[kind][k]);});
+  if(!todo.length){byId('te-msg').textContent='Every name already has a Telugu name.';return;}
+  btn.disabled=true;let ok=0;
+  for(let i=0;i<todo.length;i++){btn.textContent='Translating '+(i+1)+'/'+todo.length+'…';const t=await eqTranslate(todo[i]);if(t){teDraft[kind][teKey(todo[i])]=t;ok++;}}
+  btn.disabled=false;btn.textContent='Auto-translate blanks';teAdminRender();
+  byId('te-msg').textContent='Translated '+ok+' of '+todo.length+' name(s). Machine translation can be wrong: please check, then Save.';
+}
+async function teSave(){
+  if(currentRole!=='admin'||!(await hasSession())||!teDraft)return;
+  const v={};['species','nursery','mandal','district'].forEach(k=>{v[k]={};Object.entries(teDraft[k]||{}).forEach(([a,b])=>{if(b)v[k][a]=b;});});
+  const {data,error}=await sb.from('nursery_app_settings').upsert({key:'telugu_names',value:v,updated_at:new Date().toISOString()}).select('key');
+  if(error||!data||!data.length){byId('te-msg').style.color='#c62828';byId('te-msg').textContent='Could not save: '+((error&&error.message)||'not allowed. Please sign out and sign in again.');return;}
+  TE_SAVED=v;teDraft=null;byId('te-msg').style.color='#2d6a2d';byId('te-msg').textContent='✅ Saved.';teAdminRender();applyFilters();
+}
+
+/* ── SPECIES CATEGORIES in the stock views: one colour for each category ── */
+const CAT_ORDER={'Fruit':0,'Flowering':1,'Shade & Wood':2};
+const CAT_COL={'Fruit':['#e65100','#fff3e0','పండ్ల మొక్కలు'],'Flowering':['#ad1457','#fce4ec','పూల మొక్కలు'],'Shade & Wood':['#1b5e20','#dcedc8','నీడ & కలప మొక్కలు']};
+const catOf=r=>(typeof spClass==='function'?spClass(r.species):'Unclassified');
+const catIdx=c=>CAT_ORDER[c]!==undefined?CAT_ORDER[c]:3;
+const catCol=c=>CAT_COL[c]||['#455a64','#eceff1','ఇతరాలు'];
+const catLabel=c=>(typeof lang!=='undefined'&&lang==='te')?catCol(c)[2]:c;
+
+/* ── STOCK LAYOUTS: one frame per nursery with a slider, species grouped by category, in Grid (default) / Rows / Full text; used by the public view, the enquiry form and Seedlings - step 2 ── */
+const stkLayS={eq:'grid',ds:'grid',pv:'grid',is:'grid'};
+const stkRender=p=>p==='eq'?renderEqTable():p==='ds'?dsRender():p==='is'?isuStock():applyFilters();
+function stkTools(p,f){
+  if(byId(p+'-tools').dataset.ready)return;byId(p+'-tools').dataset.ready='1';
+  const seg=(l,t)=>'<button type="button" data-l="'+l+'" class="'+(stkLayS[p]===l?'on':'')+'" onclick="stkSetLay(\''+p+'\',\''+l+'\')">'+t+'</button>';
+  const lg=(l,t)=>'<button type="button" data-lg="'+l+'" class="'+(lang===l?'on':'')+'" onclick="stkSetLang(\''+l+'\')">'+t+'</button>';
+  byId(p+'-tools').innerHTML='<div class="eq-tools">'
+    +(f.only?'':'<div class="eq-tool" style="flex:1;min-width:220px;max-width:340px"><span class="eq-tl">Search</span><input id="'+p+'-q" type="search" placeholder="Search scheme, species, nursery…" aria-label="Search" oninput="'+f.render+'()"></div>')
+    +(f.filters?'<div class="eq-tool"><span class="eq-tl">Filters</span><div style="display:flex;align-items:center;gap:10px"><button type="button" class="eq-fbtn" aria-label="Show or hide the filters" onclick="stkToggleFilters(\''+p+'\')">☰</button><span id="'+p+'-ftxt" class="note">No filter</span></div></div>':'')
+    +'<div class="eq-tool"><span class="eq-tl">Layout</span><div class="eq-seg" id="'+p+'-seg">'+seg('grid','Grid')+seg('rows','Rows')+seg('text','Full text')+'</div></div>'
+    +'<div class="eq-tool"><span class="eq-tl">Language</span><div class="eq-seg">'+lg('en','English')+lg('te','తెలుగు')+'</div></div>'
+    +(f.only?'':'<div class="eq-tool"><span class="eq-tl">Sort by</span><select id="'+p+'-sort" aria-label="Sort by" onchange="'+f.render+'()"><option value="">Category, then species A–Z</option><option value="balance">Balance (high to low)</option></select></div>')+'</div>';
+}
+function stkSetLay(p,l){stkLayS[p]=l;byId(p+'-seg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));stkRender(p);}
+function stkSetLang(l){if(lang!==l)toggleLang();}
+function stkSyncLang(){
+  document.querySelectorAll('[data-lg]').forEach(b=>b.classList.toggle('on',b.dataset.lg===lang));
+  if(byId('eq-slider'))renderEqTable();if(byId('ds-slider'))dsRender();if(byId('is-slider'))isuStock();
+}
 function stkToggleFilters(p){const f=byId(p+'-filters');f.style.display=f.style.display==='none'?'':'none';}
-function stkPrep(data,p,balOf,group){
-  const q=(byId(p+'-q').value||'').trim().toLowerCase(),sk=byId(p+'-sort').value;
-  const d=q?data.filter(r=>[r.scheme,r.species,r.nursery,r.district,r.mandal,r.bagSize].join(' ').toLowerCase().includes(q)):data.slice();
+function stkPrep(data,p,balOf){
+  const qe=byId(p+'-q'),se=byId(p+'-sort'),q=qe?(qe.value||'').trim().toLowerCase():'',sk=se?se.value:'';
+  const d=q?data.filter(r=>[r.scheme,r.species,r.nursery,r.district,r.mandal,r.bagSize,tn('species',r.species),tn('nursery',r.nursery),tn('mandal',r.mandal)].join(' ').toLowerCase().includes(q)):data.slice();
   const c=(a,b)=>String(a==null?'':a).localeCompare(String(b==null?'':b),undefined,{numeric:true});
   d.sort((a,b)=>{
-    if(group==='one'){const x=c(a.district,b.district)||c(a.mandal,b.mandal)||c(a.nursery,b.nursery)||c(a.scheme,b.scheme)||c(a.bagSize,b.bagSize);if(x)return x;}
-    else if(group){const x=c(a.scheme,b.scheme)||c(a.bagSize,b.bagSize);if(x)return x;}
-    if(sk==='species')return c(a.species,b.species);
-    if(sk==='nursery')return c(a.nursery,b.nursery)||c(a.species,b.species);
-    if(sk==='district')return c(a.district,b.district)||c(a.mandal,b.mandal);
+    const x=c(a.division,b.division)||c(a.range,b.range)||c(a.district,b.district)||c(a.mandal,b.mandal)||c(a.nursery,b.nursery)||(catIdx(catOf(a))-catIdx(catOf(b)));
+    if(x)return x;
     if(sk==='balance')return balOf(b)-balOf(a);
-    return 0;
+    return c(a.species,b.species)||c(a.scheme,b.scheme)||c(a.bagSize,b.bagSize);
   });
   return d;
 }
-// x = {id (element id), sel, tick, qty, bal}; group: Scheme / Bag Size are headings, otherwise they are repeated in the card / line
-function stkCard(r,x,group){
-  if(group==='one')return '<div class="eq-card" id="'+x.id+'" style="'+(x.sel?'background:#e8f5e9;border-color:#2d6a2d':'')+'"><label class="eq-ct">'+x.tick+'<strong>'+esc(r.species)+'</strong></label><div class="eq-cb"><span></span><div class="eq-qw">'+x.qty+'</div></div></div>';
-  return '<div class="eq-card" id="'+x.id+'" style="'+(x.sel?'background:#e8f5e9;border-color:#2d6a2d':'')+'"><label class="eq-ct">'+x.tick+'<strong>'+esc(r.species)+'</strong></label>'
-    +'<div class="eq-cm">📍 '+esc([r.district,r.mandal].filter(Boolean).join(' · '))+'</div><div class="eq-cm">🌳 '+esc(r.nursery)+(group?'':' · '+esc(r.scheme)+(r.bagSize?' · '+esc(r.bagSize):''))+'</div>'
-    +'<div class="eq-cb"><span class="eq-balx">Balance '+fmt(x.bal)+'</span>'+x.qty+'</div></div>';
+// the scroll position of the slider (and of each frame) survives a redraw
+function stkSave(p){const sl=byId(p+'-slider');return sl?{l:sl.scrollLeft,t:[...sl.querySelectorAll('.nur-fb')].map(e=>e.scrollTop)}:null;}
+function stkRestore(p,sv){
+  const sl=byId(p+'-slider');if(!sl)return;
+  if(sv){sl.style.scrollSnapType='none';sl.scrollLeft=sv.l;sl.querySelectorAll('.nur-fb').forEach((e,i)=>{if(sv.t[i])e.scrollTop=sv.t[i];});setTimeout(()=>{sl.style.scrollSnapType='';},60);}
+  nurInfo(p);
 }
-function stkLine(r,x,group){
-  if(group==='one')return '<div class="eq-ft" id="'+x.id+'" style="'+(x.sel?'background:#e8f5e9':'')+'">'+x.tick+'<div class="eq-fx"><strong>'+esc(r.species)+'</strong></div><div class="eq-qw">'+x.qty+'</div></div>';
-  return '<div class="eq-ft" id="'+x.id+'" style="'+(x.sel?'background:#e8f5e9':'')+'">'+x.tick+'<div class="eq-fx"><strong>'+esc(r.species)+'</strong> — Nursery '+esc(r.nursery)+', Mandal '+esc(r.mandal)+', District '+esc(r.district)
-    +(group?'':'. Scheme '+esc(r.scheme)+(r.bagSize?', Bag Size '+esc(r.bagSize):''))+'. <span class="eq-balx">Balance '+fmt(x.bal)+'</span></div>'+x.qty+'</div>';
+const nurIdx=sl=>{const fr=[...sl.children];let best=0,d=1e9;fr.forEach((f,i)=>{const v=Math.abs(f.offsetLeft-sl.scrollLeft);if(v<d){d=v;best=i;}});return best;};
+function nurInfo(p){const sl=byId(p+'-slider'),i=nurIdx(sl),t=byId(p+'-ninfo'),s=byId(p+'-nsel');if(t)t.textContent=(i+1)+' of '+sl.children.length;if(s)s.value=i;}
+function nurSlide(p,d){const sl=byId(p+'-slider'),fr=[...sl.children],t=Math.max(0,Math.min(fr.length-1,nurIdx(sl)+d));sl.scrollTo({left:fr[t].offsetLeft,behavior:'smooth'});}
+function nurJump(p,i){const sl=byId(p+'-slider');if(sl.children[i])sl.scrollTo({left:sl.children[i].offsetLeft,behavior:'smooth'});}
+// cfg: frameKey(r), frameName(r), frameHead(r,items), head/row(r,x) for Rows, x(r) -> {id,sel,tick,qty,bal}, showId, showBal
+function stkFrames(p,data,cfg){
+  const lay=stkLayS[p],frames=[];
+  data.forEach(r=>{const k=cfg.frameKey(r),f=frames.length&&frames[frames.length-1].k===k?frames[frames.length-1]:null;if(f)f.items.push(r);else frames.push({k,items:[r]});});
+  const info=r=>esc(r.scheme)+(r.bagSize?' · '+esc(r.bagSize):'');
+  const card=(r,x)=>'<div class="nur-card" id="'+x.id+'" style="border-left:4px solid '+catCol(catOf(r))[0]+';'+(x.sel?'background:'+catCol(catOf(r))[1]:'')+'"><label>'+(x.tick||'')+'<strong>'+esc(tn('species',r.species))+'</strong></label>'
+    +'<div class="eq-ci">'+info(r)+((cfg.showId||cfg.showBal)?'<br>'+(cfg.showId?'ID '+esc(r.id):'')+(cfg.showId&&cfg.showBal?' · ':'')+(cfg.showBal?'<span class="eq-balx">Balance '+fmt(x.bal)+'</span>':''):'')+'</div>'+(x.qty?'<div class="eq-qw">'+x.qty+'</div>':'')+'</div>';
+  const line=(r,x)=>'<div class="eq-ft" id="'+x.id+'" style="border-left:4px solid '+catCol(catOf(r))[0]+';'+(x.sel?'background:'+catCol(catOf(r))[1]:'')+'">'+(x.tick||'')+'<div class="eq-fx">'+(cfg.showId?'<span class="note">'+esc(r.id)+'</span> — ':'')+'<strong>'+esc(tn('species',r.species))+'</strong> — '+info(r)+(cfg.showBal?' <span class="eq-balx">Balance '+fmt(x.bal)+'</span>':'')+'</div>'+(x.qty?'<div class="eq-qw">'+x.qty+'</div>':'')+'</div>';
+  const body=items=>{
+    let out='',open=false,lc=null;
+    const close=()=>{if(open){out+=lay==='rows'?'</tbody></table>':'</div>';open=false;}};
+    items.forEach(r=>{
+      const c=catOf(r);
+      if(c!==lc){close();const col=catCol(c);out+='<div class="eq-gh cat" style="background:'+col[1]+';color:'+col[0]+';border-left-color:'+col[0]+'"><strong>'+esc(catLabel(c))+'</strong></div>';lc=c;}
+      if(!open){out+=lay==='rows'?'<table class="stk-t"><thead><tr>'+cfg.head+'</tr></thead><tbody>':lay==='grid'?'<div class="nur-cards">':'<div class="eq-fts">';open=true;}
+      const x=cfg.x(r);out+=lay==='rows'?cfg.row(r,x):lay==='grid'?card(r,x):line(r,x);
+    });
+    close();return out;
+  };
+  const names=frames.map(f=>cfg.frameName(f.items[0]));
+  return (frames.length<2?'':'<div class="nur-nav"><button type="button" class="nur-b" onclick="nurSlide(\''+p+'\',-1)" aria-label="Previous nursery">◀</button>'
+    +'<select id="'+p+'-nsel" aria-label="Go to nursery" onchange="nurJump(\''+p+'\',this.value)">'+names.map((n,i)=>'<option value="'+i+'">'+esc(n)+'</option>').join('')+'</select>'
+    +'<span id="'+p+'-ninfo" class="note"></span><button type="button" class="nur-b" onclick="nurSlide(\''+p+'\',1)" aria-label="Next nursery">▶</button></div>')
+    +'<div class="nur-slider" id="'+p+'-slider" onscroll="nurInfo(\''+p+'\')">'+frames.map(f=>'<section class="nur-frame"><header class="nur-fh">'+cfg.frameHead(f.items[0],f.items)+'</header><div class="nur-fb">'+body(f.items)+'</div></section>').join('')+'</div>';
 }
-function stkView(p,data,cfg){
-  const lay=stkLayS[p],n=cfg.n;let out=lay==='rows'?'<table><thead><tr>'+cfg.head+'</tr></thead><tbody>':'',open=false,ls=null,lb=null;
-  data.forEach(r=>{
-    if(cfg.group==='one'){
-      const k=[r.district,r.mandal,r.nursery,r.scheme,r.bagSize].join('\u0001');
-      if(k!==ls){
-        if(lay!=='rows'&&open){out+='</div>';open=false;}
-        const hd='<strong>District:</strong> '+esc(r.district)+' &nbsp;|&nbsp; <strong>Mandal:</strong> '+esc(r.mandal)+' &nbsp;|&nbsp; <strong>Nursery:</strong> '+esc(r.nursery)+' &nbsp;|&nbsp; <strong>Scheme:</strong> '+esc(r.scheme)+' &nbsp;|&nbsp; <strong>Bag Size:</strong> '+(esc(r.bagSize)||'not specified');
-        out+=lay==='rows'?'<tr class="stk-grp"><td colspan="'+n+'">'+hd+'</td></tr>':'<div class="eq-gh">'+hd+'</div>';
-        ls=k;
-      }
-    }else if(cfg.group&&(r.scheme!==ls||r.bagSize!==lb)){
-      if(lay!=='rows'&&open){out+='</div>';open=false;}
-      if(r.scheme!==ls)out+=lay==='rows'?'<tr class="stk-grp"><td colspan="'+n+'"><strong>Scheme:</strong> '+esc(r.scheme)+'</td></tr>':'<div class="eq-gh"><strong>Scheme:</strong> '+esc(r.scheme)+'</div>';
-      out+=lay==='rows'?'<tr class="stk-bag"><td colspan="'+n+'"><strong>Bag Size:</strong> '+(esc(r.bagSize)||'not specified')+'</td></tr>':'<div class="eq-bh"><strong>Bag Size:</strong> '+(esc(r.bagSize)||'not specified')+'</div>';
-      ls=r.scheme;lb=r.bagSize;
-    }
-    if(lay!=='rows'&&!open){out+=lay==='grid'?'<div class="eq-grid">':'<div class="eq-fts">';open=true;}
-    const x=cfg.x(r);
-    out+=lay==='rows'?cfg.row(r,x):lay==='grid'?stkCard(r,x,cfg.group):stkLine(r,x,cfg.group);
-  });
-  if(lay!=='rows'&&open)out+='</div>';
-  return out+(lay==='rows'?'</tbody></table>':'');
-}
+const stkHead=r=>'<div class="nur-fn">'+esc(tn('nursery',r.nursery))+'</div><div class="nur-fs"><strong>'+(lang==='te'?'జిల్లా':'District')+':</strong> '+esc(tn('district',r.district))+' &nbsp;|&nbsp; <strong>'+(lang==='te'?'మండలం':'Mandal')+':</strong> '+esc(tn('mandal',r.mandal))+'</div>';
 // the quantity box never accepts more than the balance: the extra digit is refused and the available balance is told
 function eqQtyInput(id,el){
   const r=records.find(x=>x.id===id);if(!r)return;
@@ -1602,15 +1691,16 @@ function renderEqTable(){
   const nf=['eq-f-district','eq-f-mandal','eq-f-nursery','eq-f-species'].filter(id=>v(id)).length;byId('eq-ftxt').textContent=nf?nf+' filter'+(nf>1?'s':''):'No filter';
   // species with no balance are not listed at all
   const base=records.filter(r=>bal(r)>0&&(!v('eq-f-district')||r.district===v('eq-f-district'))&&(!v('eq-f-mandal')||r.mandal===v('eq-f-mandal'))&&(!v('eq-f-nursery')||r.nursery===v('eq-f-nursery'))&&(!v('eq-f-species')||r.species===v('eq-f-species')));
-  const data=stkPrep(base,'eq',bal,'one'),el=byId('eq-list');
+  const data=stkPrep(base,'eq',bal),el=byId('eq-list'),sv=stkSave('eq');
   if(!data.length){el.innerHTML='<p class="empty" style="padding:16px">No seedlings in stock for this selection.</p>';updateEqSummary();return;}
-  // District, Mandal, Nursery, Scheme and Bag Size are one heading line; under it only the Species and the Qty Required
   const x=r=>{const b=bal(r),sel=eqSel[r.id];return {id:'eqr-'+r.id,sel:!!sel,bal:b,
     tick:'<input type="checkbox" '+(sel?'checked':'')+' aria-label="Select '+esc(r.species)+'" onchange="toggleEq('+r.id+',this)">',
-    qty:'<input type="number" min="1" max="'+b+'" value="'+(sel?sel.qty:'')+'" data-ok="'+(sel?sel.qty:'')+'" placeholder="0" aria-label="Quantity required: '+esc(r.species)+'" style="width:96px;padding:6px 8px;border:1px solid #b5d4b5;border-radius:8px;font-size:13px" oninput="eqQtyInput('+r.id+',this)" onchange="setEqQty('+r.id+',this.value)"><span class="eq-qm" id="eqm-'+r.id+'" role="alert"></span>'};};
-  el.innerHTML=stkView('eq',data,{n:3,group:'one',x,head:'<th></th><th>Species</th><th>Qty Required</th>',
-    row:(r,x)=>'<tr id="'+x.id+'" style="'+(x.sel?'background:#e8f5e9':'')+'"><td>'+x.tick+'</td><td><strong>'+esc(r.species)+'</strong></td><td>'+x.qty+'</td></tr>'});
-  updateEqSummary();
+    qty:'<input type="number" min="1" max="'+b+'" value="'+(sel?sel.qty:'')+'" data-ok="'+(sel?sel.qty:'')+'" placeholder="Qty required" aria-label="Quantity required: '+esc(r.species)+'" style="width:110px;padding:6px 8px;border:1px solid #b5d4b5;border-radius:8px;font-size:13px" oninput="eqQtyInput('+r.id+',this)" onchange="setEqQty('+r.id+',this.value)"><span class="eq-qm" id="eqm-'+r.id+'" role="alert"></span>'};};
+  el.innerHTML=stkFrames('eq',data,{frameKey:r=>[r.district,r.mandal,r.nursery].join('\u0001'),frameName:r=>tn('nursery',r.nursery),x,showId:false,showBal:false,
+    frameHead:stkHead,
+    head:'<th></th><th>Species</th><th>Scheme</th><th>Bag Size</th><th>Qty Required</th>',
+    row:(r,x)=>'<tr id="'+x.id+'" style="'+(x.sel?'background:'+catCol(catOf(r))[1]:'')+'"><td>'+x.tick+'</td><td><strong>'+esc(tn('species',r.species))+'</strong></td><td>'+esc(r.scheme)+'</td><td>'+(esc(r.bagSize)||'—')+'</td><td>'+x.qty+'</td></tr>'});
+  stkRestore('eq',sv);updateEqSummary();
 }
 function toggleEq(id,cb){const r=records.find(x=>x.id===id);if(!r)return;if(cb.checked)eqSel[id]={record:r,qty:1};else delete eqSel[id];renderEqTable();}
 function setEqQty(id,val){
@@ -2557,7 +2647,7 @@ function showTab(tab,btn){
   if(tab==='dist-entry')deInit();
   if(tab==='stats')stInit();
   if(tab==='issue')isuInit();
-  if(tab==='masters'){initContactForm();syncRestrictUI();renderReportAccess();asstLoad();}
+  if(tab==='masters'){initContactForm();syncRestrictUI();renderReportAccess();asstLoad();teAdminRender();}
   const sl=byId('seed-lbl');if(sl)sl.textContent=tab==='admin'?'Seedlings +':tab==='dist-entry'?'Seedlings −':'Seedlings';
   document.body.classList.remove('printing-report');
   if(tab==='report'){initReport();mdLoad();}
@@ -3246,13 +3336,21 @@ function isuOpenCode(code){isuScan('Enquiry: '+code);window.scrollTo({top:0,beha
 function isuStock(){
   const box=byId('isu-stock-box'),el=byId('isu-stock');
   if(currentRole!=='assistant'||!asstNursery){box.style.display='none';return;}
-  const rows=records.filter(r=>r.nursery===asstNursery).sort((a,b)=>String(a.species).localeCompare(String(b.species)));
-  const tA=rows.reduce((a,r)=>a+r.available,0),tD=rows.reduce((a,r)=>a+r.distributed,0);
   box.style.display='';
-  el.innerHTML='<h3 style="margin-bottom:6px">📦 Stock of '+esc(asstNursery)+'</h3>'
-    +(rows.length?'<p class="note" style="margin-bottom:8px">'+fmt(rows.length)+' record(s) | Available '+fmt(tA)+' | Distributed '+fmt(tD)+' | Balance <strong>'+fmt(tA-tD)+'</strong></p><div class="table-wrap" style="max-height:420px;overflow:auto"><table><thead><tr><th>Species</th><th>Scheme</th><th>Bag Size</th><th class="num">Available</th><th class="num">Distributed</th><th class="num">Balance</th></tr></thead><tbody>'
-      +rows.map(r=>'<tr><td>'+esc(r.species)+'</td><td>'+esc(r.scheme)+'</td><td>'+(esc(r.bagSize)||'—')+'</td><td class="num">'+fmt(r.available)+'</td><td class="num">'+fmt(r.distributed)+'</td><td class="num"><strong>'+fmt(r.available-r.distributed)+'</strong></td></tr>').join('')+'</tbody></table></div>'
-      :'<p class="note">No stock records were found for this nursery.</p>');
+  stkTools('is',{render:'isuStock',filters:false});
+  byId('isu-stock-h').textContent='📦 Stock of '+tn('nursery',asstNursery);
+  const bal=r=>r.available-r.distributed,mine=records.filter(r=>r.nursery===asstNursery);
+  if(!mine.length){el.innerHTML='<p class="note">No stock records were found for this nursery.</p>';return;}
+  const tA=mine.reduce((a,r)=>a+r.available,0),tD=mine.reduce((a,r)=>a+r.distributed,0);
+  const data=stkPrep(mine,'is',bal),sv=stkSave('is');
+  if(!data.length){el.innerHTML='<p class="empty" style="padding:14px">Nothing matches the search.</p>';return;}
+  // the seedlings of the nursery, category wise (one colour each), in Grid / Rows / Full text
+  const x=r=>({id:'isr-'+r.id,sel:false,bal:bal(r),tick:'',qty:''});
+  el.innerHTML=stkFrames('is',data,{frameKey:r=>r.nursery,frameName:r=>tn('nursery',r.nursery),x,showId:true,showBal:true,
+    frameHead:(r,items)=>stkHead(r)+'<div class="nur-fs">Available '+fmt(tA)+' | Distributed '+fmt(tD)+' | <strong>Balance '+fmt(tA-tD)+'</strong></div>',
+    head:'<th>ID</th><th>Species</th><th>Scheme</th><th>Bag Size</th><th class="num">Available</th><th class="num">Distributed</th><th class="num">Balance</th>',
+    row:(r,x)=>'<tr><td>'+esc(r.id)+'</td><td>'+esc(tn('species',r.species))+'</td><td>'+esc(r.scheme)+'</td><td>'+(esc(r.bagSize)||'—')+'</td><td class="num">'+fmt(r.available)+'</td><td class="num">'+fmt(r.distributed)+'</td><td class="num"><strong'+(x.bal<=0?' style="color:#c62828"':'')+'>'+fmt(x.bal)+'</strong></td></tr>'});
+  stkRestore('is',sv);
 }
 // a nursery assistant cannot read the enquiry tables, so the sanctioned slips of the nursery come from one server function
 async function isuLoadAssistant(){
@@ -3512,14 +3610,16 @@ function dsRender(){
   stkTools('ds',{render:'dsRender',filters:false});
   const el=byId('ds-list');
   if(!deBatchId){el.innerHTML='<p class="empty" style="padding:16px">Select a Batch ID to choose seedlings.</p>';byId('ds-summary').style.display='none';return;}
-  const data=stkPrep(dsFiltered(),'ds',deBal,false);
+  const data=stkPrep(dsFiltered(),'ds',deBal),sv=stkSave('ds');
   if(!data.length){el.innerHTML='<p class="empty" style="padding:16px">No seedlings in stock for this selection.</p>';dsSummary();return;}
   const x=r=>{const b=deBal(r),q=deSel[r.id]||'';return {id:'dsr-'+r.id,sel:!!q,bal:b,
     tick:'<input type="checkbox" '+(q?'checked':'')+' aria-label="Select '+esc(r.species)+'" onchange="dsTog('+r.id+',this)">',
-    qty:'<input type="number" id="dsq-'+r.id+'" min="1" max="'+b+'" value="'+q+'" placeholder="0" aria-label="Quantity to give: '+esc(r.species)+'" style="width:90px;padding:4px 6px;border:1px solid #b5d4b5;border-radius:4px;font-size:13px" onchange="dsQty('+r.id+',this.value)">'};};
-  el.innerHTML=stkView('ds',data,{n:10,group:false,x,head:'<th>Select</th><th>ID</th><th>District</th><th>Mandal</th><th>Nursery</th><th>Scheme</th><th>Species</th><th>Bag Size</th><th>Balance</th><th>Qty to Give</th>',
-    row:(r,x)=>'<tr id="'+x.id+'" style="'+(x.sel?'background:#e8f5e9':'')+'"><td>'+x.tick+'</td><td>'+r.id+'</td><td>'+esc(r.district)+'</td><td>'+esc(r.mandal)+'</td><td>'+esc(r.nursery)+'</td><td>'+esc(r.scheme)+'</td><td>'+esc(r.species)+'</td><td>'+(esc(r.bagSize)||'—')+'</td><td class="num" style="color:#1565c0">'+fmt(x.bal)+'</td><td>'+x.qty+'</td></tr>'});
-  dsSummary();
+    qty:'<input type="number" id="dsq-'+r.id+'" min="1" max="'+b+'" value="'+q+'" placeholder="Qty to give" aria-label="Quantity to give: '+esc(r.species)+'" style="width:110px;padding:5px 8px;border:1px solid #b5d4b5;border-radius:6px;font-size:13px" onchange="dsQty('+r.id+',this.value)">'};};
+  el.innerHTML=stkFrames('ds',data,{frameKey:r=>[r.district,r.mandal,r.nursery].join('\u0001'),frameName:r=>tn('nursery',r.nursery),x,showId:true,showBal:true,
+    frameHead:stkHead,
+    head:'<th>Select</th><th>ID</th><th>Species</th><th>Scheme</th><th>Bag Size</th><th>Balance</th><th>Qty to Give</th>',
+    row:(r,x)=>'<tr id="'+x.id+'" style="'+(x.sel?'background:'+catCol(catOf(r))[1]:'')+'"><td>'+x.tick+'</td><td>'+esc(r.id)+'</td><td>'+esc(tn('species',r.species))+'</td><td>'+esc(r.scheme)+'</td><td>'+(esc(r.bagSize)||'—')+'</td><td class="num" style="color:#1565c0">'+fmt(x.bal)+'</td><td>'+x.qty+'</td></tr>'});
+  stkRestore('ds',sv);dsSummary();
 }
 function dsRowUi(id){
   const q=deSel[id]||0,row=byId('dsr-'+id);if(!row)return;
@@ -3845,7 +3945,7 @@ function applyReportAccess(){
   const t=byId('tab-report');if(t)t.style.display=canReport()?'':'none';
   const b=byId('rpt-access-box');if(b)b.style.display=currentRole==='admin'?'block':'none';
   const mt=byId('tab-masters');if(mt)mt.style.display=isStaff()?'':'none';   // Masters: staff get Add Contact, the administrator gets every setting
-  ['mst-copy-box','mst-enq-box','mst-asst-box'].forEach(id=>{const e=byId(id);if(e)e.style.display=currentRole==='admin'?'block':'none';});
+  ['mst-copy-box','mst-enq-box','mst-asst-box','mst-te-box'].forEach(id=>{const e=byId(id);if(e)e.style.display=currentRole==='admin'?'block':'none';});
   if(!isStaff()&&byId('masters-view').style.display==='block')showTab('public',document.querySelector('.tab'));
   // if the report screen is open but access is gone, leave it
   const v=byId('report-view');
@@ -5103,5 +5203,6 @@ async function plDelete(){
   delete plSaved[plOld];byId('pl-editor').style.display='none';plFill();plShow(byId('pl-select').value);
 }
 </script>
+<script>(async()=>{try{await Promise.all([teLoad(),spLoad()]);}catch(e){}if(typeof records!=='undefined'&&records.length)applyFilters();})();</script>
 </body>
 </html>

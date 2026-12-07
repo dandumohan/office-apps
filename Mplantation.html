@@ -153,7 +153,19 @@
                 <h2 id="formTitle" class="text-lg font-bold text-green-900 mb-4">New Entry</h2>
                 <form id="plantForm" class="space-y-4">
                     <input type="hidden" id="hiddenId">
-                    <select id="dept" required class="w-full p-2.5 border rounded-lg bg-gray-50 text-sm"></select>
+                    <div style="display:flex;gap:8px;align-items:stretch">
+                        <select id="dept" required class="p-2.5 border rounded-lg bg-gray-50 text-sm" style="flex:1;min-width:0"></select>
+                        <button type="button" id="addDeptBtn" onclick="toggleNewDept()" title="Add a new department / agency" class="rounded-lg text-white font-bold" style="background:#15803d;padding:0 14px;font-size:1.1rem;line-height:1">+</button>
+                    </div>
+                    <div id="newDeptBox" class="hidden" style="border:1px solid #bbf7d0;background:#f0fdf4;border-radius:10px;padding:10px">
+                        <label class="text-xs font-semibold" style="color:#166534">New department / agency</label>
+                        <input id="newDeptName" maxlength="60" autocomplete="off" placeholder="Name, e.g. Tribal Welfare" class="w-full p-2.5 border rounded-lg bg-white text-sm" style="margin-top:4px" onkeydown="if(event.key==='Enter'){event.preventDefault();saveNewDept();}">
+                        <div style="display:flex;gap:8px;margin-top:8px">
+                            <button type="button" id="newDeptSave" onclick="saveNewDept()" class="rounded-lg text-white text-sm font-semibold" style="background:#15803d;padding:7px 14px">Add</button>
+                            <button type="button" onclick="toggleNewDept(false)" class="rounded-lg text-sm font-semibold" style="background:#fff;border:1px solid #d1d5db;padding:7px 14px">Cancel</button>
+                        </div>
+                        <p id="newDeptMsg" class="text-xs" style="margin-top:6px;min-height:1em"></p>
+                    </div>
                      <div>
                       <p class="text-xs text-green-600 mt-1">Enter planted Date</p>
                       <input type="date" id="date" required class="w-full p-2.5 border rounded-lg">
@@ -430,6 +442,44 @@ async function sendAction(action, p) {
 }
        
        
+        // department dropdown (built with DOM nodes so names containing quotes or < > stay harmless)
+        function fillDepartments(names, selected) {
+            const select = document.getElementById('dept');
+            const keep = selected !== undefined ? selected : select.value;
+            select.innerHTML = '';
+            const first = document.createElement('option'); first.value = ''; first.textContent = 'Select Department'; select.appendChild(first);
+            names.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; select.appendChild(o); });
+            select.value = names.includes(keep) ? keep : '';
+        }
+        function toggleNewDept(force) {
+            const box = document.getElementById('newDeptBox');
+            const show = force === undefined ? box.classList.contains('hidden') : force;
+            box.classList.toggle('hidden', !show);
+            document.getElementById('newDeptMsg').textContent = '';
+            if (show) { if (!me.can.A) { setNewDeptMsg('You do not have permission to add a department.', true); } document.getElementById('newDeptName').focus(); }
+        }
+        function setNewDeptMsg(t, bad) { const m = document.getElementById('newDeptMsg'); m.textContent = t; m.style.color = bad ? '#b91c1c' : '#166534'; }
+        async function saveNewDept() {
+            const inp = document.getElementById('newDeptName'), btn = document.getElementById('newDeptSave');
+            if (!me.can.A) { setNewDeptMsg('You do not have permission to add a department.', true); return; }
+            const name = inp.value.replace(/\s+/g, ' ').trim();
+            if (!name) { setNewDeptMsg('Type the department / agency name.', true); return; }
+            const select = document.getElementById('dept');
+            const existing = [...select.options].find(o => o.value && o.value.toLowerCase() === name.toLowerCase());
+            if (existing) { select.value = existing.value; setNewDeptMsg('“' + existing.value + '” is already in the list - selected.', false); return; }
+            btn.disabled = true;
+            try {
+                const r = await sb.from('plantation_departments').insert({ name });
+                if (r.error) { setNewDeptMsg('Could not add: ' + r.error.message, true); return; }
+                const l = await sb.from('plantation_departments').select('name').order('name');
+                if (l.error) throw l.error;
+                fillDepartments(l.data.map(d => d.name), name);
+                inp.value = ''; setNewDeptMsg('Added “' + name + '” and selected it.', false);
+                if (typeof rptRefresh === 'function') rptRefresh();      // new department appears in the report's department mapping
+            } catch (e) { setNewDeptMsg('Could not add: ' + ((e && e.message) || e), true); }
+            finally { btn.disabled = false; }
+        }
+
         async function init() {
             try {
                 const [dRes, pRes] = await Promise.all([
@@ -440,9 +490,7 @@ async function sendAction(action, p) {
                 if (pRes.error) throw pRes.error;
                 allData = pRes.data.map(r => ({ id: r.id, department: r.department, date: r.plant_date, area_ha: r.area_ha,
                     no_of_plants: r.no_of_plants, source_of_plants: r.source_of_plants, cdt: r.locked }));
-                const select = document.getElementById('dept');
-                select.innerHTML = '<option value="">Select Department</option>';
-                dRes.data.forEach(d => { select.innerHTML += `<option value="${d.name}">${d.name}</option>`; });
+                fillDepartments(dRes.data.map(d => d.name));
                 render();
                 rptRefresh();
             } catch (e) { console.error("Init error", e); alert('Could not load data: ' + (e.message || e)); }
@@ -568,6 +616,7 @@ function toggleDept(deptName) {
       document.getElementById('mainContent').classList.remove('hidden');
       document.getElementById('userNameDisplay').innerText = `Welcome, ${username}`;
       document.getElementById('plantForm').classList.toggle('hidden', !(me.can.A || me.can.E));
+      document.getElementById('addDeptBtn').classList.toggle('hidden', !me.can.A);
       init();
                 
         }
@@ -690,7 +739,27 @@ const RPT_AGENCIES = [
 
 function rptGuessMapping(deptName) {
     for (const a of RPT_AGENCIES) if (a.kw.test(deptName)) return { agency: a.key, type: a.defType };
-    return { agency: '', type: 'N' };
+    return { agency: rptCustomKey(deptName), type: 'N' };      // not one of the standard agencies: gets its own row
+}
+// key for a department's own agency row (safe to use inside inline handlers)
+function rptCustomKey(name) {
+    const slug = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24);
+    let h = 5381; for (const ch of String(name)) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
+    return 'C_' + (slug || 'dept') + '_' + h.toString(36);
+}
+// departments with no saved choice (or no choice other than the old blank) are given their automatic mapping
+function rptEnsureMapping() {
+    rptDepartments().forEach(d => { const m = rptState.mapping[d]; if (!m || (!m.agency && !m.excluded)) rptState.mapping[d] = rptGuessMapping(d); });
+}
+// the 11 standard agencies plus one row for every department that has its own
+function rptAllAgencies(mapping) {
+    const map = mapping || rptState.mapping, names = {};
+    rptDepartments().forEach(d => { names[rptCustomKey(d)] = d; });
+    Object.keys(map).forEach(d => { const k = rptCustomKey(d); if (!names[k]) names[k] = d; });
+    const seen = {}, extra = [];
+    Object.values(map).forEach(m => { const k = m && m.agency; if (k && k.startsWith('C_') && !seen[k]) { seen[k] = 1; extra.push({ key: k, label: names[k] || k, custom: true, defType: 'N' }); } });
+    extra.sort((a, b) => a.label.localeCompare(b.label));
+    return RPT_AGENCIES.concat(extra);
 }
 
 const rptR = (n, d = 4) => Math.round((Number(n) || 0) * 10 ** d) / 10 ** d;
@@ -707,13 +776,13 @@ function rptMonthPeriod(ym, yearStart) {            // ym = 'YYYY-MM'
 
 function rptAggregate(records, mapping, period) {
     const out = { area: {}, seed: {}, unmapped: {}, count: 0 };
-    RPT_AGENCIES.forEach(a => { out.area[a.key + 'A'] = { prev: 0, cur: 0 }; out.area[a.key + 'N'] = { prev: 0, cur: 0 }; out.seed[a.key] = { prev: 0, cur: 0 }; });
+    rptAllAgencies(mapping).forEach(a => { out.area[a.key + 'A'] = { prev: 0, cur: 0 }; out.area[a.key + 'N'] = { prev: 0, cur: 0 }; out.seed[a.key] = { prev: 0, cur: 0 }; });
     for (const r of records) {
         const d = String(r.date || '').slice(0, 10);
         if (!d || d < period.yearStart || d > period.to) continue;
         const bucket = d >= period.from ? 'cur' : 'prev';
         const m = mapping[r.department];
-        if (!m || !m.agency) { out.unmapped[r.department] = (out.unmapped[r.department] || 0) + 1; continue; }
+        if (!m || !m.agency || !out.seed[m.agency]) { out.unmapped[r.department] = (out.unmapped[r.department] || 0) + 1; continue; }
         out.area[m.agency + (m.type === 'A' ? 'A' : 'N')][bucket] += Number(r.area_ha || 0);
         out.seed[m.agency][bucket] += Number(r.no_of_plants || 0) / 100000;
         if (bucket === 'cur') out.count++;
@@ -883,9 +952,10 @@ const rptN = (v, d) => (Math.abs(v) < 1e-9 ? '–' : v.toFixed(d));
 function rptRefresh() {
     if (!rptInited) return;
     const depts = rptDepartments();
-    depts.forEach(d => { if (!rptState.mapping[d]) rptState.mapping[d] = rptGuessMapping(d); });
+    rptEnsureMapping();
+    rptRenderAgencyPanel();
 
-    const opts = a => '<option value="">— not in report —</option>' + RPT_AGENCIES.map(x => `<option value="${x.key}" ${a === x.key ? 'selected' : ''}>${x.label}</option>`).join('');
+    const opts = a => '<option value="">— not in report —</option>' + rptAllAgencies().map(x => `<option value="${x.key}" ${a === x.key ? 'selected' : ''}>${rptEsc(x.label)}${x.custom ? ' (own row)' : ''}</option>`).join('');
     document.getElementById('rptMapBody').innerHTML = depts.map((d, i) => {
         const m = rptState.mapping[d];
         return `<tr><td>${rptEsc(d)}</td>
@@ -912,6 +982,8 @@ function rptRefresh() {
     const un = Object.entries(agg.unmapped);
     document.getElementById('rptUnmapped').innerHTML = un.length
         ? `<div class="p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm"><b>Not included in the reports:</b> ${un.map(([d, n]) => `${rptEsc(d)} (${n} record${n > 1 ? 's' : ''})`).join(', ')}. Assign them to an agency under “Department mapping” below.</div>` : '';
+    const custom = rptAllAgencies().filter(a => a.custom);
+    if (custom.length) document.getElementById('rptUnmapped').innerHTML += `<div class="p-3 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 text-sm" style="margin-top:8px"><b>Own row in the Achievement report:</b> ${custom.map(a => rptEsc(a.label)).join(', ')}. The Annexure-II template has fixed rows, so these are not in that sheet - map a department to one of the standard agencies (under “Department mapping”) to include it there.</div>`;
     const lbl = p.mode === 'week' ? `${rptDMY(p.from)} to ${rptDMY(p.to)}` : rptTitle(p).split('MONTH OF ')[1];
     msg.textContent = `${lbl} — ${agg.count} record${agg.count === 1 ? '' : 's'} in the period · cumulative from ${rptDMY(p.yearStart)}`;
     msg.style.color = '';
@@ -919,7 +991,9 @@ function rptRefresh() {
 }
 function rptMapChange(el, field) {
     const d = rptDepartments()[Number(el.dataset.i)];
-    rptState.mapping[d] = Object.assign({}, rptState.mapping[d], { [field]: el.value });
+    const upd = { [field]: el.value };
+    if (field === 'agency') upd.excluded = el.value === '';       // blank = deliberately left out of the reports
+    rptState.mapping[d] = Object.assign({}, rptState.mapping[d], upd);
     rptStoreSave(); rptRefresh();
 }
 function rptResetMap() {
@@ -963,11 +1037,11 @@ function rptVisChange(key, kind, on) {
     rptSave(RPT_VIS_KEY, rptState.vis); rptRenderAch();
 }
 function rptVisAll(kind, on) {
-    RPT_AGENCIES.forEach(a => { rptState.vis[a.key] = Object.assign({}, rptState.vis[a.key], { [kind]: !!on }); });
+    rptAgencies().forEach(a => { rptState.vis[a.key] = Object.assign({}, rptState.vis[a.key], { [kind]: !!on }); });
     rptSave(RPT_VIS_KEY, rptState.vis); rptRenderAgencyPanel(); rptRenderAch();
 }
 function rptVisOnly(key) {
-    RPT_AGENCIES.forEach(a => { const on = a.key === key; rptState.vis[a.key] = { screen: on, report: on }; });
+    rptAgencies().forEach(a => { const on = a.key === key; rptState.vis[a.key] = { screen: on, report: on }; });
     rptSave(RPT_VIS_KEY, rptState.vis); rptRenderAgencyPanel(); rptRenderAch();
 }
 function rptTgtChange(el, key, field) {
@@ -983,7 +1057,7 @@ function rptRenderAgencyPanel() {
     const list = rptAgencies();
     document.getElementById('rptAgencyBody').innerHTML = list.map((a, i) => {
         const g = rptState.targets[a.key] || {};
-        return `<tr><td>${a.label}</td>
+        return `<tr><td>${rptEsc(a.label)}${a.custom ? ' <span style="font-size:.65rem;font-weight:700;color:#1d4ed8;background:#dbeafe;border-radius:999px;padding:1px 7px;margin-left:4px">NEW</span>' : ''}</td>
             <td><select class="rp-input rp-mini" style="min-width:158px" onchange="rptAgGroup('${a.key}','loc',this.value)"><option value="">—</option>${RPT_LOCS.map(o => `<option value="${o.id}" ${rptAgLoc(a.key) === o.id ? 'selected' : ''}>${o.label}</option>`).join('')}</select></td>
             <td><select class="rp-input rp-mini" style="min-width:158px" onchange="rptAgGroup('${a.key}','dept',this.value)"><option value="">—</option>${RPT_DEPTS.map(o => `<option value="${o.id}" ${rptAgDept(a.key) === o.id ? 'selected' : ''}>${o.label}</option>`).join('')}</select></td>
             <td><input class="rp-input" style="min-width:170px;max-width:220px;text-align:left" value="${rptEsc((rptCfg().names[a.key]) || '')}" placeholder="${rptEsc(a.label)}" onchange="rptNameChange('${a.key}', this.value)"></td>
@@ -1034,7 +1108,7 @@ const rptAgWrap = a => { const o = rptOv('ag_' + a.key); return o.wrap !== undef
 // agencies in the order chosen for reports (new / unlisted agencies keep their default place at the end)
 function rptAgencies() {
     const ord = rptCfg().order, pos = k => { const i = ord.indexOf(k); return i < 0 ? 1e6 : i; };
-    return RPT_AGENCIES.map((a, i) => [a, i]).sort((x, y) => (pos(x[0].key) - pos(y[0].key)) || (x[1] - y[1])).map(x => x[0]);
+    return rptAllAgencies().map((a, i) => [a, i]).sort((x, y) => (pos(x[0].key) - pos(y[0].key)) || (x[1] - y[1])).map(x => x[0]);
 }
 function rptMoveAg(key, dir) {
     const cur = rptAgencies().map(a => a.key), i = cur.indexOf(key), j = i + dir;
@@ -1231,6 +1305,7 @@ function rptCellTxt(k, r, dash) {
 // ----- Achievement against target: data -----
 // kind = 'screen' | 'report' decides which agencies are included.
 function rptAchData(kind) {
+    rptEnsureMapping();
     const pr = rptPeriod();
     if (pr.error) return { error: pr.error };
     const p = pr.period;
@@ -1238,7 +1313,7 @@ function rptAchData(kind) {
     if (!sel.length) return { error: kind === 'report'
         ? 'No agency is marked “In report”. Tick at least one agency under “Agencies - display & targets”.'
         : 'No agency is marked “On screen”. Tick at least one agency under “Agencies - display & targets”.' };
-    const allSel = sel.length === RPT_AGENCIES.length;
+    const allSel = sel.length === rptAgencies().length;
     const num = v => Number(v) || 0;
     const tg = a => rptState.targets[a.key] || {};
     const tot = allSel ? { ha: 3443, lk: 105.7 }
@@ -1387,8 +1462,8 @@ function rptRenderAch() {
     }).join('') + '</tr>';
     const sect = r => `<tr class="rp-${r.level}"><td colspan="${L.cols.length}">${rptEsc(r.label)}</td></tr>`;
     body.innerHTML = d.rows.map(r => (r.level === 'sect' || r.level === 'sect2') ? sect(r) : line(r)).join('') + line(d.total, 'rp-total');
-    const nScreen = RPT_AGENCIES.filter(a => rptShown(a.key, 'screen')).length, nRep = RPT_AGENCIES.filter(a => rptShown(a.key, 'report')).length;
-    info.textContent = `Area = Actual + Notional planted area.  % Ach. = Cumulative ÷ Target.  “–” = nil or no target set.  Showing ${nScreen} of ${RPT_AGENCIES.length} agencies on screen; ${nRep} included in PDF / Excel.  Style: ${print ? 'plain print (no colours)' : 'colour'}.`;
+    const nAll = rptAgencies(), nScreen = nAll.filter(a => rptShown(a.key, 'screen')).length, nRep = nAll.filter(a => rptShown(a.key, 'report')).length;
+    info.textContent = `Area = Actual + Notional planted area.  % Ach. = Cumulative ÷ Target.  “–” = nil or no target set.  Showing ${nScreen} of ${nAll.length} agencies on screen; ${nRep} included in PDF / Excel.  Style: ${print ? 'plain print (no colours)' : 'colour'}.`;
     const exp = nRep > 0;
     document.getElementById('rptPdfBtn').disabled = !exp; document.getElementById('rptXlsBtn').disabled = !exp;
 }

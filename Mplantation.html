@@ -190,11 +190,19 @@
             </section>
 
             <section class="flex-1 min-w-0 overflow-y-auto p-4 lg:p-6 bg-gray-50">
+                <div id="entryPeriodBar" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:12px">
+                    <div><label class="text-xs font-semibold text-green-800" style="display:block">Month</label>
+                        <input type="month" id="entMonth" onchange="entSyncYearStart(); render()" class="p-2 border rounded-lg bg-white text-sm"></div>
+                    <div><label class="text-xs font-semibold text-green-800" style="display:block">Cumulative counted from</label>
+                        <input type="date" id="entYearStart" onchange="entYsTouched = true; render()" class="p-2 border rounded-lg bg-white text-sm"></div>
+                </div>
+                <div id="entrySummary" style="margin-bottom:14px"></div>
                 <div id="accordionContainer" class="space-y-4"></div>
             </section>
         </main>
         <main id="reportView" class="hidden flex-1 overflow-y-auto p-4 lg:p-6 bg-gray-50">
             <div class="max-w-6xl mx-auto" style="display:flex;flex-direction:column;gap:20px">
+                <div id="rptSyncMsg" class="rp-note" style="margin:0 0 -8px"></div>
 
                 <!-- Reporting period (shared by every report) -->
                 <div class="rp-card">
@@ -499,7 +507,35 @@ async function sendAction(action, p) {
       // Add a global variable to track open departments
 let openDepartments = new Set();
 
+// ----- Entries screen: upto previous month / during the month / cumulative -----
+let entYsTouched = false;
+function entInitPeriod() {
+    const mEl = document.getElementById('entMonth');
+    if (!mEl.value) {
+        const n = new Date(), pv = new Date(n.getFullYear(), n.getMonth() - 1, 1);       // default: month before the current one
+        mEl.value = pv.getFullYear() + '-' + String(pv.getMonth() + 1).padStart(2, '0');
+    }
+    if (!document.getElementById('entYearStart').value) entSyncYearStart();
+}
+function entSyncYearStart() {
+    if (entYsTouched) return;
+    const ym = document.getElementById('entMonth').value; if (!ym) return;
+    const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7));
+    document.getElementById('entYearStart').value = (m >= 4 ? y : y - 1) + '-04-01';      // financial year starts 1 April
+}
+function entBucket(rows, from, mStart, mEnd) {
+    const b = { upA: 0, upP: 0, duA: 0, duP: 0 };
+    rows.forEach(r => {
+        const d = String(r.date || '').substring(0, 10), a = Number(r.area_ha || 0), pl = Number(r.no_of_plants || 0);
+        if (d >= from && d < mStart) { b.upA += a; b.upP += pl; }
+        else if (d >= mStart && d <= mEnd) { b.duA += a; b.duP += pl; }
+    });
+    b.cuA = b.upA + b.duA; b.cuP = b.upP + b.duP;
+    return b;
+}
+
 function render() {
+    entInitPeriod();
     const container = document.getElementById('accordionContainer');
     // Save current scroll position if needed
     container.innerHTML = '';
@@ -518,16 +554,36 @@ function render() {
     document.getElementById('achieveStats').innerHTML = `Area: ${totalA.toFixed(3)} Ha<br>Plants: ${(totalP/100000).toFixed(3)} Lakhs`;
     document.getElementById('balanceStats').innerHTML = `Area: ${(3443-totalA).toFixed(3)} Ha<br>Plants: ${((10570000-totalP)/100000).toFixed(3)} Lakhs`;
 
+    // upto / during / cumulative for the chosen month
+    const ym = document.getElementById('entMonth').value, ys = document.getElementById('entYearStart').value;
+    const mStart = ym + '-01', mEnd = ym + '-' + String(new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate()).padStart(2, '0');
+    const monName = ym ? new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1, 1).toLocaleString('en-GB', { month: 'long', year: 'numeric' }) : '';
+    const fmtD = x => x ? x.split('-').reverse().join('-') : '';
+    const tot = entBucket(allData, ys, mStart, mEnd);
+    const tile = (title, sub, a, p, bg) => `<div style="flex:1;min-width:150px;background:${bg};border:1px solid #bbf7d0;border-radius:12px;padding:10px 14px">
+        <div class="text-xs font-bold text-green-900">${title}</div><div style="font-size:.68rem;color:#4b5563;margin-bottom:4px">${sub}</div>
+        <div class="text-sm font-bold text-green-900">${a.toFixed(3)} Ha</div><div class="text-xs text-green-800">${(p / 100000).toFixed(3)} Lakhs plants</div></div>`;
+    document.getElementById('entrySummary').innerHTML = ym ? `<div style="display:flex;flex-wrap:wrap;gap:10px">
+        ${tile('Upto previous month', fmtD(ys) + ' to ' + fmtD(new Date(new Date(mStart + 'T00:00:00').getTime() - 864e5).toLocaleDateString('en-CA')), tot.upA, tot.upP, '#f8fafc')}
+        ${tile('During ' + monName, fmtD(mStart) + ' to ' + fmtD(mEnd), tot.duA, tot.duP, '#f0fdf4')}
+        ${tile('Cumulative', 'from ' + fmtD(ys) + ' to ' + fmtD(mEnd), tot.cuA, tot.cuP, '#dcfce7')}</div>` : '';
+
     Object.keys(grouped).forEach(dept => {
         const d = grouped[dept];
+        const bk = entBucket(d.rows, ys, mStart, mEnd);
         const isOpen = openDepartments.has(dept); // Check if this dept was open
         
         container.innerHTML += `
             <div class="bg-white rounded-xl border border-gray-200">
-                <button onclick="toggleDept('${dept}')" class="w-full p-4 flex justify-between items-center bg-gray-50 hover:bg-gray-100 transition">
-                    <span class="font-bold text-green-900">${dept} ${isOpen ? '▲' : '▼'}</span>
-                    <span class="text-xs text-green-700 text-right"> 
+                <button onclick="toggleDept(decodeURIComponent('${encodeURIComponent(dept).replace(/'/g, '%27')}'))" class="w-full p-4 flex justify-between items-center bg-gray-50 hover:bg-gray-100 transition">
+                    <span class="font-bold text-green-900">${rptEsc(dept)} ${isOpen ? '▲' : '▼'}</span>
+                    <span class="text-xs text-green-700 text-right" style="margin-left:auto;margin-right:18px"> 
                         ${d.area.toFixed(3)} Ha <br> ${(d.plants/100000).toFixed(3)} Lakhs 
+                    </span>
+                    <span class="text-xs text-gray-600 text-right" style="margin-right:16px;line-height:1.5">
+                        Upto: <b>${bk.upA.toFixed(3)}</b> Ha &middot; ${(bk.upP/100000).toFixed(3)} L<br>
+                        During: <b>${bk.duA.toFixed(3)}</b> Ha &middot; ${(bk.duP/100000).toFixed(3)} L<br>
+                        Cumulative: <b>${bk.cuA.toFixed(3)}</b> Ha &middot; ${(bk.cuP/100000).toFixed(3)} L
                     </span>
                 </button>
                 <div class="${isOpen ? '' : 'hidden'} border-t p-4">
@@ -853,7 +909,48 @@ const rptState = { cfg: {}, mode: 'month', achMode: 'agency', yearStartTouched: 
 
 function rptIso(d) { return d.getFullYear() + '-' + rptPad(d.getMonth() + 1) + '-' + rptPad(d.getDate()); }
 function rptLoad(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
-function rptSave(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage may be blocked */ } }
+// Settings are kept in the Supabase table plantation_settings (key text primary key, value jsonb) so every user and
+// device sees the same targets / names / order / visibility. localStorage is only a local copy used when offline.
+const RPT_SET_TABLE = 'plantation_settings';
+const rptSyncT = {};
+let rptSyncOk = true;
+function rptSyncMsg(t, bad) {
+    const el = document.getElementById('rptSyncMsg'); if (!el) return;
+    el.textContent = t || ''; el.style.color = bad ? '#b45309' : '';
+}
+function rptSave(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage may be blocked */ }
+    if (typeof me === 'undefined' || !me || !me.can || !me.can.E) return;       // viewers cannot change shared settings
+    clearTimeout(rptSyncT[k]);
+    rptSyncT[k] = setTimeout(() => rptPush(k), 600);
+}
+async function rptPush(k) {
+    try {
+        const r = await sb.from(RPT_SET_TABLE).upsert({ key: k, value: JSON.parse(localStorage.getItem(k) || '{}'), updated_by: (me && me.email) || null, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+        if (r.error) throw r.error;
+        rptSyncOk = true; rptSyncMsg('Settings saved to the database ' + new Date().toLocaleTimeString() + '.');
+    } catch (e) {
+        rptSyncOk = false; rptSyncMsg('Could not save settings to the database (' + ((e && e.message) || e) + '). They are kept on this device only.', true);
+    }
+}
+// fetch the shared copy; if the database has none yet, publish this device's settings (one-time migration)
+async function rptPull() {
+    const keys = [RPT_MAP_KEY, RPT_TGT_KEY, RPT_VIS_KEY, RPT_CFG_KEY];
+    try {
+        const r = await sb.from(RPT_SET_TABLE).select('key,value');
+        if (r.error) throw r.error;
+        const got = {}; (r.data || []).forEach(x => { got[x.key] = x.value; });
+        const canWrite = me && me.can && me.can.E;
+        for (const k of keys) {
+            if (got[k] && typeof got[k] === 'object') { try { localStorage.setItem(k, JSON.stringify(got[k])); } catch (e) {} }
+            else if (canWrite && Object.keys(rptLoad(k)).length) await rptPush(k);
+        }
+        rptSyncOk = true; rptSyncMsg('Settings are shared through the database' + (canWrite ? '' : ' (view only).'));
+    } catch (e) {
+        rptSyncOk = false;
+        rptSyncMsg('Shared settings are not available yet (' + ((e && e.message) || e) + '). Using this device only - create the plantation_settings table to share them.', true);
+    }
+}
 function rptStoreSave() { rptSave(RPT_MAP_KEY, rptState.mapping); }
 const rptEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rptCap = s => s.charAt(0) + s.slice(1).toLowerCase();
@@ -879,6 +976,7 @@ let rptInited = false;
 async function rptInit() {
     if (!rptInited) {
         rptInited = true;
+        await rptPull();
         rptState.mapping = rptLoad(RPT_MAP_KEY);
         rptState.targets = rptLoad(RPT_TGT_KEY);
         rptState.vis = rptLoad(RPT_VIS_KEY);
@@ -1287,13 +1385,14 @@ function rptAchLayout(d) {
 function rptCellTxt(k, r, dash) {
     if (r.level === 'sect' || r.level === 'sect2') return k === 'label' ? r.label : '';
     const D = dash, nz = v => Math.abs(v) < 1e-9;
+    if (r.isT && k !== 'sno' && k !== 'label' && k !== 'tHa' && k !== 'tLk') return '';      // separate Target row
     switch (k) {
         case 'sno': return r.sno || '';
         case 'label': return r.label;
-        case 'tHa': return r.tHa > 0 ? r.tHa.toFixed(3) : D;
+        case 'tHa': return r.hideT && !r.isT ? '' : r.tHa > 0 ? r.tHa.toFixed(3) : D;
         case 'dHa': return nz(r.dHa) ? D : r.dHa.toFixed(3);
         case 'cHa': return nz(r.cHa) ? D : r.cHa.toFixed(3);
-        case 'tLk': return r.tLk > 0 ? r.tLk.toFixed(3) : D;
+        case 'tLk': return r.hideT && !r.isT ? '' : r.tLk > 0 ? r.tLk.toFixed(3) : D;
         case 'dLk': return nz(r.dLk) ? D : r.dLk.toFixed(4);
         case 'cLk': return nz(r.cLk) ? D : r.cLk.toFixed(4);
         case 'pHa': return r.pHa === null ? D : r.pHa.toFixed(1) + '%';
@@ -1358,6 +1457,8 @@ function rptAchData(kind) {
             });
             return r;
         });
+        rows.forEach(r => { r.hideT = true; });
+        rows.unshift({ level: 'child', isT: true, label: 'Target', tHa: tot.ha, tLk: tot.lk, dHa: 0, cHa: 0, dLk: 0, cLk: 0 });     // target once, in its own row above the first month
         firstCol = 'Month';
         sub1 = `Month-wise progress: ${fromTo(ms)}` + cumTxt;
     } else {
@@ -1371,13 +1472,16 @@ function rptAchData(kind) {
             const lk = kids[kids.length - 1];
             rows.push({ level: 'group', sno: String(gi + 1), label: rptAgName(a), wrap: rptAgWrap(a), agKey: a.key, tHa: num(tg(a).ha), tLk: num(tg(a).lakh),
                 dHa: kids.reduce((s, k) => s + k.dHa, 0), cHa: lk.cHa, dLk: kids.reduce((s, k) => s + k.dLk, 0), cLk: lk.cLk });
+            kids.forEach(k => { k.hideT = true; });
+            rows[rows.length - 1].hideT = true;                        // group row: target is shown in the Target row below it
+            rows.push({ level: 'child', isT: true, sno: '', label: 'Target', tHa: num(tg(a).ha), tLk: num(tg(a).lakh), dHa: 0, cHa: 0, dLk: 0, cLk: 0 });
             rows.push(...kids);
         });
         firstCol = 'Agency / Month';
         sub1 = `Agency and month wise progress: ${fromTo(ms)}` + cumTxt;
     }
     if (mode !== 'both') { let n = 0; rows.forEach(r => { if (!r.level) r.sno = String(++n); }); }
-    rows.forEach(r => { if (r.level === 'sect' || r.level === 'sect2') return; r.pHa = pc(r.cHa, r.tHa); r.pLk = pc(r.cLk, r.tLk); });
+    rows.forEach(r => { if (r.level === 'sect' || r.level === 'sect2') return; r.pHa = pc(r.cHa, r.tHa); r.pLk = pc(r.cLk, r.tLk); if (r.isT) { r.pHa = null; r.pLk = null; } });
     const base = rows.filter(r => !r.level || r.level === 'group');          // rows that add up to the total
     const sum = k => base.reduce((s, r) => s + r[k], 0), last = base[base.length - 1];
     const total = {
@@ -1752,10 +1856,10 @@ function rptBuildAchWorkbook(d, ExcelCtor) {
                 const ast = x.agKey ? rptSt('ag_' + x.agKey, { size: 10, b: true, align: 'left' }) : { font: null, size: 10, b: !kid, i: false, u: false, align: 'left' };
                 cell.font = { name: ast.font ? ast.font.xl : 'Calibri', size: ast.size, bold: ast.b, italic: ast.i, underline: ast.u, color: { argb: plain ? BLK : 'FF1F2937' } };
                 cell.alignment = { vertical: 'middle', horizontal: ast.align, indent: ast.align === 'left' ? (kid ? 3 : 1) : 0, wrapText: x.wrap !== false };
-            } else if (c.k === 'pHa') { cell.value = pctVal(r, 'tHa', 'cHa', x.pHa); pctStyle(cell, x.pHa); }
-            else if (c.k === 'pLk') { cell.value = pctVal(r, 'tLk', 'cLk', x.pLk); pctStyle(cell, x.pLk); }
+            } else if (c.k === 'pHa') { cell.value = x.isT ? null : x.hideT ? (x.pHa === null ? '-' : x.pHa / 100) : pctVal(r, 'tHa', 'cHa', x.pHa); pctStyle(cell, x.pHa); }
+            else if (c.k === 'pLk') { cell.value = x.isT ? null : x.hideT ? (x.pLk === null ? '-' : x.pLk / 100) : pctVal(r, 'tLk', 'cLk', x.pLk); pctStyle(cell, x.pLk); }
             else {
-                cell.value = (c.k === 'tHa' || c.k === 'tLk') ? (x[c.k] > 0 ? x[c.k] : null) : x[c.k];
+                cell.value = (c.k === 'tHa' || c.k === 'tLk') ? (x[c.k] > 0 && (!x.hideT || x.isT) ? x[c.k] : null) : (x.isT ? null : x[c.k]);
                 cell.numFmt = FM[c.k]; cell.alignment = { vertical: 'middle', horizontal: 'right' };
                 cell.font = { name: 'Calibri', size: 10, bold: !!(isTotal || grp || sub), color: { argb: plain ? BLK : 'FF1F2937' } };
             }

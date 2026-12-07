@@ -267,6 +267,8 @@ th{padding:11px 12px;font-size:12.5px;letter-spacing:.01em}td{padding:10px 12px}
 .nur-fb .stk-t{margin:8px 0 4px}.nur-fb .eq-fts{margin:6px 0 4px}
 .nur-fb .eq-gh.cat{margin-top:12px;padding:8px 14px;border-radius:10px;border-left:5px solid;font-size:13.5px;letter-spacing:.01em}.nur-card .eq-ci{font-size:12px;color:#555}
 .te-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.te-tools select,.te-tools input{padding:8px 12px;border:1px solid #b5d4b5;border-radius:10px;font-size:14px}
+.cat-nav2{display:flex;align-items:center;gap:8px;margin:10px 0 6px}.cat-chips{display:flex;gap:8px;flex-wrap:wrap;flex:1}.cat-chip{border:2px solid;border-radius:999px;padding:6px 14px;background:#fff;font-weight:600;cursor:pointer;font-size:13px;font-family:inherit}
+.cat-slider{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;scrollbar-width:thin;align-items:flex-start}.cat-panel{flex:0 0 100%;min-width:0;scroll-snap-align:start}.cat-panel>.eq-gh.cat{margin-top:4px}
 @media print{.header,.banner,.container{margin-left:0!important}.container{width:100%!important}}
 tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px 26px}tr.stk-grp>td{background:#e8f5e9!important;color:#2d6a2d;font-size:13px;padding:10px 12px;border-top:2px solid #2d6a2d}.stk-loc{float:right;font-size:12px;font-weight:400;color:#555}@media print{tr.stk-grp>td,tr.stk-bag>td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
@@ -1368,7 +1370,7 @@ function applyFilters(){
   if(!live.length){tb.innerHTML='<p class="empty" style="padding:18px">No records found.</p>';return;}
   const sv=stkSave('pv'),sorted=stkPrep(live,'pv',r=>r.available-r.distributed);
   // one frame per nursery with all its information; the species are grouped by category (one colour each); no IDs; a slider moves between the nurseries
-  tb.innerHTML=stkFrames('pv',sorted,{frameKey:r=>[r.division,r.range,r.nursery,r.district,r.mandal].join('\u0001'),frameName:r=>tn('nursery',r.nursery),showId:false,showBal:false,
+  tb.innerHTML=stkFrames('pv',sorted,{catSlider:true,frameKey:r=>[r.division,r.range,r.nursery,r.district,r.mandal].join('\u0001'),frameName:r=>tn('nursery',r.nursery),showId:false,showBal:false,
     x:r=>({id:'pvr-'+r.id,sel:false,bal:0,tick:'',qty:''}),
     frameHead:(r,items)=>'<div class="nur-fn">'+esc(tn('nursery',r.nursery))+'</div><div class="nur-fs"><strong>'+(lang==='te'?'డివిజన్':'Division')+':</strong> '+esc(r.division)+' &nbsp;|&nbsp; <strong>'+(lang==='te'?'రేంజ్':'Range')+':</strong> '+esc(r.range)+'</div><div class="nur-fs"><strong>'+(lang==='te'?'జిల్లా':'District')+':</strong> '+esc(tn('district',r.district))+' &nbsp;|&nbsp; <strong>'+(lang==='te'?'మండలం':'Mandal')+':</strong> '+esc(tn('mandal',r.mandal))+'</div><div class="nur-fs">'+new Set(items.map(i=>i.species)).size+(lang==='te'?' జాతులు':' species')+'</div>',
     head:'<th>Species</th><th>Scheme</th><th>Bag Size</th>',
@@ -1642,14 +1644,19 @@ function stkPrep(data,p,balOf){
   return d;
 }
 // the scroll position of the slider (and of each frame) survives a redraw
-function stkSave(p){const sl=byId(p+'-slider');return sl?{l:sl.scrollLeft,t:[...sl.querySelectorAll('.nur-fb')].map(e=>e.scrollTop)}:null;}
+function stkSave(p){const sl=byId(p+'-slider');return sl?{l:sl.scrollLeft,t:[...sl.querySelectorAll('.nur-fb')].map(e=>e.scrollTop),c:[...sl.querySelectorAll('.cat-slider')].map(e=>e.scrollLeft)}:null;}
 function stkRestore(p,sv){
   const sl=byId(p+'-slider');if(!sl)return;
-  if(sv){sl.style.scrollSnapType='none';sl.scrollLeft=sv.l;sl.querySelectorAll('.nur-fb').forEach((e,i)=>{if(sv.t[i])e.scrollTop=sv.t[i];});setTimeout(()=>{sl.style.scrollSnapType='';},60);}
-  nurInfo(p);
+  const cs=[...sl.querySelectorAll('.cat-slider')];
+  if(sv){sl.style.scrollSnapType='none';cs.forEach(e=>{e.style.scrollSnapType='none';});sl.scrollLeft=sv.l;sl.querySelectorAll('.nur-fb').forEach((e,i)=>{if(sv.t[i])e.scrollTop=sv.t[i];});cs.forEach((e,i)=>{if(sv.c&&sv.c[i])e.scrollLeft=sv.c[i];});setTimeout(()=>{sl.style.scrollSnapType='';cs.forEach(e=>{e.style.scrollSnapType='';});},60);}
+  nurInfo(p);cs.forEach(e=>catInfo(e.id));
 }
 const nurIdx=sl=>{const fr=[...sl.children];let best=0,d=1e9;fr.forEach((f,i)=>{const v=Math.abs(f.offsetLeft-sl.scrollLeft);if(v<d){d=v;best=i;}});return best;};
 function nurInfo(p){const sl=byId(p+'-slider'),i=nurIdx(sl),t=byId(p+'-ninfo'),s=byId(p+'-nsel');if(t)t.textContent=(i+1)+' of '+sl.children.length;if(s)s.value=i;}
+const catPanel=cs=>{const fr=[...cs.children];let best=0,d=1e9;fr.forEach((f,i)=>{const v=Math.abs(f.offsetLeft-cs.scrollLeft);if(v<d){d=v;best=i;}});return best;};
+function catInfo(id){const cs=byId(id),cc=byId(id.replace('-cs-','-cc-'));if(!cs||!cc)return;const i=catPanel(cs);[...cc.querySelectorAll('.cat-chip')].forEach((b,k)=>{const on=k===i;b.style.background=on?b.dataset.col:'#fff';b.style.color=on?'#fff':b.dataset.col;});}
+function catJump(id,i){const cs=byId(id);if(cs&&cs.children[i])cs.scrollTo({left:cs.children[i].offsetLeft,behavior:'smooth'});}
+function catSlide(id,d){const cs=byId(id);if(!cs)return;catJump(id,Math.max(0,Math.min(cs.children.length-1,catPanel(cs)+d)));}
 function nurSlide(p,d){const sl=byId(p+'-slider'),fr=[...sl.children],t=Math.max(0,Math.min(fr.length-1,nurIdx(sl)+d));sl.scrollTo({left:fr[t].offsetLeft,behavior:'smooth'});}
 function nurJump(p,i){const sl=byId(p+'-slider');if(sl.children[i])sl.scrollTo({left:sl.children[i].offsetLeft,behavior:'smooth'});}
 // cfg: frameKey(r), frameName(r), frameHead(r,items), head/row(r,x) for Rows, x(r) -> {id,sel,tick,qty,bal}, showId, showBal
@@ -1660,22 +1667,25 @@ function stkFrames(p,data,cfg){
   const card=(r,x)=>'<div class="nur-card" id="'+x.id+'" style="border-left:4px solid '+catCol(catOf(r))[0]+';'+(x.sel?'background:'+catCol(catOf(r))[1]:'')+'"><label>'+(x.tick||'')+'<strong>'+esc(tn('species',r.species))+'</strong></label>'
     +'<div class="eq-ci">'+info(r)+((cfg.showId||cfg.showBal)?'<br>'+(cfg.showId?'ID '+esc(r.id):'')+(cfg.showId&&cfg.showBal?' · ':'')+(cfg.showBal?'<span class="eq-balx">Balance '+fmt(x.bal)+'</span>':''):'')+'</div>'+(x.qty?'<div class="eq-qw">'+x.qty+'</div>':'')+'</div>';
   const line=(r,x)=>'<div class="eq-ft" id="'+x.id+'" style="border-left:4px solid '+catCol(catOf(r))[0]+';'+(x.sel?'background:'+catCol(catOf(r))[1]:'')+'">'+(x.tick||'')+'<div class="eq-fx">'+(cfg.showId?'<span class="note">'+esc(r.id)+'</span> — ':'')+'<strong>'+esc(tn('species',r.species))+'</strong> — '+info(r)+(cfg.showBal?' <span class="eq-balx">Balance '+fmt(x.bal)+'</span>':'')+'</div>'+(x.qty?'<div class="eq-qw">'+x.qty+'</div>':'')+'</div>';
-  const body=items=>{
-    let out='',open=false,lc=null;
-    const close=()=>{if(open){out+=lay==='rows'?'</tbody></table>':'</div>';open=false;}};
-    items.forEach(r=>{
-      const c=catOf(r);
-      if(c!==lc){close();const col=catCol(c);out+='<div class="eq-gh cat" style="background:'+col[1]+';color:'+col[0]+';border-left-color:'+col[0]+'"><strong>'+esc(catLabel(c))+'</strong></div>';lc=c;}
-      if(!open){out+=lay==='rows'?'<table class="stk-t"><thead><tr>'+cfg.head+'</tr></thead><tbody>':lay==='grid'?'<div class="nur-cards">':'<div class="eq-fts">';open=true;}
-      const x=cfg.x(r);out+=lay==='rows'?cfg.row(r,x):lay==='grid'?card(r,x):line(r,x);
-    });
-    close();return out;
+  const groupBy=items=>{const g=[];items.forEach(r=>{const c=catOf(r);let x=g.length&&g[g.length-1].c===c?g[g.length-1]:null;if(!x){x={c,items:[]};g.push(x);}x.items.push(r);});return g;};
+  const content=list=>{let out=lay==='rows'?'<table class="stk-t"><thead><tr>'+cfg.head+'</tr></thead><tbody>':lay==='grid'?'<div class="nur-cards">':'<div class="eq-fts">';
+    list.forEach(r=>{const x=cfg.x(r);out+=lay==='rows'?cfg.row(r,x):lay==='grid'?card(r,x):line(r,x);});return out+(lay==='rows'?'</tbody></table>':'</div>');};
+  const band=c=>{const col=catCol(c);return '<div class="eq-gh cat" style="background:'+col[1]+';color:'+col[0]+';border-left-color:'+col[0]+'"><strong>'+esc(catLabel(c))+'</strong></div>';};
+  const body=(items,fi)=>{
+    const g=groupBy(items);
+    if(!cfg.catSlider)return g.map(x=>band(x.c)+content(x.items)).join('');
+    // one slide per category: chips (with counts) and arrows move between them
+    const id=p+'-cs-'+fi;
+    return '<div class="cat-nav2"><button type="button" class="nur-b" onclick="catSlide(\''+id+'\',-1)" aria-label="Previous category">◀</button><div class="cat-chips" id="'+p+'-cc-'+fi+'">'
+      +g.map((x,i)=>{const col=catCol(x.c)[0];return '<button type="button" class="cat-chip" data-col="'+col+'" style="border-color:'+col+';color:'+col+'" onclick="catJump(\''+id+'\','+i+')">'+esc(catLabel(x.c))+' ('+x.items.length+')</button>';}).join('')
+      +'</div><button type="button" class="nur-b" onclick="catSlide(\''+id+'\',1)" aria-label="Next category">▶</button></div>'
+      +'<div class="cat-slider" id="'+id+'" onscroll="catInfo(\''+id+'\')">'+g.map(x=>'<div class="cat-panel">'+band(x.c)+content(x.items)+'</div>').join('')+'</div>';
   };
   const names=frames.map(f=>cfg.frameName(f.items[0]));
   return (frames.length<2?'':'<div class="nur-nav"><button type="button" class="nur-b" onclick="nurSlide(\''+p+'\',-1)" aria-label="Previous nursery">◀</button>'
     +'<select id="'+p+'-nsel" aria-label="Go to nursery" onchange="nurJump(\''+p+'\',this.value)">'+names.map((n,i)=>'<option value="'+i+'">'+esc(n)+'</option>').join('')+'</select>'
     +'<span id="'+p+'-ninfo" class="note"></span><button type="button" class="nur-b" onclick="nurSlide(\''+p+'\',1)" aria-label="Next nursery">▶</button></div>')
-    +'<div class="nur-slider" id="'+p+'-slider" onscroll="nurInfo(\''+p+'\')">'+frames.map(f=>'<section class="nur-frame"><header class="nur-fh">'+cfg.frameHead(f.items[0],f.items)+'</header><div class="nur-fb">'+body(f.items)+'</div></section>').join('')+'</div>';
+    +'<div class="nur-slider" id="'+p+'-slider" onscroll="nurInfo(\''+p+'\')">'+frames.map((f,fi)=>'<section class="nur-frame"><header class="nur-fh">'+cfg.frameHead(f.items[0],f.items)+'</header><div class="nur-fb">'+body(f.items,fi)+'</div></section>').join('')+'</div>';
 }
 const stkHead=r=>'<div class="nur-fn">'+esc(tn('nursery',r.nursery))+'</div><div class="nur-fs"><strong>'+(lang==='te'?'జిల్లా':'District')+':</strong> '+esc(tn('district',r.district))+' &nbsp;|&nbsp; <strong>'+(lang==='te'?'మండలం':'Mandal')+':</strong> '+esc(tn('mandal',r.mandal))+'</div>';
 // the quantity box never accepts more than the balance: the extra digit is refused and the available balance is told
@@ -1696,7 +1706,7 @@ function renderEqTable(){
   const x=r=>{const b=bal(r),sel=eqSel[r.id];return {id:'eqr-'+r.id,sel:!!sel,bal:b,
     tick:'<input type="checkbox" '+(sel?'checked':'')+' aria-label="Select '+esc(r.species)+'" onchange="toggleEq('+r.id+',this)">',
     qty:'<input type="number" min="1" max="'+b+'" value="'+(sel?sel.qty:'')+'" data-ok="'+(sel?sel.qty:'')+'" placeholder="Qty required" aria-label="Quantity required: '+esc(r.species)+'" style="width:110px;padding:6px 8px;border:1px solid #b5d4b5;border-radius:8px;font-size:13px" oninput="eqQtyInput('+r.id+',this)" onchange="setEqQty('+r.id+',this.value)"><span class="eq-qm" id="eqm-'+r.id+'" role="alert"></span>'};};
-  el.innerHTML=stkFrames('eq',data,{frameKey:r=>[r.district,r.mandal,r.nursery].join('\u0001'),frameName:r=>tn('nursery',r.nursery),x,showId:false,showBal:false,
+  el.innerHTML=stkFrames('eq',data,{catSlider:true,frameKey:r=>[r.district,r.mandal,r.nursery].join('\u0001'),frameName:r=>tn('nursery',r.nursery),x,showId:false,showBal:false,
     frameHead:stkHead,
     head:'<th></th><th>Species</th><th>Scheme</th><th>Bag Size</th><th>Qty Required</th>',
     row:(r,x)=>'<tr id="'+x.id+'" style="'+(x.sel?'background:'+catCol(catOf(r))[1]:'')+'"><td>'+x.tick+'</td><td><strong>'+esc(tn('species',r.species))+'</strong></td><td>'+esc(r.scheme)+'</td><td>'+(esc(r.bagSize)||'—')+'</td><td>'+x.qty+'</td></tr>'});
@@ -3346,7 +3356,7 @@ function isuStock(){
   if(!data.length){el.innerHTML='<p class="empty" style="padding:14px">Nothing matches the search.</p>';return;}
   // the seedlings of the nursery, category wise (one colour each), in Grid / Rows / Full text
   const x=r=>({id:'isr-'+r.id,sel:false,bal:bal(r),tick:'',qty:''});
-  el.innerHTML=stkFrames('is',data,{frameKey:r=>r.nursery,frameName:r=>tn('nursery',r.nursery),x,showId:true,showBal:true,
+  el.innerHTML=stkFrames('is',data,{catSlider:true,frameKey:r=>r.nursery,frameName:r=>tn('nursery',r.nursery),x,showId:true,showBal:true,
     frameHead:(r,items)=>stkHead(r)+'<div class="nur-fs">Available '+fmt(tA)+' | Distributed '+fmt(tD)+' | <strong>Balance '+fmt(tA-tD)+'</strong></div>',
     head:'<th>ID</th><th>Species</th><th>Scheme</th><th>Bag Size</th><th class="num">Available</th><th class="num">Distributed</th><th class="num">Balance</th>',
     row:(r,x)=>'<tr><td>'+esc(r.id)+'</td><td>'+esc(tn('species',r.species))+'</td><td>'+esc(r.scheme)+'</td><td>'+(esc(r.bagSize)||'—')+'</td><td class="num">'+fmt(r.available)+'</td><td class="num">'+fmt(r.distributed)+'</td><td class="num"><strong'+(x.bal<=0?' style="color:#c62828"':'')+'>'+fmt(x.bal)+'</strong></td></tr>'});
@@ -3615,7 +3625,7 @@ function dsRender(){
   const x=r=>{const b=deBal(r),q=deSel[r.id]||'';return {id:'dsr-'+r.id,sel:!!q,bal:b,
     tick:'<input type="checkbox" '+(q?'checked':'')+' aria-label="Select '+esc(r.species)+'" onchange="dsTog('+r.id+',this)">',
     qty:'<input type="number" id="dsq-'+r.id+'" min="1" max="'+b+'" value="'+q+'" placeholder="Qty to give" aria-label="Quantity to give: '+esc(r.species)+'" style="width:110px;padding:5px 8px;border:1px solid #b5d4b5;border-radius:6px;font-size:13px" onchange="dsQty('+r.id+',this.value)">'};};
-  el.innerHTML=stkFrames('ds',data,{frameKey:r=>[r.district,r.mandal,r.nursery].join('\u0001'),frameName:r=>tn('nursery',r.nursery),x,showId:true,showBal:true,
+  el.innerHTML=stkFrames('ds',data,{catSlider:true,frameKey:r=>[r.district,r.mandal,r.nursery].join('\u0001'),frameName:r=>tn('nursery',r.nursery),x,showId:true,showBal:true,
     frameHead:stkHead,
     head:'<th>Select</th><th>ID</th><th>Species</th><th>Scheme</th><th>Bag Size</th><th>Balance</th><th>Qty to Give</th>',
     row:(r,x)=>'<tr id="'+x.id+'" style="'+(x.sel?'background:'+catCol(catOf(r))[1]:'')+'"><td>'+x.tick+'</td><td>'+esc(r.id)+'</td><td>'+esc(tn('species',r.species))+'</td><td>'+esc(r.scheme)+'</td><td>'+(esc(r.bagSize)||'—')+'</td><td class="num" style="color:#1565c0">'+fmt(x.bal)+'</td><td>'+x.qty+'</td></tr>'});

@@ -823,6 +823,10 @@
     .sp-totals b { font-variant-numeric:tabular-nums; }
     #sw_items input { width:100%; box-sizing:border-box; min-width:70px; }
     #sw_items td:first-child input { min-width:220px; }
+    .mb-muster { grid-column: 1 / -1; border: 1px dashed var(--brand); border-radius: var(--radius); background: #FFFAF4; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .mb-muster-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+    .mb-grid > .mb-panel:first-child > .mb-muster { order: 98; }
+    .mu-mb { display:inline-block; padding:1px 7px; border-radius:999px; background:#FFF1E2; border:1px solid #F3C99A; color:#9A5200; font-size:11.5px; font-weight:600; white-space:nowrap; }
   </style>
   <style id="claude-ui">
     /* ===== Claude-style UI layer =====
@@ -2508,7 +2512,7 @@
         <div class="status" id="mu_status_msg"></div>
         <div class="list-wrap" style="max-height:520px;">
           <table class="grid">
-            <thead><tr><th>Code</th><th>Labour</th><th>Type of Work</th><th>Estimate</th><th>Tasks</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>Hours</th><th>Remarks</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Code</th><th>Labour</th><th>Type of Work</th><th>Estimate</th><th>Tasks</th><th>Mbook / Pages</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>Hours</th><th>Remarks</th><th>Actions</th></tr></thead>
             <tbody id="mu_list_table"></tbody>
           </table>
         </div>
@@ -2658,7 +2662,7 @@
         </div>
         <div class="list-wrap" style="max-height:480px;">
           <table class="grid">
-            <thead><tr><th>No.</th><th>Supplier</th><th>Estimate</th><th>Tasks</th><th>Selected by</th><th>Item</th><th>Qty</th><th>Rate</th><th>Total (incl. GST)</th><th>Vehicle / Route</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>No.</th><th>Supplier</th><th>Estimate</th><th>Tasks</th><th>Mbook / Pages</th><th>Selected by</th><th>Item</th><th>Qty</th><th>Rate</th><th>Total (incl. GST)</th><th>Vehicle / Route</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody id="sa_list_table"></tbody>
           </table>
         </div>
@@ -2739,7 +2743,7 @@
         </div>
         <div class="list-wrap" style="max-height:480px;">
           <table class="grid">
-            <thead><tr><th>Certificate No</th><th>Work Order</th><th>Supplier</th><th>Checked On</th><th>Accepted Value</th><th>Q&amp;Q Result</th><th>Recommendation</th><th>Release</th><th>Withheld</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Certificate No</th><th>Work Order</th><th>Supplier</th><th>Mbook / Pages</th><th>Checked On</th><th>Accepted Value</th><th>Q&amp;Q Result</th><th>Recommendation</th><th>Release</th><th>Withheld</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody id="sq_list_table"></tbody>
           </table>
         </div>
@@ -2805,7 +2809,7 @@
         </div>
         <div class="list-wrap" style="max-height:480px;">
           <table class="grid">
-            <thead><tr><th>Supplier</th><th>Estimate</th><th>Bill No</th><th>Bill Date</th><th>Bill Amt</th><th>GST</th><th>Deductions</th><th>Net Payable</th><th>Basis</th><th>Mode</th><th>Paid On</th><th>Reference</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Supplier</th><th>Estimate</th><th>Mbook / Pages</th><th>Bill No</th><th>Bill Date</th><th>Bill Amt</th><th>GST</th><th>Deductions</th><th>Net Payable</th><th>Basis</th><th>Mode</th><th>Paid On</th><th>Reference</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody id="sy_list_table"></tbody>
           </table>
         </div>
@@ -17949,6 +17953,7 @@ __copyGuard();
     if (screen === 'labour-mapping') { if (!$('lm_from').value) $('lm_from').value = today(); if (!$('lm_detach_date').value) $('lm_detach_date').value = today(); }
     if (screen === 'labour-engagement' && !$('lb_edate').value && editingId == null) $('lb_edate').value = today();
     if (screen === 'labour-muster') { if (!$('mu_date').value) $('mu_date').value = today(); if (!$('mu_month').value) $('mu_month').value = today().slice(0, 7); }
+    vchLoaded = vchLoaded && screen !== 'labour-muster';
     labLoad_(screen === 'labour-mapping' && !EST.length);
   };
 
@@ -18165,6 +18170,28 @@ __copyGuard();
       '<tr><td colspan="11" style="text-align:center;color:var(--muted);">' + (MAP.length ? 'Nothing matches the filters.' : (loaded ? 'No labour attached to any work yet.' : 'Loading…')) + '</td></tr>';
   };
 
+  /* ----- Mbook details for muster rows: found from the Mbook attachments (voucher details) by estimate, task, payee and work dates ----- */
+  let VCH = [], vchLoaded = false;
+  async function ensureVch_(force) {
+    if (vchLoaded && !force) return;
+    try { VCH = (await fetchAll_('voucher_details', ['vch_id'], q => q.neq('mbook_no', ''))).filter(v => String(v.mbook_no || '').trim() !== ''); vchLoaded = true; } catch (e) { VCH = []; }
+  }
+  const nrm = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const taskNoOf = label => { const m = String(label || '').match(/^\s*(\d+)\s*[\u2013\-:.]/); return m ? m[1] : ''; };
+  function payeeHas(payee, name) { const n = nrm(name); if (n.length < 3) return false; return String(payee || '').split(/[,;&\/]|\band\b/i).some(p => { const q = nrm(p); return q.length >= 3 && (q === n || q.includes(n) || n.includes(q)); }); }
+  // vouchers attached to an Mbook for this labour on this mapping; from/to = the days the muster row covers (a day, or a month)
+  function mbooksFor(l, m, from, to) {
+    if (!l || !m) return []; const nums = new Set(tasksOf(m).map(taskNoOf).filter(Boolean));
+    return VCH.filter(v => String(v.esti_no) === String(m.esti_no) && payeeHas(v.payee_name, l.labour_name) && (!nums.size || nums.has(String(v.task_no)))).filter(v => {
+      const a = d10(v.work_from_date) || d10(m.from_date), b = d10(v.work_to_date) || (m.to_date ? d10(m.to_date) : '9999-12-31'); return a <= to && b >= from; });
+  }
+  const pagesOf = v => { const a = num(v.page_from), b = num(v.page_to); return a || b ? (a === b || !b ? 'p. ' + a : 'pp. ' + a + '\u2013' + b) : ''; };
+  const mbLine = v => esc(v.mbook_no) + (pagesOf(v) ? ' \u00b7 ' + pagesOf(v) : '');
+  const mbTip = v => 'Voucher ' + (v.voucher_no || '') + (v.work_from_date ? ' \u00b7 worked ' + dmy(v.work_from_date) + ' to ' + dmy(v.work_to_date) : '') + (v.measured_by ? ' \u00b7 measured by ' + v.measured_by : '');
+  const mbCell = vs => vs.length ? vs.map(v => '<span class="mu-mb" title="' + esc(mbTip(v)) + '">' + mbLine(v) + '</span>').join('<br>') : '<span style="color:var(--muted);">Not attached</span>';
+  const mbText = vs => Array.from(new Set(vs.map(v => v.mbook_no + (pagesOf(v) ? ' ' + pagesOf(v) : '')))).join('; ');
+  function num(v) { const n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; }
+
   /* ================= Muster (attendance) ================= */
   const mappedOn = (d, workId) => MAP.filter(m => d10(m.from_date) <= d && (!m.to_date || d10(m.to_date) >= d) && (!workId || String(m.est_id) === String(workId)));
   const hoursOf = (a, b) => { if (!a || !b) return ''; const [h1, m1] = a.split(':').map(Number), [h2, m2] = b.split(':').map(Number), x = (h2 * 60 + m2 - h1 * 60 - m1) / 60; return x >= 0 ? x.toFixed(2) : ''; };
@@ -18179,7 +18206,7 @@ __copyGuard();
   window.muLoadDay_ = async function () {
     const d = $('mu_date').value; if (!d) return;
     try { DAY = ck_(await db().from(T_ATT).select('*').eq('att_date', d)) || []; } catch (e) { DAY = []; say('mu_status_msg', errMsg(e), true); }
-    muFillWorks_(); muRenderDay_();
+    await ensureVch_(); muFillWorks_(); muRenderDay_();
   };
   window.muRenderDay_ = function () {
     const d = $('mu_date').value, L = byId(), rows = mappedOn(d, $('mu_work').value).filter(m => L.get(m.lab_id));
@@ -18189,12 +18216,13 @@ __copyGuard();
     $('mu_totals').innerHTML = [[dmy(d) + ' \u00b7 On the roll', rows.length], ['Present', pres], ['Absent', abs], ['Not marked', rows.length - pres - abs], ['Checked out', outd]].map(x => '<div class="stat-card"><div class="stat-label">' + x[0] + '</div><div class="stat-value">' + x[1] + '</div></div>').join('');
     $('mu_list_table').innerHTML = rows.map(m => { const l = L.get(m.lab_id), a = rec.get(m.lab_id) || {}, id = m.lab_id;
       return '<tr data-lab="' + id + '" data-map="' + m.map_id + '"><td>' + code(id) + '</td><td>' + esc(l.labour_name) + '</td><td>' + esc(l.work_type) + '</td><td title="' + esc(m.work_desc) + '">' + esc(m.esti_no) + '</td><td>' + esc(tasksOf(m).join(', ')) + '</td>' +
+        '<td>' + mbCell(mbooksFor(l, m, d, d)) + '</td>' +
         '<td><select class="mu-st"><option value=""' + (a.status ? '' : ' selected') + '>Not marked</option><option' + (a.status === 'Present' ? ' selected' : '') + '>Present</option><option' + (a.status === 'Absent' ? ' selected' : '') + '>Absent</option></select></td>' +
         '<td style="white-space:nowrap;"><input type="time" class="mu-in" value="' + hm(a.check_in) + '" oninput="muHours_(this)"> <button type="button" class="action" style="padding:3px 8px;font-size:11px;width:auto;" onclick="muCheck_(' + id + ',\'in\')">Now</button></td>' +
         '<td style="white-space:nowrap;"><input type="time" class="mu-out" value="' + hm(a.check_out) + '" oninput="muHours_(this)"> <button type="button" class="action" style="padding:3px 8px;font-size:11px;width:auto;" onclick="muCheck_(' + id + ',\'out\')">Now</button></td>' +
         '<td class="mu-hrs" style="text-align:right;">' + hoursOf(hm(a.check_in), hm(a.check_out)) + '</td><td><input type="text" class="mu-rm" value="' + esc(a.remarks || '') + '" style="min-width:110px;"></td>' +
         '<td><button type="button" class="action" style="padding:3px 10px;font-size:11.5px;width:auto;" onclick="muSaveRow_(' + id + ')">Save</button></td></tr>'; }).join('') ||
-      '<tr><td colspan="11" style="text-align:center;color:var(--muted);">' + (loaded ? 'No labour is attached to a work on ' + dmy(d) + '. Attach labour under Mapping first.' : 'Loading…') + '</td></tr>';
+      '<tr><td colspan="12" style="text-align:center;color:var(--muted);">' + (loaded ? 'No labour is attached to a work on ' + dmy(d) + '. Attach labour under Mapping first.' : 'Loading…') + '</td></tr>';
   };
   window.muHours_ = function (el) { const tr = el.closest('tr'); tr.querySelector('.mu-hrs').textContent = hoursOf(tr.querySelector('.mu-in').value, tr.querySelector('.mu-out').value); };
   function rowRec(tr) {
@@ -18242,7 +18270,7 @@ __copyGuard();
   window.muLoadMonth_ = async function () {
     const mo = $('mu_month').value; if (!mo) return; const y = +mo.slice(0, 4), m = +mo.slice(5), last = new Date(y, m, 0).getDate();
     try { MON = ck_(await db().from(T_ATT).select('*').gte('att_date', mo + '-01').lte('att_date', mo + '-' + pad(last))) || []; } catch (e) { MON = []; }
-    muFillWorks_(); muRenderMonth_();
+    await ensureVch_(); muFillWorks_(); muRenderMonth_();
   };
   function buildRoll() {
     const mo = $('mu_month').value || today().slice(0, 7), y = +mo.slice(0, 4), m = +mo.slice(5), n = new Date(y, m, 0).getDate(), work = $('mu_mwork').value, L = byId();
@@ -18253,27 +18281,28 @@ __copyGuard();
       for (let d = 1; d <= n; d++) { const key = mo + '-' + pad(d), r = att.get(id + '|' + key), on = ms.some(x => d10(x.from_date) <= key && (!x.to_date || d10(x.to_date) >= key));
         if (r && r.status === 'Present') { p++; const hh = parseFloat(hoursOf(hm(r.check_in), hm(r.check_out))); if (hh) h += hh; cells.push({ t: 'P', tip: hm(r.check_in) + (r.check_out ? ' \u2013 ' + hm(r.check_out) : '') }); }
         else if (r && r.status === 'Absent') { a++; cells.push({ t: 'A', tip: 'Absent' }); } else cells.push({ t: on ? '' : '\u00b7', tip: on ? '' : 'not on roll' }); }
-      return { id, l, work: Array.from(new Set(ms.map(x => x.esti_no))).join(', '), tasks: Array.from(new Set(ms.flatMap(tasksOf))).join(', '), cells, p, a, h: Math.round(h * 100) / 100 }; });
+      const mbs = ms.flatMap(x => mbooksFor(l, x, mo + '-01', mo + '-' + pad(n))), mbUniq = Array.from(new Map(mbs.map(v => [v.vch_id, v])).values());
+      return { id, l, mb: mbUniq, work: Array.from(new Set(ms.map(x => x.esti_no))).join(', '), tasks: Array.from(new Set(ms.flatMap(tasksOf))).join(', '), cells, p, a, h: Math.round(h * 100) / 100 }; });
     return { mo, n, rows, work: work ? (maps[0] ? maps[0].esti_no + ' \u2013 ' + maps[0].work_desc : '') : 'All works' };
   }
   window.muRenderMonth_ = function () {
     const R = buildRoll(); monthRows = R;
     if (!R.rows.length) { $('mu_roll_wrap').innerHTML = '<div class="mb-note" style="padding:12px;">No labour was on the roll in this month.</div>'; return; }
-    let h = '<table class="grid mu-roll"><thead><tr><th>Code</th><th>Labour</th><th>Work</th>'; for (let d = 1; d <= R.n; d++) h += '<th class="d">' + d + '</th>'; h += '<th>Present</th><th>Absent</th><th>Hours</th></tr></thead><tbody>';
-    R.rows.forEach(r => { h += '<tr><td>' + code(r.id) + '</td><td>' + esc(r.l.labour_name) + '</td><td title="' + esc(r.tasks) + '">' + esc(r.work) + '</td>' + r.cells.map(c => '<td class="d ' + (c.t === 'P' ? 'p' : c.t === 'A' ? 'a' : '') + '" title="' + esc(c.tip) + '">' + c.t + '</td>').join('') + '<td style="text-align:right;">' + r.p + '</td><td style="text-align:right;">' + r.a + '</td><td style="text-align:right;">' + r.h.toFixed(2) + '</td></tr>'; });
+    let h = '<table class="grid mu-roll"><thead><tr><th>Code</th><th>Labour</th><th>Work</th><th>Mbook / Pages</th>'; for (let d = 1; d <= R.n; d++) h += '<th class="d">' + d + '</th>'; h += '<th>Present</th><th>Absent</th><th>Hours</th></tr></thead><tbody>';
+    R.rows.forEach(r => { h += '<tr><td>' + code(r.id) + '</td><td>' + esc(r.l.labour_name) + '</td><td title="' + esc(r.tasks) + '">' + esc(r.work) + '</td><td>' + mbCell(r.mb) + '</td>' + r.cells.map(c => '<td class="d ' + (c.t === 'P' ? 'p' : c.t === 'A' ? 'a' : '') + '" title="' + esc(c.tip) + '">' + c.t + '</td>').join('') + '<td style="text-align:right;">' + r.p + '</td><td style="text-align:right;">' + r.a + '</td><td style="text-align:right;">' + r.h.toFixed(2) + '</td></tr>'; });
     $('mu_roll_wrap').innerHTML = h + '</tbody></table>';
   };
   window.muRollXlsx_ = function () {
     const R = buildRoll(); if (!R.rows.length || !window.XLSX) return;
-    const head = ['Code', 'Labour', 'Type of work', 'Work', 'Tasks']; for (let d = 1; d <= R.n; d++) head.push(d); head.push('Present', 'Absent', 'Hours');
-    const aoa = [['MUSTER ROLL \u2013 ' + R.mo], [R.work], [], head]; R.rows.forEach(r => aoa.push([code(r.id), r.l.labour_name, r.l.work_type, r.work, r.tasks].concat(r.cells.map(c => c.t === '\u00b7' ? '' : c.t), [r.p, r.a, r.h])));
+    const head = ['Code', 'Labour', 'Type of work', 'Work', 'Tasks', 'Mbook / Pages']; for (let d = 1; d <= R.n; d++) head.push(d); head.push('Present', 'Absent', 'Hours');
+    const aoa = [['MUSTER ROLL \u2013 ' + R.mo], [R.work], [], head]; R.rows.forEach(r => aoa.push([code(r.id), r.l.labour_name, r.l.work_type, r.work, r.tasks, mbText(r.mb)].concat(r.cells.map(c => c.t === '\u00b7' ? '' : c.t), [r.p, r.a, r.h])));
     const ws = XLSX.utils.aoa_to_sheet(aoa), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Muster'); XLSX.writeFile(wb, 'Muster_Roll_' + R.mo + '.xlsx');
   };
   window.muRollPrint_ = function () {
     const R = buildRoll(); if (!R.rows.length) return;
     const css = '@page{size:A4 landscape;margin:10mm}body{font:11px Arial,Helvetica,sans-serif;color:#000;margin:0}h1{font-size:17px;text-align:center;margin:0 0 3px}.sub{text-align:center;margin:0 0 8px;font-size:12px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:2px 4px}th{background:#eee}td.d,th.d{text-align:center;width:20px;padding:2px 1px}td.n{text-align:right}thead{display:table-header-group}tr{page-break-inside:avoid}';
-    let h = '<h1>MUSTER ROLL</h1><p class="sub">' + esc(R.work) + ' &middot; ' + MN2[+R.mo.slice(5)] + ' ' + R.mo.slice(0, 4) + '</p><table><thead><tr><th>Code</th><th>Labour</th><th>Work</th>'; for (let d = 1; d <= R.n; d++) h += '<th class="d">' + d + '</th>'; h += '<th>P</th><th>A</th><th>Hrs</th></tr></thead><tbody>';
-    R.rows.forEach(r => { h += '<tr><td>' + code(r.id) + '</td><td>' + esc(r.l.labour_name) + '</td><td>' + esc(r.work) + '</td>' + r.cells.map(c => '<td class="d">' + (c.t === '\u00b7' ? '' : c.t) + '</td>').join('') + '<td class="n">' + r.p + '</td><td class="n">' + r.a + '</td><td class="n">' + r.h.toFixed(2) + '</td></tr>'; });
+    let h = '<h1>MUSTER ROLL</h1><p class="sub">' + esc(R.work) + ' &middot; ' + MN2[+R.mo.slice(5)] + ' ' + R.mo.slice(0, 4) + '</p><table><thead><tr><th>Code</th><th>Labour</th><th>Work</th><th>Mbook / Pages</th>'; for (let d = 1; d <= R.n; d++) h += '<th class="d">' + d + '</th>'; h += '<th>P</th><th>A</th><th>Hrs</th></tr></thead><tbody>';
+    R.rows.forEach(r => { h += '<tr><td>' + code(r.id) + '</td><td>' + esc(r.l.labour_name) + '</td><td>' + esc(r.work) + '</td><td>' + esc(mbText(r.mb)) + '</td>' + r.cells.map(c => '<td class="d">' + (c.t === '\u00b7' ? '' : c.t) + '</td>').join('') + '<td class="n">' + r.p + '</td><td class="n">' + r.a + '</td><td class="n">' + r.h.toFixed(2) + '</td></tr>'; });
     h += '</tbody></table>';
     const old = document.getElementById('lab_print_frame'); if (old) old.remove();
     const f = document.createElement('iframe'); f.id = 'lab_print_frame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;'; document.body.appendChild(f);
@@ -18331,7 +18360,7 @@ __copyGuard();
     loadingP = (async () => {
       try {
         const r = await Promise.all([fetchAll_(T_SUP, ['supplier_name', 'sup_id']), fetchAll_(T_SM, ['sm_id']), fetchAll_(T_PAY, ['pay_id']), fetchAll_(T_WO, ['wo_id']), fetchAll_(T_QQ, ['qq_id'])]);
-        SUP = r[0]; SM = r[1]; PAY = r[2]; WO = r[3]; QQ = r[4]; loaded = true;
+        SUP = r[0]; SM = r[1]; PAY = r[2]; WO = r[3]; QQ = r[4]; loaded = true; await loadVch_();
         if (!EST.length || force) await loadEstimates();
         refreshAll();
       } catch (e) { allMsg(errMsg(e), true); }
@@ -18355,6 +18384,22 @@ __copyGuard();
     if (screen === 'suppliers-workorder') Promise.resolve(p).then(() => { if (edWo == null && !val('sw_no')) $('sw_no').value = nextWoNo($('sw_date').value || today()); if (!$('sw_items').children.length) supWoAddItem_(); });
     if (screen === 'suppliers-qq') Promise.resolve(p).then(() => { if (edQq == null && !val('sq_no')) $('sq_no').value = nextQqNo($('sq_date').value || today()); });
   };
+
+  /* ----- Mbook details: found from the Mbook attachments (voucher details) by estimate, task, payee and dates ----- */
+  let VCH = [];
+  async function loadVch_() { try { VCH = (await fetchAll_('voucher_details', ['vch_id'], q => q.neq('mbook_no', ''))).filter(v => String(v.mbook_no || '').trim() !== ''); } catch (e) { VCH = []; } }
+  const nrm = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const taskNoOf = label => { const m = String(label || '').match(/^\s*(\d+)\s*[\u2013\-:.]/); return m ? m[1] : ''; };
+  const payeeHas = (payee, name) => { const n = nrm(name); if (n.length < 3) return false; return String(payee || '').split(/[,;&\/]|\band\b/i).some(p => { const q = nrm(p); return q.length >= 3 && (q === n || q.includes(n) || n.includes(q)); }); };
+  function mbooksOfOrder(m) {
+    const s = SUPm().get(m.sup_id); if (!s) return []; const nums = new Set(tasksOf(m).map(taskNoOf).filter(Boolean));
+    const cs = QQ.filter(c => c.sm_id === m.sm_id && c.delivered_on).map(c => d10(c.delivered_on)).sort(), end = cs.length ? cs[cs.length - 1] : (m.detach_date ? d10(m.detach_date) : '9999-12-31'), start = d10(m.attach_date);
+    const wos = WO.filter(w => w.sm_id === m.sm_id).map(w => d10(w.wo_date)).sort(), from = wos.length ? wos[0] < start ? wos[0] : start : start;
+    return VCH.filter(v => String(v.esti_no) === String(m.esti_no) && payeeHas(v.payee_name, s.supplier_name) && (!nums.size || nums.has(String(v.task_no)))).filter(v => (d10(v.work_from_date) || from) <= end && (d10(v.work_to_date) || '9999-12-31') >= from);
+  }
+  const pagesOf = v => { const a = num(v.page_from), b = num(v.page_to); return a || b ? (a === b || !b ? 'p. ' + a : 'pp. ' + a + '\u2013' + b) : ''; };
+  const mbTip = v => 'Voucher ' + (v.voucher_no || '') + (v.work_from_date ? ' \u00b7 supply ' + dmy(v.work_from_date) + ' to ' + dmy(v.work_to_date) : '') + (v.measured_by ? ' \u00b7 measured by ' + v.measured_by : '');
+  const mbCell = vs => vs.length ? Array.from(new Map(vs.map(v => [v.vch_id, v])).values()).map(v => '<span class="mu-mb" title="' + esc(mbTip(v)) + '">' + esc(v.mbook_no) + (pagesOf(v) ? ' \u00b7 ' + pagesOf(v) : '') + '</span>').join('<br>') : '<span style="color:var(--muted);">Not attached</span>';
 
   /* ================= 1. Supplier master ================= */
   window.supCatChanged_ = function () {
@@ -18518,9 +18563,9 @@ __copyGuard();
     const live = SM.filter(m => m.status === 'Attached');
     $('sa_totals').innerHTML = [['Attached', live.length], ['Suppliers engaged', new Set(live.map(m => m.sup_id)).size], ['Works supplied', new Set(live.map(m => m.est_id)).size], ['Order value (incl. GST)', money(live.reduce((t, m) => t + orderTotal(m), 0))]].map(x => '<div class="stat-card"><div class="stat-label">' + x[0] + '</div><div class="stat-value">' + x[1] + '</div></div>').join('');
     $('sa_list_table').innerHTML = rows.map(m => { const s = S.get(m.sup_id) || {};
-      return '<tr><td>' + mc(m.sm_id) + '</td><td>' + esc(s.supplier_name || '') + '</td><td title="' + esc(m.scheme + ' \u2013 ' + m.work_desc) + '">' + esc(m.esti_no) + '</td><td>' + esc(tasksOf(m).join(', ')) + '</td><td title="' + esc((m.selection_note ? m.selection_note + ' \u2013 ' : '') + 'Ref ' + m.selection_ref + (m.selection_date ? ' dt. ' + dmy(m.selection_date) : '')) + '">' + esc(m.selection_mode) + '</td><td>' + esc(m.item_desc) + '</td><td style="text-align:right;">' + num(m.qty) + ' ' + esc(m.unit) + '</td><td style="text-align:right;">' + money(m.rate) + '</td><td style="text-align:right;">' + money(orderTotal(m)) + '</td><td>' + esc(m.vehicle_no ? m.vehicle_no + ' (' + m.from_place + ' \u2192 ' + m.to_place + ')' : '') + '</td><td>' + esc(m.status) + '</td>' +
+      return '<tr><td>' + mc(m.sm_id) + '</td><td>' + esc(s.supplier_name || '') + '</td><td title="' + esc(m.scheme + ' \u2013 ' + m.work_desc) + '">' + esc(m.esti_no) + '</td><td>' + esc(tasksOf(m).join(', ')) + '</td><td>' + mbCell(mbooksOfOrder(m)) + '</td><td title="' + esc((m.selection_note ? m.selection_note + ' \u2013 ' : '') + 'Ref ' + m.selection_ref + (m.selection_date ? ' dt. ' + dmy(m.selection_date) : '')) + '">' + esc(m.selection_mode) + '</td><td>' + esc(m.item_desc) + '</td><td style="text-align:right;">' + num(m.qty) + ' ' + esc(m.unit) + '</td><td style="text-align:right;">' + money(m.rate) + '</td><td style="text-align:right;">' + money(orderTotal(m)) + '</td><td>' + esc(m.vehicle_no ? m.vehicle_no + ' (' + m.from_place + ' \u2192 ' + m.to_place + ')' : '') + '</td><td>' + esc(m.status) + '</td>' +
         '<td style="white-space:nowrap;"><button class="icon-btn" title="Edit" onclick="supMapEdit_(' + m.sm_id + ')">&#9998;</button> <button class="action" style="padding:3px 9px;font-size:11.5px;width:auto;" onclick="supMapToggle_(' + m.sm_id + ')">' + (m.status === 'Attached' ? 'Detach' : 'Re-attach') + '</button> <button class="icon-btn" title="Delete" onclick="supMapDelete_(' + m.sm_id + ')">&#128465;</button></td></tr>'; }).join('') ||
-      '<tr><td colspan="12" style="text-align:center;color:var(--muted);">' + (SM.length ? 'Nothing matches the filters.' : (loaded ? 'No supplier attached to any work yet.' : 'Loading…')) + '</td></tr>';
+      '<tr><td colspan="13" style="text-align:center;color:var(--muted);">' + (SM.length ? 'Nothing matches the filters.' : (loaded ? 'No supplier attached to any work yet.' : 'Loading…')) + '</td></tr>';
   };
   const mapLabel = m => { const s = SUPm().get(m.sup_id) || {}; return mc(m.sm_id) + ' \u00b7 ' + (s.supplier_name || '') + ' \u00b7 ' + m.esti_no + ' \u00b7 ' + String(m.item_desc || '').slice(0, 40) + ' (\u20b9' + money(orderTotal(m)) + ')'; };
   function fillMapSelects() {
@@ -18555,7 +18600,7 @@ __copyGuard();
     if (!mode) return say('sy_status_msg', 'Select the payment mode.', true);
     if (st === 'Paid') { if (!pdt) return say('sy_status_msg', 'Enter the payment date.', true); if (pdt < bd) return say('sy_status_msg', 'The payment date is before the bill date.', true); if (mode !== 'Cash' && !val('sy_ref')) return say('sy_status_msg', 'Enter the cheque number / UTR.', true); }
     const X = payCtx(m.sm_id, edPay); if (X.block) return say('sy_status_msg', X.block, true);
-    if (amt + gst > X.capNow + 0.5) return say('sy_status_msg', 'This bill (\u20b9' + money(amt + gst) + ' incl. GST) is more than the amount the Q&Q certificate ' + X.cert.cert_no + ' allows to be billed now (\u20b9' + money(X.capNow) + ').', true);
+    if (amt + gst > X.capNow + 0.5) return say('sy_status_msg', 'This bill (\u20b9' + money(amt + gst) + ' incl. GST) is more than the amount the Q&Q certificate ' + X.cert.cert_no + ' allows to be billed now (\u20b9' + money(X.capNow) + '). ' + (X.note || ''), true);
     const dup = PAY.find(p => p.sm_id === m.sm_id && p.bill_no.toLowerCase() === val('sy_billno').toLowerCase() && p.pay_id !== edPay); if (dup) return say('sy_status_msg', 'Bill ' + dup.bill_no + ' is already entered for this order.', true);
     const over = billed(m.sm_id, edPay) + amt + gst - orderTotal(m); if (over > 0.5 && !confirm('Total billing will exceed the order value by \u20b9' + money(over) + '. Save anyway?')) return;
     const instLbl = X.cert.decision === DECS[1] ? (X.billed < num(X.cert.inst1_amount) - 0.5 ? (X.billed + amt + gst > num(X.cert.inst1_amount) + 0.5 ? 'Installment 1 & 2' : 'Installment 1') : 'Installment 2') : X.label;
@@ -18579,9 +18624,9 @@ __copyGuard();
     const rows = PAY.filter(p => (!st || p.status === st) && (!sup || String(p.sup_id) === sup) && (!q || [(S.get(p.sup_id) || {}).supplier_name, p.bill_no, (M.get(p.sm_id) || {}).esti_no, p.ref_no].join(' ').toLowerCase().includes(q))).sort((a, b) => d10(b.bill_date).localeCompare(d10(a.bill_date)) || b.pay_id - a.pay_id);
     const net = x => x.reduce((t, p) => t + num(p.net_payable), 0);
     $('sy_totals').innerHTML = [['Bills', PAY.length], ['Net billed', money(net(PAY))], ['Paid', money(net(PAY.filter(p => p.status === 'Paid')))], ['Pending', money(net(PAY.filter(p => p.status !== 'Paid')))]].map(x => '<div class="stat-card"><div class="stat-label">' + x[0] + '</div><div class="stat-value">' + x[1] + '</div></div>').join('');
-    $('sy_list_table').innerHTML = rows.map(p => '<tr><td>' + esc((S.get(p.sup_id) || {}).supplier_name || '') + '</td><td>' + esc((M.get(p.sm_id) || {}).esti_no || '') + '</td><td>' + esc(p.bill_no) + '</td><td>' + dmy(p.bill_date) + '</td><td style="text-align:right;">' + money(p.bill_amount) + '</td><td style="text-align:right;">' + money(p.gst_amount) + '</td><td style="text-align:right;">' + money(p.deduction) + '</td><td style="text-align:right;"><b>' + money(p.net_payable) + '</b></td><td>' + esc(p.installment || '') + '</td><td>' + esc(p.pay_mode) + '</td><td>' + dmy(p.pay_date) + '</td><td>' + esc(p.ref_no) + '</td><td>' + esc(p.status) + '</td>' +
+    $('sy_list_table').innerHTML = rows.map(p => '<tr><td>' + esc((S.get(p.sup_id) || {}).supplier_name || '') + '</td><td>' + esc((M.get(p.sm_id) || {}).esti_no || '') + '</td><td>' + (M.get(p.sm_id) ? mbCell(mbooksOfOrder(M.get(p.sm_id))) : '') + '</td><td>' + esc(p.bill_no) + '</td><td>' + dmy(p.bill_date) + '</td><td style="text-align:right;">' + money(p.bill_amount) + '</td><td style="text-align:right;">' + money(p.gst_amount) + '</td><td style="text-align:right;">' + money(p.deduction) + '</td><td style="text-align:right;"><b>' + money(p.net_payable) + '</b></td><td>' + esc(p.installment || '') + '</td><td>' + esc(p.pay_mode) + '</td><td>' + dmy(p.pay_date) + '</td><td>' + esc(p.ref_no) + '</td><td>' + esc(p.status) + '</td>' +
       '<td style="white-space:nowrap;"><button class="icon-btn" title="Edit" onclick="supPayEdit_(' + p.pay_id + ')">&#9998;</button> <button class="icon-btn" title="Delete" onclick="supPayDelete_(' + p.pay_id + ')">&#128465;</button></td></tr>').join('') ||
-      '<tr><td colspan="14" style="text-align:center;color:var(--muted);">' + (PAY.length ? 'Nothing matches the filters.' : (loaded ? 'No payments recorded yet.' : 'Loading…')) + '</td></tr>';
+      '<tr><td colspan="15" style="text-align:center;color:var(--muted);">' + (PAY.length ? 'Nothing matches the filters.' : (loaded ? 'No payments recorded yet.' : 'Loading…')) + '</td></tr>';
     supPayInfo_();
   };
 
@@ -18842,10 +18887,10 @@ __copyGuard();
     const iss = QQ.filter(c => c.status === 'Issued'), pending = WO.filter(w => (w.status === 'Issued' || w.status === 'Completed') && !QQ.some(c => c.wo_id === w.wo_id && c.status === 'Issued')).length;
     $('sq_totals').innerHTML = [['Certificates', QQ.length], ['Issued', iss.length], ['Work orders awaiting check', pending], ['Withheld / stopped', money(iss.reduce((t, c) => t + num(c.withheld_amount), 0))]].map(x => '<div class="stat-card"><div class="stat-label">' + x[0] + '</div><div class="stat-value">' + x[1] + '</div></div>').join('');
     $('sq_list_table').innerHTML = rows.map(c => { const rel = c.decision === DECS[1] ? num(c.inst1_amount) + num(c.inst2_amount) : num(c.release_amount), cur = certFor(c.sm_id) === c;
-      return '<tr><td>' + esc(c.cert_no) + (cur ? ' <small style="color:var(--brand);font-weight:700;">current</small>' : '') + '</td><td>' + esc((W.get(c.wo_id) || {}).wo_no || '') + '</td><td>' + esc((S.get(c.sup_id) || {}).supplier_name || '') + '</td><td>' + dmy(c.check_date) + '</td><td style="text-align:right;">' + money(c.accepted_value) + '</td><td>' + esc(c.qq_result) + '</td><td>' + esc(c.decision) + '</td><td style="text-align:right;">' + money(rel) + '</td><td style="text-align:right;">' + money(c.withheld_amount) + '</td><td>' + esc(c.status) + '</td>' +
+      return '<tr><td>' + esc(c.cert_no) + (cur ? ' <small style="color:var(--brand);font-weight:700;">current</small>' : '') + '</td><td>' + esc((W.get(c.wo_id) || {}).wo_no || '') + '</td><td>' + esc((S.get(c.sup_id) || {}).supplier_name || '') + '</td><td>' + (M.get(c.sm_id) ? mbCell(mbooksOfOrder(M.get(c.sm_id))) : '') + '</td><td>' + dmy(c.check_date) + '</td><td style="text-align:right;">' + money(c.accepted_value) + '</td><td>' + esc(c.qq_result) + '</td><td>' + esc(c.decision) + '</td><td style="text-align:right;">' + money(rel) + '</td><td style="text-align:right;">' + money(c.withheld_amount) + '</td><td>' + esc(c.status) + '</td>' +
         '<td style="white-space:nowrap;"><button class="action" style="padding:3px 9px;font-size:11.5px;width:auto;" onclick="supQqPrint_(' + c.qq_id + ')">Print</button> <button class="action" style="padding:3px 9px;font-size:11.5px;width:auto;" onclick="supQqPdf_(' + c.qq_id + ')">PDF</button> ' +
         (c.status === 'Draft' ? '<button class="icon-btn" title="Edit" onclick="supQqEdit_(' + c.qq_id + ')">&#9998;</button> ' : '<button class="action" style="padding:3px 9px;font-size:11.5px;width:auto;" onclick="supQqEdit_(' + c.qq_id + ',true)">Re-inspect</button> ') + '<button class="icon-btn" title="Delete" onclick="supQqDelete_(' + c.qq_id + ')">&#128465;</button></td></tr>'; }).join('') ||
-      '<tr><td colspan="11" style="text-align:center;color:var(--muted);">' + (QQ.length ? 'Nothing matches the filters.' : (loaded ? 'No certificates yet. Use Test check on a work order.' : 'Loading…')) + '</td></tr>';
+      '<tr><td colspan="12" style="text-align:center;color:var(--muted);">' + (QQ.length ? 'Nothing matches the filters.' : (loaded ? 'No certificates yet. Use Test check on a work order.' : 'Loading…')) + '</td></tr>';
   };
   function qqDoc(id) {
     const c = QQ.find(x => x.qq_id === id); if (!c) return null; const w = woOf(c.wo_id) || {}, m = SMm().get(c.sm_id) || {}, s = SUPm().get(c.sup_id) || {};
@@ -18911,6 +18956,127 @@ __copyGuard();
   window.showSupTab = function (name) {
     currentSup = name; document.querySelectorAll('#supNav .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sup === name)); renderActiveScreen();
   };
+})();
+</script>
+<script>
+/* ============================================================
+   Attach Mbook: for the selected work (estimate) and task, show the labour muster data (labour names, worked from / to dates)
+   so it can be picked into the Payee and Work From / To fields
+   ============================================================ */
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const d10 = d => d ? String(d).slice(0, 10) : '';
+  const dmy = d => d ? d10(d).split('-').reverse().join('-') : '';
+  const taskNoOf = label => { const m = String(label || '').match(/^\s*(\d+)\s*[\u2013\-:.]/); return m ? m[1] : ''; };
+  const tasksOf = m => Array.isArray(m.tasks) ? m.tasks : (m.tasks ? String(m.tasks).replace(/[{}"]/g, '').split(',').filter(Boolean) : []);
+  let ROWS = [], seq = 0, timer = 0;
+  const box = () => $('mb_muster_box');
+
+  function selection() {
+    const ids = Array.from($('mb_attached_estimates').selectedOptions).map(o => o.value).filter(Boolean);
+    return { ids, task: $('mb_attached_task').value || '', all: $('mb_muster_all').checked };
+  }
+  window.mbMusterRefresh_ = function () { clearTimeout(timer); timer = setTimeout(() => { load(); loadSupply(); }, 150); };
+  async function load() {
+    const my = ++seq, S = selection(), body = $('mb_muster_body'), box_ = box();
+    if (!S.ids.length) { box_.style.display = 'none'; ROWS = []; return; }
+    box_.style.display = '';
+    if (!S.task && !S.all) { body.innerHTML = '<div class="mb-note">Select a task to see the labour muster for it, or tick "all tasks of the work".</div>'; ROWS = []; $('mb_muster_use').disabled = true; return; }
+    body.innerHTML = '<div class="mb-note">Loading muster…</div>';
+    try {
+      const idNums = S.ids.map(Number);
+      let maps = await fetchAll_('labour_mapping', ['map_id'], q => q.in('est_id', idNums));
+      const total = maps.length;
+      if (!S.all) maps = maps.filter(m => tasksOf(m).some(t => taskNoOf(t) === String(S.task)));
+      if (my !== seq) return;
+      if (!maps.length) { ROWS = []; body.innerHTML = '<div class="mb-note">' + (total ? 'No labour is mapped to this task. Tick "all tasks of the work" to see the labour of the whole work.' : 'No labour is mapped to the selected work in Labour > Mapping.') + '</div>'; $('mb_muster_use').disabled = true; return; }
+      const labIds = Array.from(new Set(maps.map(m => m.lab_id)));
+      const [labs, att] = await Promise.all([fetchAll_('labour_engagement', ['lab_id'], q => q.in('lab_id', labIds)), fetchAll_('labour_attendance', ['att_date'], q => q.in('lab_id', labIds).eq('status', 'Present'))]);
+      if (my !== seq) return;
+      const L = new Map(labs.map(l => [l.lab_id, l])), mapIds = new Set(maps.map(m => m.map_id)), byLab = new Map();
+      att.forEach(a => {
+        const dt = d10(a.att_date), ok = a.map_id != null ? mapIds.has(a.map_id) : maps.some(m => m.lab_id === a.lab_id && d10(m.from_date) <= dt && (!m.to_date || d10(m.to_date) >= dt));
+        if (!ok) return; const r = byLab.get(a.lab_id) || { dates: [] }; r.dates.push(dt); byLab.set(a.lab_id, r);
+      });
+      ROWS = labIds.filter(id => byLab.has(id) && L.get(id)).map(id => {
+        const l = L.get(id), ds = byLab.get(id).dates.sort(), ms = maps.filter(m => m.lab_id === id);
+        return { id, name: l.labour_name, code: 'LAB-' + String(id).padStart(4, '0'), type: l.work_type || '', tasks: Array.from(new Set(ms.flatMap(tasksOf))).join(', '), from: ds[0], to: ds[ds.length - 1], days: new Set(ds).size };
+      }).sort((a, b) => a.name.localeCompare(b.name));
+      const idle = labIds.length - ROWS.length;
+      if (!ROWS.length) { body.innerHTML = '<div class="mb-note">' + labIds.length + ' labour mapped, but no attendance has been marked as Present in the Muster yet.</div>'; $('mb_muster_use').disabled = true; return; }
+      body.innerHTML = '<div class="list-wrap" style="max-height:260px;"><table class="grid"><thead><tr><th><input type="checkbox" id="mb_muster_sel_all" title="Select all"></th><th>Labour</th><th>Type of Work</th><th>Task(s)</th><th>Worked From</th><th>Worked To</th><th>Days Present</th></tr></thead><tbody>' +
+        ROWS.map((r, i) => '<tr><td><input type="checkbox" class="mb-mu-sel" data-i="' + i + '"></td><td>' + esc(r.name) + ' <small style="color:var(--muted);">' + r.code + '</small></td><td>' + esc(r.type) + '</td><td>' + esc(r.tasks) + '</td><td>' + dmy(r.from) + '</td><td>' + dmy(r.to) + '</td><td style="text-align:right;">' + r.days + '</td></tr>').join('') + '</tbody></table></div>' +
+        (idle ? '<div class="mb-note" style="margin-top:4px;">' + idle + ' more labour mapped to this work have no attendance marked yet.</div>' : '');
+      $('mb_muster_use').disabled = false;
+    } catch (e) {
+      ROWS = []; const m = (e && e.message) || '';
+      body.innerHTML = /does not exist|schema cache|relation|PGRST205|42P01/i.test(m) ? '<div class="mb-note">The Labour tables are not set up, so there is no muster data.</div>' : '<div class="mb-note">Could not load the muster: ' + esc(m) + '</div>'; $('mb_muster_use').disabled = true;
+    }
+  }
+  document.addEventListener('change', e => {
+    if (e.target.id === 'mb_muster_sel_all') document.querySelectorAll('#mb_muster_body .mb-mu-sel').forEach(c => { c.checked = e.target.checked; });
+  });
+  window.mbMusterUse_ = function () {
+    const pick = Array.from(document.querySelectorAll('#mb_muster_body .mb-mu-sel:checked')).map(c => ROWS[+c.dataset.i]).filter(Boolean), st = $('mb_status_msg');
+    if (!pick.length) { if (st) { st.className = 'status err'; st.textContent = 'Tick the labour to pick from the muster.'; } return; }
+    const from = pick.map(r => r.from).sort()[0], to = pick.map(r => r.to).sort().slice(-1)[0], names = pick.map(r => r.name).join(', ');
+    const set = (id, v) => { const el = $(id); if (el) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } };
+    set('mb_payee_name', names); set('mb_work_from_date', from); set('mb_work_to_date', to);
+    if (st) { st.className = 'status ok'; st.textContent = 'Picked ' + pick.length + ' labour from the muster: payee "' + names + '", worked ' + dmy(from) + ' to ' + dmy(to) + '.'; }
+  };
+
+  /* ----- material suppliers: supply checked (Q&Q) for the selected work & task ----- */
+  let SROWS = [], sseq = 0;
+  async function loadSupply() {
+    const my = ++sseq, S = selection(), bx = $('mb_supply_box'), body = $('mb_supply_body'); if (!bx) return;
+    if (!S.ids.length || (!S.task && !S.all)) { bx.style.display = 'none'; SROWS = []; return; }
+    try {
+      const idNums = S.ids.map(Number);
+      let maps = await fetchAll_('supplier_mapping', ['sm_id'], q => q.in('est_id', idNums)); const total = maps.length;
+      if (!S.all) maps = maps.filter(m => tasksOf(m).some(t => taskNoOf(t) === String(S.task)));
+      if (my !== sseq) return;
+      if (!total) { bx.style.display = 'none'; SROWS = []; return; }
+      bx.style.display = '';
+      if (!maps.length) { SROWS = []; body.innerHTML = '<div class="mb-note">No supplier is attached to this task. Tick "all tasks of the work" to see the suppliers of the whole work.</div>'; $('mb_supply_use').disabled = true; return; }
+      const smIds = maps.map(m => m.sm_id), supIds = Array.from(new Set(maps.map(m => m.sup_id)));
+      const [sups, wos, qqs] = await Promise.all([fetchAll_('material_suppliers', ['sup_id'], q => q.in('sup_id', supIds)), fetchAll_('supplier_workorder', ['wo_id'], q => q.in('sm_id', smIds)), fetchAll_('supplier_qq', ['qq_id'], q => q.in('sm_id', smIds))]);
+      if (my !== sseq) return;
+      const SU = new Map(sups.map(x => [x.sup_id, x])); let idle = 0;
+      SROWS = maps.map(m => {
+        const cs = qqs.filter(c => c.sm_id === m.sm_id).sort((a, b) => b.qq_id - a.qq_id), c = cs.find(x => x.status === 'Issued') || cs[0], w = wos.filter(x => x.sm_id === m.sm_id).sort((a, b) => b.wo_id - a.wo_id)[0], su = SU.get(m.sup_id);
+        if (!su || !c || !c.delivered_on) { idle++; return null; }
+        const items = Array.isArray(c.items_check) ? c.items_check : [], acc = items.reduce((t, i) => t + (Number(i.accepted) || 0), 0);
+        return { sm: m.sm_id, name: su.supplier_name, code: 'SUP-' + String(su.sup_id).padStart(4, '0'), item: m.item_desc, ordered: (Number(m.qty) || 0) + ' ' + (m.unit || ''), accepted: acc + ' ' + (m.unit || ''), wo: w ? w.wo_no : '', from: d10(w ? w.wo_date : m.attach_date), to: d10(c.delivered_on), qq: c.status === 'Issued' ? 'Issued' : 'Draft' };
+      }).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name) || a.from.localeCompare(b.from));
+      if (!SROWS.length) { body.innerHTML = '<div class="mb-note">' + maps.length + ' supplier order(s) attached, but no test check (Q&amp;Q) with a delivery date has been recorded yet.</div>'; $('mb_supply_use').disabled = true; return; }
+      body.innerHTML = '<div class="list-wrap" style="max-height:240px;"><table class="grid"><thead><tr><th><input type="checkbox" id="mb_supply_sel_all" title="Select all"></th><th>Supplier</th><th>Item</th><th>Ordered</th><th>Accepted</th><th>Work Order</th><th>Supply From</th><th>Delivered On</th><th>Q&amp;Q</th></tr></thead><tbody>' +
+        SROWS.map((r, i) => '<tr><td><input type="checkbox" class="mb-su-sel" data-i="' + i + '"></td><td>' + esc(r.name) + ' <small style="color:var(--muted);">' + r.code + '</small></td><td>' + esc(r.item) + '</td><td style="text-align:right;">' + esc(r.ordered) + '</td><td style="text-align:right;">' + esc(r.accepted) + '</td><td>' + esc(r.wo) + '</td><td>' + dmy(r.from) + '</td><td>' + dmy(r.to) + '</td><td>' + r.qq + '</td></tr>').join('') + '</tbody></table></div>' +
+        (idle ? '<div class="mb-note" style="margin-top:4px;">' + idle + ' more supplier order(s) have no test check yet.</div>' : '');
+      $('mb_supply_use').disabled = false;
+    } catch (e) { SROWS = []; bx.style.display = 'none'; }
+  }
+  document.addEventListener('change', e => { if (e.target.id === 'mb_supply_sel_all') document.querySelectorAll('#mb_supply_body .mb-su-sel').forEach(c => { c.checked = e.target.checked; }); });
+  window.mbSupplyUse_ = function () {
+    const pick = Array.from(document.querySelectorAll('#mb_supply_body .mb-su-sel:checked')).map(c => SROWS[+c.dataset.i]).filter(Boolean), st = $('mb_status_msg');
+    if (!pick.length) { if (st) { st.className = 'status err'; st.textContent = 'Tick the supplier to pick from the supply details.'; } return; }
+    const from = pick.map(r => r.from).filter(Boolean).sort()[0], to = pick.map(r => r.to).filter(Boolean).sort().slice(-1)[0], names = Array.from(new Set(pick.map(r => r.name))).join(', ');
+    const set = (id, v) => { const el = $(id); if (el && v) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } };
+    set('mb_payee_name', names); set('mb_work_from_date', from); set('mb_work_to_date', to);
+    if (st) { st.className = 'status ok'; st.textContent = 'Picked ' + pick.length + ' supplier order(s): payee "' + names + '", supply ' + dmy(from) + ' to ' + dmy(to) + '.'; }
+  };
+  function init() {
+    const first = $('mb_attached_task') && $('mb_attached_task').closest('.field-row'); if (!first || box()) return;
+    const div = document.createElement('div'); div.id = 'mb_muster_box'; div.className = 'mb-muster'; div.style.display = 'none';
+    div.innerHTML = '<div class="mb-muster-head"><b>Labour muster for the selected work &amp; task</b><label class="mb-opt"><input type="checkbox" id="mb_muster_all"> all tasks of the work</label></div><div id="mb_muster_body"></div><div class="btn-row" style="margin-top:6px;"><button type="button" class="action primary" id="mb_muster_use" onclick="mbMusterUse_()" disabled>Use selected (payee &amp; work dates)</button></div>';
+    first.after(div);
+    const sb = document.createElement('div'); sb.id = 'mb_supply_box'; sb.className = 'mb-muster'; sb.style.display = 'none';
+    sb.innerHTML = '<div class="mb-muster-head"><b>Material supplier supply for the selected work &amp; task</b><span style="color:var(--muted);font-size:12px;">checked and delivered (Q&amp;Q)</span></div><div id="mb_supply_body"></div><div class="btn-row" style="margin-top:6px;"><button type="button" class="action primary" id="mb_supply_use" onclick="mbSupplyUse_()" disabled>Use selected (payee &amp; supply dates)</button></div>';
+    div.after(sb);
+    $('mb_attached_estimates').addEventListener('change', mbMusterRefresh_); $('mb_attached_task').addEventListener('change', mbMusterRefresh_); $('mb_muster_all').addEventListener('change', mbMusterRefresh_);
+    new MutationObserver(mbMusterRefresh_).observe($('mb_attached_task'), { childList: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
 </body>

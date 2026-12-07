@@ -453,11 +453,18 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
       <div class="section" id="rpt-controls">
         <h3>📑 Reports</h3>
         <div class="form-grid">
-          <div class="fg"><label>Report Type</label><select id="rpt-type"><option value="abstract">Abstract (grouped totals)</option><option value="detailed">Detailed (record-wise)</option></select></div>
-          <div class="fg"><label>Fields (Group By / Columns)</label><details class="ckdd"><summary>Select fields ▾</summary><div id="rpt-dims"></div></details></div>
-          <div class="fg"><label>Measures</label><details class="ckdd"><summary>Select measures ▾</summary><div id="rpt-meas"></div></details></div>
+          <div class="fg"><label>Report Type</label><select id="rpt-type" onchange="rptTypeChg()"><option value="abstract">Abstract (grouped totals)</option><option value="detailed">Detailed (record-wise)</option><option value="bagwise">Stock statement: Mandal › Nursery › Scheme › Species (bag size wise)</option></select></div>
+          <div class="fg" id="rpt-fg-dims"><label>Fields (Group By / Columns)</label><details class="ckdd"><summary>Select fields ▾</summary><div id="rpt-dims"></div></details></div>
+          <div class="fg" id="rpt-fg-meas"><label>Measures</label><details class="ckdd"><summary>Select measures ▾</summary><div id="rpt-meas"></div></details></div>
           <div class="fg"><label>Date From</label><input type="date" id="rf-from"></div>
           <div class="fg"><label>Date To</label><input type="date" id="rf-to"></div>
+        </div>
+        <div class="form-grid" id="rpt-bag-opts" style="display:none;margin-top:10px">
+          <div class="fg"><label>Seedlings shown</label><select id="rb-qty"><option value="balance">Stock now (balance)</option><option value="available">Raised (available)</option><option value="distributed">Distributed</option></select></div>
+          <div class="fg"><label>As on date</label><input type="date" id="rb-asof"></div>
+          <div class="fg"><label>Title line 1 (blank = automatic)</label><input id="rb-t1" maxlength="160" placeholder="MANDAL, NURSERY, SCHEME, SPECIES &amp; BAG SIZE WISE NURSERY STOCK"></div>
+          <div class="fg"><label>Title line 2 (blank = automatic)</label><input id="rb-t2" maxlength="200" placeholder="IN … DIVISION DURING 2026-2027 (As on …)"></div>
+          <div class="fg"><label>&nbsp;</label><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="rb-hide0" checked style="width:auto"> Leave out species with no seedlings</label></div>
         </div>
         <div class="form-grid" id="rpt-filters" style="margin-top:10px"></div>
         <details id="rh-box" ontoggle="rhPreview()" style="margin-top:12px;border:1px solid #d4e8d4;border-radius:8px;padding:8px 12px">
@@ -485,9 +492,10 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
           <button class="abtn ag" onclick="generateReport()">📊 Generate Report</button>
           <button class="abtn ab" onclick="rptCSV()">📥 Export CSV</button>
           <button class="abtn ao" onclick="printReport()">🖨 Print</button>
+          <button class="abtn ab" id="rpt-pdf-btn" style="display:none" onclick="rptPDF()">⬇️ PDF</button>
           <button class="abtn ao" onclick="resetReport()">Reset</button>
         </div>
-        <p class="note">Abstract groups the selected fields and sums the measures. Detailed lists every record with the selected fields.</p>
+        <p class="note">Abstract groups the selected fields and sums the measures. Detailed lists every record with the selected fields. The stock statement lists the seedlings Mandal, Nursery, Scheme and Species wise with a column for each bag size and totals at every level.</p>
       </div>
       <div class="section" id="rpt-sum-sec">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;font-weight:600;color:#2d6a2d">
@@ -2191,19 +2199,19 @@ async function eqDocShow(code){
   byId('modal').style.display='flex';
 }
 /* ── built-in PDF download: the form is drawn by the browser itself (SVG), cut into A4 pages at row / section boundaries and written as a PDF file. No library and no internet needed. ── */
-const EQ_PDF_W=718,EQ_PDF_PH=1047;   // 190 mm x 277 mm at 96 dpi (A4 with 10 mm margins)
+const EQ_PDF_W=718,EQ_PDF_PH=1047,EQ_PDF_WL=1047,EQ_PDF_PHL=718;   // A4 with 10 mm margins at 96 dpi: portrait 190 x 277 mm, landscape 277 x 190 mm
 const eqFileBase=c=>'Enquiry-'+String(c||'form').replace(/[^A-Za-z0-9_-]/g,'-');   // file name: Enquiry-<ID>  (the print dialog uses the page title as the file name too)
-function eqPdfBytes(pages){
+function eqPdfBytes(pages,land){
   // pages: [{jpg:Uint8Array,w:px,h:px,mmH:height of the picture in mm}]
   const enc=new TextEncoder(),chunks=[],offs=[];let len=0;
   const push=x=>{const u=typeof x==='string'?enc.encode(x):x;chunks.push(u);len+=u.length;};
   const obj=(n,body)=>{offs[n]=len;push(n+' 0 obj\n'+body+'\nendobj\n');};
-  const pt=mm=>(mm*72/25.4).toFixed(2),PW=595.28,PH=841.89;
+  const pt=mm=>(mm*72/25.4).toFixed(2),PW=land?841.89:595.28,PH=land?595.28:841.89;
   push('%PDF-1.4\n%âãÏÓ\n');
   obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
   obj(2,'<< /Type /Pages /Kids ['+pages.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] /Count '+pages.length+' >>');
   pages.forEach((pg,i)=>{
-    const po=3+3*i,co=po+1,io=po+2,hp=pt(pg.mmH),wp=pt(190),y=(PH-28.35-parseFloat(hp)).toFixed(2),cs='q '+wp+' 0 0 '+hp+' 28.35 '+y+' cm /Im0 Do Q';
+    const po=3+3*i,co=po+1,io=po+2,hp=pt(pg.mmH),wp=pt(land?277:190),y=(PH-28.35-parseFloat(hp)).toFixed(2),cs='q '+wp+' 0 0 '+hp+' 28.35 '+y+' cm /Im0 Do Q';
     obj(po,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+io+' 0 R >> >> /Contents '+co+' 0 R >>');
     obj(co,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
     offs[io]=len;push(io+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+pg.w+' /Height '+pg.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+pg.jpg.length+' >>\nstream\n');push(pg.jpg);push('\nendstream\nendobj\n');
@@ -2212,12 +2220,12 @@ function eqPdfBytes(pages){
   push('xref\n0 '+n+'\n0000000000 65535 f \n'+Array.from({length:n-1},(_,k)=>String(offs[k+1]).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+n+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
   const out=new Uint8Array(len);let o=0;chunks.forEach(c=>{out.set(c,o);o+=c.length;});return out;
 }
-async function eqPdfFromHost(host){
-  const W=EQ_PDF_W,H=Math.ceil(host.scrollHeight),top=host.getBoundingClientRect().top;
+async function eqPdfFromHost(host,opt){
+  const land=!!(opt&&opt.land),W=land?EQ_PDF_WL:EQ_PDF_W,PHp=land?EQ_PDF_PHL:EQ_PDF_PH,H=Math.ceil(host.scrollHeight),top=host.getBoundingClientRect().top;
   // page breaks: only at the bottom of a row, section or block (never through a line of text)
   const sel='tr,h2,.sub,.idb,h4,.nt,.costbox,.sg,.ft,.tear,p',bottoms=[...host.querySelectorAll(sel)].filter(el=>{const t=el.closest('.tear');return !t||t===el;}).map(el=>Math.round(el.getBoundingClientRect().bottom-top)).sort((a,b)=>a-b);
   const cuts=[0];let y=0;
-  while(y<H-1){const lim=y+EQ_PDF_PH;if(lim>=H){cuts.push(H);break;}let c=0;for(const b of bottoms)if(b>y+EQ_PDF_PH*0.35&&b<=lim)c=b;cuts.push(c||lim);y=cuts[cuts.length-1];}
+  while(y<H-1){const lim=y+PHp;if(lim>=H){cuts.push(H);break;}let c=0;for(const b of bottoms)if(b>y+PHp*0.35&&b<=lim)c=b;cuts.push(c||lim);y=cuts[cuts.length-1];}
   const scale=H>4200?1.5:2;
   const xhtml=new XMLSerializer().serializeToString(host);
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject x="0" y="0" width="'+W+'" height="'+H+'">'+xhtml+'</foreignObject></svg>';
@@ -2235,9 +2243,9 @@ async function eqPdfFromHost(host){
     const px2=pc.getContext('2d');px2.fillStyle='#fff';px2.fillRect(0,0,pc.width,ph);px2.drawImage(big,0,Math.round(c0*scale),big.width,ph,0,0,big.width,ph);
     const blob=await new Promise(ok=>pc.toBlob(ok,'image/jpeg',0.92));
     if(!blob)throw new Error('image');
-    pages.push({jpg:new Uint8Array(await blob.arrayBuffer()),w:pc.width,h:ph,mmH:(c1-c0)*190/W});
+    pages.push({jpg:new Uint8Array(await blob.arrayBuffer()),w:pc.width,h:ph,mmH:(c1-c0)*(land?277:190)/W});
   }
-  return eqPdfBytes(pages);
+  return eqPdfBytes(pages,land);
 }
 async function eqDocPdf(code,btn){
   await eqGuideLoad();await eqQrLoad();
@@ -4077,7 +4085,7 @@ function initReport(){
 }
 function resetReport(){
   RPT_DIMS.forEach(d=>{const c=byId('rd-'+d[0]);if(c)c.checked=true;});RPT_MEAS.forEach(m=>byId('rm-'+m[0]).checked=true);
-  byId('rpt-type').value='abstract';byId('rf-from').value='';byId('rf-to').value='';
+  byId('rpt-type').value='abstract';rptTypeChg();byId('rf-from').value='';byId('rf-to').value='';
   initReport();RPT_DIMS.filter(d=>d[0]!=='distDate').forEach(d=>byId('rf-'+d[0]).value='');
   byId('rpt-out').innerHTML='<p class="empty">Choose options and click Generate Report.</p>';rptRows=[];rptHead=[];
   refreshWise();
@@ -4086,6 +4094,7 @@ function generateReport(){
   if(!canReport())return;
   spApply();
   const type=byId('rpt-type').value;
+  if(type==='bagwise')return genBagReport();
   const dims=RPT_DIMS.filter(d=>byId('rd-'+d[0]).checked),meas=RPT_MEAS.filter(m=>byId('rm-'+m[0]).checked);
   if(type==='detailed'&&!dims.length&&!meas.length){alert('Select at least one field or measure.');return;}
   const from=byId('rf-from').value,to=byId('rf-to').value;
@@ -4109,6 +4118,78 @@ function generateReport(){
   const fmtc=(v,i)=>i>=nd&&typeof v==='number'?(head[i]==='Records'?fmt(v):fq(v)):esc(v);
   const metaTxt=[...flt.map(([d,v])=>d[1]+': '+v),from?'From: '+from:'',to?'To: '+to:''].filter(Boolean).join(' | ');
   const hdrHtml=rptHeaderHtml(type,metaTxt);byId('rpt-out').innerHTML=(rows.length?'<div class="table-wrap"><table><thead><tr class="rpt-hdr"><th colspan="'+head.length+'">'+hdrHtml+'</th></tr><tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>'<td'+(i>=nd?' class="num"':'')+'>'+fmtc(v,i)+'</td>').join('')+'</tr>').join('')+'</tbody><tfoot><tr>'+tot.map((v,i)=>'<td'+(i>=nd?' class="num"':'')+'>'+fmtc(v,i)+'</td>').join('')+'</tr></tfoot></table></div>':hdrHtml+'<p class="empty">No records match the selection.</p>');
+}
+/* ── STOCK STATEMENT: Mandal › Nursery › Scheme › Species, bag size wise, with totals at every level (the layout of the FRO's statement) ── */
+const RB_CSS='.rb-doc{font-family:Arial,Helvetica,sans-serif;color:#111}.rb-title{text-align:center;font-weight:700;font-size:15px;line-height:1.7;margin:6px 0 10px;color:#111}.rb-lh{text-align:center;color:#111;margin-bottom:6px}.rb-meta{text-align:center;font-size:11px;color:#444;margin-bottom:8px}'
+ +'.rb{width:100%;border-collapse:collapse;font-size:12px}.rb th,.rb td{border:1px solid #444;padding:4px 7px;vertical-align:top;text-align:left}.rb th{background:#e8f5e9;color:#111;text-align:center;font-weight:700;text-transform:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+ +'.rb td.num,.rb th.num{text-align:right}.rb td.sl{text-align:center}.rb tr.s td,.rb tr.n td,.rb tr.m td,.rb tr.g td{font-weight:700}.rb tr.n td{background:#f1f8e9}.rb tr.m td{background:#e8f5e9}.rb tr.g td{background:#d4e8d4;font-size:13px}.rb tr.n td,.rb tr.m td,.rb tr.g td{-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+ +'@media print{.rb tr{page-break-inside:avoid}.rb thead{display:table-header-group}}';
+(function(){const st=document.createElement('style');st.id='rb-style';st.textContent=RB_CSS;document.head.appendChild(st);})();
+function rptTypeChg(){
+  const bag=byId('rpt-type').value==='bagwise';
+  byId('rpt-bag-opts').style.display=bag?'':'none';byId('rpt-pdf-btn').style.display=bag?'':'none';
+  byId('rpt-fg-dims').style.display=byId('rpt-fg-meas').style.display=bag?'none':'';
+  if(bag&&!byId('rb-asof').value){const d=new Date(),z=n=>String(n).padStart(2,'0');byId('rb-asof').value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
+  rhPreview();
+}
+function genBagReport(){
+  const from=byId('rf-from').value,to=byId('rf-to').value,qk=byId('rb-qty').value,hide0=byId('rb-hide0').checked;
+  const flt=RPT_DIMS.filter(d=>d[0]!=='distDate'&&byId('rf-'+d[0]).value).map(d=>[d,byId('rf-'+d[0]).value]);
+  const qv=r=>qk==='available'?r.available:qk==='distributed'?r.distributed:r.available-r.distributed;
+  const data=records.filter(r=>flt.every(([d,v])=>String(r[d[0]])===v)&&(!from||r.distDate>=from)&&(!to||r.distDate<=to));
+  const bagOf=r=>r.bagSize||'Not specified',bagKey=b=>{const m=/(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)/.exec(b);return m?[+m[1],+m[2]]:[1e9,0];};
+  const cmp=(a,b)=>String(a).localeCompare(String(b),undefined,{sensitivity:'base',numeric:true});
+  const bags=[...new Set(data.map(bagOf))].sort((a,b)=>{const x=bagKey(a),y=bagKey(b);return x[0]-y[0]||x[1]-y[1]||cmp(a,b);});
+  const sub=(m,k)=>{if(!m.has(k))m.set(k,new Map());return m.get(k);};
+  const T=new Map();
+  data.forEach(r=>{const o=sub(sub(sub(T,r.mandal||'—'),r.nursery||'—'),r.scheme||'—');const k=r.species||'—';const c=o.get(k)||{};c[bagOf(r)]=(c[bagOf(r)]||0)+qv(r);o.set(k,c);});
+  const zero=()=>bags.map(()=>0),sum=a=>a.reduce((x,y)=>x+y,0),add=(a,b)=>b.forEach((v,i)=>{a[i]+=v;});
+  const tree=[],grand=zero();
+  [...T.keys()].sort(cmp).forEach(m=>{const M={m,list:[],t:zero()};
+    [...T.get(m).keys()].sort(cmp).forEach(n=>{const N={n,list:[],t:zero()};
+      [...T.get(m).get(n).keys()].sort(cmp).forEach(sc=>{const S={sc,list:[],t:zero()};
+        const sp=T.get(m).get(n).get(sc);
+        [...sp.keys()].sort(cmp).forEach(k=>{const v=bags.map(b=>sp.get(k)[b]||0),t=sum(v);if(hide0&&!t)return;S.list.push({k,v,t});add(S.t,v);});
+        if(S.list.length){N.list.push(S);add(N.t,S.t);}});
+      if(N.list.length){M.list.push(N);add(M.t,N.t);}});
+    if(M.list.length){tree.push(M);add(grand,M.t);}});
+  if(!tree.length){rptRows=[];rptHead=[];byId('rpt-out').innerHTML='<p class="empty">No seedlings match the selection.</p>';return;}
+  const num=v=>v?String(v):'',nb=bags.length;
+  const tr=(cls,c,v)=>'<tr class="'+cls+'"><td class="sl">'+esc(c[0])+'</td><td>'+esc(c[1])+'</td><td>'+esc(c[2])+'</td><td>'+esc(c[3])+'</td><td>'+esc(c[4])+'</td>'+v.map(x=>'<td class="num">'+num(x)+'</td>').join('')+'<td class="num">'+num(sum(v))+'</td></tr>';
+  let sl=0,body='';const flat=[];
+  tree.forEach(M=>{let fm=true;
+    M.list.forEach(N=>{sl++;let fn=true;
+      N.list.forEach(S=>{let fs=true;
+        S.list.forEach(R=>{body+=tr('r',[fn?sl:'',fm?M.m:'',fn?N.n:'',fs?S.sc:'',R.k],R.v);flat.push([M.m,N.n,S.sc,R.k,...R.v.map(String),String(R.t)]);fm=fn=fs=false;});
+        body+=tr('s',['','','',S.sc+' Total',''],S.t);});
+      body+=tr('n',['','',N.n+' Total','',''],N.t);});
+    body+=tr('m',['',M.m+' Total','','',''],M.t);});
+  // titles: as in the FRO's statement
+  const divs=[...new Set(data.map(r=>r.division).filter(Boolean))],div=divs.length===1?String(divs[0]).toUpperCase():'ALL DIVISIONS';
+  const asof=byId('rb-asof').value||new Date().toISOString().slice(0,10),d=new Date(asof+'T00:00:00'),y=d.getFullYear(),fy=d.getMonth()>=3?y+'-'+(y+1):(y-1)+'-'+y,dmy=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+y;
+  const what={balance:'NURSERY STOCK',available:'SEEDLINGS RAISED',distributed:'SEEDLINGS DISTRIBUTED'}[qk];
+  const t1=byId('rb-t1').value.trim()||('MANDAL, NURSERY, SCHEME, SPECIES & BAG SIZE WISE '+what),t2=byId('rb-t2').value.trim()||('IN '+div+' DURING '+fy+' (As on '+dmy+')');
+  const gl=(divs.length===1&&/social forestry/i.test(divs[0])?'SF DIVISION':div)+' Total:-';
+  const h=rhRead(),lh=(h.logo?'<img src="'+esc(h.logo)+'" alt="" style="height:50px;max-width:150px;object-fit:contain"><br>':'')+(h.l1?'<div style="font-size:16px;font-weight:700">'+esc(h.l1)+'</div>':'')+(h.l2?'<div style="font-size:13px;font-weight:600">'+esc(h.l2)+'</div>':'')+(h.l3?'<div style="font-size:12px">'+esc(h.l3)+'</div>':'');
+  const meta=[...flt.map(([dd,v])=>dd[1]+': '+v),from?'From: '+from:'',to?'To: '+to:''].filter(Boolean).join(' | ');
+  byId('rpt-out').innerHTML='<div class="rb-doc">'+(lh?'<div class="rb-lh">'+lh+'</div>':'')+'<div class="rb-title"><div>'+esc(t1)+'</div><div>'+esc(t2)+'</div></div>'+(meta&&h.meta?'<div class="rb-meta">'+esc(meta)+'</div>':'')
+    +'<div class="table-wrap"><table class="rb"><thead><tr><th rowspan="2">Sl. No.</th><th rowspan="2">Name of the Mandal</th><th rowspan="2">Name of the Nursery</th><th rowspan="2">Name of the scheme</th><th rowspan="2">Name the Species</th><th colspan="'+nb+'">No. of seedlings (Bag size wise)</th><th rowspan="2">Grand Total</th></tr><tr>'+bags.map(b=>'<th>'+esc(b)+'</th>').join('')+'</tr></thead><tbody>'
+    +body+'<tr class="g"><td colspan="5">'+esc(gl)+'</td>'+grand.map(x=>'<td class="num">'+num(x)+'</td>').join('')+'<td class="num">'+num(sum(grand))+'</td></tr></tbody></table></div></div>';
+  rptHead=['Mandal','Nursery','Scheme','Species',...bags,'Grand Total'];rptRows=flat.concat([['','','',gl,...grand.map(String),String(sum(grand))]]);rptTitle='Stock_Statement';
+}
+async function rptPDF(){
+  if(!canReport())return;
+  if(byId('rpt-type').value!=='bagwise'){alert('Choose the report type “Stock statement” first.');return;}
+  genBagReport();if(!rptRows.length)return;
+  const btn=byId('rpt-pdf-btn'),old=btn.textContent;btn.disabled=true;btn.textContent='Preparing PDF…';
+  const host=document.createElement('div');host.style.cssText='position:absolute;left:0;top:0;width:'+EQ_PDF_WL+'px;background:#fff;z-index:-1;box-sizing:border-box;padding:0';
+  host.innerHTML='<style>'+RB_CSS+'</style>'+byId('rpt-out').innerHTML;document.body.appendChild(host);
+  try{
+    const bytes=await eqPdfFromHost(host,{land:true});
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download='Stock-Statement-'+new Date().toISOString().slice(0,10)+'.pdf';document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+  }catch(x){printReport();}   // the browser could not draw it: the print dialog opens, choose "Save as PDF"
+  finally{host.remove();btn.disabled=false;btn.textContent=old;}
 }
 function rptCSV(){
   if(!rptRows.length){alert('Generate a report first.');return;}
@@ -4308,7 +4389,9 @@ function printReport(){
   if(!rptRows.length){return;}
   document.body.classList.remove('printing-abs');absClearPage();
   document.body.classList.add('printing-report');
-  window.onafterprint=()=>document.body.classList.remove('printing-report');
+  const land=byId('rpt-type').value==='bagwise',pg=document.createElement('style');
+  if(land){pg.id='rpt-page-style';pg.textContent='@page{size:A4 landscape;margin:10mm}';document.head.appendChild(pg);}
+  window.onafterprint=()=>{document.body.classList.remove('printing-report');pg.remove();};
   window.print();
 }
 

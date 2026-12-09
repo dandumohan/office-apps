@@ -836,6 +836,22 @@
     .bls-tot td { font-weight:800; background:#FAFAFB; border-top:2px solid var(--ink); }
     .bls-rs { width:100%; min-width:200px; box-sizing:border-box; font-size:12px; }
     .bls-sub td { font-weight:700; background:#F7F8FA; border-top:1px solid var(--ink); }
+    .bls-cn { margin-top:12px; border:1px solid var(--border); border-radius:var(--radius); padding:8px 12px; background:#FAFAFB; }
+    .bls-cn summary { cursor:pointer; font-weight:600; }
+    .bls-cn-h { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:8px 0 4px; }
+    .bls-cn-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:6px 12px; }
+    .bls-cn-f { display:flex; align-items:center; gap:6px; font-size:12px; }
+    .bls-cn-f span { width:18px; text-align:right; color:var(--muted); font-weight:700; }
+    .bls-cn-f input { flex:1 1 auto; min-width:0; font-size:12.5px; }
+    .bls-sh { font-size:16px; font-weight:800; color:var(--accent); margin:2px 0 10px; }
+    .bls-sh small { font-size:12px; font-weight:600; color:var(--muted); margin-left:8px; }
+    .bls-neg { color:var(--danger); }
+    .bls-range { flex:1 1 160px; min-width:120px; accent-color:var(--brand); }
+    #bls_cards.bud-carousel .bud-slide .rec-cards { display:grid; }
+    #bls_cards .rec-card .bls-rs { width:100%; min-width:0; box-sizing:border-box; font-size:12px; }
+    #bls_cards .lt-kv b { max-width:62%; }
+    .bls-tc { background:#F7F8FA; }
+    .bls-sc { border-left:4px solid var(--brand); }
   </style>
   <style id="claude-ui">
     /* ===== Claude-style UI layer =====
@@ -3844,7 +3860,7 @@
           <h2 class="section-title">Status of Bills (Token-wise) Report</h2>
           <button class="icon-btn" title="Refresh" onclick="blsBuild_()">&#8635;</button>
         </div>
-        <div class="mb-note">Token-wise statement: token amount, amount credited, date credited, amount spent up to the chosen month and the balance, with the reason where the amount is not spent. Tokens are grouped scheme-wise.</div>
+        <div class="mb-note">Token-wise statement (token amount, credited, spent up to a month, balance, reason) grouped by scheme, with a scheme-wise summary of the APO amount, budget released so far, and what is still to be uploaded and credited.</div>
         <div class="lb-grid">
           <div class="mb-panel">
             <div class="mb-panel-title">What to include</div>
@@ -3852,12 +3868,16 @@
               <div class="field-row"><label>Financial Year</label><input type="text" id="bls_fy" placeholder="e.g. 2025-26"></div>
               <div class="field-row"><label>Spent up to (month)</label><input type="month" id="bls_upto"></div>
             </div>
-            <div class="field-row"><label>Scheme</label><select id="bls_scheme"><option value="">All schemes</option></select></div>
+            <div class="field-pair">
+              <div class="field-row"><label>Scheme</label><select id="bls_scheme"><option value="">All schemes</option></select></div>
+              <div class="field-row"><label>Amounts in</label><select id="bls_unit"><option value="rs">Rs.</option><option value="lakh">Lakhs</option></select></div>
+            </div>
             <div class="mb-opts">
               <label class="mb-opt"><input type="checkbox" id="bls_cred" checked> Credited tokens only</label>
               <label class="mb-opt"><input type="checkbox" id="bls_fyonly" checked> Tokens of this financial year only</label>
               <label class="mb-opt"><input type="checkbox" id="bls_balonly"> Only tokens with balance</label>
               <label class="mb-opt"><input type="checkbox" id="bls_sub" checked> Show scheme-wise totals</label>
+              <label class="mb-opt"><input type="checkbox" id="bls_sumtbl" checked> Show scheme summary (APO, budget released, to be uploaded / credited)</label>
             </div>
           </div>
           <div class="mb-panel">
@@ -3878,6 +3898,13 @@
             <div class="field-row"><label>Prepared by (bottom left)</label><input type="text" id="bls_prep" placeholder="Junior Assistant"></div>
           </div>
         </div>
+        <details class="bls-cn" id="bls_cn">
+          <summary>Customize column names</summary>
+          <div class="mb-note" style="margin:6px 0;">Type your own heading for any column; leave it empty for the standard one. <b>{upto}</b> becomes the month and <b>{short}</b> the short scheme name. When amounts are in Lakhs, "(Rs. in Lakhs)" is added to the amount columns.</div>
+          <div class="bls-cn-h">Token table</div><div class="bls-cn-grid" id="bls_cn_detail"></div>
+          <div class="bls-cn-h">Scheme summary</div><div class="bls-cn-grid" id="bls_cn_sum"></div>
+          <div class="btn-row" style="margin-top:6px;"><button type="button" class="action" onclick="blsResetNames_()">Reset to standard names</button></div>
+        </details>
         <div class="btn-row" style="margin-top:10px;">
           <button class="action primary" onclick="blsBuild_()">Generate Report</button>
           <button class="action" onclick="blsXlsx_()">Excel</button>
@@ -3885,7 +3912,12 @@
           <button class="action" onclick="blsPrint_()">Print</button>
         </div>
         <div class="status" id="bls_status"></div>
-        <div class="list-wrap" id="bls_wrap" style="max-height:560px;margin-top:10px;display:none;"></div>
+        <div class="lay-bar" id="bls_layout_bar" style="display:none;">
+          <div><span class="lay-label">LAYOUT</span><div class="lay-tabs" role="group" aria-label="Layout"><button type="button" class="lay-tab" data-lay="rows">Rows</button><button type="button" class="lay-tab" data-lay="grid">Grid</button><button type="button" class="lay-tab" data-lay="full">Full text</button></div></div>
+        </div>
+        <div class="bud-nav" id="bls_nav" style="display:none;"></div>
+        <div class="rec-cards" id="bls_cards" style="display:none;"></div>
+        <div class="list-wrap" id="bls_wrap" style="max-height:600px;margin-top:10px;display:none;"></div>
       </div>
     </div>
 
@@ -19139,8 +19171,10 @@ __copyGuard();
 </script>
 <script>
 /* ============================================================
-   STATUS OF BILLS (token-wise) REPORT: token amount, amount credited, date credited, spent up to a month, balance, reason
+   STATUS OF BILLS (token-wise) REPORT: token amount, amount credited, date credited, spent up to a month, balance, reason,
+   plus a scheme summary (APO amount, budget released so far, to be uploaded, to be credited).
    Tokens are linked to estimates through Trans_id = Esti_no; spending comes from the expenditure entries of each token.
+   Layouts: Rows (tables) / Grid / Full text (a slider of scheme slides, one scheme per slide).
    ============================================================ */
 (function () {
   const $ = id => document.getElementById(id);
@@ -19148,78 +19182,167 @@ __copyGuard();
   const pad = n => String(n).padStart(2, '0');
   const MN = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const num = v => { const n = Number(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; };
-  const iso = d => { if (!d) return ''; const t = new Date(d); if (isNaN(t.getTime())) { const m = String(d).match(/(\d{4})-(\d{2})-(\d{2})/); return m ? m[0] : ''; } const s = String(d); const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[0] : t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); };
+  const r2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  const iso = d => { if (!d) return ''; const s = String(d), m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[0]; const t = new Date(d); return isNaN(t.getTime()) ? '' : t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); };
   const dot = d => { const x = iso(d); return x ? x.split('-').reverse().join('.') : ''; };
-  const amt = n => { const v = Math.round((Number(n) || 0) * 100) / 100; return v.toLocaleString('en-IN', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
   const LS = 'tbBills_';
   const lsGet = k => { try { return localStorage.getItem(LS + k) || ''; } catch (e) { return ''; } };
   const lsSet = (k, v) => { try { localStorage.setItem(LS + k, v); } catch (e) { } };
   const say = (msg, bad) => { const e = $('bls_status'); if (e) { e.className = 'status ' + (bad ? 'err' : 'ok'); e.textContent = msg; } };
-  let MODEL = null;
+  let MODEL = null, LAYOUT = lsGet('layout') || 'rows';
   const FIELDS = ['range', 'short', 'sign', 'desig', 'office', 'place', 'prep'];
+  const DETAIL = ['Sl.No', 'Range', 'Scheme ({short})', 'Name of the work', 'S.O.No.', 'CFMS Token No', 'Token Amount', 'Amount credited', 'Date of amount credited', 'Amount Spent up to {upto}', 'Balance', 'Reasons why the amount not spent'];
+  const SUMM = ['Sl.No', 'Scheme', 'APO Amount', 'Budget Released So Far', 'Advance (Token Amount)', 'Advance Credited', 'To be Uploaded (Budget Released - Advance)', 'To be Credited (Advance - Advance Credited)'];
+  const DET_AMT = [6, 7, 9, 10], SUM_AMT = [2, 3, 4, 5, 6, 7];
 
-  function curFY() { const d = new Date(), y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; return y + '-' + String(y + 1).slice(-2); }
-  function fyStart(fy) { const m = String(fy || '').match(/(\d{4})/); return m ? Number(m[1]) : null; }
-  function reasons() { try { return JSON.parse(lsGet('reasons') || '{}'); } catch (e) { return {}; } }
+  const unit = () => $('bls_unit').value === 'lakh' ? { k: 'lakh', f: 100000, tag: ' (Rs. in Lakhs)' } : { k: 'rs', f: 1, tag: '' };
+  const fa = v => { const u = unit(), x = Number(v) / u.f; if (u.k === 'lakh') return x.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 3 }); const y = r2(x); return y.toLocaleString('en-IN', { minimumFractionDigits: y % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+  const xv = v => { const u = unit(); return u.k === 'lakh' ? Math.round(Number(v) / u.f * 1000) / 1000 : r2(v); };   // value written to Excel
+  const names = () => { try { return JSON.parse(lsGet('colnames') || '{}'); } catch (e) { return {}; } };
+  function headName(kind, i, m) {
+    const nm = names(), def = (kind === 'd' ? DETAIL : SUMM)[i], custom = (nm[kind + i] || '').trim(), amtCols = kind === 'd' ? DET_AMT : SUM_AMT;
+    let t = (custom || def).replace(/\{upto\}/g, m.upLabel).replace(/\{short\}/g, m.short || 'Scheme');
+    if (amtCols.includes(i) && unit().tag && !/lakh/i.test(t)) t += unit().tag;
+    return t;
+  }
+  const heads = (m, kind) => (kind === 'd' ? DETAIL : SUMM).map((_, i) => headName(kind, i, m));
+  const reasons = () => { try { return JSON.parse(lsGet('reasons') || '{}'); } catch (e) { return {}; } };
+  const curFY = () => { const d = new Date(), y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; return y + '-' + String(y + 1).slice(-2); };
+  const fyStart = fy => { const m = String(fy || '').match(/(\d{4})/); return m ? Number(m[1]) : null; };
 
+  /* ----- column-name editor ----- */
+  function buildNameEditor() {
+    const nm = names(), mk = (kind, arr, host) => { host.innerHTML = arr.map((d, i) => '<label class="bls-cn-f"><span>' + (i + 1) + '</span><input type="text" data-k="' + kind + i + '" value="' + esc(nm[kind + i] || '') + '" placeholder="' + esc(d) + '"></label>').join(''); };
+    mk('d', DETAIL, $('bls_cn_detail')); mk('s', SUMM, $('bls_cn_sum'));
+  }
+  document.addEventListener('input', e => {
+    const t = e.target; if (!t || !t.dataset || !t.dataset.k || !t.closest || !t.closest('#bls_cn')) return;
+    const nm = names(); const k = t.dataset.k.replace(/^s/, 's'); if (t.value.trim()) nm[k] = t.value; else delete nm[k]; lsSet('colnames', JSON.stringify(nm));
+  });
+  window.blsResetNames_ = function () { lsSet('colnames', '{}'); buildNameEditor(); if (MODEL) blsRender_(); say('Column names reset to the standard ones.'); };
   window.blsInit_ = async function () {
     if (!$('bls_fy').value) $('bls_fy').value = lsGet('fy') || curFY();
     if (!$('bls_upto').value) { const d = new Date(); $('bls_upto').value = d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+    if (lsGet('unit')) $('bls_unit').value = lsGet('unit');
     FIELDS.forEach(k => { if (!$('bls_' + k).value) $('bls_' + k).value = lsGet(k); });
+    if (!$('bls_cn_detail').children.length) buildNameEditor();
     try {
       const est = await API_.getEstimateData(), sel = $('bls_scheme'), keep = sel.value, v = Array.from(new Set(est.map(e => e.Scheme).filter(Boolean))).sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
       sel.innerHTML = '<option value="">All schemes</option>' + v.map(x => '<option>' + esc(x) + '</option>').join(''); if (v.includes(keep)) sel.value = keep;
     } catch (e) { }
   };
 
+  /* ----- the data ----- */
   async function build() {
     const fy = $('bls_fy').value.trim(), y0 = fyStart(fy), up = $('bls_upto').value;
     if (!y0) throw new Error('Enter the financial year, for example 2025-26.');
     if (!up) throw new Error('Choose the month the spending is counted up to.');
     const [uy, um] = up.split('-').map(Number), asOn = uy + '-' + pad(um) + '-' + pad(new Date(uy, um, 0).getDate());
     const credOnly = $('bls_cred').checked, fyOnly = $('bls_fyonly').checked, balOnly = $('bls_balonly').checked, sch = $('bls_scheme').value;
-    const [est, adv, exp] = await Promise.all([API_.getEstimateData(), API_.getAdvanceData(), API_.getExpenditureData()]);
+    const [est, adv, exp, apos, buds] = await Promise.all([API_.getEstimateData(), API_.getAdvanceData(), API_.getExpenditureData(), API_.getApoData().catch(() => []), API_.getBudgetData().catch(() => [])]);
     const E = new Map(est.map(e => [String(e.Esti_no).trim(), e])), spent = new Map();
     exp.forEach(x => { if (iso(x.Dt) && iso(x.Dt) > asOn) return; const k = String(x.Adv_Token_No).trim(); spent.set(k, (spent.get(k) || 0) + num(x.Amount)); });
-    const from = y0 + '-04-01', to = (y0 + 1) + '-03-31', R = reasons(), groups = new Map();
+    const from = y0 + '-04-01', to = (y0 + 1) + '-03-31', R = reasons(), groups = new Map(), all = new Map();
     adv.forEach(a => {
       const tok = String(a.Token_No || '').trim(); if (!tok) return;
-      const credited = String(a.Credited || '').toLowerCase() === 'yes' || num(a.Credited_Amt) > 0;
-      if (credOnly && !credited) return;
-      const cdate = iso(a.Credited_Date) || iso(a.Dt);
+      const credited = String(a.Credited || '').toLowerCase() === 'yes' || num(a.Credited_Amt) > 0, cdate = iso(a.Credited_Date) || iso(a.Dt);
       if (fyOnly && (!cdate || cdate < from || cdate > to)) return;
       const e = E.get(String(a.Trans_id).trim()) || null, scheme = (e && e.Scheme) || a.Scheme || '(No scheme)';
       if (sch && scheme !== sch) return;
-      const credAmt = credited ? (num(a.Credited_Amt) || num(a.Amount)) : 0, sp = Math.round((spent.get(tok) || 0) * 100) / 100, bal = Math.round((credAmt - sp) * 100) / 100;
-      if (balOnly && !(bal > 0)) return;
+      const credAmt = credited ? (num(a.Credited_Amt) || num(a.Amount)) : 0, ta = all.get(scheme) || { adv: 0, cred: 0, toks: [] }; ta.adv += num(a.Amount); ta.cred += credAmt; ta.toks.push(tok); all.set(scheme, ta);   // for the scheme summary: every token of the scheme
+      if (credOnly && !credited) return;
+      const sp = r2(spent.get(tok) || 0), bal = r2(credAmt - sp); if (balOnly && !(bal > 0)) return;
       const g = groups.get(scheme) || { name: scheme, rows: [] }; groups.set(scheme, g);
       g.rows.push({ work: e ? String(e.Esti_Description || '').replace(/\s+/g, ' ').trim() : '', so: e ? String(e.Esti_no || '') : String(a.Trans_id || ''), tok, tokAmt: num(a.Amount), credAmt, credDate: cdate, spent: sp, bal, reason: R[tok] || '' });
     });
     const list = Array.from(groups.values()).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-    let sl = 1; list.forEach(g => { g.rows.sort((a, b) => a.so.localeCompare(b.so, undefined, { numeric: true }) || a.tok.localeCompare(b.tok, undefined, { numeric: true })); g.rows.forEach(r => { r.sl = sl++; }); });
-    list.forEach(g => { g.tot = { tokAmt: 0, credAmt: 0, spent: 0, bal: 0 }; g.rows.forEach(r => { g.tot.tokAmt += r.tokAmt; g.tot.credAmt += r.credAmt; g.tot.spent += r.spent; g.tot.bal += r.bal; }); });
-    const all = list.flatMap(g => g.rows), tot = { tokAmt: 0, credAmt: 0, spent: 0, bal: 0 }; all.forEach(r => { tot.tokAmt += r.tokAmt; tot.credAmt += r.credAmt; tot.spent += r.spent; tot.bal += r.bal; });
+    let sl = 1; list.forEach(g => { g.rows.sort((a, b) => a.so.localeCompare(b.so, undefined, { numeric: true }) || a.tok.localeCompare(b.tok, undefined, { numeric: true })); g.rows.forEach(r => { r.sl = sl++; }); g.tot = { tokAmt: 0, credAmt: 0, spent: 0, bal: 0 }; g.rows.forEach(r => { g.tot.tokAmt += r.tokAmt; g.tot.credAmt += r.credAmt; g.tot.spent += r.spent; g.tot.bal += r.bal; }); });
+    const allRows = list.flatMap(g => g.rows), tot = { tokAmt: 0, credAmt: 0, spent: 0, bal: 0 }; allRows.forEach(r => { tot.tokAmt += r.tokAmt; tot.credAmt += r.credAmt; tot.spent += r.spent; tot.bal += r.bal; });
+    // scheme summary: APO amount, budget released so far, advance, credited, to be uploaded, to be credited
+    const yr = x => { const m = String(x || '').match(/(\d{4})/); return m ? Number(m[1]) : null; }, same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+    const sumRows = Array.from(all.keys()).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map((name, i) => {
+      const ap = apos.filter(p => same(p.Scheme, name) && yr(p.Year) === y0), apo = ap.reduce((t, p) => t + num(p.APO_Approved_Amt), 0);
+      let rel = ap.reduce((t, p) => t + num(p.Budget_Released_So_Far), 0); if (!ap.length || !(rel > 0)) rel = buds.filter(b => same(b.Scheme, name) && yr(b.Year) === y0).reduce((t, b) => t + num(b.Amt), 0);
+      const t = all.get(name); return { sl: i + 1, name, apo, rel, adv: t.adv, cred: t.cred, toUp: r2(rel - t.adv), toCr: r2(t.adv - t.cred), toks: t.toks.slice().sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) };
+    });
+    const st = { apo: 0, rel: 0, adv: 0, cred: 0, toUp: 0, toCr: 0 }; sumRows.forEach(r => { Object.keys(st).forEach(k => { st[k] += r[k]; }); }); st.toUp = r2(st.toUp); st.toCr = r2(st.toCr);
     const title = $('bls_title').value.trim() || ((sch || 'All Schemes') + ' ' + fy);
-    return { title, fy, asOn, upLabel: MN[um] + ' ' + uy, sub: $('bls_sub').checked, groups: list, all, tot, range: $('bls_range').value.trim(), short: $('bls_short').value.trim(), sign: $('bls_sign').value.trim(), desig: $('bls_desig').value.trim(), office: $('bls_office').value.trim(), place: $('bls_place').value.trim(), prep: $('bls_prep').value.trim() };
+    return { title, fy, asOn, upLabel: MN[um] + ' ' + uy, sub: $('bls_sub').checked, showSum: $('bls_sumtbl').checked && sumRows.length > 0, groups: list, all: allRows, tot, sumRows, sumTot: st, range: $('bls_range').value.trim(), short: $('bls_short').value.trim(), sign: $('bls_sign').value.trim(), desig: $('bls_desig').value.trim(), office: $('bls_office').value.trim(), place: $('bls_place').value.trim(), prep: $('bls_prep').value.trim() };
   }
-  const HEADS = m => ['Sl.\nNo', 'Range', 'Scheme\n(' + (m.short || 'Scheme') + ')', 'Name of the work', 'S.O.No.', 'CFMS\nToken No', 'Token Amount', 'Amount credited', 'Date of amount credited', 'Amount Spent up to ' + m.upLabel, 'Balance', 'Reasons why the amount not spent'];
 
+  /* ----- on-screen rendering: Rows / Grid / Full text ----- */
+  const subTr = (g, m) => '<tr class="bls-sub"><td colspan="6" style="text-align:right;">Total \u2013 ' + esc(g.name) + '</td><td class="n">' + fa(g.tot.tokAmt) + '</td><td class="n">' + fa(g.tot.credAmt) + '</td><td></td><td class="n">' + fa(g.tot.spent) + '</td><td class="n">' + fa(g.tot.bal) + '</td><td></td></tr>';
+  function tableRows(m) {
+    const hd = heads(m, 'd').map(h => '<th>' + esc(h) + '</th>').join('');
+    let h = '<table class="grid bls-t"><thead><tr><th colspan="12" class="bls-title">' + esc(m.title) + '</th></tr><tr>' + hd + '</tr><tr class="bls-num">' + Array.from({ length: 12 }, (_, i) => '<td>' + (i + 1) + '</td>').join('') + '</tr></thead><tbody>';
+    m.groups.forEach(g => {
+      h += '<tr class="bls-grp"><td></td><td>' + esc(m.range) + '</td><td>' + esc(m.short) + '</td><td colspan="9">' + esc(g.name) + '</td></tr>';
+      g.rows.forEach(r => { h += '<tr><td>' + r.sl + '</td><td></td><td></td><td class="l">' + esc(r.work) + '</td><td>' + esc(r.so) + '</td><td>' + esc(r.tok) + '</td><td class="n">' + fa(r.tokAmt) + '</td><td class="n">' + fa(r.credAmt) + '</td><td>' + dot(r.credDate) + '</td><td class="n">' + fa(r.spent) + '</td><td class="n">' + fa(r.bal) + '</td><td><input class="bls-rs" data-tok="' + esc(r.tok) + '" value="' + esc(r.reason) + '" placeholder="' + (r.bal > 0 ? 'reason…' : '') + '"></td></tr>'; });
+      if (m.sub) h += subTr(g, m);
+    });
+    return h + '<tr class="bls-tot"><td colspan="5"></td><td>' + (m.sub ? 'Grand Total:-' : 'Total:-') + '</td><td class="n">' + fa(m.tot.tokAmt) + '</td><td class="n">' + fa(m.tot.credAmt) + '</td><td></td><td class="n">' + fa(m.tot.spent) + '</td><td class="n">' + fa(m.tot.bal) + '</td><td></td></tr></tbody></table>';
+  }
+  function summaryTable(m) {
+    if (!m.showSum) return '';
+    const hd = heads(m, 's').map(h => '<th>' + esc(h) + '</th>').join('');
+    return '<table class="grid bls-t" style="margin-top:14px;"><thead><tr><th colspan="8" class="bls-title">Scheme-wise summary \u2013 ' + esc(m.fy) + '</th></tr><tr>' + hd + '</tr></thead><tbody>' +
+      m.sumRows.map(r => '<tr><td>' + r.sl + '</td><td class="l">' + esc(r.name) + '</td><td class="n">' + fa(r.apo) + '</td><td class="n">' + fa(r.rel) + '</td><td class="n">' + fa(r.adv) + '</td><td class="n">' + fa(r.cred) + '</td><td class="n">' + fa(r.toUp) + '</td><td class="n">' + fa(r.toCr) + '</td></tr>').join('') +
+      '<tr class="bls-tot"><td></td><td style="text-align:right;">Total:-</td><td class="n">' + fa(m.sumTot.apo) + '</td><td class="n">' + fa(m.sumTot.rel) + '</td><td class="n">' + fa(m.sumTot.adv) + '</td><td class="n">' + fa(m.sumTot.cred) + '</td><td class="n">' + fa(m.sumTot.toUp) + '</td><td class="n">' + fa(m.sumTot.toCr) + '</td></tr></tbody></table>';
+  }
+  const kv = (l, v, html) => '<div class="lt-kv"><span>' + esc(l) + '</span><b>' + (html ? v : esc(v)) + '</b></div>';
+  function tokenCard(r, m, full) {
+    const H = heads(m, 'd'), inp = '<input class="bls-rs" data-tok="' + esc(r.tok) + '" value="' + esc(r.reason) + '" placeholder="' + (r.bal > 0 ? 'reason…' : '') + '">';
+    return '<div class="rec-card lt-card lt-static"><div class="rec-bar"><span class="rec-dots"><i></i><i></i><i></i></span><span class="rec-bar-r"><span>TOKEN</span></span></div><div class="rec-body"><div class="rec-title">' + esc(r.tok) + '</div><div class="rec-rule"></div>' +
+      kv(H[3], r.work || '\u2014') + kv(H[4], r.so) + kv(H[6], fa(r.tokAmt)) + kv(H[7], fa(r.credAmt)) + (full ? kv(H[8], dot(r.credDate) || '\u2014') : '') + kv(H[9], fa(r.spent)) + kv(H[10], '<span class="' + (r.bal > 0 ? 'bls-neg' : '') + '">' + fa(r.bal) + '</span>', true) + (full || r.bal > 0 ? kv(H[11], inp, true) : '') + '</div></div>';
+  }
+  function schemeCard(r, m) {
+    const H = heads(m, 's'), D = heads(m, 'd'); return '<div class="rec-card lt-card lt-static bls-sc"><div class="rec-bar"><span class="rec-dots"><i></i><i></i><i></i></span><span class="rec-bar-r"><span>SCHEME SUMMARY</span></span></div><div class="rec-body"><div class="rec-title">' + esc(r.name) + '</div><div class="rec-rule"></div>' + kv(D[5], r.toks.length ? r.toks.join(', ') : '\u2014') +
+      kv(H[2], fa(r.apo)) + kv(H[3], fa(r.rel)) + kv(H[4], fa(r.adv)) + kv(H[5], fa(r.cred)) + kv(H[6], '<span class="' + (r.toUp > 0 ? 'bls-neg' : '') + '">' + fa(r.toUp) + '</span>', true) + kv(H[7], '<span class="' + (r.toCr > 0 ? 'bls-neg' : '') + '">' + fa(r.toCr) + '</span>', true) + '</div></div>';
+  }
+  function totalCard(label, t, toks, m) { return '<div class="rec-card lt-card lt-static bls-tc"><div class="rec-body"><div class="rec-title">' + esc(label) + '</div><div class="rec-rule"></div>' + (toks ? kv(heads(m, 'd')[5], toks.length > 8 ? toks.length + ' tokens' : toks.join(', ')) : '') + kv('Token Amount', fa(t.tokAmt)) + kv('Amount credited', fa(t.credAmt)) + kv('Amount spent', fa(t.spent)) + kv('Balance', fa(t.bal)) + '</div></div>'; }
+  function slides(m) {
+    const full = LAYOUT === 'full', cls = 'rec-cards ' + (full ? 'rec-full' : 'rec-grid'), out = [], S = new Map(m.sumRows.map(r => [r.name, r]));
+    m.groups.forEach(g => {
+      out.push({ label: g.name, html: '<div class="bls-sh">' + esc(g.name) + ' <small>' + g.rows.length + ' token' + (g.rows.length > 1 ? 's' : '') + (m.range ? ' \u00b7 ' + esc(m.range) : '') + '</small></div>' + (m.showSum && S.get(g.name) ? '<div class="' + cls + '" style="margin-bottom:12px;">' + schemeCard(S.get(g.name), m) + '</div>' : '') + '<div class="' + cls + '">' + g.rows.map(r => tokenCard(r, m, full)).join('') + (m.sub ? totalCard('Total \u2013 ' + g.name, g.tot, g.rows.map(r => r.tok), m) : '') + '</div>' });
+    });
+    out.push({ label: 'Grand total', html: '<div class="bls-sh">Grand total <small>' + m.all.length + ' tokens in ' + m.groups.length + ' scheme' + (m.groups.length > 1 ? 's' : '') + '</small></div><div class="' + cls + '">' + totalCard('Grand Total', m.tot, m.all.map(r => r.tok), m) + '</div>' + (m.showSum ? '<div class="list-wrap" style="margin-top:12px;">' + summaryTable(m) + '</div>' : '') });
+    return out;
+  }
+  let curSlide = 0;
+  function renderCards(m) {
+    const box = $('bls_cards'), nav = $('bls_nav'), S = slides(m); box.innerHTML = ''; box.className = 'rec-cards bud-carousel';
+    S.forEach(s => { const d = document.createElement('div'); d.className = 'bud-slide'; d.innerHTML = s.html; box.appendChild(d); });
+    const n = S.length;
+    nav.innerHTML = '<button type="button" class="nv" data-d="-1" title="Previous">\u2039</button><span class="lbl"></span><button type="button" class="nv" data-d="1" title="Next">\u203a</button><div class="dots">' + S.map((s, i) => '<button type="button" class="dot" data-i="' + i + '" title="' + esc(s.label) + '"></button>').join('') + '</div><input type="range" class="bls-range" min="1" max="' + n + '" value="1" aria-label="Slide">';
+    const sync = i => { curSlide = Math.max(0, Math.min(n - 1, i)); nav.querySelector('.lbl').textContent = (curSlide + 1) + ' / ' + n + ' \u00b7 ' + S[curSlide].label; nav.querySelectorAll('.dot').forEach((d, k) => d.classList.toggle('on', k === curSlide)); nav.querySelector('.bls-range').value = curSlide + 1; nav.querySelectorAll('.nv')[0].disabled = curSlide === 0; nav.querySelectorAll('.nv')[1].disabled = curSlide === n - 1; };
+    const go = i => { sync(i); try { box.scrollTo({ left: curSlide * box.clientWidth, behavior: 'smooth' }); } catch (e) { box.scrollLeft = curSlide * box.clientWidth; } };
+    nav.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.d) go(curSlide + Number(b.dataset.d)); else if (b.dataset.i) go(Number(b.dataset.i)); };
+    nav.querySelector('.bls-range').oninput = e => go(Number(e.target.value) - 1);
+    box.onscroll = () => { const i = Math.round(box.scrollLeft / Math.max(1, box.clientWidth)); if (i !== curSlide) sync(i); };
+    sync(Math.min(curSlide, n - 1));
+  }
+  function applyLayout() {
+    document.querySelectorAll('#bls_layout_bar .lay-tab').forEach(b => b.classList.toggle('active', b.dataset.lay === LAYOUT));
+    const rows = LAYOUT === 'rows';
+    $('bls_wrap').style.display = rows ? '' : 'none'; $('bls_cards').style.display = rows ? 'none' : 'flex'; $('bls_nav').style.display = rows ? 'none' : 'flex';
+    if (!rows && MODEL) renderCards(MODEL);
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('#bls_layout_bar .lay-tab'); if (!b) return; LAYOUT = b.dataset.lay; lsSet('layout', LAYOUT); applyLayout(); });
+  window.blsRender_ = function () {
+    const m = MODEL; if (!m) return; $('bls_layout_bar').style.display = '';
+    $('bls_wrap').innerHTML = m.all.length ? tableRows(m) + summaryTable(m) : '<div class="mb-note" style="padding:12px;">No tokens match these settings.</div>';
+    applyLayout();
+  };
   window.blsBuild_ = async function () {
     try {
-      FIELDS.forEach(k => lsSet(k, $('bls_' + k).value.trim())); lsSet('fy', $('bls_fy').value.trim());
-      say('Preparing the report …'); const m = await build(); MODEL = m; const wrap = $('bls_wrap'); wrap.style.display = '';
-      if (!m.all.length) { wrap.innerHTML = '<div class="mb-note" style="padding:12px;">No tokens match these settings.</div>'; say('No tokens found for these settings.', true); return; }
-      const hd = HEADS(m).map(h => '<th>' + esc(h).replace(/\n/g, '<br>') + '</th>').join('');
-      let h = '<table class="grid bls-t"><thead><tr><th colspan="12" class="bls-title">' + esc(m.title) + '</th></tr><tr>' + hd + '</tr><tr class="bls-num">' + Array.from({ length: 12 }, (_, i) => '<td>' + (i + 1) + '</td>').join('') + '</tr></thead><tbody>';
-      m.groups.forEach(g => {
-        h += '<tr class="bls-grp"><td></td><td>' + esc(m.range) + '</td><td>' + esc(m.short) + '</td><td colspan="9">' + esc(g.name) + '</td></tr>';
-        g.rows.forEach(r => { h += '<tr><td>' + r.sl + '</td><td></td><td></td><td class="l">' + esc(r.work) + '</td><td>' + esc(r.so) + '</td><td>' + esc(r.tok) + '</td><td class="n">' + amt(r.tokAmt) + '</td><td class="n">' + amt(r.credAmt) + '</td><td>' + dot(r.credDate) + '</td><td class="n">' + amt(r.spent) + '</td><td class="n">' + amt(r.bal) + '</td><td><input class="bls-rs" data-tok="' + esc(r.tok) + '" value="' + esc(r.reason) + '" placeholder="' + (r.bal > 0 ? 'reason…' : '') + '"></td></tr>'; });
-        if (m.sub) h += '<tr class="bls-sub"><td colspan="6" style="text-align:right;">Total \u2013 ' + esc(g.name) + '</td><td class="n">' + amt(g.tot.tokAmt) + '</td><td class="n">' + amt(g.tot.credAmt) + '</td><td></td><td class="n">' + amt(g.tot.spent) + '</td><td class="n">' + amt(g.tot.bal) + '</td><td></td></tr>';
-      });
-      h += '<tr class="bls-tot"><td colspan="5"></td><td>' + (m.sub ? 'Grand Total:-' : 'Total:-') + '</td><td class="n">' + amt(m.tot.tokAmt) + '</td><td class="n">' + amt(m.tot.credAmt) + '</td><td></td><td class="n">' + amt(m.tot.spent) + '</td><td class="n">' + amt(m.tot.bal) + '</td><td></td></tr></tbody></table>';
-      wrap.innerHTML = h; say(m.all.length + ' token' + (m.all.length > 1 ? 's' : '') + ' in ' + m.groups.length + ' scheme group' + (m.groups.length > 1 ? 's' : '') + '; spending counted up to ' + dot(m.asOn) + '. Type the reasons in the last column; they are kept for the next time.');
+      FIELDS.forEach(k => lsSet(k, $('bls_' + k).value.trim())); lsSet('fy', $('bls_fy').value.trim()); lsSet('unit', $('bls_unit').value);
+      say('Preparing the report …'); const m = await build(); MODEL = m;
+      if (!m.all.length) { blsRender_(); say('No tokens found for these settings.', true); return; }
+      blsRender_(); say(m.all.length + ' token' + (m.all.length > 1 ? 's' : '') + ' in ' + m.groups.length + ' scheme group' + (m.groups.length > 1 ? 's' : '') + '; spending counted up to ' + dot(m.asOn) + '; amounts in ' + (unit().k === 'lakh' ? 'Lakhs' : 'Rs.') + '. Type the reasons in the Reasons field; they are kept for the next time.');
     } catch (e) { say(e.message || String(e), true); }
   };
+  $('bls_unit').addEventListener('change', () => { lsSet('unit', $('bls_unit').value); if (MODEL) blsRender_(); });
+  ['bls_sub', 'bls_sumtbl'].forEach(id => $(id).addEventListener('change', () => { if (MODEL) { MODEL.sub = $('bls_sub').checked; MODEL.showSum = $('bls_sumtbl').checked && MODEL.sumRows.length > 0; blsRender_(); } }));
   document.addEventListener('input', e => {
     const t = e.target; if (!t.classList || !t.classList.contains('bls-rs')) return;
     const R = reasons(); if (t.value.trim()) R[t.dataset.tok] = t.value; else delete R[t.dataset.tok]; lsSet('reasons', JSON.stringify(R));
@@ -19227,30 +19350,36 @@ __copyGuard();
   });
   const need = () => { if (!MODEL || !MODEL.all.length) { say('Generate the report first.', true); return null; } return MODEL; };
 
+  /* ----- Excel ----- */
   window.blsXlsx_ = function () {
     const m = need(); if (!m || !window.XLSX) return;
-    const aoa = [[m.title], HEADS(m), Array.from({ length: 12 }, (_, i) => i + 1)], merges = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 11 } }];
-    const dateCell = d => d ? dot(d) : '';
-    const subRows = [];
+    const aoa = [[m.title], heads(m, 'd'), Array.from({ length: 12 }, (_, i) => i + 1)], merges = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 11 } }], subRows = [], dc = d => d ? dot(d) : '';
     m.groups.forEach(g => {
       aoa.push(['', m.range, m.short, g.name]); const r1 = aoa.length + 1;
-      g.rows.forEach(r => { const row = aoa.length + 1; aoa.push([r.sl, '', '', r.work, r.so, r.tok, r.tokAmt, r.credAmt, dateCell(r.credDate), r.spent, { t: 'n', f: 'H' + row + '-J' + row, v: r.bal }, r.reason]); });
-      if (m.sub) { const r2 = aoa.length, sr = aoa.length + 1, f = c => ({ t: 'n', f: 'SUM(' + c + r1 + ':' + c + r2 + ')' }); subRows.push(sr); aoa.push(['', '', '', 'Total \u2013 ' + g.name, '', 'Total:-', Object.assign(f('G'), { v: g.tot.tokAmt }), Object.assign(f('H'), { v: g.tot.credAmt }), '', Object.assign(f('J'), { v: g.tot.spent }), Object.assign(f('K'), { v: g.tot.bal }), '']); }
+      g.rows.forEach(r => { const row = aoa.length + 1; aoa.push([r.sl, '', '', r.work, r.so, r.tok, xv(r.tokAmt), xv(r.credAmt), dc(r.credDate), xv(r.spent), { t: 'n', f: 'H' + row + '-J' + row, v: xv(r.bal) }, r.reason]); });
+      if (m.sub) { const r2_ = aoa.length, sr = aoa.length + 1, f = (c, v) => ({ t: 'n', f: 'SUM(' + c + r1 + ':' + c + r2_ + ')', v: xv(v) }); subRows.push(sr); aoa.push(['', '', '', 'Total \u2013 ' + g.name, '', 'Total:-', f('G', g.tot.tokAmt), f('H', g.tot.credAmt), '', f('J', g.tot.spent), f('K', g.tot.bal), '']); }
     });
-    const first = 4, last = aoa.length, gf = c => m.sub ? { t: 'n', f: subRows.map(r => c + r).join('+') } : { t: 'n', f: 'SUM(' + c + first + ':' + c + last + ')' };
-    aoa.push(['', '', '', '', '', m.sub ? 'Grand Total:-' : 'Total:-', Object.assign(gf('G'), { v: m.tot.tokAmt }), Object.assign(gf('H'), { v: m.tot.credAmt }), '', Object.assign(gf('J'), { v: m.tot.spent }), Object.assign(gf('K'), { v: m.tot.bal }), '']);
-    aoa.push([], []); aoa.push(['', '', '', '', '', '', '', '', '', m.sign ? 'Sd/- ' + m.sign.replace(/^Sd\/-\s*/i, '') : '']); aoa.push(['', '', '', '', '', '', '', '', '', m.desig]); aoa.push(['', '', '', '', '', '', '', '', '', m.office]);
-    aoa.push([m.prep ? '//t.c.b.o//' : '', '', '', '', m.prep, '', '', '', '', m.place]);
+    const first = 4, last = aoa.length, gf = (c, v) => m.sub ? { t: 'n', f: subRows.map(r => c + r).join('+'), v: xv(v) } : { t: 'n', f: 'SUM(' + c + first + ':' + c + last + ')', v: xv(v) };
+    aoa.push(['', '', '', '', '', m.sub ? 'Grand Total:-' : 'Total:-', gf('G', m.tot.tokAmt), gf('H', m.tot.credAmt), '', gf('J', m.tot.spent), gf('K', m.tot.bal), '']);
+    aoa.push([], []); aoa.push(['', '', '', '', '', '', '', '', '', m.sign ? 'Sd/- ' + m.sign.replace(/^Sd\/-\s*/i, '') : '']); aoa.push(['', '', '', '', '', '', '', '', '', m.desig]); aoa.push(['', '', '', '', '', '', '', '', '', m.office]); aoa.push([m.prep ? '//t.c.b.o//' : '', '', '', '', m.prep, '', '', '', '', m.place]);
     const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!merges'] = merges; ws['!cols'] = [{ wch: 6 }, { wch: 10 }, { wch: 14 }, { wch: 60 }, { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 18 }, { wch: 14 }, { wch: 40 }];
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, (m.short || 'Bills Status').replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31) || 'Bills Status');
+    if (m.showSum) {
+      const sa = [['Scheme-wise summary \u2013 ' + m.fy], heads(m, 's')]; m.sumRows.forEach(r => { const row = sa.length + 1; sa.push([r.sl, r.name, xv(r.apo), xv(r.rel), xv(r.adv), xv(r.cred), { t: 'n', f: 'D' + row + '-E' + row, v: xv(r.toUp) }, { t: 'n', f: 'E' + row + '-F' + row, v: xv(r.toCr) }]); });
+      const a = 3, b = sa.length, T = (c, v) => ({ t: 'n', f: 'SUM(' + c + a + ':' + c + b + ')', v: xv(v) }); sa.push(['', 'Total:-', T('C', m.sumTot.apo), T('D', m.sumTot.rel), T('E', m.sumTot.adv), T('F', m.sumTot.cred), T('G', m.sumTot.toUp), T('H', m.sumTot.toCr)]);
+      const w2 = XLSX.utils.aoa_to_sheet(sa); w2['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 7 } }]; w2['!cols'] = [{ wch: 6 }, { wch: 50 }, { wch: 16 }, { wch: 18 }, { wch: 18 }, { wch: 16 }, { wch: 22 }, { wch: 22 }]; XLSX.utils.book_append_sheet(wb, w2, 'Scheme Summary');
+    }
     XLSX.writeFile(wb, 'Bills_Status_' + m.fy.replace(/[^\w-]+/g, '') + '_' + m.asOn.slice(0, 7) + '.xlsx');
   };
 
+  /* ----- Print ----- */
   function docHtml(m) {
-    const css = '@page{size:A4 landscape;margin:10mm}body{font:11px Arial,Helvetica,sans-serif;color:#000;margin:0}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:3px 4px;vertical-align:top;text-align:center}td.l{text-align:left}td.n{text-align:right;white-space:nowrap}th{background:#fff}.t{font-size:14px;font-weight:bold}.num td{font-size:10px}.grp td{font-weight:bold;text-align:left}.tot td{font-weight:bold}thead{display:table-header-group}tr{page-break-inside:avoid}.sg{margin-top:34px;display:flex;justify-content:space-between;font-size:12px}.sg div:last-child{text-align:left;min-width:260px}';
-    let h = '<table><thead><tr><th colspan="12" class="t">' + esc(m.title) + '</th></tr><tr>' + HEADS(m).map(x => '<th>' + esc(x).replace(/\n/g, '<br>') + '</th>').join('') + '</tr><tr class="num">' + Array.from({ length: 12 }, (_, i) => '<td>' + (i + 1) + '</td>').join('') + '</tr></thead><tbody>';
-    m.groups.forEach(g => { h += '<tr class="grp"><td></td><td>' + esc(m.range) + '</td><td>' + esc(m.short) + '</td><td colspan="9">' + esc(g.name) + '</td></tr>'; g.rows.forEach(r => { h += '<tr><td>' + r.sl + '</td><td></td><td></td><td class="l">' + esc(r.work) + '</td><td>' + esc(r.so) + '</td><td>' + esc(r.tok) + '</td><td class="n">' + amt(r.tokAmt) + '</td><td class="n">' + amt(r.credAmt) + '</td><td>' + dot(r.credDate) + '</td><td class="n">' + amt(r.spent) + '</td><td class="n">' + amt(r.bal) + '</td><td class="l">' + esc(r.reason) + '</td></tr>'; }); if (m.sub) h += '<tr class="tot"><td colspan="6" style="text-align:right;">Total \u2013 ' + esc(g.name) + '</td><td class="n">' + amt(g.tot.tokAmt) + '</td><td class="n">' + amt(g.tot.credAmt) + '</td><td></td><td class="n">' + amt(g.tot.spent) + '</td><td class="n">' + amt(g.tot.bal) + '</td><td></td></tr>'; });
-    h += '<tr class="tot"><td colspan="5" style="border:0;"></td><td>' + (m.sub ? 'Grand Total:-' : 'Total:-') + '</td><td class="n">' + amt(m.tot.tokAmt) + '</td><td class="n">' + amt(m.tot.credAmt) + '</td><td></td><td class="n">' + amt(m.tot.spent) + '</td><td class="n">' + amt(m.tot.bal) + '</td><td></td></tr></tbody></table>';
+    const css = '@page{size:A4 landscape;margin:10mm}body{font:11px Arial,Helvetica,sans-serif;color:#000;margin:0}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:3px 4px;vertical-align:top;text-align:center}td.l{text-align:left}td.n{text-align:right;white-space:nowrap}th{background:#fff}.t{font-size:14px;font-weight:bold}.num td{font-size:10px}.grp td{font-weight:bold;text-align:left}.tot td{font-weight:bold}thead{display:table-header-group}tr{page-break-inside:avoid}.sg{margin-top:34px;display:flex;justify-content:space-between;font-size:12px}.sg div:last-child{text-align:left;min-width:260px}.sm{margin-top:16px;page-break-inside:avoid}';
+    const H = heads(m, 'd');
+    let h = '<table><thead><tr><th colspan="12" class="t">' + esc(m.title) + '</th></tr><tr>' + H.map(x => '<th>' + esc(x) + '</th>').join('') + '</tr><tr class="num">' + Array.from({ length: 12 }, (_, i) => '<td>' + (i + 1) + '</td>').join('') + '</tr></thead><tbody>';
+    m.groups.forEach(g => { h += '<tr class="grp"><td></td><td>' + esc(m.range) + '</td><td>' + esc(m.short) + '</td><td colspan="9">' + esc(g.name) + '</td></tr>'; g.rows.forEach(r => { h += '<tr><td>' + r.sl + '</td><td></td><td></td><td class="l">' + esc(r.work) + '</td><td>' + esc(r.so) + '</td><td>' + esc(r.tok) + '</td><td class="n">' + fa(r.tokAmt) + '</td><td class="n">' + fa(r.credAmt) + '</td><td>' + dot(r.credDate) + '</td><td class="n">' + fa(r.spent) + '</td><td class="n">' + fa(r.bal) + '</td><td class="l">' + esc(r.reason) + '</td></tr>'; }); if (m.sub) h += '<tr class="tot"><td colspan="6" style="text-align:right;">Total \u2013 ' + esc(g.name) + '</td><td class="n">' + fa(g.tot.tokAmt) + '</td><td class="n">' + fa(g.tot.credAmt) + '</td><td></td><td class="n">' + fa(g.tot.spent) + '</td><td class="n">' + fa(g.tot.bal) + '</td><td></td></tr>'; });
+    h += '<tr class="tot"><td colspan="5" style="border:0;"></td><td>' + (m.sub ? 'Grand Total:-' : 'Total:-') + '</td><td class="n">' + fa(m.tot.tokAmt) + '</td><td class="n">' + fa(m.tot.credAmt) + '</td><td></td><td class="n">' + fa(m.tot.spent) + '</td><td class="n">' + fa(m.tot.bal) + '</td><td></td></tr></tbody></table>';
+    if (m.showSum) h += '<div class="sm">' + summaryTable(m).replace('class="grid bls-t" style="margin-top:14px;"', '').replace('bls-title', 't').replace('<th colspan="8" class="t">', '<th colspan="8" class="t">') + '</div>';
     h += '<div class="sg"><div>' + (m.prep ? '//t.c.b.o//<br>' + esc(m.prep) : '') + '</div><div>' + (m.sign ? 'Sd/- ' + esc(m.sign.replace(/^Sd\/-\s*/i, '')) + '<br>' : '') + esc(m.desig) + '<br>' + esc(m.office) + '<br>' + esc(m.place) + '</div></div>';
     return { css, h };
   }
@@ -19261,24 +19390,34 @@ __copyGuard();
     const doc = f.contentWindow.document; doc.open(); doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Status of Bills</title><style>' + D.css + '</style></head><body>' + D.h + '</body></html>'); doc.close();
     setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { say('Could not open the print dialog. Use the PDF button instead.', true); } }, 300);
   };
+
+  /* ----- PDF ----- */
   window.blsPdf_ = function () {
     const m = need(); if (!m) return;
     if (!window.jspdf || !window.jspdf.jsPDF) return say('The PDF library could not be loaded. Check your internet connection.', true);
-    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), W = 297, body = [];
-    m.groups.forEach(g => { body.push([{ content: '' }, { content: m.range, styles: { fontStyle: 'bold' } }, { content: m.short, styles: { fontStyle: 'bold' } }, { content: g.name, colSpan: 9, styles: { fontStyle: 'bold', halign: 'left' } }]); g.rows.forEach(r => body.push([String(r.sl), '', '', { content: r.work, styles: { halign: 'left' } }, r.so, r.tok, { content: amt(r.tokAmt), styles: { halign: 'right' } }, { content: amt(r.credAmt), styles: { halign: 'right' } }, dot(r.credDate), { content: amt(r.spent), styles: { halign: 'right' } }, { content: amt(r.bal), styles: { halign: 'right' } }, { content: r.reason, styles: { halign: 'left' } }])); if (m.sub) body.push([{ content: 'Total \u2013 ' + g.name, colSpan: 6, styles: { fontStyle: 'bold', halign: 'right', fillColor: [241, 242, 245] } }, { content: amt(g.tot.tokAmt), styles: { fontStyle: 'bold', halign: 'right', fillColor: [241, 242, 245] } }, { content: amt(g.tot.credAmt), styles: { fontStyle: 'bold', halign: 'right', fillColor: [241, 242, 245] } }, { content: '', styles: { fillColor: [241, 242, 245] } }, { content: amt(g.tot.spent), styles: { fontStyle: 'bold', halign: 'right', fillColor: [241, 242, 245] } }, { content: amt(g.tot.bal), styles: { fontStyle: 'bold', halign: 'right', fillColor: [241, 242, 245] } }, { content: '', styles: { fillColor: [241, 242, 245] } }]); });
-    const b = s => ({ content: s, styles: { fontStyle: 'bold', halign: 'right' } });
-    body.push([{ content: '', colSpan: 5, styles: { lineWidth: 0 } }, { content: m.sub ? 'Grand Total:-' : 'Total:-', styles: { fontStyle: 'bold' } }, b(amt(m.tot.tokAmt)), b(amt(m.tot.credAmt)), '', b(amt(m.tot.spent)), b(amt(m.tot.bal)), '']);
-    const nums = Array.from({ length: 12 }, (_, i) => ({ content: String(i + 1), styles: { fontSize: 7 } }));
+    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), W = 297, body = [], R_ = s => ({ content: s, styles: { halign: 'right' } }), shade = { fillColor: [241, 242, 245] };
     if (typeof doc.autoTable !== 'function') return say('The PDF table library could not be loaded.', true);
-    doc.autoTable({ startY: 10, margin: { left: 8, right: 8, top: 10, bottom: 10 }, theme: 'grid', styles: { fontSize: 7.5, cellPadding: 1.6, halign: 'center', valign: 'middle', lineColor: [0, 0, 0], lineWidth: 0.2, textColor: 0 }, headStyles: { fillColor: [255, 255, 255], textColor: 0, fontStyle: 'bold' }, showHead: 'everyPage',
-      head: [[{ content: m.title, colSpan: 12, styles: { fontSize: 11, halign: 'center' } }], HEADS(m), nums], body,
-      columnStyles: { 0: { cellWidth: 9 }, 1: { cellWidth: 16 }, 2: { cellWidth: 20 }, 3: { cellWidth: 70 }, 4: { cellWidth: 20 }, 5: { cellWidth: 22 }, 6: { cellWidth: 20 }, 7: { cellWidth: 20 }, 8: { cellWidth: 20 }, 9: { cellWidth: 22 }, 10: { cellWidth: 18 } } });
-    let y = doc.lastAutoTable.finalY + 14; if (y > 190) { doc.addPage(); y = 20; }
+    m.groups.forEach(g => {
+      body.push([{ content: '' }, { content: m.range, styles: { fontStyle: 'bold' } }, { content: m.short, styles: { fontStyle: 'bold' } }, { content: g.name, colSpan: 9, styles: { fontStyle: 'bold', halign: 'left' } }]);
+      g.rows.forEach(r => body.push([String(r.sl), '', '', { content: r.work, styles: { halign: 'left' } }, r.so, r.tok, R_(fa(r.tokAmt)), R_(fa(r.credAmt)), dot(r.credDate), R_(fa(r.spent)), R_(fa(r.bal)), { content: r.reason, styles: { halign: 'left' } }]));
+      if (m.sub) body.push([{ content: 'Total \u2013 ' + g.name, colSpan: 6, styles: Object.assign({ fontStyle: 'bold', halign: 'right' }, shade) }, { content: fa(g.tot.tokAmt), styles: Object.assign({ fontStyle: 'bold', halign: 'right' }, shade) }, { content: fa(g.tot.credAmt), styles: Object.assign({ fontStyle: 'bold', halign: 'right' }, shade) }, { content: '', styles: shade }, { content: fa(g.tot.spent), styles: Object.assign({ fontStyle: 'bold', halign: 'right' }, shade) }, { content: fa(g.tot.bal), styles: Object.assign({ fontStyle: 'bold', halign: 'right' }, shade) }, { content: '', styles: shade }]);
+    });
+    const b = s => ({ content: s, styles: { fontStyle: 'bold', halign: 'right' } });
+    body.push([{ content: '', colSpan: 5, styles: { lineWidth: 0 } }, { content: m.sub ? 'Grand Total:-' : 'Total:-', styles: { fontStyle: 'bold' } }, b(fa(m.tot.tokAmt)), b(fa(m.tot.credAmt)), '', b(fa(m.tot.spent)), b(fa(m.tot.bal)), '']);
+    const nums = Array.from({ length: 12 }, (_, i) => ({ content: String(i + 1), styles: { fontSize: 7 } })), base = { theme: 'grid', styles: { fontSize: 7.5, cellPadding: 1.6, halign: 'center', valign: 'middle', lineColor: [0, 0, 0], lineWidth: 0.2, textColor: 0 }, headStyles: { fillColor: [255, 255, 255], textColor: 0, fontStyle: 'bold' }, margin: { left: 8, right: 8, top: 10, bottom: 10 } };
+    doc.autoTable(Object.assign({}, base, { startY: 10, showHead: 'everyPage', head: [[{ content: m.title, colSpan: 12, styles: { fontSize: 11, halign: 'center' } }], heads(m, 'd'), nums], body, columnStyles: { 0: { cellWidth: 9 }, 1: { cellWidth: 16 }, 2: { cellWidth: 20 }, 3: { cellWidth: 70 }, 4: { cellWidth: 20 }, 5: { cellWidth: 22 }, 6: { cellWidth: 20 }, 7: { cellWidth: 20 }, 8: { cellWidth: 20 }, 9: { cellWidth: 22 }, 10: { cellWidth: 18 } } }));
+    let y = doc.lastAutoTable.finalY + 8;
+    if (m.showSum) {
+      if (y > 150) { doc.addPage(); y = 10; }
+      const sb = m.sumRows.map(r => [String(r.sl), { content: r.name, styles: { halign: 'left' } }, R_(fa(r.apo)), R_(fa(r.rel)), R_(fa(r.adv)), R_(fa(r.cred)), R_(fa(r.toUp)), R_(fa(r.toCr))]);
+      sb.push([{ content: '' }, b('Total:-'), b(fa(m.sumTot.apo)), b(fa(m.sumTot.rel)), b(fa(m.sumTot.adv)), b(fa(m.sumTot.cred)), b(fa(m.sumTot.toUp)), b(fa(m.sumTot.toCr))]);
+      doc.autoTable(Object.assign({}, base, { startY: y, head: [[{ content: 'Scheme-wise summary - ' + m.fy, colSpan: 8, styles: { fontSize: 10, halign: 'center' } }], heads(m, 's')], body: sb, columnStyles: { 0: { cellWidth: 10 }, 1: { cellWidth: 80 } } })); y = doc.lastAutoTable.finalY + 8;
+    }
+    y += 6; if (y > 190) { doc.addPage(); y = 20; }
     doc.setFontSize(9); doc.setFont('helvetica', 'normal'); if (m.prep) { doc.text('//t.c.b.o//', 10, y + 12); doc.text(m.prep, 10, y + 17); }
-    const lines = [(m.sign ? 'Sd/- ' + m.sign.replace(/^Sd\/-\s*/i, '') : ''), m.desig, m.office, m.place].filter(Boolean); lines.forEach((t, i) => doc.text(t, W - 80, y + i * 5));
+    [(m.sign ? 'Sd/- ' + m.sign.replace(/^Sd\/-\s*/i, '') : ''), m.desig, m.office, m.place].filter(Boolean).forEach((t, i) => doc.text(t, W - 80, y + i * 5));
     doc.save('Bills_Status_' + m.fy.replace(/[^\w-]+/g, '') + '_' + m.asOn.slice(0, 7) + '.pdf');
   };
-  // fill the scheme list when the Accounts report screen is opened
   new MutationObserver(() => { const s = $('screen-report-acc'); if (s && s.classList.contains('active') && !s.dataset.blsInit) { s.dataset.blsInit = '1'; blsInit_(); } }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
   if ($('screen-report-acc') && $('screen-report-acc').classList.contains('active')) blsInit_();
 })();

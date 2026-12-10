@@ -154,7 +154,7 @@ td.avail{color:#2d6a2d}td.dist{color:#e67e22}td.bal{color:#1565c0}
 #rpt-sum-sec .sum-grid{grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}#rpt-sum-sec .abs th,#rpt-sum-sec .abs td{padding-left:7px;padding-right:7px}
 .abs{border:1px solid #d4e8d4;border-radius:8px;padding:8px 12px;margin-bottom:10px;min-width:0}.abs>summary{cursor:pointer;font-weight:600;color:#2d6a2d;font-size:14px}.abs[open]>summary{margin-bottom:8px}.sum-grid>.abs{margin-bottom:0}
 .rpt-meta{font-size:12px;color:#555;margin-bottom:8px}tfoot td{font-weight:700;background:#e8f5e9}
-@media print{#rpt-controls,#rpt-sum-sec,#sp-class-box{display:none!important}
+@media print{.pgbrk{break-before:page;page-break-before:always;margin-top:0!important}.rb tr{break-inside:avoid;page-break-inside:avoid}.rb td,.rb th{break-inside:auto}.rb thead{display:table-header-group!important}.rb tr.s,.rb tr.n,.rb tr.m,.rb tr.g{break-before:avoid;page-break-before:avoid}.rb-title{break-after:avoid;page-break-after:avoid}.rb-main tr.s+tr,.rb-main tr.n+tr{break-before:auto}.rb tfoot{display:table-row-group!important}.rb,.rb-doc,#rpt-out{overflow:visible!important}#rpt-controls,#rpt-sum-sec,#sp-class-box{display:none!important}
 .table-wrap{overflow:visible!important}thead{display:table-header-group}tfoot{display:table-row-group}tr{page-break-inside:avoid}
 body.printing-report .header,body.printing-report .tabs{display:none!important}
 body.printing-report .section{box-shadow:none!important;border:none!important;padding:0!important}}
@@ -458,7 +458,7 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
       <div class="section" id="rpt-controls">
         <h3>📑 Reports</h3>
         <div class="form-grid">
-          <div class="fg"><label>Report Type</label><select id="rpt-type" onchange="rptTypeChg()"><option value="abstract">Abstract (grouped totals)</option><option value="detailed">Detailed (record-wise)</option><option value="bagwise">Stock statement: Mandal › Nursery › Scheme › Species (bag size wise)</option><option value="stockdb">Stock statement: Mandal › Nursery › Scheme › Species (bag size) with Stock, Distributed &amp; Balance</option></select></div>
+          <div class="fg"><label>Report Type</label><select id="rpt-type" onchange="rptTypeChg()"><option value="abstract">Abstract (grouped totals)</option><option value="detailed">Detailed (record-wise)</option><option value="bagwise">Stock statement: Mandal › Nursery › Scheme › Species (bag size wise)</option><option value="stockdb">Stock statement: Mandal › Nursery › Scheme › Species (bag size) Raised, Distributed &amp; Balance (bag size wise columns)</option></select></div>
           <div class="fg" id="rpt-fg-dims"><label>Fields (Group By / Columns)</label><details class="ckdd"><summary>Select fields ▾</summary><div id="rpt-dims"></div></details></div>
           <div class="fg" id="rpt-fg-meas"><label>Measures</label><details class="ckdd"><summary>Select measures ▾</summary><div id="rpt-meas"></div></details></div>
           <div class="fg"><label>Date From</label><input type="date" id="rf-from"></div>
@@ -470,6 +470,8 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
           <div class="fg"><label>Title line 1 (blank = automatic)</label><input id="rb-t1" maxlength="160" placeholder="MANDAL, NURSERY, SCHEME, SPECIES &amp; BAG SIZE WISE NURSERY STOCK"></div>
           <div class="fg"><label>Title line 2 (blank = automatic)</label><input id="rb-t2" maxlength="200" placeholder="IN … DIVISION DURING 2026-2027 (As on …)"></div>
           <div class="fg"><label>&nbsp;</label><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="rb-hide0" checked style="width:auto"> Leave out species with no seedlings</label></div>
+          <div class="fg" id="rb-abs-fg"><label>Abstracts</label><select id="rb-absmode"><option value="both">Abstracts + detailed statement</option><option value="none">Detailed statement only (no abstracts)</option><option value="only">Abstracts only</option></select></div>
+          <div class="fg" id="rb-sc-fg"><label>&nbsp;</label><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="rb-showscheme" checked style="width:auto"> Show Scheme (Raised, Distributed &amp; Balance report)</label></div>
         </div>
         <div class="form-grid" id="rpt-filters" style="margin-top:10px"></div>
         <details id="rh-box" ontoggle="rhPreview()" style="margin-top:12px;border:1px solid #d4e8d4;border-radius:8px;padding:8px 12px">
@@ -2247,11 +2249,19 @@ function eqPdfBytes(pages,land){
   const out=new Uint8Array(len);let o=0;chunks.forEach(c=>{out.set(c,o);o+=c.length;});return out;
 }
 async function eqPdfFromHost(host,opt){
-  const land=!!(opt&&opt.land),W=land?EQ_PDF_WL:EQ_PDF_W,PHp=land?EQ_PDF_PHL:EQ_PDF_PH,H=Math.ceil(host.scrollHeight),top=host.getBoundingClientRect().top;
+  const land=!!(opt&&opt.land),W=(opt&&opt.W)||(land?EQ_PDF_WL:EQ_PDF_W),PHp=Math.floor((land?EQ_PDF_PHL:EQ_PDF_PH)*W/(land?EQ_PDF_WL:EQ_PDF_W)),H=Math.ceil(host.scrollHeight),top=host.getBoundingClientRect().top;
   // page breaks: only at the bottom of a row, section or block (never through a line of text)
-  const sel='tr,h2,.sub,.idb,h4,.nt,.costbox,.sg,.ft,.tear,p',bottoms=[...host.querySelectorAll(sel)].filter(el=>{const t=el.closest('.tear');return !t||t===el;}).map(el=>Math.round(el.getBoundingClientRect().bottom-top)).sort((a,b)=>a-b);
-  const cuts=[0];let y=0;
-  while(y<H-1){const lim=y+PHp;if(lim>=H){cuts.push(H);break;}let c=0;for(const b of bottoms)if(b>y+PHp*0.35&&b<=lim)c=b;cuts.push(c||lim);y=cuts[cuts.length-1];}
+  const sel='tr,.rb-title,h2,.sub,.idb,h4,.nt,.costbox,.sg,.ft,.tear,p',bottoms=[...host.querySelectorAll(sel)].filter(el=>{const t=el.closest('.tear');return !t||t===el;}).map(el=>Math.round(el.getBoundingClientRect().bottom-top)).sort((a,b)=>a-b);
+  const tabs=[...host.querySelectorAll('table')].filter(t=>t.tHead).map(t=>{const r=t.getBoundingClientRect(),h=t.tHead.getBoundingClientRect();return{b:Math.round(r.bottom-top),ht:Math.round(h.top-top),hb:Math.round(h.bottom-top)};});
+  const headAt=yy=>{const m=tabs.filter(x=>yy>x.hb+1&&yy<x.b-1);return m.length===1?m[0]:null;};   // the table (with a heading) that a page starts inside
+  // places where a page must not end: right after a heading row, or just before a total row (a total never starts a page on its own)
+  const bad=new Set();
+  host.querySelectorAll('thead tr').forEach(tr=>bad.add(Math.round(tr.getBoundingClientRect().bottom-top)));
+  host.querySelectorAll('tr.s,tr.n,tr.m,tr.g').forEach(tr=>{const pr=tr.previousElementSibling;if(pr)bad.add(Math.round(pr.getBoundingClientRect().bottom-top));});
+  host.querySelectorAll('.rb-title').forEach(el=>bad.add(Math.round(el.getBoundingClientRect().bottom-top)));
+  const hdrs=[null],cuts=[0];let y=0;
+  const forced=[...host.querySelectorAll('.pgbrk')].map(el=>Math.round(el.getBoundingClientRect().top-top)).filter(v=>v>0).sort((a,b)=>a-b);   // elements that must start a new page
+  while(y<H-1){const hd=cuts.length>1?headAt(y):null,hh=hd?hd.hb-hd.ht:0;hdrs[cuts.length-1]=hd;const lim=y+PHp-hh;const fb=forced.find(v=>v>y+2&&v<=lim&&v<H-2);if(fb){cuts.push(fb);y=fb;continue;}if(lim>=H){cuts.push(H);break;}let c=0;for(const b of bottoms)if(b>y+PHp*0.35&&b<=lim&&!bad.has(b))c=b;cuts.push(c||lim);y=cuts[cuts.length-1];}
   const scale=H>4200?1.5:2;
   const xhtml=new XMLSerializer().serializeToString(host);
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject x="0" y="0" width="'+W+'" height="'+H+'">'+xhtml+'</foreignObject></svg>';
@@ -2265,11 +2275,11 @@ async function eqPdfFromHost(host,opt){
   if(ink<8)throw new Error('blank drawing');
   const pages=[];
   for(let i=0;i<cuts.length-1;i++){
-    const c0=cuts[i],c1=cuts[i+1],ph=Math.max(1,Math.round((c1-c0)*scale)),pc=document.createElement('canvas');pc.width=big.width;pc.height=ph;
-    const px2=pc.getContext('2d');px2.fillStyle='#fff';px2.fillRect(0,0,pc.width,ph);px2.drawImage(big,0,Math.round(c0*scale),big.width,ph,0,0,big.width,ph);
+    const c0=cuts[i],c1=cuts[i+1],hd=hdrs[i]||null,hs=hd?Math.round((hd.hb-hd.ht)*scale):0,sh=Math.max(1,Math.round((c1-c0)*scale)),ph=sh+hs,pc=document.createElement('canvas');pc.width=big.width;pc.height=ph;
+    const px2=pc.getContext('2d');px2.fillStyle='#fff';px2.fillRect(0,0,pc.width,ph);if(hd)px2.drawImage(big,0,Math.round(hd.ht*scale),big.width,hs,0,0,big.width,hs);px2.drawImage(big,0,Math.round(c0*scale),big.width,sh,0,hs,big.width,sh);
     const blob=await new Promise(ok=>pc.toBlob(ok,'image/jpeg',0.92));
     if(!blob)throw new Error('image');
-    pages.push({jpg:new Uint8Array(await blob.arrayBuffer()),w:pc.width,h:ph,mmH:(c1-c0)*(land?277:190)/W});
+    pages.push({jpg:new Uint8Array(await blob.arrayBuffer()),w:pc.width,h:ph,mmH:(c1-c0+(hd?hd.hb-hd.ht:0))*(land?277:190)/W});
   }
   return eqPdfBytes(pages,land);
 }
@@ -4151,12 +4161,12 @@ function generateReport(){
 /* ── STOCK STATEMENT: Mandal › Nursery › Scheme › Species, bag size wise, with totals at every level (the layout of the FRO's statement) ── */
 const RB_CSS='.rb-doc{font-family:Arial,Helvetica,sans-serif;color:#111}.rb-title{text-align:center;font-weight:700;font-size:15px;line-height:1.7;margin:6px 0 10px;color:#111}.rb-lh{text-align:center;color:#111;margin-bottom:6px}.rb-meta{text-align:center;font-size:11px;color:#444;margin-bottom:8px}'
  +'.rb{width:100%;border-collapse:collapse;font-size:12px}.rb th,.rb td{border:1px solid #444;padding:4px 7px;vertical-align:top;text-align:left}.rb th{background:#e8f5e9;color:#111;text-align:center;font-weight:700;text-transform:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
- +'.rb td.num,.rb th.num{text-align:right}.rb td.sl{text-align:center}.rb tr.s td,.rb tr.n td,.rb tr.m td,.rb tr.g td{font-weight:700}.rb tr.n td{background:#f1f8e9}.rb tr.m td{background:#e8f5e9}.rb tr.g td{background:#d4e8d4;font-size:13px}.rb tr.n td,.rb tr.m td,.rb tr.g td{-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+ +'.rb td.num,.rb th.num{text-align:right}.rb td.tt{font-weight:700}.rb td.sl{text-align:center}.rb tr.s td,.rb tr.n td,.rb tr.m td,.rb tr.g td{font-weight:700}.rb tr.n td{background:#f1f8e9}.rb tr.m td{background:#e8f5e9}.rb tr.g td{background:#d4e8d4;font-size:13px}.rb tr.n td,.rb tr.m td,.rb tr.g td{-webkit-print-color-adjust:exact;print-color-adjust:exact}'
  +'@media print{.rb tr{page-break-inside:avoid}.rb thead{display:table-header-group}}';
 (function(){const st=document.createElement('style');st.id='rb-style';st.textContent=RB_CSS;document.head.appendChild(st);})();
 function rptTypeChg(){
   const ty=byId('rpt-type').value,bag=ty==='bagwise'||ty==='stockdb';
-  byId('rb-qty-fg').style.display=ty==='stockdb'?'none':'';
+  byId('rb-qty-fg').style.display=ty==='stockdb'?'none':'';byId('rb-sc-fg').style.display=ty==='stockdb'?'':'none';byId('rb-abs-fg').style.display=ty==='stockdb'?'':'none';
   byId('rpt-bag-opts').style.display=bag?'':'none';byId('rpt-pdf-btn').style.display=bag?'':'none';
   byId('rpt-fg-dims').style.display=byId('rpt-fg-meas').style.display=bag?'none':'';
   if(bag&&!byId('rb-asof').value){const d=new Date(),z=n=>String(n).padStart(2,'0');byId('rb-asof').value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
@@ -4208,52 +4218,90 @@ function genBagReport(){
   rptHead=['Mandal','Nursery','Scheme','Species',...bags,'Grand Total'];rptRows=flat.concat([['','','',gl,...grand.map(String),String(sum(grand))]]);rptTitle='Stock_Statement';
 }
 
-/* ── STOCK STATEMENT with Stock, Distributed & Balance: Mandal › Nursery › Scheme › Species (bag size) ── */
+/* ── STOCK STATEMENT: Mandal › Nursery (› Scheme) › Species, with Raised / Distributed / Balance each split by bag size ── */
 function genStockDB(){
-  const from=byId('rf-from').value,to=byId('rf-to').value,hide0=byId('rb-hide0').checked;
+  const from=byId('rf-from').value,to=byId('rf-to').value,hide0=byId('rb-hide0').checked,showSc=byId('rb-showscheme').checked,absMode=byId('rb-absmode').value,showAbs=absMode!=='none',showDet=absMode!=='only';
   const flt=RPT_DIMS.filter(d=>d[0]!=='distDate'&&byId('rf-'+d[0]).value).map(d=>[d,byId('rf-'+d[0]).value]);
   const data=records.filter(r=>flt.every(([d,v])=>String(r[d[0]])===v)&&(!from||r.distDate>=from)&&(!to||r.distDate<=to));
   const bagOf=r=>r.bagSize||'Not specified',bagKey=b=>{const m=/(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)/.exec(b);return m?[+m[1],+m[2]]:[1e9,0];};
   const cmp=(a,b)=>String(a).localeCompare(String(b),undefined,{sensitivity:'base',numeric:true});
+  const bags=[...new Set(data.map(bagOf))].sort((a,b)=>{const x=bagKey(a),y=bagKey(b);return x[0]-y[0]||x[1]-y[1]||cmp(a,b);});
+  const nb=bags.length,bi={};bags.forEach((b,i)=>bi[b]=i);
   const sub=(m,k,f)=>{if(!m.has(k))m.set(k,f());return m.get(k);};
+  const z=()=>({a:bags.map(()=>0),d:bags.map(()=>0)}),add=(t,v)=>{v.a.forEach((x,i)=>t.a[i]+=x);v.d.forEach((x,i)=>t.d[i]+=x);};
+  const sum=a=>a.reduce((x,y)=>x+y,0);
   const T=new Map();
   data.forEach(r=>{
-    const sc=sub(sub(sub(T,r.mandal||'—',()=>new Map()),r.nursery||'—',()=>new Map()),r.scheme||'—',()=>new Map());
-    const k=(r.species||'—')+'\u0001'+bagOf(r),o=sub(sc,k,()=>({sp:r.species||'—',bag:bagOf(r),a:0,d:0}));
-    o.a+=Number(r.available)||0;o.d+=Number(r.distributed)||0;
+    const sc=sub(sub(sub(T,r.mandal||'—',()=>new Map()),r.nursery||'—',()=>new Map()),showSc?(r.scheme||'—'):'',()=>new Map());
+    const o=sub(sc,r.species||'—',()=>z()),i=bi[bagOf(r)];
+    o.a[i]+=Number(r.available)||0;o.d[i]+=Number(r.distributed)||0;
   });
-  const z=()=>[0,0,0],add=(t,v)=>{t[0]+=v[0];t[1]+=v[1];t[2]+=v[2];};
   const tree=[],grand=z();
   [...T.keys()].sort(cmp).forEach(m=>{const M={m,list:[],t:z()};
     [...T.get(m).keys()].sort(cmp).forEach(n=>{const N={n,list:[],t:z()};
       [...T.get(m).get(n).keys()].sort(cmp).forEach(sc=>{const S={sc,list:[],t:z()};
-        [...T.get(m).get(n).get(sc).values()].sort((x,y)=>cmp(x.sp,y.sp)||(bagKey(x.bag)[0]-bagKey(y.bag)[0])||(bagKey(x.bag)[1]-bagKey(y.bag)[1])||cmp(x.bag,y.bag)).forEach(o=>{
-          if(hide0&&!o.a&&!o.d)return;const v=[o.a,o.d,o.a-o.d];S.list.push({sp:o.sp,bag:o.bag,v});add(S.t,v);});
+        const sp=T.get(m).get(n).get(sc);
+        [...sp.keys()].sort(cmp).forEach(k=>{const v=sp.get(k);if(hide0&&!sum(v.a)&&!sum(v.d))return;S.list.push({k,v});add(S.t,v);});
         if(S.list.length){N.list.push(S);add(N.t,S.t);}});
       if(N.list.length){M.list.push(N);add(M.t,N.t);}});
     if(M.list.length){tree.push(M);add(grand,M.t);}});
   if(!tree.length){rptRows=[];rptHead=[];byId('rpt-out').innerHTML='<p class="empty">No seedlings match the selection.</p>';return;}
-  const nc=v=>'<td class="num">'+fq(v)+'</td>';
-  const tr=(cls,c,v)=>'<tr class="'+cls+'"><td class="sl">'+esc(c[0])+'</td><td>'+esc(c[1])+'</td><td>'+esc(c[2])+'</td><td>'+esc(c[3])+'</td><td>'+esc(c[4])+'</td><td>'+esc(c[5])+'</td>'+v.map(nc).join('')+'</tr>';
+  const bal=v=>v.a.map((x,i)=>x-v.d[i]);
+  const vals=v=>[...v.a,sum(v.a),...v.d,sum(v.d),...bal(v),sum(v.a)-sum(v.d)];   // Raised | Distributed | Balance, each with its total
+  const isTot=i=>i===nb||i===2*nb+1||i===3*nb+2;
+  const nc=(x,i)=>'<td class="num'+(isTot(i)?' tt':'')+'">'+(x||isTot(i)?fq(x):'')+'</td>';
+  const nLead=showSc?5:4;   // Sl.No, Mandal, Nursery, [Scheme], Species
+  const tr=(cls,c,v)=>'<tr class="'+cls+'"><td class="sl">'+esc(c[0])+'</td>'+c.slice(1).map(x=>'<td>'+esc(x)+'</td>').join('')+vals(v).map(nc).join('')+'</tr>';
+  const lead=(sl,m,n,sc,sp)=>showSc?[sl,m,n,sc,sp]:[sl,m,n,sp];
   let sl=0,body='';const flat=[];
   tree.forEach(M=>{let fm=true;
     M.list.forEach(N=>{sl++;let fn=true;
       N.list.forEach(S=>{let fs=true;
-        S.list.forEach(R=>{body+=tr('r',[fn?sl:'',fm?M.m:'',fn?N.n:'',fs?S.sc:'',R.sp,R.bag],R.v);flat.push([M.m,N.n,S.sc,R.sp,R.bag,...R.v]);fm=fn=fs=false;});
-        body+=tr('s',['','','',S.sc+' Total','',''],S.t);});
-      body+=tr('n',['','',N.n+' Total','','',''],N.t);});
-    body+=tr('m',['',M.m+' Total','','','',''],M.t);});
+        S.list.forEach(R=>{body+=tr('r',lead(fn?sl:'',fm?M.m:'',fn?N.n:'',fs?S.sc:'',R.k),R.v);flat.push([M.m,N.n,...(showSc?[S.sc]:[]),R.k,...vals(R.v)]);fm=fn=fs=false;});
+        if(showSc)body+=tr('s',lead('','','',S.sc+' Total',''),S.t);});
+      body+=tr('n',lead('','',N.n+' Total','',''),N.t);});
+    body+=tr('m',lead('',M.m+' Total','','',''),M.t);});
   const divs=[...new Set(data.map(r=>r.division).filter(Boolean))],div=divs.length===1?String(divs[0]).toUpperCase():'ALL DIVISIONS';
   const asof=byId('rb-asof').value||new Date().toISOString().slice(0,10),d=new Date(asof+'T00:00:00'),y=d.getFullYear(),fy=d.getMonth()>=3?y+'-'+(y+1):(y-1)+'-'+y,dmy=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+y;
-  const t1=byId('rb-t1').value.trim()||'MANDAL, NURSERY, SCHEME & SPECIES (BAG SIZE) WISE SEEDLINGS STOCK STATEMENT',t2=byId('rb-t2').value.trim()||('IN '+div+' DURING '+fy+' (As on '+dmy+')');
+  const t1=byId('rb-t1').value.trim()||('MANDAL, NURSERY'+(showSc?', SCHEME':'')+' & SPECIES WISE SEEDLINGS RAISED, DISTRIBUTED & BALANCE (BAG SIZE WISE)'),t2=byId('rb-t2').value.trim()||('IN '+div+' DURING '+fy+' (As on '+dmy+')');
   const gl=(divs.length===1&&/social forestry/i.test(divs[0])?'SF DIVISION':div)+' Total:-';
   const h=rhRead(),lh=(h.logo?'<img src="'+esc(h.logo)+'" alt="" style="height:50px;max-width:150px;object-fit:contain"><br>':'')+(h.l1?'<div style="font-size:16px;font-weight:700">'+esc(h.l1)+'</div>':'')+(h.l2?'<div style="font-size:13px;font-weight:600">'+esc(h.l2)+'</div>':'')+(h.l3?'<div style="font-size:12px">'+esc(h.l3)+'</div>':'');
   const meta=[...flt.map(([dd,v])=>dd[1]+': '+v),from?'From: '+from:'',to?'To: '+to:'',figLakh?'Figures in lakhs':''].filter(Boolean).join(' | ');
+  /* abstracts at the end: Mandal, Nursery, Scheme, Species and Bag size wise (Raised / Distributed / Balance) */
+  const absDefs=[['Mandal wise','Mandal',r=>r.mandal||'—'],['Nursery wise','Nursery (Mandal)',r=>(r.nursery||'—')+' ('+(r.mandal||'—')+')'],['Scheme wise','Scheme',r=>r.scheme||'—'],['Species wise','Species',r=>r.species||'—'],['Bag size wise','Bag size',bagOf]];
+  const abBlk=['',''];const absCsv=[];
+  absDefs.forEach(([ttl,col,fn],ai)=>{
+    const m=new Map();data.forEach(r=>{const k=fn(r);if(!m.has(k))m.set(k,[0,0]);const o=m.get(k);o[0]+=Number(r.available)||0;o[1]+=Number(r.distributed)||0;});
+    const keys=[...m.keys()].filter(k=>!hide0||m.get(k)[0]||m.get(k)[1]).sort(ai===4?((a,b)=>bags.indexOf(a)-bags.indexOf(b)):cmp);
+    if(!keys.length)return;
+    const t=[0,0];let rows='';
+    keys.forEach((k,i)=>{const [a,d]=m.get(k);t[0]+=a;t[1]+=d;rows+='<tr class="r"><td class="sl">'+(i+1)+'</td><td>'+esc(k)+'</td><td class="num">'+fq(a)+'</td><td class="num">'+fq(d)+'</td><td class="num">'+fq(a-d)+'</td></tr>';absCsv.push(['','','',k,a,d,a-d]);});
+    const totRow='<tr class="g"><td colspan="2">Total</td><td class="num">'+fq(t[0])+'</td><td class="num">'+fq(t[1])+'</td><td class="num">'+fq(t[0]-t[1])+'</td></tr>';
+    if(ai===3){   /* Species wise is long: split into 2-3 blocks side by side so the whole abstract fits on one page */
+      const rowsA=rows.split('</tr>').filter(Boolean).map(x=>x+'</tr>'),per=24,ncl=Math.min(3,Math.max(1,Math.ceil(rowsA.length/per))),sz=Math.ceil(rowsA.length/ncl);
+      const thd='<thead><tr><th>Sl.No</th><th>'+esc(col)+'</th><th>Raised</th><th>Distributed</th><th>Balance</th></tr></thead>';
+      let mh='';for(let c=0;c<ncl;c++){const part=rowsA.slice(c*sz,(c+1)*sz);if(!part.length)continue;mh+='<div style="min-width:0"><div class="table-wrap"><table class="rb">'+thd+'<tbody>'+part.join('')+((c+1)*sz>=rowsA.length?totRow:'')+'</tbody></table></div></div>';}
+      abBlk[1]+='<div style="grid-column:1/-1"><div style="margin-top:6px;font-weight:700;font-size:13px;break-after:avoid;page-break-after:avoid">Abstract '+(ai+1)+': '+esc(ttl)+'</div><div style="display:grid;grid-template-columns:repeat('+ncl+',minmax(0,1fr));gap:16px;align-items:start;margin-top:4px">'+mh+'</div></div>';
+    }else abBlk[0]+='<div style="min-width:0;break-inside:avoid;page-break-inside:avoid"><div style="margin-top:6px;font-weight:700;font-size:13px;break-after:avoid;page-break-after:avoid">Abstract '+(ai+1)+': '+esc(ttl)+'</div><div class="table-wrap"><table class="rb"><thead><tr><th>Sl.No</th><th>'+esc(col)+'</th><th>Raised</th><th>Distributed</th><th>Balance</th></tr></thead><tbody>'+rows
+      +'<tr class="g"><td colspan="2">Total</td><td class="num">'+fq(t[0])+'</td><td class="num">'+fq(t[1])+'</td><td class="num">'+fq(t[0]-t[1])+'</td></tr></tbody></table></div></div>';
+    absCsv.splice(absCsv.length-keys.length,0,[],['Abstract '+(ai+1)+': '+ttl,'','','','Raised','Distributed','Balance']);
+    absCsv.push(['','','','Total',t[0],t[1],t[0]-t[1]]);
+  });
+  /* page 1 of the abstracts: 1, 2, 3 side by side, with 5 below them; Species wise (4) is long, so it has the next page to itself */
+  const gs='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start';
+  const absHtml=!showAbs?'':'<div style="margin-top:14px"><div class="rb-title" style="break-after:avoid;page-break-after:avoid"><div>ABSTRACTS</div></div><div style="'+gs+'">'+abBlk[0]+'</div></div>'
+    +(abBlk[1]?'<div class="pgbrk" style="margin-top:22px"><div style="'+gs+'">'+abBlk[1]+'</div></div>':'');
+  const bh=bags.map(b=>'<th>'+esc(b)+'</th>').join('');
+  const head='<tr><th rowspan="2">Sl.No</th><th rowspan="2">Mandal</th><th rowspan="2">Nursery</th>'+(showSc?'<th rowspan="2">Scheme</th>':'')+'<th rowspan="2">Species</th>'
+    +'<th colspan="'+(nb+1)+'">Raised</th><th colspan="'+(nb+1)+'">Distributed</th><th colspan="'+(nb+1)+'">Balance</th></tr>'
+    +'<tr>'+bh+'<th>Total</th>'+bh+'<th>Total</th>'+bh+'<th>Grand Total</th></tr>';
   byId('rpt-out').innerHTML='<div class="rb-doc">'+(lh?'<div class="rb-lh">'+lh+'</div>':'')+'<div class="rb-title"><div>'+esc(t1)+'</div><div>'+esc(t2)+'</div></div>'+(meta&&(h.meta||figLakh)?'<div class="rb-meta">'+esc(meta)+'</div>':'')
-    +'<div class="table-wrap"><table class="rb"><thead><tr><th>Sl. No.</th><th>Name of the Mandal</th><th>Name of the Nursery</th><th>Name of the scheme</th><th>Name of the Species</th><th>Bag Size</th><th class="num">Stock</th><th class="num">Distributed</th><th class="num">Balance</th></tr></thead><tbody>'
-    +body+'<tr class="g"><td colspan="6">'+esc(gl)+'</td>'+grand.map(nc).join('')+'</tr></tbody></table></div></div>';
-  rptHead=['Mandal','Nursery','Scheme','Species','Bag Size','Stock','Distributed','Balance'];
-  rptRows=flat.concat([['','','',gl,'',...grand]]);rptTitle='Stock_Distributed_Balance_Statement';
+    +absHtml+(!showDet?'':'<div'+(showAbs?' class="pgbrk"':'')+' style="margin-top:22px"><div class="rb-title" style="break-after:avoid;page-break-after:avoid"><div>DETAILED STATEMENT</div></div><div class="table-wrap"><table class="rb rb-main"><thead>'+head+'</thead><tbody>'
+    +body+'<tr class="g"><td colspan="'+nLead+'">'+esc(gl)+'</td>'+vals(grand).map(nc).join('')+'</tr></tbody></table></div></div>')+'</div>';
+  const grp=g=>[...bags.map(b=>g+' '+b),g+' Total'];
+  rptHead=['Mandal','Nursery',...(showSc?['Scheme']:[]),'Species',...grp('Raised'),...grp('Distributed'),...grp('Balance').slice(0,nb),'Balance Grand Total'];
+  rptRows=flat.concat([['','',...(showSc?['']:[]),gl,...vals(grand)]],showAbs?absCsv:[]);rptTitle='Raised_Distributed_Balance_Statement';
+  if(!showDet){rptHead=['Abstract','','','Name','Raised','Distributed','Balance'];rptRows=absCsv;rptTitle='Raised_Distributed_Balance_Abstracts';}
 }
 async function rptPDF(){
   if(!canReport())return;
@@ -4261,15 +4309,27 @@ async function rptPDF(){
   if(rty!=='bagwise'&&rty!=='stockdb'){alert('Choose the report type “Stock statement” first.');return;}
   generateReport();if(!rptRows.length)return;
   const btn=byId('rpt-pdf-btn'),old=btn.textContent;btn.disabled=true;btn.textContent='Preparing PDF…';
-  const land=rptLand(),host=document.createElement('div');host.style.cssText='position:absolute;left:0;top:0;width:'+(land?EQ_PDF_WL:EQ_PDF_W)+'px;background:#fff;z-index:-1;box-sizing:border-box;padding:0';
-  host.innerHTML='<style>'+RB_CSS+'</style><div class="rb-fit">'+byId('rpt-out').innerHTML+'</div>';document.body.appendChild(host);
-  const zf=rptFitZoom(host,land);if(zf<1)host.querySelector('.rb-fit').style.zoom=zf;
+  const land=rptLand(),W0=land?EQ_PDF_WL:EQ_PDF_W;
+  /* The report is laid out inside its own blank frame that holds only the report's CSS, so the rows measured for the page breaks
+     are exactly the rows that get drawn (the page's own CSS is not part of the drawing and used to shift the rows). */
+  const ifr=document.createElement('iframe');
+  ifr.style.cssText='position:absolute;left:0;top:0;width:'+W0+'px;height:600px;border:0;opacity:0;pointer-events:none;z-index:-1';
+  const base='*{box-sizing:border-box}'+RB_CSS;
+  const html='<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#fff}</style></head><body><div id="h" style="width:'+W0+'px;background:#fff"><style>'+base+'</style>'+byId('rpt-out').innerHTML+'</div></body></html>';
   try{
-    const bytes=await eqPdfFromHost(host,{land:land});
+    await new Promise(ok=>{ifr.onload=ok;ifr.srcdoc=html;document.body.appendChild(ifr);});
+    const doc=ifr.contentDocument,host=doc.getElementById('h');
+    let Wn=W0;
+    if(byId('rpt-fit').value==='fit'){   // a table wider than the page is laid out at its own width, then the whole page is reduced to fit
+      const tb=doc.querySelector('table.rb-main')||doc.querySelector('table');
+      if(tb){tb.style.width='max-content';const nat=tb.offsetWidth;tb.style.width='';Wn=Math.max(W0,Math.ceil(nat)+2);}
+    }
+    ifr.style.width=Wn+'px';host.style.width=Wn+'px';ifr.style.height=Math.ceil(host.scrollHeight)+'px';
+    const bytes=await eqPdfFromHost(host,{land:land,W:Wn});
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download='Stock-Statement-'+new Date().toISOString().slice(0,10)+'.pdf';document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
   }catch(x){printReport();}   // the browser could not draw it: the print dialog opens, choose "Save as PDF"
-  finally{host.remove();btn.disabled=false;btn.textContent=old;}
+  finally{ifr.remove();btn.disabled=false;btn.textContent=old;}
 }
 /* ── REVENUE (seedlings sold on cost): monthly / yearly, bank / nursery / scheme wise and bank statement reconciliation ── */
 let revSalesL=[],revSalesS=[],revStm=[],revStmErr='',revLoaded=false,revCur=null,revRaw=null;
@@ -4536,9 +4596,9 @@ async function revImport(){
 function rptCSV(){
   if(!rptRows.length){alert('Generate a report first.');return;}
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const nd=rptHead.findIndex(h=>['Records','Available','Stock','Distributed','Balance'].includes(h));
+  const nd=rptHead.findIndex(h=>['Records','Available','Stock','Raised','Distributed','Balance'].includes(h));
   const val=(v,i)=>figLakh&&i>=nd&&typeof v==='number'&&rptHead[i]!=='Records'?(v/100000).toFixed(3):v;
-  const csv=[figLakh?rptHead.map(h=>['Available','Stock','Distributed','Balance'].includes(h)?h+' (lakhs)':h):rptHead,...rptRows.map(r=>r.map(val))].map(r=>r.map(q).join(',')).join('\n');
+  const csv=[figLakh?rptHead.map(h=>/^(Available|Stock|Raised|Distributed|Balance)( |$)/.test(h)?h+' (lakhs)':h):rptHead,...rptRows.map(r=>r.map(val))].map(r=>r.map(q).join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=rptTitle+'_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();
 }
 
@@ -4729,11 +4789,11 @@ function rptHeaderHtml(type,metaTxt,defTitle){
 function rptLand(){
   const o=byId('rpt-orient').value,t=byId('rpt-type').value;
   if(o==='landscape')return true;if(o==='portrait')return false;
-  return t==='bagwise'||(rptHead.length>7&&t!=='stockdb');
+  return t==='bagwise'||(rptHead.length>7||t==='stockdb');
 }
 function rptFitZoom(root,land){
   if(byId('rpt-fit').value!=='fit')return 1;
-  const tb=root.querySelector('table');if(!tb)return 1;
+  const tb=root.querySelector('table.rb-main')||root.querySelector('table');if(!tb)return 1;
   const w0=tb.style.width;tb.style.width='max-content';const nat=tb.offsetWidth;tb.style.width=w0;
   const avail=land?EQ_PDF_WL:EQ_PDF_W;
   return nat>avail?Math.max(0.3,avail/nat-0.005):1;

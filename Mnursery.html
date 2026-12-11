@@ -705,9 +705,26 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
         </div>
         <p id="ct-saved" class="note" style="display:none;color:#2d6a2d;margin-top:8px"></p>
       </div>
+      <div class="section" id="mst-users-box" style="display:none">
+        <h3>👤 User Logins</h3>
+        <p style="font-size:13px;color:#555;margin-bottom:10px">Create a login (email and password) for a staff member, another administrator or a nursery assistant. Give the user their email and password; they sign in on the first screen.</p>
+        <div class="form-grid">
+          <div class="fg"><label>Login email *</label><input id="usr-email" type="email" maxlength="200" placeholder="user@example.com" autocomplete="off"></div>
+          <div class="fg"><label>Password * (at least 6 characters)</label><div class="show-pw"><input id="usr-pass" type="password" maxlength="72" placeholder="Set a password" autocomplete="new-password"><span onclick="usrTogglePw()" title="Show / hide password">👁</span></div></div>
+          <div class="fg"><label>Role *</label><select id="usr-role" onchange="usrRoleChg()"><option value="staff">Staff</option><option value="assistant">Nursery Assistant</option><option value="admin">Administrator</option></select></div>
+          <div class="fg" id="usr-nur-fg" style="display:none"><label>Nursery *</label><select id="usr-nursery"><option value="">-- Select nursery --</option></select></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="abtn ag" id="usr-add-btn" onclick="usrCreate()">➕ Create login</button>
+          <button type="button" class="abtn ao" onclick="usrGenPw()" title="Fill a random password">🎲 Suggest password</button>
+          <button type="button" class="abtn ao" onclick="usrLoad()">🔄 Refresh</button>
+        </div>
+        <div id="usr-msg" class="note" style="margin-top:8px"></div>
+        <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Login email</th><th>Role</th><th>Nursery</th><th>Last sign-in</th><th></th></tr></thead><tbody id="usr-tbody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div>
+      </div>
       <div class="section" id="mst-asst-box" style="display:none">
         <h3>👷 Nursery Assistants</h3>
-        <p style="font-size:13px;color:#555;margin-bottom:10px">One login for each nursery. Create the login first in Supabase › Authentication › Users (email and password), then enter that email against the nursery and click Save. The assistant sees only the Issue Seedlings page and only the seedlings of their own nursery.</p>
+        <p style="font-size:13px;color:#555;margin-bottom:10px">One login for each nursery. Create the login first under User Logins above (or in Supabase › Authentication › Users), then enter that email against the nursery and click Save. The assistant sees only the Issue Seedlings page and only the seedlings of their own nursery.</p>
         <div class="table-wrap"><table><thead><tr><th>Nursery</th><th>Assistant login (email)</th><th></th></tr></thead><tbody id="asst-tbody"><tr><td colspan="3" class="empty">Loading…</td></tr></tbody></table></div>
         <div id="asst-msg" class="note" style="margin-top:8px"></div>
       </div>
@@ -2547,6 +2564,88 @@ async function asstClear(i){
   if(error)return asstMsg(error.message,true);
   asstMsg('Removed the assistant of '+n+'.');asstLoad();
 }
+/* ── MASTERS: user logins, created and managed by the administrator (functions in nursery_users.sql) ── */
+let usrList=[];
+const USR_ROLES={admin:'Administrator',staff:'Staff',assistant:'Nursery Assistant'};
+const usrMsg=(t,bad)=>{const m=byId('usr-msg');if(m){m.style.color=bad?'#c62828':'#2d6a2d';m.textContent=t;}};
+const usrErr=e=>(e&&(e.code==='PGRST202'||e.code==='42883'))?'Not set up yet: run nursery_users.sql in the Supabase SQL editor.':((e&&e.message)||String(e));
+const usrNurseries=()=>[...new Set(records.map(r=>r.nursery).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));
+function usrTogglePw(){const i=byId('usr-pass');i.type=i.type==='password'?'text':'password';}
+function usrRoleChg(){byId('usr-nur-fg').style.display=byId('usr-role').value==='assistant'?'':'none';}
+function usrGenPw(){
+  const cs='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',a=new Uint32Array(10);crypto.getRandomValues(a);
+  const i=byId('usr-pass');i.value=[...a].map(n=>cs[n%cs.length]).join('');i.type='text';
+}
+function usrFillNurseries(){
+  const s=byId('usr-nursery'),cur=s.value;
+  s.innerHTML='<option value="">-- Select nursery --</option>'+usrNurseries().map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');s.value=cur;
+}
+async function usrLoad(){
+  if(currentRole!=='admin')return;
+  usrFillNurseries();usrRoleChg();
+  const {data,error}=await sb.rpc('nursery_admin_list_users');
+  if(error){byId('usr-tbody').innerHTML='<tr><td colspan="5" class="empty">'+esc(usrErr(error))+'</td></tr>';return;}
+  usrList=data||[];
+  const me=String((currentUser&&currentUser.email)||'').toLowerCase();
+  byId('usr-tbody').innerHTML=usrList.length?usrList.map((u,i)=>{
+    const self=String(u.email||'').toLowerCase()===me;
+    const roleSel='<select id="usr-r'+i+'" style="padding:6px 8px;border:1px solid #b5d4b5;border-radius:8px" aria-label="Role of '+esc(u.email)+'"'+(self?' disabled title="You cannot change your own role"':'')+'>'+(u.role?'':'<option value="">No portal access</option>')+Object.entries(USR_ROLES).map(([k,v])=>'<option value="'+k+'"'+(u.role===k?' selected':'')+'>'+v+'</option>').join('')+'</select>';
+    const seen=u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'Never';
+    return '<tr><td>'+esc(u.email)+(self?' <span class="role-badge">you</span>':'')+'</td><td>'+roleSel+'</td><td>'+esc(u.nursery||'—')+'</td><td style="white-space:nowrap">'+esc(seen)+'</td><td style="white-space:nowrap">'
+      +(self?'':'<button type="button" class="abtn ag" style="padding:6px 12px" onclick="usrSetRole('+i+')">Save role</button> ')
+      +'<button type="button" class="abtn ao" style="padding:6px 12px" onclick="usrResetPw('+i+')">🔑 Reset password</button>'
+      +(self?'':' <button type="button" class="abtn ar" style="padding:6px 12px" onclick="usrDelete('+i+')">Delete</button>')+'</td></tr>';
+  }).join(''):'<tr><td colspan="5" class="empty">No users yet.</td></tr>';
+}
+async function usrCreate(){
+  if(currentRole!=='admin'||!(await hasSession()))return;
+  const em=byId('usr-email').value.trim().toLowerCase(),pw=byId('usr-pass').value,role=byId('usr-role').value,nur=byId('usr-nursery').value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return usrMsg('Enter a valid login email.',true);
+  if(pw.length<6)return usrMsg('The password must have at least 6 characters.',true);
+  if(role==='assistant'&&!nur)return usrMsg('Select the nursery of the assistant.',true);
+  const btn=byId('usr-add-btn');btn.disabled=true;btn.textContent='Creating…';
+  const {error}=await sb.rpc('nursery_admin_create_user',{p_email:em,p_password:pw,p_role:role});
+  let warn='';
+  if(!error&&role==='assistant'){const r=await sb.rpc('nursery_set_assistant',{p_nursery:nur,p_email:em});if(r.error)warn=' But the nursery could not be linked: '+r.error.message;}
+  btn.disabled=false;btn.textContent='➕ Create login';
+  if(error)return usrMsg(usrErr(error),true);
+  usrMsg('✅ Login created for '+em+' ('+USR_ROLES[role]+(role==='assistant'?' · '+nur:'')+'). Share the email and password with the user.'+warn,!!warn);
+  byId('usr-email').value='';byId('usr-pass').value='';byId('usr-pass').type='password';
+  usrLoad();if(role==='assistant')asstLoad();
+}
+async function usrSetRole(i){
+  const u=usrList[i],role=byId('usr-r'+i).value;if(!u||!role)return;
+  let nur='';
+  if(role==='assistant'){
+    nur=(prompt('Nursery of '+u.email+':\n'+usrNurseries().join(', '),u.nursery||'')||'').trim();
+    if(!nur)return;
+    if(!usrNurseries().includes(nur))return usrMsg('Nursery "'+nur+'" was not found. Type the name exactly as listed.',true);
+  }
+  if(!(await hasSession()))return;
+  const {error}=await sb.rpc('nursery_admin_set_role',{p_email:u.email,p_role:role});
+  if(error)return usrMsg(usrErr(error),true);
+  if(role==='assistant'){const r=await sb.rpc('nursery_set_assistant',{p_nursery:nur,p_email:u.email});if(r.error)return usrMsg('Role saved, but the nursery could not be linked: '+r.error.message,true);}
+  usrMsg('✅ '+u.email+' is now '+USR_ROLES[role]+(nur?' · '+nur:'')+'.');usrLoad();asstLoad();
+}
+async function usrResetPw(i){
+  const u=usrList[i];if(!u)return;
+  const pw=prompt('New password for '+u.email+' (at least 6 characters):');
+  if(pw===null)return;
+  if(pw.length<6)return usrMsg('The password must have at least 6 characters.',true);
+  if(!(await hasSession()))return;
+  const {error}=await sb.rpc('nursery_admin_set_password',{p_email:u.email,p_password:pw});
+  if(error)return usrMsg(usrErr(error),true);
+  usrMsg('✅ Password changed for '+u.email+'.');
+}
+async function usrDelete(i){
+  const u=usrList[i];if(!u)return;
+  if(!confirm('Delete the login of '+u.email+'?\nThey will no longer be able to sign in.'))return;
+  if(!(await hasSession()))return;
+  const {data,error}=await sb.rpc('nursery_admin_delete_user',{p_email:u.email});
+  if(error)return usrMsg(usrErr(error),true);
+  usrMsg(data==='access_removed'?'Portal access removed for '+u.email+' (the login is kept because records refer to it).':'🗑️ Deleted the login of '+u.email+'.');
+  usrLoad();asstLoad();
+}
 function tabGroupToggle(btn){   // the group headings of the left menu open and close their items
   btn.classList.toggle('closed');
   document.querySelectorAll('.tab[data-g="'+btn.dataset.g+'"],.tab-row[data-g="'+btn.dataset.g+'"]').forEach(t=>t.classList.toggle('grp-hide',btn.classList.contains('closed')));
@@ -2702,7 +2801,7 @@ function showTab(tab,btn){
   if(tab==='stats')stInit();
   if(tab==='issue')isuInit();
   if(tab==='revenue')revInit();
-  if(tab==='masters'){initContactForm();syncRestrictUI();renderReportAccess();asstLoad();teAdminRender();}
+  if(tab==='masters'){initContactForm();syncRestrictUI();renderReportAccess();usrLoad();asstLoad();teAdminRender();}
   const sl=byId('seed-lbl');if(sl)sl.textContent=tab==='admin'?'Seedlings +':tab==='dist-entry'?'Seedlings −':'Seedlings';
   document.body.classList.remove('printing-report');
   if(tab==='report'){initReport();mdLoad();}
@@ -4001,7 +4100,7 @@ function applyReportAccess(){
   const tr=byId('tab-revenue');if(tr)tr.style.display=canReport()?'':'none';
   const b=byId('rpt-access-box');if(b)b.style.display=currentRole==='admin'?'block':'none';
   const mt=byId('tab-masters');if(mt)mt.style.display=isStaff()?'':'none';   // Masters: staff get Add Contact, the administrator gets every setting
-  ['mst-copy-box','mst-enq-box','mst-asst-box','mst-te-box'].forEach(id=>{const e=byId(id);if(e)e.style.display=currentRole==='admin'?'block':'none';});
+  ['mst-copy-box','mst-enq-box','mst-users-box','mst-asst-box','mst-te-box'].forEach(id=>{const e=byId(id);if(e)e.style.display=currentRole==='admin'?'block':'none';});
   if(!isStaff()&&byId('masters-view').style.display==='block')showTab('public',document.querySelector('.tab'));
   // if the report screen is open but access is gone, leave it
   const v=byId('report-view');

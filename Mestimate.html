@@ -222,7 +222,7 @@ body:not(.sb-collapsed) #sbOpen{display:none}
 /* reports / masters shown as screens in the content area */
 .modal.screen{position:static;inset:auto;background:transparent;padding:18px 0 0;display:block;overflow:visible;z-index:auto}
 .modal.screen .sheet{width:100%}
-#app[data-view="rep"],#app[data-view="mst"],#app[data-view="abs"]{display:none}
+#app[data-view="rep"],#app[data-view="mst"],#app[data-view="abs"],#app[data-view="imp"],#app[data-view="fimp"]{display:none}
 /* New estimate screen: the form only */
 #app[data-view="new"]{grid-template-columns:minmax(0,1fr)}
 #app[data-view="new"]>aside{display:none}
@@ -278,7 +278,25 @@ body:not(.sb-collapsed) #sbOpen{display:none}
 .slbtn:disabled{opacity:.35;cursor:default}
 .fslide{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:2px 2px 8px}
 .fslide .fcard{flex:0 0 220px;scroll-snap-align:start}
-#absPanel{margin-top:18px}
+#absPanel,#impPanel,#fiPanel{margin-top:18px}
+/* previous-year import */
+#impPanel .imp-help,#fiPanel .imp-help{padding:14px 16px;color:var(--muted);border-bottom:1px solid var(--line)}
+#impPanel .imp-help ol{margin:6px 0 0;padding-left:20px}
+#impPanel .imp-help li{margin:2px 0}
+#impPanel details,#fiPanel details{padding:10px 16px;border-bottom:1px solid var(--line)}
+#impPanel summary,#fiPanel summary{cursor:pointer;font-weight:500}
+#impPanel .imp-cols,#fiPanel .imp-cols{margin-top:8px;font-size:13px}
+#impPanel .imp-cols td:first-child,#fiPanel .imp-cols td:first-child{font-family:var(--mono);white-space:nowrap}
+#impPanel .imp-file,#fiPanel .imp-file{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#impPanel input[type=file],#fiPanel input[type=file]{max-width:100%}
+#impPanel .imp-sum,#fiPanel .imp-sum{padding:10px 16px;color:var(--muted)}
+#impPanel .imp-sum b,#fiPanel .imp-sum b{color:var(--fg)}
+.st{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;white-space:nowrap}
+.st.ready{background:var(--ok-soft);color:var(--ok)}
+.st.skip{background:var(--warn-soft);color:var(--warn)}
+.st.err{background:var(--bad-soft);color:var(--bad)}
+#iPrev td.msgs,#fiPrev td.msgs{font-size:12px;color:var(--muted);min-width:180px}
+#iPrev td.msgs.bad,#fiPrev td.msgs.bad{color:var(--bad)}
 #absBody td.num,#absBody th.num{text-align:right}
 #absBody .note{color:var(--muted)}
 #absBody th.grp{text-align:center;border-bottom:1px solid var(--line)}
@@ -299,6 +317,8 @@ body:not(.sb-collapsed) #sbOpen{display:none}
     <button class="navitem" id="navEst" type="button"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10"/><circle cx="3.5" cy="5" r=".6"/><circle cx="3.5" cy="10" r=".6"/><circle cx="3.5" cy="15" r=".6"/></svg><span>Estimates</span></button>
     <button class="navitem" id="navAbs" type="button" disabled><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 8.5h14M8.5 8.5V16"/></svg><span>Abstract</span></button>
     <button class="navitem" id="navPick" type="button"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="14" height="13" rx="2.5"/><path d="M6.8 10.2l2.2 2.2 4.2-4.6"/></svg><span>Picked tasks</span></button>
+    <button class="navitem" id="navImp" type="button" disabled><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13V3.5M6.5 7L10 3.5 13.5 7"/><path d="M4 12.5v3A1.5 1.5 0 005.5 17h9a1.5 1.5 0 001.5-1.5v-3"/></svg><span>Import previous year</span></button>
+    <button class="navitem" id="navFsrImp" type="button" disabled hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h7l3 3v10a1 1 0 01-1 1H5a1 1 0 01-1-1v-12a1 1 0 011-1z"/><path d="M10 14V9M7.8 11.2L10 9l2.2 2.2"/></svg><span>Import FSR items</span></button>
     <button class="navitem" id="repBtn" type="button" disabled><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16V9M10 16V4M16 16v-5"/></svg><span>Reports</span></button>
     <button class="navitem" id="mstBtn" type="button" disabled hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6M14 6h2M4 14h2M10 14h6"/><circle cx="12" cy="6" r="1.8"/><circle cx="8" cy="14" r="1.8"/></svg><span>Masters</span></button>
     <div class="navgroup">
@@ -405,6 +425,7 @@ body:not(.sb-collapsed) #sbOpen{display:none}
     <section class="panel" id="fsrPanel">
     <header><h2>FSR items in this chapter</h2><span class="note" id="cnt"></span><button class="iconbtn" id="sideBtn" type="button" title="Expand FSR sidebar" aria-label="Expand FSR sidebar" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l-5 5 5 5"/><path d="M16 5l-5 5 5 5"/></svg></button><button class="btn small" id="closeFsr" type="button">Close</button></header>
     <div class="lbar" id="fBar">
+      <div class="lcol"><label class="lbl caps" for="fFYear">FSR year</label><select class="lsel" id="fFYear"></select></div>
       <div class="lcol grow"><label class="lbl" for="q">Search</label><input class="lsearch" id="q" type="search" placeholder="Search FSR code or description" autocomplete="off"></div>
       <div class="lcol frel"><span class="lbl">Filters</span><div class="frow"><button class="filterbtn" id="fFBtn" type="button" title="Filters" aria-label="Filters" aria-haspopup="true" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5h14M6 10h8M8.5 14.5h3"/></svg></button><span class="ftxt" id="fFTxt">No filter</span></div>
         <div class="fpop" id="fFPop" hidden><label>Group<select id="fFGroup"></select></label><label>Show<select id="fFShow"><option value="">All items</option><option value="todo">Not picked yet</option><option value="picked">Already picked</option></select></label><button class="btn small" type="button" data-clear>Clear filters</button></div></div>
@@ -443,6 +464,75 @@ body:not(.sb-collapsed) #sbOpen{display:none}
   <div class="note" style="padding:10px 14px">Each estimate is counted in the month of its Sanction date. Estimates without a Sanction date are shown separately as not yet sanctioned and are not included in the total.</div>
 </section>
 
+<section class="panel" id="impPanel" hidden>
+  <header><h2>Import previous year estimates</h2></header>
+  <div class="imp-help">
+    Add estimates of earlier years in bulk from a CSV file. They are saved as normal estimates, so they appear in Estimates, Abstract and Reports.
+    <ol>
+      <li>Download the CSV template and fill it in Excel. Use <b>one row for each task</b>; repeat the estimate details on every row of the same estimate.</li>
+      <li>Choose the filled file. Check the preview below.</li>
+      <li>Click <b>Import</b>. Estimates that already exist (same Esti_type, Esti_no and Year) are skipped.</li>
+    </ol>
+  </div>
+  <details>
+    <summary>Columns in the template</summary>
+    <table class="imp-cols"><tbody>
+      <tr><td>esti_type</td><td>DSO, RSO or CSO (required)</td></tr>
+      <tr><td>esti_no</td><td>Estimate number (required)</td></tr>
+      <tr><td>year</td><td>Like 2025-2026. If left blank, the year chosen below is used</td></tr>
+      <tr><td>esti_date, sanction_date</td><td>YYYY-MM-DD or DD-MM-YYYY. Sanction date may be blank</td></tr>
+      <tr><td>circle, division, range, beat, vss, scheme</td><td>Text, as in your masters</td></tr>
+      <tr><td>chapter</td><td>01 to 05 (or 1 to 5, or I to V). Blank = no chapter</td></tr>
+      <tr><td>description</td><td>Estimate description</td></tr>
+      <tr><td>slno</td><td>Task serial number (optional; rows are numbered in file order)</td></tr>
+      <tr><td>fsr_code, task, qty, unit, rate, per, duration</td><td>Task details. Amount = qty x rate / per x duration. per and duration default to 1</td></tr>
+      <tr><td>amount</td><td>Only for estimates where you know just the total: leave qty and rate blank and give the amount. It is saved as one lump-sum task</td></tr>
+    </tbody></table>
+  </details>
+  <div class="lbar">
+    <div class="lcol"><label class="lbl" for="iYear">Year (when CSV year is blank)</label><select class="lsel" id="iYear"></select></div>
+    <div class="lcol"><span class="lbl">Template</span><button class="btn" id="iTpl" type="button">Download CSV template</button></div>
+    <div class="lcol grow"><label class="lbl" for="iFile">CSV file</label><div class="imp-file"><input id="iFile" type="file" accept=".csv,text/csv"></div></div>
+  </div>
+  <div class="imp-sum" id="iSum">Choose a CSV file to preview it.</div>
+  <div class="scroll" id="iPrev"></div>
+  <div class="foot"><button class="btn" id="iClear" type="button">Clear</button><button class="btn primary" id="iGo" type="button" disabled>Import</button></div>
+</section>
+
+<section class="panel" id="fiPanel" hidden>
+  <header><h2>Import FSR items (any year)</h2></header>
+  <div class="imp-help">
+    Add the FSR schedule of rates for another year, such as last year. Each item is stored with its FSR year and circle, so the same code can have different rates in different years and in different circles. Items with no circle are common to every circle. In <b>Pick FSR items</b>, choose the FSR year to pick from.
+    <ol>
+      <li>Download the CSV template and fill in one row for each FSR item.</li>
+      <li>Choose the filled file and check the preview.</li>
+      <li>Click <b>Import</b>.</li>
+    </ol>
+  </div>
+  <details>
+    <summary>Columns in the template</summary>
+    <table class="imp-cols"><tbody>
+      <tr><td>fsr_year</td><td>Like 2025-2026. If blank, the year chosen below is used</td></tr>
+      <tr><td>fsr_circle</td><td>Circle this rate belongs to, as in Org master. Blank = the circle chosen below (or all circles)</td></tr>
+      <tr><td>code</td><td>FSR code starting with the chapter number, like 02-001-01 (required)</td></tr>
+      <tr><td>subheading</td><td>Sub-heading of the group (optional)</td></tr>
+      <tr><td>description</td><td>Description of work with detailed specifications (required)</td></tr>
+      <tr><td>unit</td><td>Like "100 Nos." or "ha" (optional)</td></tr>
+      <tr><td>rate</td><td>Number. Text such as "As per actuals" is kept as text</td></tr>
+    </tbody></table>
+  </details>
+  <div class="lbar">
+    <div class="lcol"><label class="lbl" for="fiYear">Year (when CSV year is blank)</label><select class="lsel" id="fiYear"></select></div>
+    <div class="lcol"><label class="lbl" for="fiCircle">FSR circle (when CSV circle is blank)</label><select class="lsel" id="fiCircle"></select></div>
+    <div class="lcol"><label class="lbl" for="fiMode">If the item already exists</label><select class="lsel" id="fiMode"><option value="skip">Skip it</option><option value="update">Update its description, unit and rate</option></select></div>
+    <div class="lcol"><span class="lbl">Template</span><button class="btn" id="fiTpl" type="button">Download CSV template</button></div>
+    <div class="lcol grow"><label class="lbl" for="fiFile">CSV file</label><div class="imp-file"><input id="fiFile" type="file" accept=".csv,text/csv"></div></div>
+  </div>
+  <div class="imp-sum" id="fiSum">Choose a CSV file to preview it.</div>
+  <div class="scroll" id="fiPrev" style="max-height:60vh"></div>
+  <div class="foot"><button class="btn" id="fiClear" type="button">Clear</button><button class="btn primary" id="fiGo" type="button" disabled>Import</button></div>
+</section>
+
 <div class="modal screen" id="repModal" hidden>
   <div class="sheet">
     <h2>Generate report</h2>
@@ -478,6 +568,8 @@ body:not(.sb-collapsed) #sbOpen{display:none}
       <button class="btn small primary" id="tabOrg" type="button">Circle / Division / Range / Section / Beat</button>
       <button class="btn small" id="tabVss" type="button">VSS</button>
       <button class="btn small" id="tabScheme" type="button">Scheme</button>
+      <button class="btn small" id="tabFmap" type="button">FSR by division</button>
+      <button class="btn small" id="tabScope" type="button">Office access</button>
       <button class="btn small" id="tabUsers" type="button">Users</button>
       <button class="btn small" id="tabLogin" type="button">Login log</button>
       <button class="btn small" id="tabAct" type="button">Activity log</button>
@@ -504,7 +596,12 @@ window.FSR_CONFIG={ url:'https://ewnrcnfyiulrjritaeam.supabase.co', anonKey:'eyJ
 (function(){
 const $=id=>document.getElementById(id);
 const CHAP={'01':'Chapter I: Nurseries','02':'Chapter II: Plantations','03':'Chapter III: Departmental Extraction Works','04':'Chapter IV: Research Items','05':'Chapter V: Miscellaneous Items'};
-let items=[];           // FSR rows
+let MYSCOPE={level:'State'};   // office this user is limited to
+let FMAPR=[], FDMAP={};         // division -> circle whose FSR it uses
+let items=[];           // FSR rows of the FSR year chosen in the picker (and the estimate's FSR circle)
+let allItems=[];        // FSR rows of every year
+const FSR_CUR='2026-2027';   // year given to items that have no fsr_year yet
+let fsrYear=FSR_CUR;
 let masters=[];         // {no,type,desc,year,chapter}
 let tasks=[];           // {no,slno,task,code,qty,unit,rate,per,amount}
 let cur={mode:'new',lines:[]};
@@ -528,6 +625,19 @@ function splitUnit(u){
 /* amount = qty x rate / per x duration, rounded to whole rupees per task */
 const calc=l=>{const r=Number(l.rate),q=Number(l.qty),p=Number(l.per),d=Number(l.duration);return (r>0&&q>0&&p>0&&d>0)?Math.round(q*r/p*d):0;};
 
+/* ---------- office-wise access + circle-wise FSR (tables from fsr_office_setup.sql) ---------- */
+function officeDb(sb,ok,all){
+  return {
+    async myScope(uid){ return ok(await sb.from('fsr_user_scope').select('*').eq('user_id',uid).maybeSingle()); },
+    async scopeList(){ return ok(await sb.from('fsr_user_scope').select('*')); },
+    async scopeUsers(){ return ok(await sb.from('profiles').select('*')); },
+    async scopeSave(o){ ok(await sb.from('fsr_user_scope').upsert(o,{onConflict:'user_id'})); },
+    async scopeDelete(uid){ ok(await sb.from('fsr_user_scope').delete().eq('user_id',uid)); },
+    async fmapList(){ return ok(await sb.from('fsr_division_map').select('*').order('division')); },
+    async fmapSave(rows){ ok(await sb.from('fsr_division_map').upsert(rows,{onConflict:'division'})); },
+    async fmapDelete(id){ ok(await sb.from('fsr_division_map').delete().eq('id',id)); },
+  };
+}
 /* ---------- backend (Supabase) ---------- */
 function makeDb(){
   const c=window.FSR_CONFIG||{};
@@ -539,12 +649,16 @@ function makeDb(){
   const fn=async(name,body)=>{ const {data,error}=await sb.functions.invoke(name,{body}); if(error){ let msg=error.message; try{ const j=await error.context.json(); if(j&&j.error) msg=j.error; }catch(_){} throw new Error(msg); } if(data&&data.error) throw new Error(data.error); return data; };
   const profile=async()=>{ const {data:{session}}=await sb.auth.getSession(); if(!session) return null; return ok(await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle()); };
   return {
+    ...officeDb(sb,ok,all),
     profile,
     async restore(){ const p=await profile(); if(p&&p.status==='Active'&&!p.locked) return p; if(p) await sb.auth.signOut(); return null; },
     async signIn(u,pw){ const d=await fn('auth-login',{user_name:u,password:pw}); ok(await sb.auth.setSession(d.session)); const p=await profile(); if(!p) throw new Error('No profile for this account.'); return p; },
     async signOut(){ try{ await sb.rpc('log_logout'); }catch(_){} await sb.auth.signOut(); },
     async loadAll(){ const [items,org,vss,schemes,estimates,tasks]=await Promise.all([all('fsr_items'),all('org_units'),all('vss'),all('schemes'),all('estimates'),all('estimate_tasks')]); return {items,org,vss,schemes,estimates,tasks}; },
     async loadEstimates(){ const [estimates,tasks]=await Promise.all([all('estimates'),all('estimate_tasks')]); return {estimates,tasks}; },
+    async loadItems(){ return all('fsr_items'); },
+    async fsrInsert(rows){ ok(await sb.from('fsr_items').insert(rows)); },
+    async fsrUpdate(id,o){ ok(await sb.from('fsr_items').update(o).eq('id',id)); },
     async loadMasters(){ const [org,vss,schemes]=await Promise.all([all('org_units'),all('vss'),all('schemes')]); return {org,vss,schemes}; },
     async saveEstimate(id,m,t){ return ok(await sb.rpc('save_estimate',{p_id:id,m,t})); },
     async deleteEstimate(id){ ok(await sb.rpc('delete_estimate',{p_id:id})); },
@@ -633,6 +747,7 @@ function makeTokenDb(){
   const loadEst=async()=>{ const r=await Promise.all([all('estimate','est_id'),all('esti_task',['task_esti_no','est_slno'])]); return fsrMap(r[0],r[1]); };
   const masters=async()=>{ const r=await Promise.all([all('org_units','id'),all('vss','id'),all('schemes','id')]); return {org:r[0],vss:r[1],schemes:r[2]}; };
   return {
+    ...officeDb(sb,ok,all),
     profile:async()=>{ const p=await getProfile(); return p?mapProfile(p):null; },
     async restore(){ const p=await getProfile(); if(!p) return null; if(await problem(p)){ await sb.auth.signOut(); return null; } return mapProfile(p); },
     async signIn(email,pw){ const id=S(email).trim().toLowerCase();
@@ -649,6 +764,9 @@ function makeTokenDb(){
     async loadAll(){ try{ const r=await Promise.all([all('fsr_items','id'),masters(),loadEst()]); return Object.assign({items:r[0]},r[1],r[2]); }
       catch(e){ throw new Error(/does not exist|schema cache|relation|column/i.test(e.message||'')?e.message+' \u2014 run fsr_integration.sql in this Supabase project first.':(e.message||String(e))); } },
     loadEstimates:loadEst, loadMasters:masters,
+    loadItems:()=>all('fsr_items','id'),
+    async fsrInsert(rows){ ok(await sb.from('fsr_items').insert(rows)); actLog('Imported FSR items',rows.length+' item(s), year '+rows[0].fsr_year); },
+    async fsrUpdate(id,o){ ok(await sb.from('fsr_items').update(o).eq('id',id)); },
     async saveEstimate(id,m,t){ const r=ok(await sb.rpc('save_fsr_estimate',{p_id:id,m,t})); actLog(id?'Updated estimate':'Added estimate',m.esti_type+' '+m.esti_no+'/'+m.year); return r; },
     async deleteEstimate(id){ ok(await sb.rpc('delete_fsr_estimate',{p_id:id})); actLog('Deleted estimate','id '+id); },
     async masterInsert(table,o){ ok(await sb.from(table).insert(o)); actLog('Added master row',table); },
@@ -667,7 +785,11 @@ if(!window.__FSR_DB__&&FSR_BACKEND!=='own'){
 /* in-memory copies of the master tables */
 let ORG=[],VSSR=[],SCH=[],USERS=[],LOGS={login:[],activity:[]};
 const OH=['Circle','Division','Range','Section','Beat'], VH=['VSS_name','VSS_account_no','VSS_Chairman_name','VSS_Members','Beat'], SH=['Scheme'];
-const sheetRows=n=>n==='Org_master'?ORG.map(r=>[r.circle,r.division,r.range_name,r.section,r.beat]):n==='VSS_master'?VSSR.map(r=>[r.vss_name,r.account_no,r.chairman_name,r.members,r.beat]):SCH.map(r=>[r.scheme]);
+const orgScoped=()=>ORG.filter(r=>{ const s=MYSCOPE; if(!s||s.level==='State') return true; if(s.level==='Circle') return r.circle===s.circle; if(s.level==='Division') return r.division===s.division; return r.division===s.division&&r.range_name===s.range; });
+const circleOfDiv=d=>{ const r=ORG.find(o=>o.division===d); return r?r.circle:''; };
+function inScope(m){ const s=MYSCOPE; if(!s||s.level==='State') return true; const c=m.circle||circleOfDiv(m.division);
+  if(s.level==='Circle') return c===s.circle; if(s.level==='Division') return m.division===s.division; return m.division===s.division&&m.range===s.range; }
+const sheetRows=n=>n==='Org_master'?orgScoped().map(r=>[r.circle,r.division,r.range_name,r.section,r.beat]):n==='VSS_master'?VSSR.map(r=>[r.vss_name,r.account_no,r.chairman_name,r.members,r.beat]):SCH.map(r=>[r.scheme]);
 let vssInfo={};
 function fillSel(id,vals){ const el=$(id); const keep=el.value; el.innerHTML=vals.map(v=>'<option>'+esc(v)+'</option>').join(''); if(keep&&vals.includes(keep)) el.value=keep; }
 /* Circle > Division > Range > Beat > VSS : every dropdown lists only what belongs to the one above it */
@@ -695,16 +817,27 @@ function refreshLists(reset){
   cascade(0, reset?['','','','','']:null);
 }
 function mapEstimates(d){
-  masters=d.estimates.map(e=>({id:e.id,date:e.esti_date?String(e.esti_date).slice(0,10):'',sdate:e.esti_sanction_date?String(e.esti_sanction_date).slice(0,10):'',no:e.esti_no,type:e.esti_type,desc:e.description||'',year:e.year,chapter:e.chapter||'',scheme:e.scheme||'',amount:Number(e.amount)||0,division:e.division||'',range:e.range_name||'',beat:e.beat||'',vss:e.vss||'',circle:e.circle||''}));
+  masters=d.estimates.map(e=>({id:e.id,date:e.esti_date?String(e.esti_date).slice(0,10):'',sdate:e.esti_sanction_date?String(e.esti_sanction_date).slice(0,10):'',no:e.esti_no,type:e.esti_type,desc:e.description||'',year:e.year,chapter:e.chapter||'',scheme:e.scheme||'',amount:Number(e.amount)||0,division:e.division||'',range:e.range_name||'',beat:e.beat||'',vss:e.vss||'',circle:e.circle||''})).filter(inScope);
   const byId=new Map(masters.map(m=>[m.id,m]));
   tasks=d.tasks.filter(t=>byId.has(t.estimate_id)).map(t=>{ const m=byId.get(t.estimate_id); return {no:m.no,type:m.type,year:m.year,slno:Number(t.slno)||0,task:t.task||'',code:t.fsr_code||'',qty:Number(t.qty)||0,unit:t.unit||'',rate:Number(t.rate)||0,per:Number(t.per)||1,duration:Number(t.duration)||1,amount:Number(t.amount)||0}; });
 }
 async function reloadEstimates(){ mapEstimates(await db.loadEstimates()); }
 async function reloadMasters(){ const d=await db.loadMasters(); ORG=d.org; VSSR=d.vss; SCH=d.schemes; }
+const opsToPerms=o=>{ const p=[]; o=String(o||'').toUpperCase(); if(o.includes('V')) p.push('read'); if(o.includes('A')) p.push('write'); if(o.includes('E')) p.push('update'); if(o.includes('D')) p.push('delete'); return p; };
+async function loadMyScope(){
+  MYSCOPE={level:'State'}; FMAPR=[]; FDMAP={};
+  try{ FMAPR=await db.fmapList(); FMAPR.forEach(r=>{ FDMAP[r.division]=r.fsr_circle; }); }catch(e){}
+  if(!user||user.role==='Admin') return;
+  try{ const r=await db.myScope(user.id);
+    if(r){ if(r.level&&r.level!=='State') MYSCOPE={level:r.level,circle:r.circle||'',division:r.division||'',range:r.range_name||''};
+           if(r.ops) user.perms=opsToPerms(r.ops); } }catch(e){}
+}
+const scopeText=s=>!s||s.level==='State'?'All offices':s.level+': '+[s.circle,s.division,s.range].filter(Boolean).join(' / ');
 async function loadAll(){
   const d=await db.loadAll();
-  items=d.items.map(r=>({code:r.code,sub:r.subheading||'',desc:r.description||'',rate:r.rate!=null?Number(r.rate):(r.rate_text||''),unit:r.unit||''}));
-  ORG=d.org; VSSR=d.vss; SCH=d.schemes; mapEstimates(d);
+  ORG=d.org; VSSR=d.vss; SCH=d.schemes;
+  await loadMyScope();
+  setAllItems(d.items); mapEstimates(d);
 }
 const tsFmt=t=>{ const d=new Date(t); if(isNaN(d)) return String(t||''); const z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()); };
 
@@ -727,9 +860,9 @@ function showLogin(){
 async function signOut(){ try{ sessionStorage.setItem('fsrManualSignOut','1'); }catch(e){} try{ await db.signOut(); }catch(e){} showLogin(); $('lUser').focus(); }
 function applyRole(){
   const admin=user.role==='Admin';
-  $('login').hidden=true; $('app').hidden=false; $('repBtn').disabled=!can('read'); $('navAbs').disabled=!can('read'); $('newBtn').disabled=!can('write'); $('navNew').disabled=!can('write');
+  $('login').hidden=true; $('app').hidden=false; $('repBtn').disabled=!can('read'); $('navAbs').disabled=!can('read'); $('navImp').disabled=!can('write'); $('navFsrImp').hidden=!admin; $('navFsrImp').disabled=!(admin&&can('write')); $('newBtn').disabled=!can('write'); $('navNew').disabled=!can('write');
   $('mstBtn').hidden=!admin; $('mstBtn').disabled=!admin;
-  $('userChip').hidden=false; $('userChip').textContent=user.name+' ('+user.role+')'; $('avatar').textContent=(String(user.name||'?').trim().charAt(0)||'?').toUpperCase(); $('logoutBtn').hidden=false;
+  $('userChip').hidden=false; $('userChip').textContent=user.name+' ('+user.role+(MYSCOPE.level!=='State'?' · '+scopeText(MYSCOPE):'')+')'; $('avatar').textContent=(String(user.name||'?').trim().charAt(0)||'?').toUpperCase(); $('logoutBtn').hidden=false;
   renderList();
 }
 function loginFail(msg){ const m=$('lMsg'); m.textContent=msg; m.className='msg err show'; $('lPass').value=''; }
@@ -760,13 +893,16 @@ async function boot(){
 const MST={org:{table:'org_units',label:'Org_master',heads:OH,fields:['circle','division','range_name','section','beat'],arr:()=>ORG,req:[0,1,2,3,4]},
            vss:{table:'vss',label:'VSS_master',heads:VH,fields:['vss_name','account_no','chairman_name','members','beat'],arr:()=>VSSR,req:[0]},
            scheme:{table:'schemes',label:'Scheme_master',heads:SH,fields:['scheme'],arr:()=>SCH,req:[0]}};
-const TABS=[['tabOrg','org'],['tabVss','vss'],['tabScheme','scheme'],['tabUsers','users'],['tabLogin','login'],['tabAct','activity']];
+const TABS=[['tabOrg','org'],['tabVss','vss'],['tabScheme','scheme'],['tabFmap','fmap'],['tabScope','scope'],['tabUsers','users'],['tabLogin','login'],['tabAct','activity']];
 let mTab='org', mEdit=0, mArm=-1;   // mEdit = id of the row being edited (0 = adding)
 function mRows(){ const M=MST[mTab]; return M.arr().map(r=>({row:r.id,v:M.fields.map(f=>String(r[f]==null?'':r[f]))})); }
 function mMsg(t,bad){ const e=$('mMsg'); e.textContent=t||''; e.style.color=bad?'var(--bad)':''; }
 function mRender(){
   TABS.forEach(([b,t])=>$(b).classList.toggle('primary',mTab===t));
   $('mSave').hidden=(mTab==='login'||mTab==='activity');
+  if(mTab!=='scope') scEdit='';
+  if(mTab==='fmap') return fmRender();
+  if(mTab==='scope') return scRender();
   if(mTab==='users') return uRender();
   if(mTab==='login'||mTab==='activity') return lRender();
   const M=MST[mTab], rows=mRows();
@@ -779,15 +915,15 @@ function mRender(){
 async function gAfter(msg){ mEdit=0; mArm=-1; await reloadMasters(); refreshLists(false); mRender(); mMsg(msg); }
 async function mOpen(t){
   mTab=t; mEdit=0; mArm=-1; mMsg('');
-  try{ if(t==='users') await loadUsers(); else if(t==='login'||t==='activity') LOGS[t]=await db.logs(t); }catch(e){ mMsg(e.message||String(e),true); }
+  try{ if(t==='fmap') FMAPR=await db.fmapList(); else if(t==='scope'){ [SUSERS,SCOPES]=await Promise.all([db.scopeUsers(),db.scopeList()]); } else if(t==='users') await loadUsers(); else if(t==='login'||t==='activity') LOGS[t]=await db.logs(t); }catch(e){ mMsg(e.message||String(e),true); }
   mRender();
 }
 $('mstBtn').onclick=()=>{ if(user&&user.role!=='Admin') return; $('mstModal').hidden=false; mOpen(mTab); };
 $('mClose').onclick=()=>{ $('mstModal').hidden=true; };
 TABS.forEach(([b,t])=>$(b).onclick=()=>mOpen(t));
-$('mCancel').onclick=()=>{ mEdit=0; mMsg(''); mRender(); };
-$('mSave').onclick=()=>mTab==='users'?uSave():gSave();
-$('mBody').onclick=e=>mTab==='users'?uClick(e):gClick(e);
+$('mCancel').onclick=()=>{ mEdit=0; scEdit=''; mMsg(''); mRender(); };
+$('mSave').onclick=()=>mTab==='users'?uSave():mTab==='fmap'?fmSave():mTab==='scope'?scSave():gSave();
+$('mBody').onclick=e=>mTab==='users'?uClick(e):mTab==='fmap'?fmClick(e):mTab==='scope'?scClick(e):gClick(e);
 const dupText={org:'That combination already exists.',vss:'That VSS name already exists.',scheme:'That scheme already exists.'};
 async function gSave(){
   const M=MST[mTab], v=M.heads.map((h,i)=>$('mf'+i).value.trim());
@@ -862,11 +998,31 @@ function lRender(){
 }
 
 /* ---------- chapters + FSR picker ---------- */
+const mapItem=r=>({id:r.id,fy:r.fsr_year||FSR_CUR,fc:r.fsr_circle||'',code:r.code,sub:r.subheading||'',desc:r.description||'',rate:r.rate!=null?Number(r.rate):(r.rate_text||''),unit:r.unit||''});
+function setAllItems(rows){
+  allItems=rows.map(mapItem);
+  const ys=[...new Set(allItems.map(i=>i.fy).concat(FSR_CUR))].sort().reverse();
+  if(!ys.includes(fsrYear)) fsrYear=ys.includes(FSR_CUR)?FSR_CUR:ys[0];
+  $('fFYear').innerHTML=ys.map(y=>'<option>'+esc(y)+'</option>').join(''); $('fFYear').value=fsrYear;
+  refreshItems();
+}
+/* the FSR circle of the estimate: the circle fixed for its division (Masters > FSR by division), else its own circle */
+function fsrCircle(){ const d=($('fDiv')||{}).value||'', c=($('fCircle')||{}).value||''; return FDMAP[d]||c; }
+function refreshItems(){
+  const c=fsrCircle(), by=new Map();
+  allItems.forEach(i=>{ if(i.fy!==fsrYear||(i.fc&&i.fc!==c)) return; const o=by.get(i.code); if(!o||(i.fc&&!o.fc)) by.set(i.code,i); });   // a circle's own item replaces the common one with the same code
+  items=[...by.values()];
+  const sig=[...new Set(items.map(i=>i.code.slice(0,2)))].sort().join(',');
+  if($('fChap').dataset.sig!==sig){ const k=$('fChap').value; buildChapters(); if([...$('fChap').options].some(o=>o.value===k)) $('fChap').value=k; }
+}
+function useFsrYear(y){ fsrYear=y; sel.clear(); $('fFGroup').value=''; renderFsr(); }
 function buildChapters(){
   const codes=[...new Set(items.map(i=>i.code.slice(0,2)))].sort();
+  $('fChap').dataset.sig=codes.join(',');
   $('fChap').innerHTML=codes.map(c=>'<option value="'+c+'">'+c+' – '+esc((CHAP[c]||'Chapter '+c).replace(/^Chapter [IVX]+: /,''))+'</option>').join('');
 }
 const sel=new Set();
+['fCircle','fDiv'].forEach(id=>$(id).addEventListener('change',()=>{ if(!$('app').hidden){ try{ renderFsr(); }catch(e){} } }));
 function selUi(){ const n=sel.size,b=$('addSel'); b.textContent='Add selected ('+n+')'; b.disabled=!n; }
 function rateNum(i){ return typeof i.rate==='number'?i.rate:null; }
 /* grid layout: cards grouped on FSR code, one slider row per group */
@@ -885,6 +1041,7 @@ $('fsrGrid').addEventListener('click',e=>{ const b=e.target.closest('[data-slide
 $('fsrGrid').addEventListener('scroll',slideBtns,true);
 window.addEventListener('resize',()=>{ if(!$('fsrGrid').hidden) slideBtns(); });
 function renderFsr(){
+  refreshItems();
   const ch=$('fChap').value, q=$('q').value.trim().toLowerCase();
   const picked=new Map(); cur.lines.forEach(l=>picked.set(l.code,(picked.get(l.code)||0)+1));
   const inCh=items.filter(i=>i.code.startsWith(ch+'-')), gm=new Map(); inCh.forEach(i=>{ const k=fsrGroupKey(i); if(!gm.has(k)) gm.set(k,i.sub); });
@@ -897,7 +1054,7 @@ function renderFsr(){
   else if(so==='desc') rows=rows.slice().sort((a,b)=>String(a.desc).localeCompare(String(b.desc)));
   else if(so==='rate_asc'||so==='rate_desc'){ const d=so==='rate_asc'?1:-1; rows=rows.slice().sort((a,b)=>{ const x=rateNum(a),y=rateNum(b); if(x===null&&y===null) return 0; if(x===null) return 1; if(y===null) return -1; return (x-y)*d; }); }
   const lay=layOf('f'); filterText('f');
-  $('cnt').textContent=rows.length+' items'; selUi();
+  $('cnt').textContent=rows.length+' items · FSR '+fsrYear+(fsrCircle()?' · '+fsrCircle():''); selUi();
   const meta=i=>esc([i.sub,i.unit].filter(Boolean).join(' · ')+(rateNum(i)!==null?' · Rate '+fmt(i.rate):(i.rate?' · '+i.rate:'')));
   const btn=i=>'<button class="btn small" type="button" data-pick="'+i.code+'">'+(picked.has(i.code)?'Pick again ('+picked.get(i.code)+')':'Pick')+'</button>';
   const chk=i=>'<input type="checkbox" data-sel="'+i.code+'" aria-label="Select '+i.code+'"'+(sel.has(i.code)?' checked':'')+'>';
@@ -1117,7 +1274,7 @@ function openEstimate(k){
   if(!can('read')) return deny('read');
   setView('new');
   logAct('Estimate','Read',estiLabel(m),'');
-  cur={mode:'edit',key:k,lines:tasks.filter(t=>tKey(t)===k).sort((a,b)=>a.slno-b.slno).map(t=>({custom:!items.some(i=>i.code===t.code),code:t.code,task:t.task,qty:t.qty,unit:t.unit,per:t.per,duration:t.duration||1,rate:t.rate,rateText:'',amount:t.amount}))};
+  cur={mode:'edit',key:k,lines:tasks.filter(t=>tKey(t)===k).sort((a,b)=>a.slno-b.slno).map(t=>({custom:!allItems.some(i=>i.code===t.code),code:t.code,task:t.task,qty:t.qty,unit:t.unit,per:t.per,duration:t.duration||1,rate:t.rate,rateText:'',amount:t.amount}))};
   const ci=m.circle||(sheetRows('Org_master',5).find(r=>r[1]===m.division)||[])[0]||'';
   cascade(0,[ci,m.division,m.range,m.beat,m.vss],true);
   $('fType').value=m.type; if(m.scheme) setSel('fScheme',m.scheme); setSel('fYear',m.year); $('fNo').value=m.no; $('fDate').value=m.date||''; $('fSanc').value=m.sdate||''; $('fDesc').value=m.desc;
@@ -1323,8 +1480,8 @@ $('recHead').onclick=()=>{ const h=$('recHead'), o=h.getAttribute('aria-expanded
 let lastView='new';
 function setView(v){
   const app=$('app'); app.dataset.view=v;
-  if(v!=='rep'&&v!=='mst'&&v!=='abs') lastView=v;
-  $('repModal').hidden=v!=='rep'; $('mstModal').hidden=v!=='mst'; $('absPanel').hidden=v!=='abs'; if(v==='abs') renderAbs();
+  if(v!=='rep'&&v!=='mst'&&v!=='abs'&&v!=='imp'&&v!=='fimp') lastView=v;
+  $('repModal').hidden=v!=='rep'; $('mstModal').hidden=v!=='mst'; $('absPanel').hidden=v!=='abs'; $('impPanel').hidden=v!=='imp'; $('fiPanel').hidden=v!=='fimp'; if(v==='abs') renderAbs();
   app.classList.remove('fsrwide'); const b=$('sideBtn'); b.setAttribute('aria-pressed','false'); b.title='Expand FSR sidebar'; b.setAttribute('aria-label','Expand FSR sidebar');
   syncNav(); window.scrollTo(0,0);
 }
@@ -1332,12 +1489,14 @@ function syncNav(){
   const v=$('app').dataset.view, open=!$('app').classList.contains('nofsr');
   $('navNew').classList.toggle('active',v==='new'); $('navEst').classList.toggle('active',v==='est');
   $('navSearch').classList.toggle('active',v==='pick'&&open); $('navPick').classList.toggle('active',v==='pick'&&!open);
-  $('navAbs').classList.toggle('active',v==='abs'); $('repBtn').classList.toggle('active',v==='rep'); $('mstBtn').classList.toggle('active',v==='mst');
+  $('navAbs').classList.toggle('active',v==='abs'); $('navImp').classList.toggle('active',v==='imp'); $('navFsrImp').classList.toggle('active',v==='fimp'); $('repBtn').classList.toggle('active',v==='rep'); $('mstBtn').classList.toggle('active',v==='mst');
 }
 $('navNew').onclick=()=>{ if(!$('newBtn').disabled) $('newBtn').click(); afterNav(); };
 $('navSearch').onclick=()=>{ setView('pick'); setFsr(true); afterNav(); };
 $('navEst').onclick=()=>{ setView('est'); afterNav(); };
 $('navAbs').onclick=()=>{ setView('abs'); afterNav(); };
+$('navFsrImp').onclick=()=>{ if(!can('write')) return deny('write'); fillFiCircle(); setView('fimp'); afterNav(); };
+$('navImp').onclick=()=>{ if(!can('write')) return deny('write'); setView('imp'); afterNav(); };
 $('navPick').onclick=()=>{ setView('pick'); setFsr(false); afterNav(); };
 $('repBtn').addEventListener('click',()=>{ if(!$('repModal').hidden) setView('rep'); afterNav(); });
 $('mstBtn').addEventListener('click',()=>{ if(!$('mstModal').hidden) setView('mst'); afterNav(); });
@@ -1429,6 +1588,276 @@ $('userBtn').onclick=e=>{ e.stopPropagation(); const m=$('userMenu'); m.hidden=!
 document.addEventListener('click',e=>{ if(!$('userMenu').hidden&&!e.target.closest('.side-foot')){ $('userMenu').hidden=true; $('userBtn').setAttribute('aria-expanded','false'); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ $('userMenu').hidden=true; } });
 { let sv=null; try{ sv=localStorage.getItem('mest_sb'); }catch(_){} setSb(mobileSb()?true:sv==='1'); }
+
+/* ---------- import previous year estimates (CSV) ---------- */
+const IMP_COLS=['esti_type','esti_no','year','esti_date','sanction_date','circle','division','range','beat','vss','scheme','chapter','description','slno','fsr_code','task','qty','unit','rate','per','duration','amount'];
+const IMP_ALIAS={estitype:'esti_type',type:'esti_type',estino:'esti_no',no:'esti_no',estimateno:'esti_no',estidate:'esti_date',date:'esti_date',sanctiondate:'sanction_date',estisanctiondate:'sanction_date',rangename:'range',range:'range',estidescription:'description',desc:'description',slno:'slno',estislno:'slno',sl:'slno',fsrcode:'fsr_code',code:'fsr_code'};
+let impRows=[];
+(function(){ const a=[]; for(let y=2026;y>=2015;y--) a.push(y+'-'+(y+1)); $('iYear').innerHTML=a.map(v=>'<option>'+v+'</option>').join(''); $('iYear').value='2025-2026'; })();
+const csvCell=v=>{ v=String(v==null?'':v); return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+function parseCsv(text){
+  text=String(text||'').replace(/^\uFEFF/,''); const rows=[]; let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){ const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(f); f=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=''; }
+    else f+=c; }
+  if(f!==''||row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r=>r.some(x=>String(x).trim()!==''));
+}
+function impDate(s){
+  s=String(s||'').trim(); if(!s) return {v:null};
+  let m=s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/), y,mo,d;
+  if(m){ y=+m[1]; mo=+m[2]; d=+m[3]; }
+  else if((m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/))){ d=+m[1]; mo=+m[2]; y=+m[3]; }
+  else return {err:true};
+  const t=new Date(Date.UTC(y,mo-1,d)); if(t.getUTCFullYear()!==y||t.getUTCMonth()!==mo-1||t.getUTCDate()!==d) return {err:true};
+  return {v:y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')};
+}
+function impChapter(s){
+  s=String(s||'').trim(); if(!s) return {v:''};
+  const ROM={I:1,II:2,III:3,IV:4,V:5}; let m=s.match(/^(?:chapter\s*)?(\d{1,2})\b/i), n;
+  if(m) n=+m[1]; else { m=s.match(/^(?:chapter\s*)?(IV|V|I{1,3})\b/i); if(m) n=ROM[m[1].toUpperCase()]; }
+  if(!n) return {err:true}; const c=String(n).padStart(2,'0'); return CHAP[c]||items.some(i=>i.code.slice(0,2)===c)?{v:c}:{err:true};
+}
+function impBuild(text){
+  const rows=parseCsv(text); if(rows.length<2) throw new Error('The file has no data rows.');
+  const head=rows[0].map(h=>{ const k=String(h).trim().toLowerCase().replace(/[\s_\-]+/g,''); return IMP_ALIAS[k]||IMP_COLS.find(c=>c.replace(/_/g,'')===k)||''; });
+  ['esti_type','esti_no'].forEach(c=>{ if(!head.includes(c)) throw new Error('Column "'+c+'" is missing. Download the template and use its header row.'); });
+  const defYear=$('iYear').value, groups=new Map();
+  rows.slice(1).forEach((r,i)=>{
+    const o={}; head.forEach((h,j)=>{ if(h) o[h]=String(r[j]==null?'':r[j]).trim(); });
+    if(/^#/.test(o.esti_type||'')) return;   // comment line
+    const type=(o.esti_type||'').toUpperCase(), no=o.esti_no||'', year=o.year||defYear, k=keyOf(type,no,year);
+    if(!groups.has(k)) groups.set(k,{type,no,year,h:{},rows:[]});
+    const g=groups.get(k); IMP_COLS.slice(3,13).forEach(c=>{ if(o[c]&&!g.h[c]) g.h[c]=o[c]; }); g.rows.push({line:i+2,o});
+  });
+  const num=v=>{ const n=parseFloat(String(v).replace(/,/g,'')); return isNaN(n)?NaN:n; };
+  return [...groups.values()].map(g=>{
+    const errs=[], warns=[], t=[];
+    if(!ABST.includes(g.type)) errs.push('Esti_type must be DSO, RSO or CSO');
+    if(!g.no) errs.push('Esti_no is blank');
+    if(!/^\d{4}-\d{4}$/.test(g.year)) errs.push('Year must look like 2025-2026');
+    const dt=impDate(g.h.esti_date), sd=impDate(g.h.sanction_date), ch=impChapter(g.h.chapter);
+    if(dt.err) errs.push('esti_date is not a valid date'); if(sd.err) errs.push('sanction_date is not a valid date'); if(ch.err) errs.push('chapter must be 01 to 05');
+    g.rows.forEach(({line,o})=>{
+      if(!['task','fsr_code','qty','rate','amount','unit'].some(c=>o[c])) return;
+      const qty=num(o.qty), rate=num(o.rate), amt=num(o.amount);
+      if(qty>0&&rate>0){
+        const per=o.per?num(o.per):1, dur=o.duration?num(o.duration):1;
+        if(!(per>0)||!(dur>0)){ errs.push('Row '+line+': per and duration must be greater than 0'); return; }
+        if(!o.task) { errs.push('Row '+line+': task is blank'); return; }
+        const l={qty,rate,per,duration:dur}, a=calc(l);
+        if(amt>0&&Math.abs(amt-a)>1) warns.push('Row '+line+': amount '+fmt0(amt)+' differs from computed '+fmt0(a));
+        t.push({slno:0,task:o.task,fsr_code:o.fsr_code||'',qty,unit:o.unit||'',rate,per,duration:dur,_a:a});
+      } else if(amt>0){
+        t.push({slno:0,task:o.task||'Lump sum (previous year estimate)',fsr_code:o.fsr_code||'',qty:1,unit:o.unit||'LS',rate:amt,per:1,duration:1,_a:Math.round(amt)});
+      } else errs.push('Row '+line+': give qty and rate, or an amount');
+    });
+    if(!t.length&&!errs.length) errs.push('No task rows');
+    t.forEach((x,n)=>{ x.slno=n+1; });
+    const dup=!errs.length&&masters.some(m=>mKey(m)===keyOf(g.type,g.no,g.year));
+    if(!errs.length&&!inScope({circle:g.h.circle,division:g.h.division,range:g.h.range})) errs.push('Outside your office ('+scopeText(MYSCOPE)+')');
+    const m={esti_no:g.no,esti_date:dt.v||null,esti_sanction_date:sd.v||null,esti_type:g.type,year:g.year,description:g.h.description||'',chapter:ch.v||'',scheme:g.h.scheme||'',circle:g.h.circle||'',division:g.h.division||'',range_name:g.h.range||'',beat:g.h.beat||'',vss:g.h.vss||''};
+    return {g,m,t:t.map(({_a,...x})=>x),total:t.reduce((s,x)=>s+x._a,0),status:errs.length?'err':dup?'skip':'ready',msgs:errs.length?errs:dup?['Already exists - will be skipped']:warns};
+  });
+}
+function impRender(){
+  const n=s=>impRows.filter(r=>r.status===s).length;
+  $('iSum').innerHTML=impRows.length?'<b>'+impRows.length+'</b> estimate(s) found: <b>'+n('ready')+'</b> ready to import, <b>'+n('skip')+'</b> already exist, <b>'+n('err')+'</b> with errors (errors are not imported).':'Choose a CSV file to preview it.';
+  $('iPrev').innerHTML=impRows.length?'<table><thead><tr><th>Status</th><th>Estimate</th><th>Scheme</th><th>Description</th><th class="num">Tasks</th><th class="num">Amount</th><th>Notes</th></tr></thead><tbody>'+
+    impRows.map(r=>'<tr><td><span class="st '+r.status+'">'+({ready:'Ready',skip:'Skipped',err:'Error'})[r.status]+'</span></td><td class="mono">'+esc(r.g.type+' '+r.g.no+' / '+r.g.year)+'</td><td>'+esc(r.m.scheme)+'</td><td class="task">'+esc(r.m.description)+'</td><td class="num">'+r.t.length+'</td><td class="num mono">'+fmt0(r.total)+'</td><td class="msgs'+(r.status==='err'?' bad':'')+'">'+esc(r.msgs.join('; '))+'</td></tr>').join('')+'</tbody></table>':'';
+  $('iGo').disabled=!n('ready'); $('iGo').textContent=n('ready')?'Import '+n('ready')+' estimate'+(n('ready')===1?'':'s'):'Import';
+}
+function impClear(){ impRows=[]; $('iFile').value=''; impRender(); }
+$('iClear').onclick=impClear;
+$('iTpl').onclick=async()=>{
+  const sample=[
+    ['DSO','1','2025-2026','2025-06-10','2025-06-25','Ananthapuramu Circle','SF Division,Chittoor','SF,CTR Range','Chittoor','Thimmasamudram','CAMPA NPV','02','Raising of plantation (sample)','1','02-001-01','Digging pits 30 x 30 x 30 cm','500','Nos.','1250','100','1',''],
+    ['DSO','1','2025-2026','2025-06-10','2025-06-25','Ananthapuramu Circle','SF Division,Chittoor','SF,CTR Range','Chittoor','Thimmasamudram','CAMPA NPV','02','Raising of plantation (sample)','2','02-001-02','Planting of seedlings','500','Nos.','900','100','1',''],
+    ['RSO','5','2025-2026','2025-08-02','','Ananthapuramu Circle','SF Division,Chittoor','SF,CTR Range','Chittoor','Thimmasamudram','CAMPA NPV','','Total-only estimate (sample): leave qty and rate blank, give amount','','','','','','','','','45000']];
+  const csv='\uFEFF'+[IMP_COLS,...sample].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
+  try{ await saveBlob('Previous_year_estimates_template.csv',new Blob([csv],{type:'text/csv;charset=utf-8'})); }
+  catch(e){ if(!(e&&e.code==='declined')) say('Could not create the template: '+(e.message||e),'err'); }
+};
+$('iFile').onchange=async()=>{
+  const f=$('iFile').files[0]; if(!f) return;
+  try{ impRows=impBuild(await f.text()); hush(); }
+  catch(e){ impRows=[]; say(e.message||String(e),'err'); }
+  impRender();
+};
+$('iYear').onchange=()=>{ const f=$('iFile').files[0]; if(f) $('iFile').onchange(); };
+$('iGo').onclick=async()=>{
+  if(!can('write')) return deny('write');
+  const todo=impRows.filter(r=>r.status==='ready'); if(!todo.length) return;
+  $('iGo').disabled=true; $('iFile').disabled=true; $('iClear').disabled=true;
+  let done=0, failed=0;
+  for(const r of todo){
+    $('iSum').innerHTML='Importing '+(done+failed+1)+' of '+todo.length+'...';
+    try{ await db.saveEstimate(null,r.m,r.t); r.status='skip'; r.msgs=['Imported']; done++; }
+    catch(e){ r.status='err'; r.msgs=[(e.code==='23505'?'Already exists: ':'Could not save: ')+(e.message||e)]; failed++; }
+  }
+  try{ await reloadEstimates(); renderList(); }catch(e){}
+  logAct('Import','Previous year estimates',$('iFile').files[0]?$('iFile').files[0].name:'',done+' imported, '+failed+' failed');
+  $('iFile').disabled=false; $('iClear').disabled=false; impRender();
+  say(done+' estimate'+(done===1?'':'s')+' imported'+(failed?', '+failed+' failed (see the list)':'')+'.',failed?'err':'ok');
+};
+
+
+/* ---------- Masters: FSR by division ---------- */
+const uniqSorted=a=>[...new Set(a.filter(Boolean))].sort();
+const optHtml=(a,first)=>(first?'<option value="">'+esc(first)+'</option>':'')+a.map(v=>'<option>'+esc(v)+'</option>').join('');
+function fmRender(){
+  const circles=uniqSorted(ORG.map(r=>r.circle)), fcs=uniqSorted(circles.concat(allItems.map(i=>i.fc)));
+  $('mForm').innerHTML='<div class="f"><label for="fm0">Circle (to find the division)</label><select id="fm0">'+optHtml(circles,'All circles')+'</select></div>'+
+    '<div class="f"><label for="fm1">Division *</label><select id="fm1"></select></div>'+
+    '<div class="f"><label for="fm2">Use the FSR of circle *</label><select id="fm2">'+optHtml(fcs)+'</select></div>';
+  const fill=()=>{ const c=$('fm0').value, d=uniqSorted(ORG.filter(r=>!c||r.circle===c).map(r=>r.division)); $('fm1').innerHTML=(c?'<option value="*">All divisions of this circle</option>':'')+optHtml(d); };
+  $('fm0').onchange=fill; fill();
+  $('mHead').innerHTML='<tr><th>#</th><th>Division</th><th>Its own circle</th><th>Uses FSR of circle</th><th class="num">FSR items</th><th></th></tr>';
+  $('mBody').innerHTML=FMAPR.map((r,k)=>'<tr><td>'+(k+1)+'</td><td>'+esc(r.division)+'</td><td>'+esc(circleOfDiv(r.division)||'-')+'</td><td>'+esc(r.fsr_circle)+'</td><td class="num">'+allItems.filter(i=>i.fc===r.fsr_circle).length+'</td><td><button class="btn small danger" type="button" data-fmdel="'+r.id+'"'+(can('delete')?'':' disabled')+'>'+(mArm===r.id?'Confirm remove':'Remove')+'</button></td></tr>').join('')||'<tr><td colspan="6" class="empty">No division is fixed yet. A division uses the FSR of its own circle until you fix one here.</td></tr>';
+  $('mSave').textContent='Fix FSR'; $('mCancel').hidden=true;
+  if(!mMsgShown) mMsg('Estimates of a division use the FSR items of the circle fixed here. Items without a circle are common to all.');
+}
+let mMsgShown=false;
+async function fmSave(){
+  if(!can('write')) return deny('write',true);
+  const c=$('fm0').value, d=$('fm1').value, f=$('fm2').value; if(!d||!f){ mMsg('Choose the division and the FSR circle.',true); return; }
+  const divs=d==='*'?uniqSorted(ORG.filter(r=>r.circle===c).map(r=>r.division)):[d];
+  try{ await db.fmapSave(divs.map(x=>({division:x,fsr_circle:f}))); FMAPR=await db.fmapList(); FDMAP={}; FMAPR.forEach(r=>{ FDMAP[r.division]=r.fsr_circle; });
+    mMsgShown=true; fmRender(); mMsg(divs.length+' division'+(divs.length===1?'':'s')+' now use the FSR of '+f+'.'); mMsgShown=false; }
+  catch(e){ mMsg((/fsr_division_map|schema cache|does not exist/i.test(e.message||'')?'Run fsr_office_setup.sql first. ':'')+(e.message||e),true); }
+}
+async function fmClick(e){
+  const b=e.target.closest('[data-fmdel]'); if(!b) return; if(!can('delete')) return deny('delete',true); const id=+b.dataset.fmdel;
+  if(mArm!==id){ mArm=id; fmRender(); return; }
+  try{ await db.fmapDelete(id); mArm=-1; FMAPR=await db.fmapList(); FDMAP={}; FMAPR.forEach(r=>{ FDMAP[r.division]=r.fsr_circle; }); fmRender(); mMsg('Removed. That division uses the FSR of its own circle again.'); }
+  catch(err){ mArm=-1; mMsg(err.message||String(err),true); }
+}
+
+/* ---------- Masters: Office access (office-wise users and roles) ---------- */
+let SUSERS=[], SCOPES=[], scEdit='';
+const SROLES=[['V','Viewer (view only)'],['VA','Data entry (view, add)'],['VAE','Editor (view, add, edit)'],['VAED','Full (view, add, edit, delete)']];
+const uName=u=>u.name||u.user_name||u.email||u.id;
+function scRender(){
+  const ed=scEdit?SCOPES.find(r=>r.user_id===scEdit):null, circles=uniqSorted(ORG.map(r=>r.circle));
+  const users=SUSERS.slice().sort((a,b)=>String(uName(a)).localeCompare(String(uName(b))));
+  $('mForm').innerHTML='<div class="f"><label for="sf0">User *</label><select id="sf0">'+users.map(u=>'<option value="'+esc(u.id)+'">'+esc(uName(u)+(u.email&&u.name?' <'+u.email+'>':'')+(u.is_admin||u.role==='Admin'?' (admin)':''))+'</option>').join('')+'</select></div>'+
+    '<div class="f"><label for="sf1">Works at level *</label><select id="sf1"><option>State</option><option>Circle</option><option>Division</option><option>Range</option></select></div>'+
+    '<div class="f"><label for="sf2">Circle</label><select id="sf2"></select></div><div class="f"><label for="sf3">Division</label><select id="sf3"></select></div><div class="f"><label for="sf4">Range</label><select id="sf4"></select></div>'+
+    '<div class="f"><label for="sf5">Role *</label><select id="sf5">'+SROLES.map(r=>'<option value="'+r[0]+'">'+r[1]+'</option>').join('')+'</select></div>';
+  const casc=(c,d,r)=>{ const lv=$('sf1').value, rows=ORG;
+    $('sf2').innerHTML=optHtml(circles); if(c&&circles.includes(c)) $('sf2').value=c;
+    const ds=uniqSorted(rows.filter(x=>x.circle===$('sf2').value).map(x=>x.division)); $('sf3').innerHTML=optHtml(ds); if(d&&ds.includes(d)) $('sf3').value=d;
+    const rs=uniqSorted(rows.filter(x=>x.circle===$('sf2').value&&x.division===$('sf3').value).map(x=>x.range_name)); $('sf4').innerHTML=optHtml(rs); if(r&&rs.includes(r)) $('sf4').value=r;
+    $('sf2').disabled=lv==='State'; $('sf3').disabled=lv==='State'||lv==='Circle'; $('sf4').disabled=lv!=='Range'; };
+  $('sf1').onchange=()=>casc($('sf2').value,$('sf3').value,$('sf4').value);
+  $('sf2').onchange=()=>casc($('sf2').value,'',''); $('sf3').onchange=()=>casc($('sf2').value,$('sf3').value,'');
+  if(ed){ $('sf0').value=ed.user_id; $('sf0').disabled=true; $('sf1').value=ed.level; $('sf5').value=ed.ops||'V'; casc(ed.circle,ed.division,ed.range_name); } else casc('','','');
+  $('mHead').innerHTML='<tr><th>#</th><th>User</th><th>Level</th><th>Office</th><th>Role</th><th></th></tr>';
+  const byId=new Map(SUSERS.map(u=>[u.id,u]));
+  $('mBody').innerHTML=SCOPES.map((r,k)=>{ const u=byId.get(r.user_id); return '<tr'+(r.user_id===scEdit?' class="picked"':'')+'><td>'+(k+1)+'</td><td>'+esc(u?uName(u):r.user_id)+'</td><td>'+esc(r.level)+'</td><td>'+esc(r.level==='State'?'All offices':[r.circle,r.division,r.range_name].filter(Boolean).join(' / '))+'</td><td>'+esc((SROLES.find(x=>x[0]===r.ops)||[0,r.ops||'As in user account'])[1])+'</td><td style="white-space:nowrap"><button class="btn small" type="button" data-scedit="'+esc(r.user_id)+'"'+(can('update')?'':' disabled')+'>Edit</button> <button class="btn small danger" type="button" data-scdel="'+esc(r.user_id)+'"'+(can('delete')?'':' disabled')+'>'+(mArm===r.user_id?'Confirm remove':'Remove')+'</button></td></tr>'; }).join('')||'<tr><td colspan="6" class="empty">No office is assigned yet. Users without an assignment can work in every office with the permissions of their account.</td></tr>';
+  $('mSave').textContent=ed?'Update':'Assign'; $('mCancel').hidden=!ed;
+  if(!ed&&!$('mMsg').textContent) mMsg('Create login accounts in your token dashboard, then assign each user an office and a role here.');
+}
+async function scSave(){
+  const p=scEdit?'update':'write'; if(!can(p)) return deny(p,true);
+  const uid=$('sf0').value, lv=$('sf1').value, c=$('sf2').value, d=$('sf3').value, r=$('sf4').value, ops=$('sf5').value;
+  if(!uid){ mMsg('Choose a user.',true); return; }
+  if(lv!=='State'&&!c){ mMsg('Choose the circle.',true); return; }
+  if((lv==='Division'||lv==='Range')&&!d){ mMsg('Choose the division.',true); return; }
+  if(lv==='Range'&&!r){ mMsg('Choose the range.',true); return; }
+  try{ await db.scopeSave({user_id:uid,level:lv,circle:lv==='State'?'':c,division:(lv==='Division'||lv==='Range')?d:'',range_name:lv==='Range'?r:'',ops});
+    SCOPES=await db.scopeList(); const was=!!scEdit; scEdit=''; scRender(); mMsg(was?'Updated.':'Assigned. It applies the next time that user signs in.'); }
+  catch(e){ mMsg((/fsr_user_scope|schema cache|does not exist/i.test(e.message||'')?'Run fsr_office_setup.sql first. ':'')+(e.message||e),true); }
+}
+async function scClick(e){
+  const ed=e.target.closest('[data-scedit]'); if(ed){ if(!can('update')) return deny('update',true); scEdit=ed.dataset.scedit; mArm=-1; mMsg('Editing - change the values above and press Update.'); scRender(); return; }
+  const d=e.target.closest('[data-scdel]'); if(!d) return; if(!can('delete')) return deny('delete',true); const id=d.dataset.scdel;
+  if(mArm!==id){ mArm=id; scRender(); return; }
+  try{ await db.scopeDelete(id); mArm=-1; SCOPES=await db.scopeList(); scRender(); mMsg('Removed. That user is no longer limited to an office.'); }
+  catch(err){ mArm=-1; mMsg(err.message||String(err),true); }
+}
+
+/* ---------- FSR year switch + import FSR items (CSV) ---------- */
+$('fFYear').onchange=()=>useFsrYear($('fFYear').value);
+const FI_COLS=['fsr_year','fsr_circle','code','subheading','description','unit','rate'];
+const FI_ALIAS={circle:'fsr_circle',year:'fsr_year',fsryear:'fsr_year',fsrcode:'code',sub:'subheading',subhead:'subheading',desc:'description',descriptionofwork:'description',uom:'unit'};
+let fiRows=[];
+function fillFiCircle(){ const cs=[...new Set(ORG.map(r=>r.circle).filter(Boolean))].sort(), k=$('fiCircle').value; $('fiCircle').innerHTML='<option value="">All circles (common)</option>'+cs.map(c=>'<option>'+esc(c)+'</option>').join(''); if(cs.includes(k)) $('fiCircle').value=k; }
+(function(){ const a=[]; for(let y=2026;y>=2015;y--) a.push(y+'-'+(y+1)); $('fiYear').innerHTML=a.map(v=>'<option>'+v+'</option>').join(''); $('fiYear').value='2025-2026'; })();
+function fiBuild(text){
+  const rows=parseCsv(text); if(rows.length<2) throw new Error('The file has no data rows.');
+  const head=rows[0].map(h=>{ const k=String(h).trim().toLowerCase().replace(/[\s_\-]+/g,''); return FI_ALIAS[k]||FI_COLS.find(c=>c.replace(/_/g,'')===k)||''; });
+  ['code','description'].forEach(c=>{ if(!head.includes(c)) throw new Error('Column "'+c+'" is missing. Download the template and use its header row.'); });
+  const defYear=$('fiYear').value, defCirc=$('fiCircle').value, upd=$('fiMode').value==='update', seen=new Set();
+  const have=new Map(allItems.map(i=>[i.fy+'|'+i.fc+'|'+i.code,i])), out=[];
+  rows.slice(1).forEach((r,n)=>{
+    const o={}; head.forEach((h,j)=>{ if(h) o[h]=String(r[j]==null?'':r[j]).trim(); });
+    if(/^#/.test(o.code||'')) return;
+    const year=o.fsr_year||defYear, circ=(o.fsr_circle!==undefined&&o.fsr_circle!=='')?o.fsr_circle:defCirc, code=o.code||'', errs=[], warns=[];
+    if(!/^\d{4}-\d{4}$/.test(year)) errs.push('fsr_year must look like 2025-2026');
+    if(!/^\d{2}-/.test(code)) errs.push('code must start with the chapter number, like 02-001-01');
+    if(!o.description) errs.push('description is blank');
+    const rt=o.rate.replace(/,/g,''), numRate=rt!==''&&!isNaN(Number(rt));
+    if(o.rate===''||!o.rate) warns.push('rate is blank');
+    const k=year+'|'+circ+'|'+code; if(!errs.length&&seen.has(k)) errs.push('Repeated in this file'); seen.add(k);
+    const ex=have.get(k);
+    const row={fsr_year:year,fsr_circle:circ,code,subheading:o.subheading||'',description:o.description||'',unit:o.unit||'',rate:numRate?Number(rt):null};
+    if(o.rate&&!numRate) row.rate_text=o.rate;
+    let status=errs.length?'err':ex?(upd?'upd':'skip'):'ready';
+    out.push({line:n+2,row,ex,status,msgs:errs.length?errs:ex?(upd?['Exists - will be updated']:['Already exists - will be skipped']):warns});
+  });
+  return out;
+}
+function fiRender(){
+  const n=s=>fiRows.filter(r=>r.status===s).length, lab={ready:'New',upd:'Update',skip:'Skipped',err:'Error'}, cls={ready:'ready',upd:'ready',skip:'skip',err:'err'};
+  $('fiSum').innerHTML=fiRows.length?'<b>'+fiRows.length+'</b> item(s) found: <b>'+n('ready')+'</b> new, <b>'+n('upd')+'</b> to update, <b>'+n('skip')+'</b> skipped, <b>'+n('err')+'</b> with errors (errors are not imported).':'Choose a CSV file to preview it.';
+  const shown=fiRows.slice(0,500);
+  $('fiPrev').innerHTML=fiRows.length?'<table><thead><tr><th>Status</th><th>Year</th><th>Circle</th><th>Code</th><th>Description</th><th>Unit</th><th class="num">Rate</th><th>Notes</th></tr></thead><tbody>'+
+    shown.map(r=>'<tr><td><span class="st '+cls[r.status]+'">'+lab[r.status]+'</span></td><td class="mono">'+esc(r.row.fsr_year)+'</td><td>'+esc(r.row.fsr_circle||'All circles')+'</td><td class="code">'+esc(r.row.code)+'</td><td class="task">'+esc(r.row.description)+'</td><td>'+esc(r.row.unit)+'</td><td class="num mono">'+(r.row.rate!=null?fmt(r.row.rate):esc(r.row.rate_text||''))+'</td><td class="msgs'+(r.status==='err'?' bad':'')+'">'+esc(r.msgs.join('; '))+'</td></tr>').join('')+'</tbody></table>'+(fiRows.length>shown.length?'<div class="note" style="padding:8px 14px">Showing the first 500 rows; all are imported.</div>':''):'';
+  const k=n('ready')+n('upd'); $('fiGo').disabled=!k; $('fiGo').textContent=k?'Import '+k+' item'+(k===1?'':'s'):'Import';
+}
+function fiClear(){ fiRows=[]; $('fiFile').value=''; fiRender(); }
+$('fiClear').onclick=fiClear;
+$('fiTpl').onclick=async()=>{
+  const sample=[
+    ['2025-2026','Ananthapuramu Circle','02-001-01','Raising of plantations (sample)','Digging pits 30 x 30 x 30 cm in all soils (sample)','100 Nos.','1250'],
+    ['2025-2026','Ananthapuramu Circle','02-001-02','Raising of plantations (sample)','Planting of seedlings including carriage (sample)','100 Nos.','900'],
+    ['2025-2026','','05-010-01','Miscellaneous (sample)','Item paid as per actuals (sample)','Each','As per actuals']];
+  const csv='\uFEFF'+[FI_COLS,...sample].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
+  try{ await saveBlob('FSR_items_template.csv',new Blob([csv],{type:'text/csv;charset=utf-8'})); }
+  catch(e){ if(!(e&&e.code==='declined')) say('Could not create the template: '+(e.message||e),'err'); }
+};
+$('fiFile').onchange=async()=>{
+  const f=$('fiFile').files[0]; if(!f) return;
+  try{ fiRows=fiBuild(await f.text()); hush(); } catch(e){ fiRows=[]; say(e.message||String(e),'err'); }
+  fiRender();
+};
+['fiYear','fiMode','fiCircle'].forEach(id=>$(id).onchange=()=>{ if($('fiFile').files[0]) $('fiFile').onchange(); });
+$('fiGo').onclick=async()=>{
+  if(!can('write')||user.role!=='Admin') return deny('write');
+  const adds=fiRows.filter(r=>r.status==='ready'), upds=fiRows.filter(r=>r.status==='upd'); if(!adds.length&&!upds.length) return;
+  ['fiGo','fiClear','fiFile'].forEach(id=>$(id).disabled=true);
+  let done=0, failed=0, why='';
+  try{
+    for(let i=0;i<adds.length;i+=200){
+      const part=adds.slice(i,i+200); $('fiSum').textContent='Adding items '+(i+1)+' to '+(i+part.length)+' of '+adds.length+'...';
+      try{ await db.fsrInsert(part.map(r=>r.row)); part.forEach(r=>{ r.status='skip'; r.msgs=['Imported']; }); done+=part.length; }
+      catch(e){ why=(/fsr_year|fsr_circle/i.test(e.message||'')?'The fsr_year / fsr_circle column is missing in fsr_items. Run fsr_office_setup.sql first. ':'')+(e.message||e); part.forEach(r=>{ r.status='err'; r.msgs=['Could not save']; }); failed+=part.length; if(failed===part.length&&!done) break; }
+    }
+    for(let i=0;i<upds.length;i++){
+      const r=upds[i]; $('fiSum').textContent='Updating item '+(i+1)+' of '+upds.length+'...';
+      try{ await db.fsrUpdate(r.ex.id,{subheading:r.row.subheading,description:r.row.description,unit:r.row.unit,rate:r.row.rate,rate_text:r.row.rate_text||null}); r.status='skip'; r.msgs=['Updated']; done++; }
+      catch(e){ why=why||(e.message||String(e)); r.status='err'; r.msgs=['Could not update']; failed++; }
+    }
+    setAllItems(await db.loadItems()); buildChapters(); renderFsr();
+  }catch(e){ why=why||(e.message||String(e)); }
+  logAct('Import','FSR items',($('fiFile').files[0]||{}).name||'',done+' imported, '+failed+' failed');
+  ['fiClear','fiFile'].forEach(id=>$(id).disabled=false); fiRender();
+  say(done+' FSR item'+(done===1?'':'s')+' saved'+(failed?', '+failed+' failed: '+why:'')+'.',failed?'err':'ok');
+};
 boot();
 })();
 </script>

@@ -210,6 +210,7 @@
             <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
                 <h1 class="text-xl font-bold">Chittoor District Plantation Progress - 2026</h1>
                 <span id="userNameDisplay" class="font-semibold italic"></span>
+                <button id="ctcBtn" onclick="ctcMine()" class="hidden bg-green-700 text-white px-3 py-2 rounded-lg text-sm">Contact details</button>
                 <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition text-sm">Logout</button>
             </div>
             <div class="flex gap-2 mb-3">
@@ -298,6 +299,7 @@
         </main>
         <main id="admView" class="hidden flex-1 overflow-y-auto p-4 lg:p-6 bg-gray-50">
             <div style="max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+                <div><button type="button" class="rm-btn" onclick="arOpen()"><i class="fas fa-share-square"></i>Admin reports / Export</button></div>
                 <section class="bg-white border rounded-xl p-4">
                     <h2 id="admFormTitle" class="text-lg font-bold text-green-900">Add user</h2>
                     <form id="admForm" onsubmit="admSaveUser(event)" autocomplete="off" style="margin-top:8px">
@@ -323,6 +325,21 @@
                         <p id="admMsg" class="text-sm" style="margin-top:8px;min-height:1.2em"></p>
                     </form>
                     <div style="overflow-x:auto"><table class="rp-plain" style="width:100%"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Departments</th><th>Status</th><th></th></tr></thead><tbody id="admUsers"></tbody></table></div>
+                </section>
+                <section class="bg-white border rounded-xl p-4">
+                    <h2 class="text-lg font-bold text-green-900">Department nodal staff</h2>
+                    <div style="overflow-x:auto"><table class="rp-plain" style="width:100%"><thead><tr><th>Department</th><th>Name of nodal staff</th><th>Designation</th><th>Mobile No</th><th>Office No</th><th>OTP verified</th><th></th></tr></thead><tbody id="ctcRows"></tbody></table></div>
+                </section>
+                <section class="bg-white border rounded-xl p-4">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+                        <h2 class="text-lg font-bold text-green-900">Logins month-wise (nodal staff)</h2>
+                        <label class="text-xs font-semibold text-green-800">Year <select id="hitsYear" onchange="hitsLoad()" class="p-2 border rounded-lg bg-white text-sm"></select></label>
+                    </div>
+                    <div style="overflow-x:auto;margin-top:8px"><table class="rp-plain" style="width:100%"><thead id="hitsHead"></thead><tbody id="hitsBody"></tbody></table></div>
+                </section>
+                <section class="bg-white border rounded-xl p-4">
+                    <h2 class="text-lg font-bold text-green-900">Contact change log</h2>
+                    <div style="overflow:auto;max-height:360px;margin-top:8px"><table class="rp-plain" style="width:100%"><thead><tr><th>Date and time</th><th>Department</th><th>Action</th><th>Details</th><th>By</th><th>OTP verified</th></tr></thead><tbody id="clogRows"></tbody></table></div>
                 </section>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
                     <section class="bg-white border rounded-xl p-4">
@@ -495,6 +512,11 @@
                 </div>
 
                 <!-- Report selector -->
+<div style="position:relative;align-self:flex-start">
+<button type="button" id="rmBtn" class="rm-btn" onclick="rmToggle()" aria-haspopup="true" aria-expanded="false"><i class="fas fa-plus"></i><span id="rmLabel">Outputs / New</span></button>
+<div id="rmMenu" class="rm-menu hidden" role="menu">
+<div class="rm-lbl">Outputs</div><button type="button" role="menuitem" class="rm-row" id="rmPdf" onclick="rmPick(() => expDo('pdf'))"><i class="fas fa-code"></i><span>Achievement report.pdf</span></button><button type="button" role="menuitem" class="rm-row" id="rmCsv" onclick="rmPick(() => expDo('csv'))"><i class="fas fa-code"></i><span>Achievement report.csv</span></button><button type="button" role="menuitem" class="rm-row" id="rmAnx" onclick="rmPick(() => rptDownload())"><i class="fas fa-code"></i><span>Annexure-II.xlsx</span></button><div class="rm-sep"></div><div class="rm-lbl">New</div><button type="button" role="menuitem" class="rm-row" onclick="rmPick(() => expDo('word'))"><i class="far fa-file rm-blue"></i><span>Docs</span></button><button type="button" role="menuitem" class="rm-row" onclick="rmPick(() => rmSlides())"><i class="fas fa-chalkboard rm-orange"></i><span>Slides</span></button><button type="button" role="menuitem" class="rm-row rpt-admin hidden" onclick="rmPick(() => rmDesign())"><i class="fas fa-palette rm-purple"></i><span>Design</span></button><button type="button" role="menuitem" class="rm-row" onclick="rmPick(() => expDo('xlsx'))"><i class="fas fa-table rm-green"></i><span>Sheets</span></button>
+</div></div>
                 <div class="rp-tabs">
                     <button type="button" id="rptTabAch" class="rp-tab on" onclick="rptShowPanel('ach')"><i class="fas fa-bullseye"></i>Achievement vs target</button>
                     <button type="button" id="rptTabAnx" class="rp-tab" onclick="rptShowPanel('anx')"><i class="fas fa-file-excel"></i>Annexure-II (MPR / WPR)</button>
@@ -523,8 +545,9 @@
                                     <button type="button" id="rptStyleScreen" class="on" onclick="rptSetStyle('screen')">Screen</button>
                                     <button type="button" id="rptStylePrint" onclick="rptSetStyle('print')">Print</button>
                                 </div>
-                                <button type="button" id="rptPdfBtn" class="rp-btn rp-btn-pdf" onclick="rptExportPdf()"><i class="fas fa-file-pdf"></i>PDF</button>
-                                <button type="button" id="rptXlsBtn" class="rp-btn rp-btn-primary" onclick="rptExportXlsx()"><i class="fas fa-file-excel"></i>Excel</button>
+                                <button type="button" class="rp-btn rp-btn-primary" onclick="expOpen()"><i class="fas fa-share-square"></i>Share / Export</button>
+                                <button type="button" id="rptPdfBtn" style="display:none" class="rp-btn rp-btn-pdf" onclick="rptExportPdf()"><i class="fas fa-file-pdf"></i>PDF</button>
+                                <button type="button" id="rptXlsBtn" style="display:none" class="rp-btn rp-btn-primary" onclick="rptExportXlsx()"><i class="fas fa-file-excel"></i>Excel</button>
                             </div>
                         </div>
                         <div id="rptAchHead" class="rp-head band"></div>
@@ -729,21 +752,29 @@ async function sendAction(action, p) {
         // ----- sources of plants: the three standard ones + any added here (kept in plantation_settings / this browser) + any already used in records -----
         const SRC_BASE = [['Departmental Nursery', 'Departmental Nursery'], ['Forest Department', 'Forest Department Nursery'], ['Private Nursery', 'Private Nursery']];
         const SRC_KEY = 'plantSources.v1';
-        let extraSources = [];
+        let extraSources = [], dbNurseries = [];      // nursery names from the nursery stock register
         function srcLocal() { try { const a = JSON.parse(localStorage.getItem(SRC_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
         function fillSources(selected) {
             const sel = document.getElementById('source'), keep = selected !== undefined ? selected : sel.value;
             const have = new Set(SRC_BASE.map(b => b[0].toLowerCase())), list = SRC_BASE.slice();
+            const nurseries = dbNurseries.filter(n => !have.has(n.toLowerCase()));
+            nurseries.forEach(n => have.add(n.toLowerCase()));
             [...extraSources, ...allData.map(r => r.source_of_plants)].forEach(n => {
                 n = String(n || '').replace(/\s+/g, ' ').trim();
                 if (n && !have.has(n.toLowerCase())) { have.add(n.toLowerCase()); list.push([n, n]); }
             });
             sel.innerHTML = '<option value="">Select Source</option>';
             list.forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o); });
+            if (nurseries.length) {
+                const g = document.createElement('optgroup'); g.label = 'Nurseries';
+                nurseries.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; g.appendChild(o); list.push([n, n]); });
+                sel.appendChild(g);
+            }
             sel.value = list.some(b => b[0] === keep) ? keep : '';
         }
         async function loadSources() {
             extraSources = srcLocal();
+            try { const n = await sb.rpc('plantation_nurseries'); if (!n.error && Array.isArray(n.data)) dbNurseries = n.data.filter(Boolean); } catch (e) { /* not set up yet */ }
             try {
                 const r = await sb.from('plantation_settings').select('value').eq('key', SRC_KEY).maybeSingle();
                 if (!r.error && r.data && Array.isArray(r.data.value)) extraSources = r.data.value;
@@ -1035,6 +1066,7 @@ function toggleDept(deptName) {
       document.getElementById('addSourceBtn').classList.toggle('hidden', !me.admin);
       init();
       tktLoad();
+      ctcStart();
                 
         }
         
@@ -1347,7 +1379,7 @@ async function rptInit() {
         rptState.cfg = rptLoad(RPT_CFG_KEY);
         const now = new Date();
         const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);      // default: month before the current one
-        document.getElementById('rptMonth').value = prev.getFullYear() + '-' + rptPad(prev.getMonth() + 1);
+        document.getElementById('rptMonth').value = selMonth || (prev.getFullYear() + '-' + rptPad(prev.getMonth() + 1));
         const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
         const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
         document.getElementById('rptFrom').value = rptIso(mon);
@@ -2685,7 +2717,7 @@ function admReset() {
     admEl('admForm').reset(); admEl('admEmail').readOnly = false; admEl('admFormTitle').textContent = 'Add user';
     admEl('admPwLabel').textContent = 'Password (min. 8 characters)'; admChecks([]); admRoleChange(); admSay('admMsg', '');
 }
-async function admInit() { if (!me.admin) return; admReset(); admMasters(); await admLoadUsers(); }
+async function admInit() { if (!me.admin) return; admReset(); admMasters(); ctcAdmin().then(hitsLoad); await admLoadUsers(); }
 async function admLoadUsers() {
     const r = await sb.rpc('plantation_user_list');
     if (r.error) { admSay('admMsg', 'Could not load users: ' + r.error.message, true); return; }
@@ -2712,7 +2744,7 @@ async function admSaveUser(e) {
         const email = admEl('admEmail').value; await admLoadUsers(); admReset(); admSay('admMsg', 'User ' + email + ' ' + r.data + '.');
     } finally { btn.disabled = false; }
 }
-function admSources() { return [...new Set([...extraSources, ...allData.map(r => r.source_of_plants)].filter(Boolean).filter(n => !SRC_BASE.some(b => b[0].toLowerCase() === String(n).toLowerCase())))]; }
+function admSources() { return [...new Set([...extraSources, ...allData.map(r => r.source_of_plants)].filter(Boolean).filter(n => ![...SRC_BASE.map(b => b[0]), ...dbNurseries].some(x => x.toLowerCase() === String(n).toLowerCase())))]; }
 function admRows(list, fn) {
     return list.map((n, i) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #f3f4f6"><span class="text-sm">${rptEsc(n)}</span>
         <span style="white-space:nowrap"><button type="button" class="rp-link" onclick="${fn}Rename(${i})">Rename</button> &nbsp; <button type="button" class="rp-link" style="color:#b91c1c" onclick="${fn}Delete(${i})">Delete</button></span></div>`).join('');
@@ -2726,7 +2758,7 @@ function admMasters() {
 async function admRun(msgId, call, done) {
     const r = await call;
     if (r.error) { admSay(msgId, r.error.message, true); return false; }
-    await init(); locLoaded = false; admMasters(); admSay(msgId, done); return true;
+    await init(); locLoaded = false; admMasters(); ctcAdmin(); admSay(msgId, done); return true;
 }
 async function admAddDept() {
     const n = admEl('admNewDept').value.replace(/\s+/g, ' ').trim();
@@ -2833,6 +2865,484 @@ async function tktStatus(id, status) {
     const r = await sb.from('plantation_tickets').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
     if (r.error) alert('Could not change the status: ' + r.error.message);
     await tktLoad();
+}
+</script>
+<div id="ctcModal" class="hidden" style="position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);overflow-y:auto;padding:16px">
+    <form onsubmit="ctcSave(event)" novalidate class="bg-white rounded-xl p-4" style="width:100%;max-width:400px;margin:0 auto;display:flex;flex-direction:column;gap:10px">
+        <h2 class="text-lg font-bold text-green-900" id="ctcTitle">Department contact details</h2>
+        <label class="text-xs font-semibold text-green-800" id="ctcMonthBox">Select month<input type="month" id="ctcMonth" class="w-full p-2.5 border rounded-lg bg-white text-sm"></label>
+        <div id="ctcFields" style="display:flex;flex-direction:column;gap:10px">
+            <p class="text-sm text-gray-600" id="ctcDept"></p>
+            <div id="ctcAsk" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <span class="text-sm" id="ctcAskText"></span><button type="button" id="ctcEditBtn" class="rp-link" onclick="ctcSetEdit(!ctcEditing)"></button>
+            </div>
+            <label class="text-xs font-semibold text-green-800">Name of the Nodal Staff<input id="ctcName" maxlength="80" class="w-full p-2.5 border rounded-lg bg-white text-sm"></label>
+            <label class="text-xs font-semibold text-green-800">Designation<input id="ctcDesig" maxlength="80" class="w-full p-2.5 border rounded-lg bg-white text-sm"></label>
+            <label class="text-xs font-semibold text-green-800">Mobile No<input id="ctcMobile" type="tel" inputmode="numeric" maxlength="16" placeholder="10-digit mobile" class="w-full p-2.5 border rounded-lg bg-white text-sm"></label>
+            <label class="text-xs font-semibold text-green-800">Office No<input id="ctcOffice" type="tel" maxlength="15" placeholder="e.g. 08572-123456" class="w-full p-2.5 border rounded-lg bg-white text-sm"></label>
+        </div>
+        <div id="ctcVerify" style="display:flex;flex-direction:column;gap:8px">
+            <span class="text-xs font-semibold text-green-800">Type the code shown in the picture</span>
+            <div style="display:flex;gap:10px;align-items:center">
+                <canvas id="ctcCap" width="170" height="48" style="border:1px solid #d1d5db;border-radius:8px" role="img" aria-label="Verification code"></canvas>
+                <button type="button" class="rp-link" onclick="ctcNewCap()">New code</button>
+            </div>
+            <input id="ctcCapIn" maxlength="5" autocomplete="off" autocapitalize="characters" class="w-full p-2.5 border rounded-lg bg-white text-sm">
+            <span class="text-xs font-semibold text-green-800">Email OTP (optional)</span>
+            <div style="display:flex;gap:8px">
+                <button type="button" id="ctcOtpSend" onclick="ctcSendOtp()" class="rounded-lg text-sm font-semibold" style="border:1px solid #d1d5db;padding:8px 14px;background:#fff">Send OTP</button>
+                <input id="ctcOtp" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="Enter OTP" class="w-full p-2.5 border rounded-lg bg-white text-sm">
+                <button type="button" id="ctcOtpBtn" onclick="ctcCheckOtp()" class="rounded-lg text-sm font-semibold" style="border:1px solid #d1d5db;padding:8px 14px;background:#fff">Verify</button>
+            </div>
+            <p class="text-xs" id="ctcOtpMsg" style="min-height:1em"></p>
+        </div>
+        <p id="ctcMsg" class="text-sm" style="color:#b91c1c;min-height:1.2em"></p>
+        <div style="display:flex;gap:8px;justify-content:space-between">
+            <button type="submit" id="ctcSaveBtn" class="rounded-lg text-white text-sm font-semibold" style="background:#15803d;padding:8px 18px">Proceed</button>
+            <button type="button" id="ctcCancel" onclick="ctcClose()" class="rounded-lg text-sm font-semibold" style="border:1px solid #d1d5db;padding:8px 14px;background:#fff">Cancel</button>
+            <button type="button" id="ctcLogout" onclick="logout()" class="rounded-lg text-sm font-semibold" style="border:1px solid #d1d5db;padding:8px 14px;background:#fff">Logout</button>
+        </div>
+    </form>
+</div>
+<script>
+// ===== Sign-in dialog: month, and the department's nodal staff contact =====
+let ctcData = {}, ctcQueue = [], ctcCur = '', ctcLogin = false, ctcEditing = false, ctcOtpDone = false;
+let selMonth = '';
+const ctcEl = id => document.getElementById(id);
+// picture code on the form (no look-alike characters such as O/0 or I/1)
+let ctcCode = '';
+function ctcNewCap() {
+    const set = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', n = crypto.getRandomValues(new Uint32Array(5));
+    ctcCode = Array.from(n, x => set[x % set.length]).join('');
+    ctcEl('ctcCapIn').value = '';
+    const g = ctcEl('ctcCap').getContext('2d'), rnd = (a, b) => a + Math.random() * (b - a);
+    g.fillStyle = '#f0fdf4'; g.fillRect(0, 0, 170, 48);
+    for (let i = 0; i < 6; i++) { g.strokeStyle = `hsl(${rnd(0, 360)},45%,60%)`; g.beginPath(); g.moveTo(rnd(0, 170), rnd(0, 48)); g.lineTo(rnd(0, 170), rnd(0, 48)); g.stroke(); }
+    g.font = 'bold 26px monospace'; g.textBaseline = 'middle'; g.fillStyle = '#14532d';
+    [...ctcCode].forEach((c, i) => { g.save(); g.translate(20 + i * 30, 24 + rnd(-4, 4)); g.rotate(rnd(-0.3, 0.3)); g.fillText(c, -7, 0); g.restore(); });
+}
+async function ctcLoad() {
+    const probe = await sb.from('plantation_contacts').select('department,designation,otp_verified');
+    if (probe.error) return probe.error;
+    const r = await sb.from('plantation_contacts').select('*');
+    if (r.error) return r.error;
+    ctcData = {}; (r.data || []).forEach(c => { ctcData[c.department] = c; });
+    return null;
+}
+const ctcNow = () => new Date().toLocaleDateString('en-CA').slice(0, 7);
+// shown at every sign-in (once per browser session)
+async function ctcStart() {
+    ctcEl('ctcBtn').classList.toggle('hidden', !(me.depts && me.depts.length));
+    let depts = me.depts || [];
+    const err = depts.length ? await ctcLoad() : null;
+    if (err) depts = [];                                       // cannot load: say why, and lock nobody out
+    ctcLogin = true; ctcQueue = depts.slice();
+    ctcEl('ctcMonth').value = ctcNow(); ctcEl('ctcMonth').max = ctcNow();
+    ctcShow(ctcQueue[0] || '');
+    if (err) ctcEl('ctcMsg').textContent = 'Contact details could not be loaded: ' + err.message + '. Please tell the administrator.';
+}
+async function ctcMine() { if (await ctcLoad()) { alert('Contact details are not set up yet.'); return; } ctcLogin = false; ctcQueue = me.depts.slice(); ctcShow(ctcQueue[0]); }
+function ctcOne(dept) { ctcLogin = false; ctcQueue = [dept]; ctcShow(dept); }
+const ctcComplete = c => !!(c && c.nodal_name && c.designation && c.mobile && c.office_no);
+function ctcShow(dept) {
+    ctcCur = dept; ctcOtpDone = false;
+    const c = ctcData[dept] || {};
+    ctcEl('ctcTitle').textContent = dept ? 'Department contact details' : 'Select month';
+    ctcEl('ctcMonthBox').classList.toggle('hidden', !ctcLogin);
+    ctcEl('ctcFields').classList.toggle('hidden', !dept);
+    ctcEl('ctcDept').textContent = 'Department: ' + dept;
+    ctcEl('ctcName').value = c.nodal_name || ''; ctcEl('ctcDesig').value = c.designation || '';
+    ctcEl('ctcMobile').value = c.mobile || ''; ctcEl('ctcOffice').value = c.office_no || '';
+    ctcEl('ctcOtp').value = ''; ctcEl('ctcOtpMsg').textContent = '';
+    ctcEl('ctcCancel').classList.toggle('hidden', ctcLogin); ctcEl('ctcLogout').classList.toggle('hidden', !ctcLogin);
+    ctcSetEdit(!!dept && (!ctcLogin || !ctcComplete(c)));
+    ctcEl('ctcModal').classList.remove('hidden');
+}
+function ctcSetEdit(on) {
+    ctcEditing = on;
+    const c = ctcData[ctcCur], done = ctcComplete(c);
+    if (!on) { ctcEl('ctcName').value = c ? c.nodal_name : ''; ctcEl('ctcDesig').value = c ? c.designation : ''; ctcEl('ctcMobile').value = c ? c.mobile : ''; ctcEl('ctcOffice').value = c ? c.office_no : ''; }
+    ['ctcName', 'ctcDesig', 'ctcMobile', 'ctcOffice'].forEach(id => { ctcEl(id).readOnly = !on; ctcEl(id).style.background = on ? '#fff' : '#f3f4f6'; });
+    ctcEl('ctcAsk').classList.toggle('hidden', !(ctcLogin && done));
+    ctcEl('ctcAskText').textContent = on ? 'Change the details below, then save.' : 'Is any update needed?';
+    ctcEl('ctcEditBtn').textContent = on ? 'No change' : 'Yes, update';
+    ctcEl('ctcVerify').classList.toggle('hidden', !on);
+    ctcEl('ctcSaveBtn').textContent = on ? (ctcLogin ? 'Update and proceed' : 'Update') : (ctcLogin && ctcCur ? 'No update, proceed' : 'Proceed');
+    ctcEl('ctcMsg').textContent = '';
+    if (on) ctcNewCap();
+}
+function ctcToast(t) {
+    const d = document.createElement('div'); d.textContent = t; d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:1100;background:#14532d;color:#fff;padding:10px 16px;border-radius:8px;font-size:.875rem';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 4000);
+}
+function ctcClose() { ctcEl('ctcModal').classList.add('hidden'); }
+function ctcOtpSay(t, bad) { const m = ctcEl('ctcOtpMsg'); m.textContent = t; m.style.color = bad ? '#b91c1c' : '#166534'; }
+async function ctcSendOtp() {
+    const btn = ctcEl('ctcOtpSend'); btn.disabled = true;
+    const r = await sb.auth.signInWithOtp({ email: me.email, options: { shouldCreateUser: false } });
+    if (r.error) ctcOtpSay('Could not send the OTP: ' + r.error.message, true); else ctcOtpSay('OTP sent to ' + me.email + '.');
+    setTimeout(() => { btn.disabled = false; }, 60000 * (r.error ? 0 : 1));
+}
+async function ctcCheckOtp() {
+    const token = ctcEl('ctcOtp').value.trim();
+    if (!token) { ctcOtpSay('Enter the OTP from the email.', true); return; }
+    const r = await sb.auth.verifyOtp({ email: me.email, token, type: 'email' });
+    if (r.error) { ctcOtpSay('OTP not accepted: ' + r.error.message, true); return; }
+    ctcOtpDone = true; ctcOtpSay('OTP verified.');
+}
+function ctcApplyMonth(ym) {
+    if (!/^\d{4}-\d{2}$/.test(ym || '')) return;
+    selMonth = ym; entYsTouched = false;
+    document.getElementById('entMonth').value = ym; entSyncYearStart(); render();
+    if (rptInited) { document.getElementById('rptMonth').value = ym; rptState.yearStartTouched = false; rptSyncYearStart(); rptRefresh(); }
+}
+function ctcNext() {
+    ctcQueue = ctcQueue.filter(d => d !== ctcCur);
+    if (ctcQueue.length) { ctcShow(ctcQueue[0]); return; }
+    if (ctcLogin) {
+        const ym = ctcEl('ctcMonth').value;
+        ctcApplyMonth(ym);
+    }
+    ctcClose();
+}
+async function ctcSave(e) {
+    e.preventDefault();
+    const say = t => { ctcEl('ctcMsg').textContent = t; };
+    if (ctcLogin && !ctcEl('ctcMonth').value) { say('Select the month.'); return; }
+    if (!ctcCur || !ctcEditing) { ctcNext(); return; }
+    const clean = id => ctcEl(id).value.replace(/\s+/g, ' ').trim();
+    const name = clean('ctcName'), designation = clean('ctcDesig'), office = clean('ctcOffice');
+    const mobile = ctcEl('ctcMobile').value.replace(/[\s-]/g, '').replace(/^(\+91|91(?=\d{10}$)|0(?=\d{10}$))/, '');
+    const bad = name.length < 2 ? 'Enter the name of the nodal staff.' : !designation ? 'Enter the designation.' : !/^[6-9]\d{9}$/.test(mobile) ? 'Enter a valid 10-digit mobile number.' : !/^\d[\d -]{4,14}$/.test(office) ? 'Enter a valid office number (digits, spaces or hyphens).' : '';
+    if (bad) { say(bad); return; }
+    if (ctcEl('ctcCapIn').value.trim().toUpperCase() !== ctcCode) { ctcNewCap(); say('The code did not match. Type the new code.'); return; }
+    const btn = ctcEl('ctcSaveBtn'); btn.disabled = true;
+    try {
+        const row = { department: ctcCur, nodal_name: name, designation, mobile, office_no: office };
+        const r = await sb.from('plantation_contacts').upsert(row, { onConflict: 'department' });
+        if (r.error) { say('Could not save: ' + r.error.message); return; }
+        ctcData[ctcCur] = Object.assign({ otp_verified: ctcOtpDone }, row);
+        ctcNext();
+        ctcToast('Contact details of ' + row.department + ' updated.');
+        if (me.admin) ctcAdmin();
+    } finally { btn.disabled = false; }
+}
+async function ctcAdmin() {
+    clogLoad();
+    const err = await ctcLoad();
+    if (err) { ctcEl('ctcRows').innerHTML = `<tr><td colspan="7">Could not load contacts (${rptEsc(err.message)}). Run <b>plantation_contacts.sql</b> once in the Supabase SQL Editor.</td></tr>`; return; }
+    ctcEl('ctcRows').innerHTML = allDepts.map((d, i) => {
+        const c = ctcData[d];
+        return `<tr><td>${rptEsc(d)}</td>${c ? `<td>${rptEsc(c.nodal_name)}</td><td>${rptEsc(c.designation || '-')}</td><td>${rptEsc(c.mobile)}</td><td>${rptEsc(c.office_no)}</td><td>${c.otp_verified ? 'Yes' : 'No'}</td>` : '<td colspan="5" style="color:#b45309">Not provided yet</td>'}
+            <td><button type="button" class="rp-link" onclick="ctcOne(allDepts[${i}])">${c ? 'Edit' : 'Add'}</button></td></tr>`;
+    }).join('');
+}
+</script>
+<script>
+// ===== Month-wise sign-ins per department (financial year, April to March) =====
+async function hitsLoad() {
+    const sel = document.getElementById('hitsYear'), head = document.getElementById('hitsHead'), body = document.getElementById('hitsBody');
+    const now = new Date(), fy = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+    if (!sel.options.length) sel.innerHTML = [0, 1, 2].map(i => `<option value="${fy - i}">${fy - i}-${String(fy - i + 1).slice(2)}</option>`).join('');
+    const y = Number(sel.value);
+    const r = await sb.rpc('plantation_login_hits', { p_from: y + '-04-01' });
+    if (r.error) { head.innerHTML = ''; body.innerHTML = `<tr><td>Could not load logins (${rptEsc(r.error.message)}). Run <b>plantation_hits.sql</b> once in the Supabase SQL Editor.</td></tr>`; return; }
+    const months = [];
+    for (let i = 0; i < 12; i++) {
+        const d = new Date(y, 3 + i, 1);
+        if (d > now) break;
+        months.push({ key: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), label: d.toLocaleString('en-GB', { month: 'short' }) + ' ' + String(d.getFullYear()).slice(2) });
+    }
+    const got = {}; (r.data || []).forEach(x => { got[x.department + '|' + x.month] = Number(x.hits); });
+    const num = v => `<td style="text-align:right">${v}</td>`, totals = months.map(() => 0);
+    head.innerHTML = `<tr><th>Department</th><th>Nodal staff</th>${months.map(m => `<th style="text-align:right">${m.label}</th>`).join('')}<th style="text-align:right">Total</th></tr>`;
+    body.innerHTML = allDepts.map(d => {
+        const vals = months.map((m, i) => { const v = got[d + '|' + m.key] || 0; totals[i] += v; return v; });
+        return `<tr><td>${rptEsc(d)}</td><td>${rptEsc((ctcData[d] || {}).nodal_name || '-')}</td>${vals.map(num).join('')}<td style="text-align:right"><b>${vals.reduce((a, b) => a + b, 0)}</b></td></tr>`;
+    }).join('') + `<tr><td><b>Total</b></td><td></td>${totals.map(v => `<td style="text-align:right"><b>${v}</b></td>`).join('')}<td style="text-align:right"><b>${totals.reduce((a, b) => a + b, 0)}</b></td></tr>`;
+}
+</script>
+<style>
+.exp-back{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.exp-box{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;background:#2b2b2b;color:#ececec;border:1px solid #444;border-radius:16px;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.exp-head{display:flex;align-items:center;gap:10px;padding:6px 8px 14px;font-weight:600}
+.exp-head button{background:none;border:0;color:#ececec;cursor:pointer;font-size:1rem;padding:4px 8px}
+.exp-row{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;color:inherit;text-align:left;padding:10px 8px;border-radius:10px;cursor:pointer;font:inherit}
+button.exp-row:hover,button.exp-row:focus-visible{background:#3a3a3a}
+.exp-row .ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#1f1f1f;flex:none}
+.exp-row .end{margin-left:auto;color:#cfcfcf}
+.exp-lbl{color:#9b9b9b;font-size:.85rem;padding:10px 8px 4px}
+.exp-av{width:32px;height:32px;border-radius:50%;background:#c2416b;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.exp-sep{border-top:1px solid #444;margin:6px 0}
+</style>
+<div id="expModal" class="exp-back hidden" onclick="if(event.target===this)expClose()">
+  <div class="exp-box" role="dialog" aria-modal="true" aria-labelledby="expTitle">
+    <div class="exp-head">
+      <button type="button" id="expBackBtn" class="hidden" onclick="expPage(1)" aria-label="Back"><i class="fas fa-chevron-left"></i></button>
+      <span id="expTitle"></span>
+      <button type="button" onclick="expClose()" aria-label="Close" style="margin-left:auto"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="expPage1">
+      <div class="exp-row" style="cursor:default"><span class="exp-av" id="expAv"></span><span><span id="expUser"></span> <span style="color:#9b9b9b">(you)</span></span><span class="end" id="expRole"></span></div>
+      <div class="exp-sep"></div>
+      <div class="exp-row" style="cursor:default"><span class="ico"><i class="fas fa-building"></i></span><span id="expScope"></span></div>
+      <div class="exp-sep"></div>
+      <button type="button" class="exp-row" onclick="expPage(2)"><span class="ico"><i class="fas fa-download"></i></span>Export<span class="end"><i class="fas fa-chevron-right"></i></span></button>
+    </div>
+    <div id="expPage2" class="hidden">
+      <div class="exp-lbl">Download as</div>
+      <button type="button" class="exp-row" onclick="expDo('pdf')"><span class="ico" style="color:#f87171"><i class="fas fa-file-pdf"></i></span>PDF<span class="end"><i class="fas fa-download"></i></span></button>
+      <button type="button" class="exp-row" onclick="expDo('xlsx')"><span class="ico" style="color:#4ade80"><i class="fas fa-file-excel"></i></span>Excel<span class="end"><i class="fas fa-download"></i></span></button>
+      <button type="button" class="exp-row" onclick="expDo('word')"><span class="ico" style="color:#60a5fa"><i class="fas fa-file-word"></i></span>Word<span class="end"><i class="fas fa-download"></i></span></button>
+      <button type="button" class="exp-row" onclick="expDo('csv')"><span class="ico"><i class="fas fa-file-csv"></i></span>CSV<span class="end"><i class="fas fa-download"></i></span></button>
+      <button type="button" class="exp-row" onclick="expDo('annex')"><span class="ico" style="color:#4ade80"><i class="fas fa-table"></i></span>Annexure-II (Excel)<span class="end"><i class="fas fa-download"></i></span></button>
+      <div class="exp-lbl">Send summary to</div>
+      <button type="button" class="exp-row" onclick="expDo('whatsapp')"><span class="ico" style="color:#4ade80"><i class="fas fa-comment-dots"></i></span>WhatsApp<span class="end"><i class="fas fa-external-link-alt"></i></span></button>
+      <button type="button" class="exp-row" onclick="expDo('email')"><span class="ico"><i class="fas fa-envelope"></i></span>Email<span class="end"><i class="fas fa-external-link-alt"></i></span></button>
+      <button type="button" class="exp-row" onclick="expDo('copy')"><span class="ico"><i class="fas fa-copy"></i></span><span id="expCopyTxt">Copy summary</span></button>
+    </div>
+  </div>
+</div>
+<script>
+// ===== Share / Export pop-up for the reports =====
+let expData = null;
+const expEl = id => document.getElementById(id);
+function expOpen() {
+    expData = rptAchData('report');
+    if (expData.error) { alert(expData.error); return; }
+    expEl('expUser').textContent = me.name || me.email;
+    expEl('expAv').textContent = (me.name || me.email || '?').charAt(0).toUpperCase();
+    expEl('expRole').textContent = me.admin ? 'Administrator' : 'User';
+    expEl('expScope').textContent = (expData.dept ? 'Department: ' + expData.dept : 'All departments') + ' · ' + expData.sub1.split('|')[0].trim();
+    expPage(1); expEl('expModal').classList.remove('hidden');
+}
+function expClose() { expEl('expModal').classList.add('hidden'); }
+function expPage(n) {
+    expEl('expPage1').classList.toggle('hidden', n !== 1); expEl('expPage2').classList.toggle('hidden', n !== 2);
+    expEl('expBackBtn').classList.toggle('hidden', n !== 2);
+    expEl('expTitle').textContent = n === 1 ? expData.title : 'Export';
+    expEl('expCopyTxt').textContent = 'Copy summary';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !expEl('expModal').classList.contains('hidden')) expClose(); });
+// the report as rows of plain text, matching the columns chosen for the report
+function expTable(d) {
+    const L = rptAchLayout(d);
+    const head = L.cols.map(c => c.grp ? (c.grp === 'area' ? rptCfg().grpArea : rptCfg().grpSeed) + ' - ' + c.label : c.label);
+    const rows = [...d.rows, d.total].map(r => (r.level === 'sect' || r.level === 'sect2') ? [r.label] : L.cols.map(c => String(rptCellTxt(c.k, r, '-'))));
+    return { head, rows };
+}
+function expSummary(d) {
+    const t = d.total, pct = v => (v === null ? '-' : v.toFixed(1) + '%');
+    return `${d.title}\n${d.sub1}\n${d.sub2}\nArea: ${t.cHa.toFixed(3)} Ha of ${t.tHa.toFixed(3)} Ha (${pct(t.pHa)})\nSeedlings: ${t.cLk.toFixed(4)} Lakhs of ${t.tLk.toFixed(3)} Lakhs (${pct(t.pLk)})`;
+}
+async function expDo(kind) {
+    const d = rptAchData('report');
+    if (d.error) { alert(d.error); return; }
+    if (kind === 'pdf') rptExportPdf();
+    else if (kind === 'xlsx') await rptExportXlsx();
+    else if (kind === 'annex') await rptDownload();
+    else if (kind === 'csv') {
+        const t = expTable(d);
+        // a leading = + - @ would be run as a formula by spreadsheet programs
+        const cell = v => { v = String(v); if (/^[=+@\t]|^-(?![\d.]*$)/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+        rptSaveBlob('\ufeff' + [[d.title], [d.sub1], [d.sub2], t.head, ...t.rows].map(r => r.map(cell).join(',')).join('\r\n'), rptAchFileName(d, 'csv'), 'text/csv;charset=utf-8');
+    } else if (kind === 'word') {
+        const t = expTable(d), e = rptEsc;
+        const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page S{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:36pt}div.S{page:S}body{font-family:Calibri,Arial;font-size:10pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:3px 5px}h2,p{text-align:center;margin:2px}</style></head><body><div class="S">`
+            + ['line1', 'line2', 'line3'].map(k => String(rptCfg()[k] || '').trim()).filter(Boolean).map(x => `<p><b>${e(x)}</b></p>`).join('')
+            + `<h2>${e(d.title)}</h2><p>${e(d.sub1)}</p><p>${e(d.sub2)}</p><br><table><tr>${t.head.map(h => `<th>${e(h)}</th>`).join('')}</tr>`
+            + t.rows.map(r => `<tr>${r.length === 1 ? `<td colspan="${t.head.length}"><b>${e(r[0])}</b></td>` : r.map(c => `<td>${e(c)}</td>`).join('')}</tr>`).join('') + '</table></div></body></html>';
+        rptSaveBlob('\ufeff' + doc, rptAchFileName(d, 'doc'), 'application/msword');
+    } else if (kind === 'whatsapp') window.open('https://wa.me/?text=' + encodeURIComponent(expSummary(d)), '_blank', 'noopener');
+    else if (kind === 'email') window.location.href = 'mailto:?subject=' + encodeURIComponent(d.title) + '&body=' + encodeURIComponent(expSummary(d));
+    else if (kind === 'copy') {
+        try { await navigator.clipboard.writeText(expSummary(d)); expEl('expCopyTxt').textContent = 'Copied'; }
+        catch (e) { prompt('Copy the summary:', expSummary(d)); }
+        return;                       // keep the pop-up open so "Copied" can be seen
+    }
+    expClose();
+}
+</script>
+<script>
+// ===== History of nodal staff contact changes (written by the database) =====
+async function clogLoad() {
+    const body = document.getElementById('clogRows');
+    const r = await sb.from('plantation_contact_log').select('*').order('at', { ascending: false }).limit(200);
+    if (r.error) { body.innerHTML = `<tr><td colspan="6">Could not load the log (${rptEsc(r.error.message)}). Run <b>plantation_contact_log.sql</b> once in the Supabase SQL Editor.</td></tr>`; return; }
+    const names = { nodal_name: 'Name', designation: 'Designation', mobile: 'Mobile No', office_no: 'Office No' };
+    body.innerHTML = (r.data || []).map(x => {
+        const what = Object.keys(names).filter(k => !x.old || x.old[k] !== x.new[k])
+            .map(k => `<div>${names[k]}: ${x.old ? `<span style="color:#9ca3af">${rptEsc(x.old[k] || '-')}</span> &rarr; ` : ''}<b>${rptEsc(x.new[k] || '-')}</b></div>`).join('');
+        return `<tr><td style="white-space:nowrap">${new Date(x.at).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</td>
+            <td>${rptEsc(x.department)}</td><td>${rptEsc(x.action)}</td><td>${what}</td><td>${rptEsc(x.changed_by || '-')}</td><td>${x.otp_verified ? 'Yes' : 'No'}</td></tr>`;
+    }).join('') || '<tr><td colspan="6">No changes recorded yet.</td></tr>';
+}
+</script>
+<style>
+.rm-btn{display:inline-flex;align-items:center;gap:10px;background:#2b2b2b;color:#ececec;border:1px solid #444;border-radius:10px;padding:9px 14px;font-size:.9rem;cursor:pointer}
+.rm-menu{position:absolute;z-index:50;top:calc(100% + 6px);left:0;width:320px;max-width:calc(100vw - 32px);max-height:65vh;overflow-y:auto;background:#2b2b2b;color:#ececec;border:1px solid #444;border-radius:12px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.rm-lbl{color:#9b9b9b;font-size:.82rem;padding:6px 10px 4px}
+.rm-sep{border-top:1px solid #454545;margin:6px 4px}
+.rm-row{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:inherit;text-align:left;font:inherit;font-size:.9rem;padding:7px 10px;border-radius:8px;cursor:pointer}
+.rm-row i{width:18px;text-align:center;color:#bdbdbd}
+.rm-row:hover,.rm-row:focus-visible{background:#444}
+.rm-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm-row i.rm-blue{color:#60a5fa}.rm-row i.rm-orange{color:#fb923c}.rm-row i.rm-purple{color:#a78bfa}.rm-row i.rm-green{color:#4ade80}
+</style>
+<script>
+// ===== Reports menu =====
+// name the output files after the chosen period and department
+function rmNames() {
+    const pr = rptPeriod();
+    const set = (id, t) => { document.querySelector('#' + id + ' span').textContent = t; };
+    // short names, so the file type is always visible
+    const per = pr.error ? 'report' : pr.period.mode === 'week' ? pr.period.from + '_week' : RPT_MONTHS[Number(pr.period.to.slice(5, 7)) - 1].slice(0, 3) + pr.period.to.slice(0, 4);
+    set('rmPdf', 'Achievement-' + per + '.pdf');
+    set('rmCsv', 'Achievement-' + per + '.csv');
+    set('rmAnx', 'Annexure-II-' + per + '.xlsx');
+}
+function rmShow(on) {
+    if (on) rmNames();
+    document.getElementById('rmMenu').classList.toggle('hidden', !on);
+    document.getElementById('rmBtn').setAttribute('aria-expanded', String(on));
+}
+function rmToggle() { rmShow(document.getElementById('rmMenu').classList.contains('hidden')); }
+function rmPick(fn) { rmShow(false); fn(); }
+function rmDesign() {                       // administrator: open the report customisation panel
+    rptShowPanel('ach');
+    const d = [...document.querySelectorAll('#rptPanelAch details')].find(x => /customisation/i.test(x.querySelector('summary').textContent));
+    if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth' }); }
+}
+async function rmSlides() {
+    const d = rptAchData('report');
+    if (d.error) { alert(d.error); return; }
+    try {
+        if (!window.PptxGenJS) await new Promise((ok, bad) => {
+            const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';
+            sc.onload = ok; sc.onerror = () => { sc.remove(); bad(new Error('The slide library could not be loaded. Check your internet connection.')); };
+            document.head.appendChild(sc);
+        });
+        const deck = new window.PptxGenJS(); deck.layout = 'LAYOUT_WIDE';
+        const t = expTable(d), green = '14532D';
+        const first = deck.addSlide(); first.background = { color: green };
+        const line = (slide, text, y, size, color, bold) => slide.addText(String(text), { x: 0.5, y, w: 12.3, h: 0.6, fontSize: size, color, bold, align: 'center' });
+        line(first, rptCfg().line1 || 'Plantation Progress', 2.0, 30, 'FFFFFF', true); line(first, d.title, 3.0, 22, 'FFFFFF', false);
+        line(first, d.sub1, 3.8, 14, 'DCFCE7', false); line(first, d.sub2, 4.3, 14, 'DCFCE7', false);
+        const head = t.head.map(h => ({ text: h, options: { bold: true, color: 'FFFFFF', fill: { color: green } } }));
+        const rows = t.rows.map(r => r.length === 1 ? [{ text: r[0], options: { colspan: t.head.length, bold: true } }] : r.map(c => ({ text: c })));
+        for (let k = 0; k < rows.length; k += 14) {                       // 14 rows per slide
+            const slide = deck.addSlide(); line(slide, d.title, 0.2, 18, green, true);
+            slide.addTable([head, ...rows.slice(k, k + 14)], { x: 0.3, y: 1.0, w: 12.7, fontSize: 11, border: { pt: 0.5, color: '9CA3AF' }, valign: 'middle' });
+        }
+        await deck.writeFile({ fileName: rptAchFileName(d, 'pptx') });
+    } catch (e) { alert('Could not make the slides: ' + (e.message || e)); console.error(e); }
+}
+document.addEventListener('click', e => { if (!e.target.closest('#rmMenu, #rmBtn')) rmShow(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') rmShow(false); });
+</script>
+<div id="arModal" class="exp-back hidden" onclick="if(event.target===this)arClose()">
+  <div class="exp-box" role="dialog" aria-modal="true" aria-labelledby="arTitle">
+    <div class="exp-head">
+      <button type="button" id="arBack" class="hidden" onclick="arPage(1)" aria-label="Back"><i class="fas fa-chevron-left"></i></button>
+      <span id="arTitle"></span>
+      <button type="button" onclick="arClose()" aria-label="Close" style="margin-left:auto"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="arPage1">
+      <div class="exp-row" style="cursor:default"><span class="exp-av" id="arAv"></span><span><span id="arUser"></span> <span style="color:#9b9b9b">(you)</span></span><span class="end">Administrator</span></div>
+      <div class="exp-sep"></div>
+      <div class="exp-lbl">Reports</div>
+<button type="button" class="exp-row" onclick="arPick('users')"><span class="ico" style="color:#60a5fa"><i class="fas fa-users"></i></span>Users and departments<span class="end"><i class="fas fa-chevron-right"></i></span></button>
+<button type="button" class="exp-row" onclick="arPick('contacts')"><span class="ico" style="color:#4ade80"><i class="fas fa-address-book"></i></span>Department nodal staff<span class="end"><i class="fas fa-chevron-right"></i></span></button>
+<button type="button" class="exp-row" onclick="arPick('hits')"><span class="ico" style="color:#fb923c"><i class="fas fa-chart-bar"></i></span>Logins month-wise<span class="end"><i class="fas fa-chevron-right"></i></span></button>
+<button type="button" class="exp-row" onclick="arPick('log')"><span class="ico" style="color:#a78bfa"><i class="fas fa-history"></i></span>Contact change log<span class="end"><i class="fas fa-chevron-right"></i></span></button>
+<button type="button" class="exp-row" onclick="arPick('tickets')"><span class="ico" style="color:#f87171"><i class="fas fa-ticket-alt"></i></span>Tickets<span class="end"><i class="fas fa-chevron-right"></i></span></button>
+    </div>
+    <div id="arPage2" class="hidden">
+      <div class="exp-lbl">Download as</div>
+<button type="button" class="exp-row" onclick="arDo('word')"><span class="ico" style="color:#60a5fa"><i class="fas fa-file-word"></i></span>Word<span class="end"><i class="fas fa-download"></i></span></button>
+<button type="button" class="exp-row" onclick="arDo('pdf')"><span class="ico" style="color:#f87171"><i class="fas fa-file-pdf"></i></span>PDF<span class="end"><i class="fas fa-download"></i></span></button>
+<button type="button" class="exp-row" onclick="arDo('xlsx')"><span class="ico" style="color:#4ade80"><i class="fas fa-file-excel"></i></span>Excel<span class="end"><i class="fas fa-download"></i></span></button>
+<button type="button" class="exp-row" onclick="arDo('md')"><span class="ico" style="color:#ececec"><i class="fab fa-markdown"></i></span>Markdown<span class="end"><i class="fas fa-download"></i></span></button>
+      <div class="exp-lbl">Send to</div>
+      <button type="button" class="exp-row" onclick="arDo('copy')"><span class="ico"><i class="fas fa-copy"></i></span><span id="arCopy">Clipboard (paste into Google Docs or Sheets)</span></button>
+    </div>
+  </div>
+</div>
+<script>
+// ===== Admin reports: export what the Admin tab shows =====
+const AR = { users: 'Users and departments', contacts: 'Department nodal staff', hits: 'Logins month-wise', log: 'Contact change log', tickets: 'Tickets' };
+let arKind = '';
+const arEl = id => document.getElementById(id);
+function arOpen() {
+    arEl('arUser').textContent = me.name || me.email;
+    arEl('arAv').textContent = (me.name || me.email || '?').charAt(0).toUpperCase();
+    arPage(1); arEl('arModal').classList.remove('hidden');
+}
+function arClose() { arEl('arModal').classList.add('hidden'); }
+function arPage(n) {
+    arEl('arPage1').classList.toggle('hidden', n !== 1); arEl('arPage2').classList.toggle('hidden', n !== 2);
+    arEl('arBack').classList.toggle('hidden', n !== 2);
+    arEl('arTitle').textContent = n === 1 ? 'Admin reports' : 'Export: ' + AR[arKind];
+    arEl('arCopy').textContent = 'Clipboard (paste into Google Docs or Sheets)';
+}
+function arPick(k) { arKind = k; arPage(2); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') arClose(); });
+// { head, rows } of plain text
+async function arData(k) {
+    if (k === 'tickets') {
+        const t = await sb.from('plantation_tickets').select('*').order('updated_at', { ascending: false });
+        if (t.error) throw new Error(t.error.message);
+        return { head: ['No', 'Date', 'Department', 'Type', 'Priority', 'Subject', 'Details', 'Raised by', 'Status'],
+            rows: (t.data || []).map(x => [x.id, new Date(x.created_at).toLocaleDateString('en-GB'), x.department, x.category, x.priority, x.subject, x.details, x.created_name, x.status].map(v => String(v ?? ''))) };
+    }
+    const body = arEl({ users: 'admUsers', contacts: 'ctcRows', hits: 'hitsBody', log: 'clogRows' }[k]);
+    let head = [...body.closest('table').querySelectorAll('thead th')].map(c => c.textContent.trim());
+    const trs = [...body.rows];
+    if (trs.length === 1 && trs[0].cells.length === 1) throw new Error(trs[0].cells[0].textContent);      // loading error or nothing to show
+    const keep = head.map((h, i) => (h ? i : -1)).filter(i => i >= 0);                                     // drop the Edit column
+    const rows = trs.map(tr => {
+        const cells = [...tr.cells].flatMap(c => [c, ...Array(c.colSpan - 1).fill(null)]);
+        return keep.map(i => (cells[i] ? cells[i].innerText.replace(/\s*\n\s*/g, '; ').trim() : ''));
+    });
+    if (!rows.length) throw new Error('There is nothing to export yet.');
+    return { head: keep.map(i => head[i]), rows };
+}
+async function arDo(kind) {
+    try {
+        const d = await arData(arKind), title = AR[arKind], now = new Date().toLocaleDateString('en-CA');
+        const name = ext => title.replace(/[^A-Za-z0-9]+/g, '-') + '-' + now + '.' + ext;
+        const e = rptEsc;
+        if (kind === 'pdf') {
+            const J = window.jspdf && window.jspdf.jsPDF;
+            if (!J) throw new Error('PDF library could not be loaded. Check your internet connection and reload.');
+            const pdf = new J({ orientation: 'landscape' });
+            pdf.setFontSize(14); pdf.text(title + '  (' + now.split('-').reverse().join('-') + ')', 14, 14);
+            pdf.autoTable({ head: [d.head], body: d.rows, startY: 20, styles: { fontSize: d.head.length > 10 ? 7 : 9 }, headStyles: { fillColor: [20, 83, 45] } });
+            pdf.save(name('pdf'));
+        } else if (kind === 'xlsx') {
+            if (typeof ExcelJS === 'undefined') throw new Error('Excel library could not be loaded. Check your internet connection and reload.');
+            const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(title.slice(0, 31));
+            ws.addRow(d.head).font = { bold: true };
+            d.rows.forEach(r => ws.addRow(r.map((v, i) => (arKind === 'hits' && i > 1 && /^\d+$/.test(v) ? Number(v) : v))));
+            ws.columns.forEach((c, i) => { c.width = Math.min(50, Math.max(d.head[i].length, ...d.rows.map(r => r[i].length)) + 2); });
+            rptSaveBlob(await wb.xlsx.writeBuffer(), name('xlsx'), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        } else if (kind === 'word') {
+            const doc = `<html><head><meta charset="utf-8"><style>@page S{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:36pt}div.S{page:S}body{font-family:Calibri,Arial;font-size:10pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:3px 5px}</style></head><body><div class="S"><h2>${e(title)}</h2><table><tr>${d.head.map(h => `<th>${e(h)}</th>`).join('')}</tr>${d.rows.map(r => `<tr>${r.map(c => `<td>${e(c)}</td>`).join('')}</tr>`).join('')}</table></div></body></html>`;
+            rptSaveBlob('\ufeff' + doc, name('doc'), 'application/msword');
+        } else if (kind === 'md') {
+            const cell = v => v.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/</g, '&lt;').replace(/\r?\n/g, ' ');
+            const line = r => '| ' + r.map(cell).join(' | ') + ' |';
+            rptSaveBlob(['# ' + title, '', line(d.head), line(d.head.map(() => '---')), ...d.rows.map(line)].join('\n'), name('md'), 'text/markdown;charset=utf-8');
+        } else {
+            // a leading = + - @ would be run as a formula when pasted into a spreadsheet
+            const cell = v => { v = v.replace(/[\t\r\n]+/g, ' '); return /^[=+\-@]/.test(v) ? "'" + v : v; };
+            await navigator.clipboard.writeText([d.head, ...d.rows].map(r => r.map(cell).join('\t')).join('\n'));
+            arEl('arCopy').textContent = 'Copied. Now paste it where you need it.';
+            return;
+        }
+        arClose();
+    } catch (err) { alert('Could not export: ' + (err.message || err)); console.error(err); }
 }
 </script>
 </body>

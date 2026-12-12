@@ -1115,6 +1115,7 @@
         <span class="visitor-chip" data-visitors title="Total visits to this site"></span>
         <span class="user-chip" id="userChip" style="cursor:pointer;" title="Click to see how you are signed in" onclick="showWhoAmI()"></span>
         <button class="btn-ghost" id="voucherSuiteExportBtn" onclick="exportForVoucherSuite()" title="Download this workbook as .xlsx for the Voucher Suite PDF tool (vouchers, Form-61, Cash Book, etc.)">Export for Voucher Suite</button>
+        <button class="btn-ghost" id="ticketBtn" onclick="tkOpen()" title="Raise or follow a support ticket (Application / Technical)">Tickets<span id="ticketBadge" style="display:none; background:#DC2626; color:#fff; border-radius:999px; font-size:10px; font-weight:700; padding:1px 6px; margin-left:5px;"></span></button>
         <button class="btn-ghost" id="userMgmtBtn" style="display:none;" onclick="openUserManagement()" title="Add, edit, activate/deactivate and delete users">Users</button>
         <button class="btn-ghost" onclick="doLogout()">Log out</button>
       </div>
@@ -4407,6 +4408,14 @@
     adminFunction: 'admin-users'       // Edge Function that creates / deletes login users
   };
 
+  /* last few script errors, attached to Technical tickets */
+  var techErrors_ = [];
+  (function () {
+    const add = (m, s) => { try { techErrors_.push({ t: new Date().toISOString(), m: String(m || '').slice(0, 300), s: String(s || '').slice(0, 120) }); if (techErrors_.length > 8) techErrors_.shift(); } catch (x) { } };
+    window.addEventListener('error', e => add(e.message, String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0)));
+    window.addEventListener('unhandledrejection', e => add(e.reason && e.reason.message ? e.reason.message : e.reason, 'promise'));
+  })();
+
   let _sbClient = null;
   function db() {
     if (_sbClient) return _sbClient;
@@ -6270,7 +6279,11 @@
     if (res.error) {
       let msg = res.error.message || String(res.error);
       try { if (res.error.context && res.error.context.json) { const j = await res.error.context.json(); if (j && j.message) msg = j.message; } } catch (e) { /* keep msg */ }
-      if (/failed to send|not found|fetch/i.test(msg)) msg = 'Creating or deleting login users needs the "' + SUPABASE_CONFIG.adminFunction + '" Edge Function. Deploy it first (see the setup notes), or add the user in the Supabase dashboard.';
+      let status = '';
+      try { if (res.error.context && res.error.context.status) status = ' (HTTP ' + res.error.context.status + ')'; } catch (e) { }
+      console.warn('admin-users call failed', res.error);
+      if (/failed to send|not found|fetch/i.test(msg)) msg = 'The "' + SUPABASE_CONFIG.adminFunction + '" Edge Function could not be reached' + status + '. ' +
+        'It is either not deployed under this name, or it crashed while starting (see Edge Functions > ' + SUPABASE_CONFIG.adminFunction + ' > Logs). Details: ' + msg;
       return { success: false, message: msg };
     }
     return res.data || { success: false, message: 'No response from the server.' };
@@ -6685,6 +6698,7 @@
           <button type="button" id="um_tab_login" onclick="umShowTab('login')">Login &amp; Logout Log</button>
           <button type="button" id="um_tab_activity" onclick="umShowTab('activity')">Activity Log</button>
           <button type="button" id="um_tab_hierarchy" onclick="umShowTab('hierarchy')">Office Hierarchy</button>
+          <button type="button" id="um_tab_orgchart" onclick="umShowTab('orgchart')">Organisation Chart</button>
           <button type="button" id="um_tab_masters" onclick="umShowTab('masters')">Master Tables</button>
         </div>
 
@@ -6722,6 +6736,7 @@
         <div id="um_pane_login" style="display:none;"></div>
         <div id="um_pane_activity" style="display:none;"></div>
         <div id="um_pane_hierarchy" style="display:none;"></div>
+        <div id="um_pane_orgchart" style="display:none;"></div>
         <div id="um_pane_masters" style="display:none;"></div>
       </div>`;
     document.body.appendChild(modal);
@@ -7014,9 +7029,104 @@
   };
 
 
+  /* ---------- Users > Organisation Chart: offices with their admins and users ---------- */
+  var ocUsers_ = [], ocCollapsed_ = {}, ocView_ = 'chart', ocShowNames_ = true;
+  const OC_COLORS = { state: '#6D28D9', circle: '#B45309', division: '#0E7490', range: '#15803D', section: '#64748B' };
+  const OC_CSS = `<style>
+    .oc-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+    .oc-chip{font-size:12px;padding:4px 10px;border-radius:999px;background:#F1F5F9;color:#334155;white-space:nowrap}
+    .oc-chip b{font-weight:700}
+    .oc-wrap{overflow:auto;border:1px solid var(--border);border-radius:var(--radius-sm);background:#FAFAFC;padding:14px 8px 18px;max-height:70vh}
+    .oc-tree,.oc-tree ul{display:flex;justify-content:center;margin:0;padding:18px 0 0;position:relative;list-style:none}
+    .oc-tree{padding-top:0;min-width:max-content}
+    .oc-tree li{position:relative;padding:18px 6px 0;display:flex;flex-direction:column;align-items:center;list-style:none}
+    .oc-tree li::before,.oc-tree li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:18px;border-top:2px solid #CBD5E1}
+    .oc-tree li::after{right:auto;left:50%;border-left:2px solid #CBD5E1}
+    .oc-tree li:only-child::before,.oc-tree li:only-child::after{display:none}
+    .oc-tree li:only-child{padding-top:0}
+    .oc-tree li:first-child::before,.oc-tree li:last-child::after{border:0 none}
+    .oc-tree li:last-child::before{border-right:2px solid #CBD5E1;border-radius:0 6px 0 0}
+    .oc-tree li:first-child::after{border-radius:6px 0 0 0}
+    .oc-tree ul::before{content:'';position:absolute;top:0;left:50%;border-left:2px solid #CBD5E1;height:18px}
+    .oc-tree>li{padding-top:0}.oc-tree>li::before,.oc-tree>li::after{display:none}
+    .oc-card{width:200px;background:#fff;border:1px solid #E2E8F0;border-top:4px solid #94A3B8;border-radius:8px;padding:8px 10px;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);font-size:12px}
+    .oc-lvl{display:inline-block;color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:999px}
+    .oc-name{font-weight:700;font-size:13px;margin:4px 0 1px;color:#0F172A;line-height:1.25}
+    .oc-head{color:var(--muted);font-size:11px;margin-bottom:5px}
+    .oc-admin{background:#FEF3C7;border-radius:5px;padding:4px 6px;margin:4px 0;color:#78350F}
+    .oc-none{color:#B91C1C;font-style:italic}
+    .oc-users{margin:4px 0 2px;padding:0;list-style:none;max-height:none}
+    .oc-tree ul.oc-users,.oc-list ul.oc-users{display:block;padding:0;margin:4px 0 2px;border:0}
+    .oc-tree ul.oc-users::before{display:none}
+    .oc-users li{padding:1px 0;margin:0;display:block}.oc-users li::before,.oc-users li::after{display:none}
+    .oc-u{cursor:pointer;color:#1E293B}.oc-u:hover{text-decoration:underline}
+    .oc-off{color:#94A3B8;text-decoration:line-through}
+    .oc-count{color:var(--muted);font-size:11px;border-top:1px dashed #E2E8F0;margin-top:5px;padding-top:4px}
+    .oc-tog{margin-top:5px;font-size:11px;padding:2px 8px;width:auto;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:5px;cursor:pointer}
+    .oc-list .oc-card{width:auto;max-width:560px}
+    .oc-list ul{list-style:none;margin:6px 0 0 14px;padding-left:12px;border-left:2px solid #CBD5E1}
+    .oc-list li{margin:6px 0}
+  </style>`;
+  async function ocOpen() {
+    const pane = document.getElementById('um_pane_orgchart');
+    pane.innerHTML = '<div style="color:var(--muted);font-size:13px;">Loading the organisation chart…</div>';
+    try { await officeReloadList_(); ocUsers_ = await fetchAll_('profiles', 'id'); }
+    catch (e) { pane.innerHTML = '<div style="color:#B91C1C;">' + umEsc(e && e.message ? e.message : e) + '</div>'; return; }
+    ocRender();
+  }
+  function ocToggle(id) { ocCollapsed_[id] = !ocCollapsed_[id]; ocRender(); }
+  function ocSet(k, v) { if (k === 'view') ocView_ = v; else ocShowNames_ = v; ocRender(); }
+  function ocEditUser(id) { umShowTab('users'); umShowForm(id); }
+  function ocRender() {
+    const pane = document.getElementById('um_pane_orgchart');
+    const offices = OFFICES_.filter(o => o.can_act);
+    const ids = new Set(offices.map(o => String(o.id)));
+    const byName = (a, b) => String(a.name).localeCompare(String(b.name), undefined, { numeric: true });
+    const kids = id => offices.filter(o => String(o.parent_id) === String(id)).sort(byName);
+    const roots = offices.filter(o => !o.parent_id || !ids.has(String(o.parent_id))).sort(byName);
+    const usersOf = id => ocUsers_.filter(u => String(u.office_id) === String(id));
+    const nm = u => u.name || u.email || u.mobile || '(no name)';
+    const below = o => usersOf(o.id).length + kids(o.id).reduce((s, k) => s + below(k), 0);
+    const unassigned = ocUsers_.filter(u => u.office_id == null || !ids.has(String(u.office_id)));
+    const lvlCount = l => offices.filter(o => o.level === l).length;
+
+    function card(o) {
+      const us = usersOf(o.id), admins = us.filter(u => u.is_admin), staff = us.filter(u => !u.is_admin);
+      const ch = kids(o.id), col = OC_COLORS[o.level] || '#64748B';
+      const uLine = u => '<li><span class="oc-u' + (u.active === false ? ' oc-off' : '') + '" onclick="ocEditUser(\'' + umEsc(u.id) + '\')" title="Edit this user">' + umEsc(nm(u)) + '</span></li>';
+      return '<div class="oc-card" style="border-top-color:' + col + '">' +
+        '<span class="oc-lvl" style="background:' + col + '">' + umEsc(OFFICE_LEVELS_[o.level] || o.level) + '</span>' +
+        '<div class="oc-name">' + umEsc(o.name) + '</div>' +
+        (o.head_designation ? '<div class="oc-head">' + umEsc(o.head_designation) + '</div>' : '') +
+        '<div class="oc-admin">' + (admins.length ? admins.map(u => '\u2605 <span class="oc-u' + (u.active === false ? ' oc-off' : '') + '" onclick="ocEditUser(\'' + umEsc(u.id) + '\')">' + umEsc(nm(u)) + '</span>').join('<br>') : '<span class="oc-none">No admin</span>') + '</div>' +
+        (ocShowNames_ && staff.length ? '<ul class="oc-users">' + staff.map(uLine).join('') + '</ul>' : '') +
+        '<div class="oc-count">' + staff.length + ' user' + (staff.length === 1 ? '' : 's') + ' here' + (ch.length ? ' \u00b7 ' + below(o) + ' in all offices below' : '') + '</div>' +
+        (ch.length ? '<button type="button" class="oc-tog" onclick="ocToggle(' + o.id + ')">' + (ocCollapsed_[o.id] ? '\u25B8 Show ' + ch.length + ' ' + (OFFICE_LEVELS_[ch[0].level] || '').toLowerCase() + (ch.length === 1 ? '' : 's') : '\u25BE Hide below') + '</button>' : '') +
+        '</div>';
+    }
+    function node(o) {
+      const ch = kids(o.id);
+      return '<li>' + card(o) + (ch.length && !ocCollapsed_[o.id] ? '<ul>' + ch.map(node).join('') + '</ul>' : '') + '</li>';
+    }
+    const chips = ['state', 'circle', 'division', 'range', 'section'].filter(l => lvlCount(l))
+      .map(l => '<span class="oc-chip" style="border-left:4px solid ' + OC_COLORS[l] + '"><b>' + lvlCount(l) + '</b> ' + OFFICE_LEVELS_[l] + (lvlCount(l) === 1 ? '' : 's') + '</span>').join('') +
+      '<span class="oc-chip"><b>' + ocUsers_.filter(u => u.is_admin).length + '</b> admins</span>' +
+      '<span class="oc-chip"><b>' + ocUsers_.length + '</b> users in all</span>';
+    pane.innerHTML = OC_CSS +
+      '<div class="oc-bar">' + chips + '<span style="flex:1"></span>' +
+      '<label style="font-size:12px;display:flex;align-items:center;gap:4px;width:auto;"><input type="checkbox" style="width:auto" ' + (ocShowNames_ ? 'checked' : '') + ' onchange="ocSet(\'names\', this.checked)"> Show user names</label>' +
+      '<select style="width:auto;font-size:12px" onchange="ocSet(\'view\', this.value)"><option value="chart"' + (ocView_ === 'chart' ? ' selected' : '') + '>Chart</option><option value="list"' + (ocView_ === 'list' ? ' selected' : '') + '>List (phone)</option></select>' +
+      '<button type="button" class="action" style="width:auto" onclick="ocOpen()">Refresh</button></div>' +
+      (roots.length ? '<div class="oc-wrap"><ul class="' + (ocView_ === 'chart' ? 'oc-tree' : 'oc-list') + '">' + roots.map(node).join('') + '</ul></div>'
+        : '<div style="color:var(--muted)">No offices to show. Add offices in Master Tables \u203a Offices.</div>') +
+      (unassigned.length ? '<div class="oc-card" style="width:auto;margin-top:10px;border-top-color:#B91C1C"><b>Users without an office (' + unassigned.length + ')</b> \u2014 they cannot work until an office is set: ' +
+        unassigned.map(u => '<span class="oc-u" onclick="ocEditUser(\'' + umEsc(u.id) + '\')">' + umEsc(nm(u)) + '</span>').join(', ') + '</div>' : '') +
+      '<div style="font-size:11px;color:var(--muted);margin-top:8px">\u2605 = administrator of that office (manages it and every office below). Click a name to edit the user. Struck-through names are inactive.</div>';
+  }
+
   /* ---------- Users > Master Tables (add / edit / delete the reference lists) ---------- */
   /* column spec: [db column, label, 'r' = required, options() -> [[value, label]], parse(value)] */
-  const MT_OFFICE_LEVELS = [['circle', 'Circle'], ['division', 'Division'], ['range', 'Range'], ['section', 'Section']];
+  const MT_OFFICE_LEVELS = [['state', 'State'], ['circle', 'Circle'], ['division', 'Division'], ['range', 'Range'], ['section', 'Section']];
   const mtOfficePath = id => { const names = []; let o = mtRows.find(r => String(r.id) === String(id)), guard = 0;
     while (o && guard++ < 10) { names.unshift(o.name); o = mtRows.find(r => String(r.id) === String(o.parent_id)); } return names.join(' / '); };
   const MT_DEFS = {
@@ -7157,7 +7267,7 @@
   let hierarchyBuilt = false;
 
   function umShowTab(tab) {
-    ['users', 'login', 'activity', 'hierarchy', 'masters'].forEach(t => {
+    ['users', 'login', 'activity', 'hierarchy', 'orgchart', 'masters'].forEach(t => {
       const pane = document.getElementById('um_pane_' + t);
       const btn = document.getElementById('um_tab_' + t);
       if (pane) pane.style.display = t === tab ? 'block' : 'none';
@@ -7169,6 +7279,10 @@
     }
     if (tab === 'masters') {
       mtOpen();
+      return;
+    }
+    if (tab === 'orgchart') {
+      ocOpen();
       return;
     }
     if (tab !== 'users') {
@@ -9783,12 +9897,232 @@
     el.innerHTML = '<option value="">All</option>' + schemeList(estimateCache.map(e => e.Scheme)).map(v => `<option value="${String(v).replace(/"/g, '&quot;')}">${v}</option>`).join('');
     if (cur) el.value = cur; el.dataset.populated = '1';
   }
+  /* ---------- Support tickets: 1. Application  2. Technical ---------- */
+  var tkTab_ = 'new', tkRows_ = [], tkMe_ = null, tkCur_ = null, tkFilter_ = { status: 'active', cat: '', q: '' };
+  const TK_STATUS = { open: ['Open', '#1D4ED8', '#DBEAFE'], in_progress: ['In progress', '#B45309', '#FEF3C7'], waiting_user: ['Waiting for reply', '#7C3AED', '#EDE9FE'],
+    resolved: ['Resolved', '#15803D', '#DCFCE7'], closed: ['Closed', '#475569', '#E2E8F0'] };
+  const TK_PRIO = { low: ['Low', '#475569'], normal: ['Normal', '#1D4ED8'], high: ['High', '#B45309'], urgent: ['Urgent', '#B91C1C'] };
+  const TK_TYPES = {
+    application: ['Wrong entry - needs correction / unlock', 'Access or permission', 'Change in a master list', 'Report or voucher format', 'How do I do this?', 'Other'],
+    technical: ['Error message / bug', 'Data not saving', 'Page slow or not loading', 'Login / OTP problem', 'PDF / Excel / print problem', 'Other']
+  };
+  const TK_MODULES = ['Overview', 'Advance', 'Expenditure', 'Adjustment', 'Estimate', 'Budget', 'Vouchers', 'Fund Application', 'Reports', 'Users', 'Master Tables', 'FSR Estimate', 'Planting', 'Nursery', 'Login', 'Other'];
+  function tkCode_(t) { return (t.category === 'technical' ? 'TEC-' : 'APP-') + String(t.id).padStart(5, '0'); }
+  function tkWhen_(d) { try { return new Date(d).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }); } catch (e) { return String(d || ''); } }
+  function tkStatusBadge_(s) { const x = TK_STATUS[s] || [s, '#475569', '#E2E8F0']; return '<span style="display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;color:' + x[1] + ';background:' + x[2] + ';white-space:nowrap">' + umEsc(x[0]) + '</span>'; }
+  function tkCatBadge_(c) { const tech = c === 'technical'; return '<span style="display:inline-block;padding:1px 8px;border-radius:5px;font-size:11px;font-weight:700;color:#fff;background:' + (tech ? '#7C3AED' : '#0E7490') + '">' + (tech ? 'Technical' : 'Application') + '</span>'; }
+  function tkPrioBadge_(p) { const x = TK_PRIO[p] || [p, '#475569']; return '<span style="font-size:11px;font-weight:700;color:' + x[1] + '">' + umEsc(x[0]) + '</span>'; }
+  async function tkMe() {
+    if (!tkMe_) { const r = await db().auth.getUser(); tkMe_ = r && r.data && r.data.user ? r.data.user.id : null; }
+    return tkMe_;
+  }
+  async function tkRefreshBadge_() {
+    if (!authToken) return;
+    try {
+      const c = ck_(await db().rpc('ticket_counts')) || {};
+      const n = (c.handle || 0) + (c.assigned || 0) + (c.mine || 0);
+      const b = document.getElementById('ticketBadge'); if (!b) return;
+      b.textContent = n; b.style.display = n ? 'inline-block' : 'none';
+      b.title = (c.handle || 0) + ' for your office, ' + (c.assigned || 0) + ' assigned to you, ' + (c.mine || 0) + ' of yours waiting for you';
+    } catch (e) { /* tickets not set up yet */ }
+  }
+  function tkOpen(tab) {
+    if (document.getElementById('tk_modal')) return;
+    tkTab_ = tab || 'new'; tkCur_ = null;
+    const m = document.createElement('div');
+    m.id = 'tk_modal';
+    m.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; z-index:9999; padding:16px;';
+    m.innerHTML = '<div style="background:#fff; border-radius:var(--radius-sm); padding:20px; width:1000px; max-width:96vw; max-height:92vh; overflow:auto; box-shadow:0 10px 40px rgba(0,0,0,0.3);">' +
+      '<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;"><div>' +
+      '<div class="scheme-card-title" style="margin-bottom:2px;">Support Tickets</div>' +
+      '<div style="font-size:12px; color:var(--muted);">Raise an <b>Application</b> ticket for help with the app or your data, or a <b>Technical</b> ticket when something is not working.</div></div>' +
+      '<button class="btn-ghost" onclick="tkClose()">Close</button></div>' +
+      '<div class="login-tabs" id="tk_tabs" style="margin-bottom:12px;"></div><div id="tk_body"></div></div>';
+    document.body.appendChild(m);
+    tkShowTab(tkTab_);
+  }
+  function tkClose() { const m = document.getElementById('tk_modal'); if (m) m.remove(); tkRefreshBadge_(); }
+  function tkShowTab(tab) {
+    tkTab_ = tab; tkCur_ = null;
+    const tabs = [['new', 'New ticket'], ['mine', 'My tickets']];
+    if (authIsAdmin) tabs.push(['inbox', 'For my office'], ['all', 'All in my offices']);
+    document.getElementById('tk_tabs').innerHTML = tabs.map(t => '<button type="button" class="' + (t[0] === tab ? 'active' : '') + '" onclick="tkShowTab(\'' + t[0] + '\')">' + t[1] + '</button>').join('');
+    if (tab === 'new') tkRenderNew(); else tkLoad();
+  }
+  /* ----- new ticket ----- */
+  function tkRenderNew(cat) {
+    cat = cat || 'application';
+    const card = (c, title, text) => '<label style="flex:1 1 280px; border:2px solid ' + (cat === c ? (c === 'technical' ? '#7C3AED' : '#0E7490') : 'var(--border)') + '; border-radius:10px; padding:10px 12px; cursor:pointer; background:' + (cat === c ? '#F8FAFC' : '#fff') + '">' +
+      '<input type="radio" name="tk_cat" value="' + c + '" style="width:auto" ' + (cat === c ? 'checked' : '') + ' onchange="tkRenderNew(this.value)"> <b>' + title + '</b>' +
+      '<div style="font-size:12px;color:var(--muted);margin-top:3px">' + text + '</div></label>';
+    const keep = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+    const v = { title: keep('tk_title'), desc: keep('tk_desc'), mod: keep('tk_module'), prio: keep('tk_prio') || 'normal' };
+    document.getElementById('tk_body').innerHTML =
+      '<div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">' +
+      card('application', '1. Application', 'Help with the app or your data: a wrong entry to correct or unlock, access or permission, a change in a master list, a report or voucher format, or how to do something. Goes to your office administrator, who can pass it up the line.') +
+      card('technical', '2. Technical', 'The app is not working: error messages, data not saving, slow pages, login or OTP trouble, PDF / Excel problems. Goes straight to the technical support office.') +
+      '</div>' +
+      '<div style="font-size:12px;color:var(--muted);margin-bottom:8px">Raising from: <b>' + umEsc(officeName_(ACTIVE_OFFICE_) || 'your office') + '</b></div>' +
+      '<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-bottom:10px;">' +
+      '<div><label style="font-size:11px;color:var(--muted)">Type *</label><select id="tk_type">' + TK_TYPES[cat].map(t => '<option>' + umEsc(t) + '</option>').join('') + '</select></div>' +
+      '<div><label style="font-size:11px;color:var(--muted)">Where in the app</label><select id="tk_module"><option value=""></option>' + TK_MODULES.map(t => '<option' + (t === v.mod ? ' selected' : '') + '>' + umEsc(t) + '</option>').join('') + '</select></div>' +
+      '<div><label style="font-size:11px;color:var(--muted)">Priority</label><select id="tk_prio">' + Object.keys(TK_PRIO).map(k => '<option value="' + k + '"' + (k === v.prio ? ' selected' : '') + '>' + TK_PRIO[k][0] + '</option>').join('') + '</select></div></div>' +
+      '<div style="margin-bottom:10px"><label style="font-size:11px;color:var(--muted)">Title *</label><input type="text" id="tk_title" maxlength="200" placeholder="One line: what is the problem?" value="' + umEsc(v.title) + '"></div>' +
+      '<div style="margin-bottom:10px"><label style="font-size:11px;color:var(--muted)">Details *</label><textarea id="tk_desc" rows="6" placeholder="' + (cat === 'technical' ? 'What did you do, what did you expect, and what happened instead? Write the exact error message if there is one.' : 'Explain what you need. For a correction, give the token / estimate number and the right value.') + '">' + umEsc(v.desc) + '</textarea></div>' +
+      (cat === 'technical' ? '<label style="display:flex;gap:6px;align-items:flex-start;font-size:12px;margin-bottom:10px"><input type="checkbox" id="tk_tech" style="width:auto;margin-top:2px" checked><span>Attach technical details (browser, screen size, time and the last error messages). No passwords or data are included.</span></label>' : '') +
+      '<div style="display:flex;gap:10px;align-items:center"><button class="action primary" style="width:auto" id="tk_submit" onclick="tkSubmit()">Raise ticket</button><span id="tk_msg" style="font-size:12px"></span></div>';
+  }
+  function tkTechInfo_() {
+    let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { }
+    return { at: new Date().toISOString(), tz: tz, ua: navigator.userAgent, screen: screen.width + 'x' + screen.height, viewport: innerWidth + 'x' + innerHeight,
+      online: navigator.onLine, page: location.origin + location.pathname, office: officeName_(ACTIVE_OFFICE_), errors: (typeof techErrors_ !== 'undefined' ? techErrors_.slice() : []) };
+  }
+  async function tkSubmit() {
+    const cat = (document.querySelector('input[name="tk_cat"]:checked') || {}).value || 'application';
+    const title = document.getElementById('tk_title').value.trim(), desc = document.getElementById('tk_desc').value.trim();
+    const msg = document.getElementById('tk_msg');
+    if (title.length < 3) { msg.style.color = '#B91C1C'; msg.textContent = 'Please write a title.'; return; }
+    if (desc.length < 3) { msg.style.color = '#B91C1C'; msg.textContent = 'Please describe the problem.'; return; }
+    const btn = document.getElementById('tk_submit'); btn.disabled = true; msg.style.color = 'var(--muted)'; msg.textContent = 'Sending…';
+    try {
+      const withTech = cat === 'technical' && document.getElementById('tk_tech') && document.getElementById('tk_tech').checked;
+      const id = ck_(await db().rpc('ticket_create', { p_category: cat, p_subtype: document.getElementById('tk_type').value, p_module: document.getElementById('tk_module').value,
+        p_title: title, p_description: desc, p_priority: document.getElementById('tk_prio').value, p_tech: withTech ? tkTechInfo_() : null }));
+      tkRefreshBadge_();
+      tkMe_ = null;
+      await tkLoad(id);
+    } catch (e) { btn.disabled = false; msg.style.color = '#B91C1C'; msg.textContent = (e && e.message) || String(e); }
+  }
+  /* ----- lists ----- */
+  async function tkLoad(openId) {
+    const body = document.getElementById('tk_body');
+    body.innerHTML = '<div style="color:var(--muted);font-size:13px">Loading…</div>';
+    try {
+      await tkMe();
+      tkRows_ = ck_(await db().from('tickets').select('*').order('updated_at', { ascending: false }).limit(500)) || [];
+    } catch (e) { body.innerHTML = '<div style="color:#B91C1C">' + umEsc((e && e.message) || e) + '<br><span style="color:var(--muted);font-size:12px">If this says the table does not exist, run ticketing.sql in the SQL editor.</span></div>'; return; }
+    if (openId) { await tkDetail(openId); return; }
+    tkRenderList();
+  }
+  function tkRowsForTab_() {
+    const home = (OFFICES_.find(o => o.is_home) || {}).id;
+    if (tkTab_ === 'mine') return tkRows_.filter(t => t.raised_by === tkMe_);
+    if (tkTab_ === 'inbox') return tkRows_.filter(t => String(t.handler_office_id) === String(home) || t.assigned_to === tkMe_);
+    return tkRows_;
+  }
+  function tkSetFilter(k, v) { tkFilter_[k] = v; tkRenderList(); }
+  function tkRenderList() {
+    tkCur_ = null;
+    const f = tkFilter_, q = f.q.trim().toLowerCase();
+    let rows = tkRowsForTab_().filter(t => (f.status === 'all' || (f.status === 'active' ? (t.status !== 'closed') : t.status === f.status)) && (!f.cat || t.category === f.cat) &&
+      (!q || (tkCode_(t) + ' ' + t.title + ' ' + (t.raised_by_name || '') + ' ' + (t.office_name || '')).toLowerCase().includes(q)));
+    const showWho = tkTab_ !== 'mine';
+    const head = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">' +
+      '<input type="text" placeholder="Search ticket / title / name" value="' + umEsc(f.q) + '" oninput="tkFilter_.q=this.value" onkeydown="if(event.key===\'Enter\')tkRenderList()" style="flex:1 1 180px;min-width:150px">' +
+      '<select onchange="tkSetFilter(\'status\',this.value)" style="width:auto"><option value="active"' + (f.status === 'active' ? ' selected' : '') + '>Not closed</option><option value="all"' + (f.status === 'all' ? ' selected' : '') + '>All</option>' +
+      Object.keys(TK_STATUS).map(k => '<option value="' + k + '"' + (f.status === k ? ' selected' : '') + '>' + TK_STATUS[k][0] + '</option>').join('') + '</select>' +
+      '<select onchange="tkSetFilter(\'cat\',this.value)" style="width:auto"><option value="">Both aspects</option><option value="application"' + (f.cat === 'application' ? ' selected' : '') + '>Application</option><option value="technical"' + (f.cat === 'technical' ? ' selected' : '') + '>Technical</option></select>' +
+      '<button class="action" style="width:auto" onclick="tkRenderList()">Search</button><button class="action" style="width:auto" onclick="tkLoad()">Refresh</button></div>';
+    const tbl = rows.length ? '<div style="overflow:auto"><table class="data-table" style="width:100%;font-size:12px"><thead><tr><th>Ticket</th><th>Aspect</th><th>Title</th>' + (showWho ? '<th>Raised by</th><th>Office</th>' : '') +
+      '<th>Priority</th><th>Status</th><th>Updated</th></tr></thead><tbody>' +
+      rows.map(t => '<tr style="cursor:pointer" onclick="tkDetail(' + t.id + ')"><td style="white-space:nowrap"><b>' + tkCode_(t) + '</b></td><td>' + tkCatBadge_(t.category) + '</td><td>' + umEsc(t.title) + '</td>' +
+        (showWho ? '<td>' + umEsc(t.raised_by_name || '') + '</td><td>' + umEsc(t.office_name || '') + '</td>' : '') +
+        '<td>' + tkPrioBadge_(t.priority) + '</td><td>' + tkStatusBadge_(t.status) + '</td><td style="white-space:nowrap">' + umEsc(tkWhen_(t.updated_at)) + '</td></tr>').join('') + '</tbody></table></div>'
+      : '<div style="color:var(--muted);font-size:13px;padding:14px 0">No tickets here.</div>';
+    document.getElementById('tk_body').innerHTML = head + tbl;
+  }
+  /* ----- one ticket ----- */
+  async function tkDetail(id) {
+    const body = document.getElementById('tk_body');
+    body.innerHTML = '<div style="color:var(--muted);font-size:13px">Loading…</div>';
+    let t, cm, people = [];
+    try {
+      await tkMe();
+      t = tkRows_.find(x => x.id === id);
+      const tr = ck_(await db().from('tickets').select('*').eq('id', id)) || [];
+      t = tr[0] || t;
+      if (!t) { body.innerHTML = '<div style="color:#B91C1C">Ticket not found.</div>'; return; }
+      cm = ck_(await db().from('ticket_comments').select('*').eq('ticket_id', id).order('created_at', { ascending: true })) || [];
+      if (authIsAdmin) { try { people = ck_(await db().from('profiles').select('id,name,active,office_id')) || []; } catch (e) { } }
+    } catch (e) { body.innerHTML = '<div style="color:#B91C1C">' + umEsc((e && e.message) || e) + '</div>'; return; }
+    tkCur_ = t.id;
+    const inTree = oid => OFFICES_.some(o => o.can_act && String(o.id) === String(oid));
+    const handlerOff = officeById_(t.handler_office_id);
+    const canHandle = (authIsAdmin && inTree(t.handler_office_id)) || t.assigned_to === tkMe_;
+    const canAssign = authIsAdmin && inTree(t.handler_office_id);
+    const canEsc = canAssign && handlerOff && handlerOff.parent_id;
+    const isRaiser = t.raised_by === tkMe_;
+    const parentOff = handlerOff && handlerOff.parent_id ? officeById_(handlerOff.parent_id) : null;
+    const row = (k, v) => '<div style="min-width:150px"><div style="font-size:11px;color:var(--muted)">' + k + '</div><div style="font-size:13px">' + v + '</div></div>';
+    const thread = cm.map(c => {
+      const sys = c.author_role === 'system', adm = c.author_role === 'admin';
+      const bg = c.internal ? '#FEF9C3' : sys ? '#F8FAFC' : adm ? '#ECFEFF' : '#fff';
+      return '<div style="border:1px solid ' + (c.internal ? '#FDE047' : '#E2E8F0') + ';background:' + bg + ';border-radius:8px;padding:8px 10px;margin-bottom:8px;' + (sys ? 'font-size:12px;color:#475569;' : '') + '">' +
+        '<div style="font-size:11px;color:var(--muted);margin-bottom:3px"><b style="color:#0F172A">' + umEsc(sys ? 'System' : (c.author_name || 'User')) + '</b>' + (adm ? ' \u00b7 administrator' : '') + (c.internal ? ' \u00b7 <b style="color:#A16207">internal note (administrators only)</b>' : '') + ' \u00b7 ' + umEsc(tkWhen_(c.created_at)) + '</div>' +
+        '<div style="white-space:pre-wrap;font-size:13px">' + umEsc(c.body) + '</div></div>';
+    }).join('');
+    let tech = '';
+    if (t.tech_info) {
+      const ti = t.tech_info, errs = (ti.errors || []).map(e => '  ' + (e.t || '') + '  ' + (e.m || '') + '  ' + (e.s || '')).join('\n') || '  (none)';
+      tech = '<details style="margin:10px 0"><summary style="cursor:pointer;font-size:12px;color:#7C3AED;font-weight:600">Technical details attached</summary><pre style="font-size:11px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap">' +
+        umEsc('Time: ' + (ti.at || '') + ' (' + (ti.tz || '') + ')\nBrowser: ' + (ti.ua || '') + '\nScreen: ' + (ti.screen || '') + '   Window: ' + (ti.viewport || '') + '   Online: ' + ti.online + '\nPage: ' + (ti.page || '') + '\nOffice: ' + (ti.office || '') + '\nRecent errors:\n' + errs) + '</pre></details>';
+    }
+    const assignOpts = '<option value="">(nobody)</option>' + people.filter(p => p.active !== false && inTree(p.office_id)).sort((a, b) => String(a.name).localeCompare(String(b.name)))
+      .map(p => '<option value="' + umEsc(p.id) + '"' + (p.id === t.assigned_to ? ' selected' : '') + '>' + umEsc((p.name || '') + ' \u00b7 ' + officeName_(p.office_id)) + '</option>').join('');
+    let actions = '';
+    if (canHandle) {
+      actions += '<div style="border:1px solid #E2E8F0;border-radius:8px;padding:10px;margin:10px 0;background:#F8FAFC"><div style="font-size:12px;font-weight:700;margin-bottom:6px">Handle this ticket</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><select id="tk_st" style="width:auto">' + Object.keys(TK_STATUS).map(k => '<option value="' + k + '"' + (k === t.status ? ' selected' : '') + '>' + TK_STATUS[k][0] + '</option>').join('') + '</select>' +
+        '<input type="text" id="tk_stnote" placeholder="Note (optional)" style="flex:1 1 200px"><button class="action primary" style="width:auto" onclick="tkStatus(' + t.id + ')">Change status</button></div>';
+      if (canAssign) actions += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><span style="font-size:12px">Assign to</span><select id="tk_as" style="width:auto;max-width:320px">' + assignOpts + '</select><button class="action" style="width:auto" onclick="tkAssign(' + t.id + ')">Assign</button></div>';
+      if (canEsc) actions += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="action" style="width:auto" onclick="tkEscalate(' + t.id + ')">Escalate to ' + umEsc(parentOff ? parentOff.name : 'the next office') + '</button><span style="font-size:11px;color:var(--muted)">Pass it up if your office cannot solve it.</span></div>';
+      actions += '</div>';
+    } else if (isRaiser && (t.status === 'resolved' || t.status === 'closed')) {
+      actions += '<div style="border:1px solid #E2E8F0;border-radius:8px;padding:10px;margin:10px 0;background:#F8FAFC;display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+        (t.status === 'resolved' ? '<span style="font-size:13px">Is it solved?</span><button class="action primary" style="width:auto" onclick="tkRaiserStatus(' + t.id + ',\'closed\')">Yes, close the ticket</button>' : '') +
+        '<button class="action" style="width:auto" onclick="tkRaiserStatus(' + t.id + ',\'open\')">' + (t.status === 'resolved' ? 'No, re-open' : 'Re-open') + '</button></div>';
+    }
+    document.getElementById('tk_body').innerHTML =
+      '<button class="btn-ghost" onclick="tkRenderList()" style="margin-bottom:8px">\u2190 Back to the list</button>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px">' + tkCatBadge_(t.category) + '<b style="font-size:15px">' + tkCode_(t) + '</b>' + tkStatusBadge_(t.status) + tkPrioBadge_(t.priority) + '</div>' +
+      '<div style="font-size:16px;font-weight:700;margin-bottom:8px">' + umEsc(t.title) + '</div>' +
+      '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px">' + row('Raised by', umEsc(t.raised_by_name || '')) + row('Raised in', umEsc(t.office_name || '')) +
+      row('Handled by', umEsc(handlerOff ? handlerOff.name : '')) + row('Assigned to', umEsc(t.assigned_name || '\u2014')) + row('Type', umEsc(t.subtype || '\u2014')) + row('Where', umEsc(t.module || '\u2014')) +
+      row('Created', umEsc(tkWhen_(t.created_at))) + row('Updated', umEsc(tkWhen_(t.updated_at))) + '</div>' +
+      '<div style="white-space:pre-wrap;border:1px solid #E2E8F0;border-radius:8px;padding:10px;font-size:13px;background:#fff">' + umEsc(t.description) + '</div>' + tech + actions +
+      '<div style="font-size:12px;font-weight:700;margin:12px 0 6px">Conversation</div>' + thread +
+      (t.status === 'closed' && !canHandle ? '<div style="font-size:12px;color:var(--muted)">This ticket is closed. Re-open it to write again.</div>' :
+        '<textarea id="tk_reply" rows="3" placeholder="Write a message…"></textarea>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px"><button class="action primary" style="width:auto" onclick="tkSend(' + t.id + ')">Send</button>' +
+        (authIsAdmin ? '<label style="font-size:12px;display:flex;gap:4px;align-items:center;width:auto"><input type="checkbox" id="tk_int" style="width:auto"> Internal note (the person who raised it cannot see it)</label>' : '') +
+        '<span id="tk_dmsg" style="font-size:12px;color:#B91C1C"></span></div>');
+  }
+  async function tkRun_(fn, id) {
+    const m = document.getElementById('tk_dmsg');
+    try { ck_(await fn()); await tkLoad(id); tkRefreshBadge_(); }
+    catch (e) { const msg = (e && e.message) || String(e); if (m) m.textContent = msg; else alert(msg); }
+  }
+  function tkSend(id) {
+    const body = document.getElementById('tk_reply').value.trim();
+    if (!body) { document.getElementById('tk_dmsg').textContent = 'Please write a message.'; return; }
+    const internal = !!(document.getElementById('tk_int') && document.getElementById('tk_int').checked);
+    tkRun_(() => db().rpc('ticket_comment', { p_id: id, p_body: body, p_internal: internal }), id);
+  }
+  function tkStatus(id) { tkRun_(() => db().rpc('ticket_set_status', { p_id: id, p_status: document.getElementById('tk_st').value, p_note: document.getElementById('tk_stnote').value }), id); }
+  function tkRaiserStatus(id, st) { tkRun_(() => db().rpc('ticket_set_status', { p_id: id, p_status: st, p_note: null }), id); }
+  function tkAssign(id) { tkRun_(() => db().rpc('ticket_assign', { p_id: id, p_user: document.getElementById('tk_as').value || null }), id); }
+  function tkEscalate(id) {
+    const note = prompt('Escalate this ticket to the next office. Add a note for them (optional):', '');
+    if (note === null) return;
+    tkRun_(() => db().rpc('ticket_escalate', { p_id: id, p_note: note }), id);
+  }
+
   /* ---------- Offices: Circle > Division > Range > Section ----------
      Every database call sends x-office-id = the office picked in the header.
      The database (multi_office_migration.sql) accepts it only for the user's own office
      or an office below it; otherwise it uses the user's home office. */
   var OFFICES_ = [], ACTIVE_OFFICE_ = null, PENDING_OFFICE_ = null;
-  var OFFICE_LEVELS_ = { circle: 'Circle', division: 'Division', range: 'Range', section: 'Section' };
+  var OFFICE_LEVELS_ = { state: 'State', circle: 'Circle', division: 'Division', range: 'Range', section: 'Section' };
   function officeFetch_(url, opts) {
     opts = opts || {};
     const u = String((url && url.url) || url);
@@ -9890,7 +10224,7 @@
     el.innerHTML = '<option value=""></option>' + names.map(n => '<option>' + umEsc(n) + '</option>').join('');
     el.value = want;
   }
-  function bootApp0_() { refreshVisitors_(); loadVssMaster_(); loadSchemeMaster().then(() => { fillEstSchemeList_(); bootAppData_(); }, bootAppData_); }
+  function bootApp0_() { refreshVisitors_(); loadVssMaster_(); tkRefreshBadge_(); if (!window._tkTimer) window._tkTimer = setInterval(tkRefreshBadge_, 120000); loadSchemeMaster().then(() => { fillEstSchemeList_(); bootAppData_(); }, bootAppData_); }
   function bootAppData_() {
     // Estimates load first since Advance's Trans_id dropdown is sourced from them.
     gsr().withSuccessHandler(rows => {

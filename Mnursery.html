@@ -19,6 +19,24 @@ body{font-family:sans-serif;background:#f0f7f0;color:#1a2e1a;min-height:100vh}
 #app-screen,#login-screen{width:100%!important;max-width:100%!important;}
 .container{width:100%!important;max-width:100%!important;padding:14px;}
 .table-wrap{width:100%!important;overflow-x:auto;}
+/* helpdesk tickets */
+.tk-badge{background:#c62828;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:6px;font-weight:600;vertical-align:1px}
+.tk-st{display:inline-block;color:#fff;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.tk-pri{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600}.tk-high{background:#fff3e0;color:#e65100;border:1px solid #ffcc80}.tk-urgent{background:#ffebee;color:#c62828;border:1px solid #ef9a9a}
+.tk-row{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.tk-row:hover{border-color:#81c784}.tk-row .tk-sub{font-weight:600;flex:1;min-width:180px}.tk-row .tk-side{font-size:12px;color:#666}
+.tk-card{border:1px solid #d4e8d4;border-radius:12px;padding:14px 16px;background:#fff;margin:-2px 0 12px}
+.tk-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px}
+.tk-meta{font-size:12px;color:#666;margin-bottom:10px}
+.tk-desc{white-space:pre-wrap;font-size:14px;background:#f5faf5;border-radius:8px;padding:10px 12px;margin-bottom:12px;overflow-wrap:anywhere}
+.tk-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px;padding:10px;background:#fafafa;border:1px solid #eee;border-radius:8px}
+.tk-ctl label{font-size:12px;color:#555;display:flex;flex-direction:column;gap:3px}.tk-ctl select{padding:6px 8px;border:1px solid #b5d4b5;border-radius:8px;font-size:13px}
+.tk-thread{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.tk-msg{white-space:pre-wrap;font-size:13.5px;padding:8px 12px;border-radius:10px;background:#f1f5f9;max-width:85%;align-self:flex-start;overflow-wrap:anywhere}
+.tk-msg.staff{background:#e8f5e9;align-self:flex-end}.tk-msg.internal{background:#fff8e1;border:1px dashed #ffb300}
+.tk-msg.sys{align-self:center;background:none;color:#777;font-size:12px;padding:2px}
+.tk-by{font-size:11px;color:#777;margin-bottom:3px;white-space:normal}
+.tk-reply textarea,#tk-desc{font-family:inherit}.tk-reply textarea{width:100%;padding:8px 10px;border:1px solid #b5d4b5;border-radius:8px;font:inherit;font-size:13px}
+.tk-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#f5faf5;border:1px solid #d4e8d4;font-size:12px;margin:0 6px 6px 0;cursor:pointer}
 #login-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#1b4d1b 0%,#2d6a2d 60%,#4caf50 100%);padding:20px}
 .login-card{background:#fff;border-radius:16px;padding:36px 32px;width:100%;max-width:400px;box-shadow:0 8px 32px rgba(0,0,0,.18)}
 .login-logo{text-align:center;margin-bottom:20px}
@@ -319,6 +337,7 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
     <button type="button" class="tab-group" data-g="public" onclick="tabGroupToggle(this)">Public</button>
     <button class="tab" data-g="public" id="tab-enquiry" onclick="showTab('enquiry',this)">📝 Enquiry</button>
     <button class="tab" data-g="public" id="tab-contact" onclick="showTab('contact',this)">📞 Contacts</button>
+    <button class="tab" data-g="public" id="tab-ticket" onclick="showTab('ticket',this)">🎫 Helpdesk<span id="tk-badge" class="tk-badge" style="display:none" title="Open tickets"></span></button>
     <button class="tab admin-only" data-g="public" onclick="showTab('stats',this)">📊 Stats</button>
     <button class="tab" data-g="public" onclick="showTab('charts',this)">📈 Charts</button>
     <button class="tab" data-g="public" onclick="showTab('plant',this)">🌿 Plant Profile</button>
@@ -668,6 +687,54 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
       </div>
       <div class="section" id="isu-enq-box" style="display:none"><div id="isu-enq"></div></div>
       <div class="section" id="isu-stock-box" style="display:none"><h3 id="isu-stock-h" style="margin-bottom:8px">📦 Stock</h3><div id="is-tools"></div><div id="isu-stock"></div></div>
+    </div>
+
+    <div id="ticket-view" style="display:none">
+      <div class="section" id="tk-all-box" style="display:none">
+        <h3>📋 All Tickets</h3>
+        <div id="tk-counts" style="margin:6px 0 8px"></div>
+        <div class="filters" style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px">
+          <select id="tk-f-status" onchange="tkRenderAll()" aria-label="Filter by status"><option value="active">Active (Open, In Progress, On Hold)</option><option value="">All statuses</option><option>Open</option><option>In Progress</option><option>On Hold</option><option>Resolved</option><option>Closed</option></select>
+          <select id="tk-f-cat" onchange="tkRenderAll()" aria-label="Filter by category"><option value="">All categories</option></select>
+          <select id="tk-f-ass" onchange="tkRenderAll()" aria-label="Filter by assignee"><option value="">Anyone</option><option value="me">Assigned to me</option><option value="none">Unassigned</option></select>
+          <input id="tk-f-q" type="search" placeholder="🔍 Ticket No, subject, name or mobile" oninput="tkRenderAll()" aria-label="Search tickets" style="flex:1;min-width:200px">
+          <button type="button" class="abtn ao" onclick="tkLoadAll()">🔄 Refresh</button>
+        </div>
+        <div id="tk-all-list"><p class="empty">Loading…</p></div>
+      </div>
+      <div class="section">
+        <h3>🎫 Raise a Ticket</h3>
+        <p style="font-size:13px;color:#555;margin-bottom:10px">Report a problem or ask for help: seedling quality, delivery, your enquiry, records or the portal. You get a Ticket No to follow it up.</p>
+        <div class="form-grid">
+          <div class="fg"><label>Category *</label><select id="tk-cat"></select></div>
+          <div class="fg"><label>Priority</label><select id="tk-pri"></select></div>
+          <div class="fg"><label>Nursery (if any)</label><select id="tk-nursery"></select></div>
+          <div class="fg" style="grid-column:1/-1"><label>Subject *</label><input id="tk-subject" maxlength="150" placeholder="Short title of the problem"></div>
+          <div class="fg" style="grid-column:1/-1"><label>Description *</label><textarea id="tk-desc" rows="4" maxlength="3000" placeholder="What happened? Include the Enquiry ID, dates, species and quantities if relevant."></textarea></div>
+          <div class="fg"><label id="tk-name-l">Your name *</label><input id="tk-name" maxlength="100"></div>
+          <div class="fg"><label id="tk-mobile-l">Mobile No. *</label><input id="tk-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"></div>
+          <div class="fg"><label>Email</label><input id="tk-email" type="email" maxlength="200" placeholder="optional"></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="abtn ag" id="tk-submit" onclick="tkSubmit()">📨 Submit Ticket</button>
+          <button type="button" class="abtn ao" onclick="tkClearForm()">Clear</button>
+        </div>
+        <div id="tk-msg" class="note" style="margin-top:8px;font-size:14px"></div>
+      </div>
+      <div class="section" id="tk-mine-box" style="display:none">
+        <h3>🗂️ My Tickets</h3>
+        <div id="tk-mine-list"><p class="empty">Loading…</p></div>
+      </div>
+      <div class="section" id="tk-track-box">
+        <h3>🔎 Track a Ticket</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <input id="tk-t-no" placeholder="Ticket No (e.g. TKT-2612-00001)" aria-label="Ticket No" style="max-width:260px;padding:8px 10px;border:1px solid #b5d4b5;border-radius:8px;font-size:13px">
+          <input id="tk-t-mob" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile No. given in the ticket" aria-label="Mobile No." style="max-width:220px;padding:8px 10px;border:1px solid #b5d4b5;border-radius:8px;font-size:13px" onkeydown="if(event.key==='Enter')tkTrack()">
+          <button type="button" class="abtn ag" onclick="tkTrack()">Track</button>
+        </div>
+        <div id="tk-t-msg" class="note"></div>
+        <div id="tk-t-out"></div>
+      </div>
     </div>
 
     <div id="masters-view" style="display:none">
@@ -1076,7 +1143,7 @@ function showApp(label){
   const staff=(currentRole==='admin'||currentRole==='staff');
   document.querySelectorAll('.admin-only').forEach(el=>el.style.display=staff?'block':'none');
   document.querySelectorAll('.asst-ok').forEach(el=>el.style.display=(staff||currentRole==='assistant')?'block':'none');   // the nursery assistant gets the Issue Seedlings page
-  clearEnquiry();
+  clearEnquiry();tkReset();if(staff)tkLoadAll(true);
   if(eqExempt())showTab('public',document.querySelector('.tab'));
   else if(currentRole==='assistant')showTab('issue',byId('tab-issue'));
   else showTab('enquiry',byId('tab-enquiry'));
@@ -1085,7 +1152,7 @@ function showApp(label){
 let loggingOut=false;
 function sessionExpired(){
   if(!currentUser)return;
-  currentUser=null;currentRole='public';clearTimeout(refreshTimer);applyRestrictions();records=[];enquiries=[];eqGroupRows=[];byId('eq-groups').innerHTML='';deBatches=[];dePlant=[];clearEnquiry();
+  currentUser=null;currentRole='public';clearTimeout(refreshTimer);applyRestrictions();records=[];enquiries=[];eqGroupRows=[];byId('eq-groups').innerHTML='';deBatches=[];dePlant=[];clearEnquiry();tkReset();
   document.getElementById('app-screen').style.display='none';
   document.getElementById('login-screen').style.display='flex';
   const err=document.getElementById('cred-err');err.textContent='Your session has expired. Please sign in again.';err.style.display='block';
@@ -1101,7 +1168,7 @@ async function logout(){
   await sb.auth.signOut({scope:'local'});
   loggingOut=false;
   currentUser=null;currentRole='public';clearTimeout(refreshTimer);applyRestrictions();
-  records=[];enquiries=[];eqGroupRows=[];byId('eq-groups').innerHTML='';deBatches=[];dePlant=[];clearEnquiry();
+  records=[];enquiries=[];eqGroupRows=[];byId('eq-groups').innerHTML='';deBatches=[];dePlant=[];clearEnquiry();tkReset();
   document.getElementById('app-screen').style.display='none';
   document.getElementById('login-screen').style.display='flex';
   document.getElementById('inp-user').value='';
@@ -2646,6 +2713,178 @@ async function usrDelete(i){
   usrMsg(data==='access_removed'?'Portal access removed for '+u.email+' (the login is kept because records refer to it).':'🗑️ Deleted the login of '+u.email+'.');
   usrLoad();asstLoad();
 }
+/* ── HELPDESK: issue tickets (functions in nursery_tickets.sql) ── */
+const TK_CATS=['Seedling quality / survival','Seedling issue / delivery','Enquiry / sanction','Stock / records mismatch','Plantation','Portal / login problem','Other'];
+const TK_STATUS=['Open','In Progress','On Hold','Resolved','Closed'];
+const TK_PRI=['Normal','High','Urgent'];
+const TK_SC={'Open':'#1565c0','In Progress':'#ef6c00','On Hold':'#6d4c41','Resolved':'#2e7d32','Closed':'#757575'};
+const tkAgent=()=>currentRole==='admin'||currentRole==='staff';
+let tkAll=[],tkAgents=[],tkOpenId=null,tkTracked=null;
+const tkErr=e=>(e&&(e.code==='PGRST202'||e.code==='42883'||e.code==='42P01'))?'The helpdesk is not set up yet: the administrator must run nursery_tickets.sql in Supabase.':((e&&e.message)||String(e));
+const tkMsg=(id,t,bad)=>{const m=byId(id);if(m){m.style.color=bad?'#c62828':'#2d6a2d';m.innerHTML=t;}};
+const tkDate=d=>d?new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'';
+const tkSt=s=>'<span class="tk-st" style="background:'+(TK_SC[s]||'#555')+'">'+esc(s)+'</span>';
+const tkPr=p=>p&&p!=='Normal'?'<span class="tk-pri tk-'+esc(p.toLowerCase())+'">'+esc(p)+'</span>':'';
+const tkOpts=(arr,cur)=>arr.map(x=>'<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>').join('');
+const tkMobOk=m=>/^[6-9]\d{9}$/.test(m);
+
+function tkInit(){
+  const cat=byId('tk-cat');if(!cat.options.length){cat.innerHTML='<option value="">-- Select --</option>'+tkOpts(TK_CATS);byId('tk-pri').innerHTML=tkOpts(TK_PRI,'Normal');byId('tk-f-cat').innerHTML='<option value="">All categories</option>'+tkOpts(TK_CATS);}
+  const ns=byId('tk-nursery'),cur=ns.value;
+  ns.innerHTML='<option value="">-- Not specific --</option>'+tkOpts([...new Set(records.map(r=>r.nursery).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b))));ns.value=cur;
+  const signed=!!currentUser;
+  byId('tk-name-l').textContent=signed?'Your name':'Your name *';
+  byId('tk-mobile-l').textContent=signed?'Mobile No.':'Mobile No. *';
+  if(signed&&!byId('tk-email').value)byId('tk-email').value=currentUser.email||'';
+  byId('tk-mine-box').style.display=signed?'block':'none';
+  byId('tk-track-box').style.display=signed?'none':'block';
+  byId('tk-all-box').style.display=tkAgent()?'block':'none';
+  if(signed)tkMine();
+  if(tkAgent())tkLoadAll();
+}
+function tkReset(){
+  tkAll=[];tkAgents=[];tkOpenId=null;tkTracked=null;
+  ['tk-all-list','tk-mine-list','tk-t-out','tk-msg','tk-t-msg','tk-counts'].forEach(id=>{const e=byId(id);if(e)e.innerHTML='';});
+  tkClearForm();['tk-name','tk-mobile','tk-email','tk-t-no','tk-t-mob'].forEach(id=>{const e=byId(id);if(e)e.value='';});
+  const b=byId('tk-badge');if(b)b.style.display='none';
+}
+function tkClearForm(){['tk-subject','tk-desc'].forEach(id=>{const e=byId(id);if(e)e.value='';});const c=byId('tk-cat');if(c)c.value='';const p=byId('tk-pri');if(p&&p.options.length)p.value='Normal';const n=byId('tk-nursery');if(n)n.value='';}
+
+async function tkSubmit(){
+  const v=id=>byId(id).value.trim();
+  const d={p_category:v('tk-cat'),p_priority:v('tk-pri')||'Normal',p_nursery:v('tk-nursery'),p_subject:v('tk-subject'),p_description:v('tk-desc'),p_name:v('tk-name'),p_mobile:v('tk-mobile').replace(/\D/g,''),p_email:v('tk-email')};
+  if(!d.p_category)return tkMsg('tk-msg','Choose a category.',true);
+  if(d.p_subject.length<3)return tkMsg('tk-msg','Enter a subject (at least 3 characters).',true);
+  if(d.p_description.length<5)return tkMsg('tk-msg','Describe the problem (at least 5 characters).',true);
+  if(!currentUser&&d.p_name.length<2)return tkMsg('tk-msg','Enter your name.',true);
+  if((!currentUser||d.p_mobile)&&!tkMobOk(d.p_mobile))return tkMsg('tk-msg','Enter a valid 10-digit mobile number.',true);
+  if(d.p_email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.p_email))return tkMsg('tk-msg','Enter a valid email, or leave it blank.',true);
+  if(currentUser&&!(await hasSession()))return;
+  const btn=byId('tk-submit');btn.disabled=true;btn.textContent='Submitting…';
+  const {data,error}=await sb.rpc('nursery_ticket_create',d);
+  btn.disabled=false;btn.textContent='📨 Submit Ticket';
+  if(error)return tkMsg('tk-msg','❌ '+esc(tkErr(error)),true);
+  tkMsg('tk-msg','✅ Ticket <strong>'+esc(data)+'</strong> raised. Please note this number'+(currentUser?'; you can follow it under My Tickets.':' and your mobile number to track it below.'));
+  tkClearForm();
+  if(currentUser){tkMine();if(tkAgent())tkLoadAll(true);}
+  else{byId('tk-t-no').value=data;byId('tk-t-mob').value=d.p_mobile;}
+}
+
+function tkDetailHtml(d,mode){   // mode: 'agent' (admin / staff), 'mine' (the signed-in user who raised it), 'public' (tracked by Ticket No + mobile)
+  if(!d||!d.ticket)return '<p class="note">Ticket not found.</p>';
+  const t=d.ticket,r=d.replies||[],ag=mode==='agent';
+  let h='<div class="tk-card"><div class="tk-head"><span class="eq-id">'+esc(t.ticket_no)+'</span>'+tkSt(t.status)+tkPr(t.priority)+'<strong>'+esc(t.subject)+'</strong></div>';
+  h+='<div class="tk-meta">'+esc(t.category)+(t.nursery?' · 🌱 '+esc(t.nursery):'')+' · Raised '+esc(tkDate(t.created_at))
+    +(ag?' by '+esc([t.name,t.mobile,t.raised_email].filter(Boolean).join(', ')||'—'):'')
+    +(ag?' · Assigned to '+esc(t.assignee||'nobody'):'')+(t.resolved_at?' · Resolved '+esc(tkDate(t.resolved_at)):'')+'</div>';
+  if(ag){
+    const ags=tkAgents.includes(t.assignee)||!t.assignee?tkAgents:[...tkAgents,t.assignee];
+    h+='<div class="tk-ctl"><label>Status<select id="tk-s-'+t.id+'">'+tkOpts(TK_STATUS,t.status)+'</select></label>'
+      +'<label>Priority<select id="tk-p-'+t.id+'">'+tkOpts(TK_PRI,t.priority)+'</select></label>'
+      +'<label>Assigned to<select id="tk-a-'+t.id+'"><option value="">— Unassigned —</option>'+tkOpts(ags,t.assignee)+'</select></label>'
+      +'<button type="button" class="abtn ag" style="padding:7px 14px" onclick="tkUpdate('+t.id+')">💾 Save</button>'
+      +(currentRole==='admin'?'<button type="button" class="abtn ar" style="padding:7px 14px" onclick="tkDelete('+t.id+')">Delete</button>':'')+'</div>';
+  }
+  h+='<div class="tk-desc">'+esc(t.description)+'</div><div class="tk-thread">';
+  h+=r.length?r.map(x=>x.is_system?'<div class="tk-msg sys">— '+esc(x.message)+' · '+esc(tkDate(x.created_at))+(ag&&x.author_name?' · '+esc(x.author_name):'')+' —</div>'
+      :'<div class="tk-msg'+(x.is_staff?' staff':'')+(x.internal?' internal':'')+'"><div class="tk-by">'+esc(x.is_staff?(ag?x.author_name:'Helpdesk'):(x.author_name||'You'))+(x.internal?' · 🔒 internal note':'')+' · '+esc(tkDate(x.created_at))+'</div>'+esc(x.message)+'</div>').join('')
+    :'<p class="note" style="margin:0">No replies yet.</p>';
+  h+='</div>';
+  if(ag||t.status!=='Closed'){
+    h+='<div class="tk-reply"><textarea id="tk-rep-'+t.id+'" rows="2" maxlength="3000" placeholder="'+(ag?'Reply to the user, or tick Internal note':'Add more details or reply to the helpdesk')+'"></textarea>'
+      +'<div class="btn-row" style="margin-top:6px;align-items:center">'+(ag?'<label style="font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="tk-int-'+t.id+'" style="width:auto;margin:0"> 🔒 Internal note (not shown to the user)</label>':'')
+      +'<button type="button" class="abtn ag" style="padding:7px 16px" onclick="tkReply('+t.id+',\''+mode+'\')">Send</button></div></div>';
+  }else h+='<p class="note">This ticket is closed. Raise a new ticket if the problem continues.</p>';
+  return h+'</div>';
+}
+
+async function tkTrack(){
+  const no=byId('tk-t-no').value.trim().toUpperCase(),mob=byId('tk-t-mob').value.replace(/\D/g,'');
+  if(!no)return tkMsg('tk-t-msg','Enter the Ticket No.',true);
+  if(!tkMobOk(mob))return tkMsg('tk-t-msg','Enter the 10-digit mobile number given in the ticket.',true);
+  tkMsg('tk-t-msg','Looking up…');
+  const {data,error}=await sb.rpc('nursery_ticket_track',{p_no:no,p_mobile:mob});
+  if(error){byId('tk-t-out').innerHTML='';return tkMsg('tk-t-msg',esc(tkErr(error)),true);}
+  if(!data){byId('tk-t-out').innerHTML='';tkTracked=null;return tkMsg('tk-t-msg','No ticket found with this Ticket No and mobile number.',true);}
+  tkTracked={no,mob};tkMsg('tk-t-msg','');byId('tk-t-out').innerHTML=tkDetailHtml(data,'public');
+}
+
+async function tkMine(){
+  const el=byId('tk-mine-list');
+  const {data,error}=await sb.rpc('nursery_ticket_mine');
+  if(error){el.innerHTML='<p class="empty">'+esc(tkErr(error))+'</p>';return;}
+  el.innerHTML=(data&&data.length)?data.map(t=>'<div class="eq-item tk-row" onclick="tkOpen('+t.id+',\'mine\')"><span class="eq-id">'+esc(t.ticket_no)+'</span>'+tkSt(t.status)+tkPr(t.priority)+'<span class="tk-sub">'+esc(t.subject)+'</span><span class="tk-side">'+esc(t.category)+' · updated '+esc(tkDate(t.updated_at))+'</span></div><div id="tk-m-'+t.id+'"></div>').join('')
+    :'<p class="empty">You have not raised any tickets yet.</p>';
+}
+
+async function tkOpen(id,mode,keep){
+  const box=byId((mode==='agent'?'tk-d-':'tk-m-')+id);if(!box)return;
+  if(box.innerHTML&&!keep){box.innerHTML='';if(mode==='agent')tkOpenId=null;return;}
+  if(!(await hasSession()))return;
+  if(!box.innerHTML)box.innerHTML='<p class="note">Loading…</p>';
+  const {data,error}=await sb.rpc('nursery_ticket_get',{p_id:id});
+  if(error){box.innerHTML='<p class="note" style="color:#c62828">'+esc(tkErr(error))+'</p>';return;}
+  if(mode==='agent')tkOpenId=id;
+  box.innerHTML=tkDetailHtml(data,mode);
+}
+
+async function tkReply(id,mode){
+  const ta=byId('tk-rep-'+id),msg=ta?ta.value.trim():'';if(!msg)return ta&&ta.focus();
+  let res;
+  if(mode==='public'){if(!tkTracked)return;res=await sb.rpc('nursery_ticket_public_reply',{p_no:tkTracked.no,p_mobile:tkTracked.mob,p_message:msg});}
+  else{if(!(await hasSession()))return;const ic=byId('tk-int-'+id);res=await sb.rpc('nursery_ticket_reply',{p_id:id,p_message:msg,p_internal:!!(ic&&ic.checked)});}
+  if(res.error)return alert(tkErr(res.error));
+  if(mode==='public')tkTrack();
+  else if(mode==='agent')tkLoadAll();
+  else{await tkMine();tkOpen(id,'mine',true);}
+}
+
+let tkBusy=null;
+function tkLoadAll(quiet){if(!tkBusy)tkBusy=tkLoadAll_(quiet).finally(()=>{tkBusy=null;});return tkBusy;}
+async function tkLoadAll_(quiet){
+  if(!tkAgent())return;
+  const [l,a]=await Promise.all([sb.rpc('nursery_ticket_list'),tkAgents.length?Promise.resolve(null):sb.rpc('nursery_ticket_agents')]);
+  if(a&&!a.error)tkAgents=(a.data||[]).map(x=>x.email);
+  if(l.error){if(!quiet)byId('tk-all-list').innerHTML='<p class="empty">'+esc(tkErr(l.error))+'</p>';return;}
+  tkAll=l.data||[];
+  const open=tkAll.filter(t=>t.status==='Open').length,b=byId('tk-badge');
+  if(b){b.textContent=open;b.style.display=open?'':'none';}
+  tkRenderAll();
+}
+
+function tkRenderAll(){
+  const el=byId('tk-all-list');if(!el||!tkAgent())return;
+  const st=byId('tk-f-status').value,cat=byId('tk-f-cat').value,as=byId('tk-f-ass').value,q=byId('tk-f-q').value.trim().toLowerCase();
+  const me=String((currentUser&&currentUser.email)||'').toLowerCase();
+  const cnt={};tkAll.forEach(t=>cnt[t.status]=(cnt[t.status]||0)+1);
+  byId('tk-counts').innerHTML=TK_STATUS.map(s=>'<span class="tk-chip" onclick="byId(\'tk-f-status\').value=\''+s+'\';tkRenderAll()">'+tkSt(s)+' '+(cnt[s]||0)+'</span>').join('')+'<span class="tk-chip" onclick="byId(\'tk-f-status\').value=\'\';tkRenderAll()">Total '+tkAll.length+'</span>';
+  const rows=tkAll.filter(t=>(st==='active'?['Open','In Progress','On Hold'].includes(t.status):!st||t.status===st)
+    &&(!cat||t.category===cat)
+    &&(!as||(as==='me'?String(t.assignee||'').toLowerCase()===me:!t.assignee))
+    &&(!q||[t.ticket_no,t.subject,t.name,t.mobile,t.raised_email,t.nursery].join(' ').toLowerCase().includes(q)));
+  const pr={Urgent:0,High:1,Normal:2};
+  if(st==='active')rows.sort((a,b)=>(pr[a.priority]-pr[b.priority])||String(b.updated_at).localeCompare(String(a.updated_at)));
+  el.innerHTML=rows.length?rows.map(t=>'<div class="eq-item tk-row" onclick="tkOpen('+t.id+',\'agent\')"><span class="eq-id">'+esc(t.ticket_no)+'</span>'+tkSt(t.status)+tkPr(t.priority)
+      +'<span class="tk-sub">'+esc(t.subject)+'</span><span class="tk-side">'+esc(t.category)+(t.nursery?' · '+esc(t.nursery):'')+' · '+esc(t.name||t.raised_email||'—')
+      +' · 💬 '+(t.replies||0)+' · '+(t.assignee?'👤 '+esc(t.assignee):'unassigned')+' · '+esc(tkDate(t.updated_at))+'</span></div><div id="tk-d-'+t.id+'"></div>').join('')
+    :'<p class="empty">No tickets match.</p>';
+  if(tkOpenId&&byId('tk-d-'+tkOpenId))tkOpen(tkOpenId,'agent',true);
+}
+
+async function tkUpdate(id){
+  if(!(await hasSession()))return;
+  const {error}=await sb.rpc('nursery_ticket_update',{p_id:id,p_status:byId('tk-s-'+id).value,p_priority:byId('tk-p-'+id).value,p_assignee:byId('tk-a-'+id).value||null});
+  if(error)return alert(tkErr(error));
+  tkOpenId=id;tkLoadAll();
+}
+async function tkDelete(id){
+  const t=tkAll.find(x=>x.id===id);
+  if(!confirm('Delete ticket '+(t?t.ticket_no:'')+' and its conversation? This cannot be undone.'))return;
+  if(!(await hasSession()))return;
+  const {error}=await sb.rpc('nursery_ticket_delete',{p_id:id});
+  if(error)return alert(tkErr(error));
+  tkOpenId=null;tkLoadAll();
+}
 function tabGroupToggle(btn){   // the group headings of the left menu open and close their items
   btn.classList.toggle('closed');
   document.querySelectorAll('.tab[data-g="'+btn.dataset.g+'"],.tab-row[data-g="'+btn.dataset.g+'"]').forEach(t=>t.classList.toggle('grp-hide',btn.classList.contains('closed')));
@@ -2789,7 +3028,7 @@ function showTab(tab,btn){
   // anyone other than the administrator fills the Enquiry form before seeing the Public View
   let blocked=false;
   if(tab==='public'&&!eqUnlocked()){blocked=true;tab='enquiry';btn=byId('tab-enquiry');}
-  ['public-view','charts-view','plant-view','report-view','contact-view','avenue-view','enquiry-view','admin-view','eq-admin-view','dist-entry-view','stats-view','masters-view','issue-view','revenue-view'].forEach(id=>document.getElementById(id).style.display='none');
+  ['public-view','charts-view','plant-view','report-view','contact-view','avenue-view','enquiry-view','admin-view','eq-admin-view','dist-entry-view','stats-view','masters-view','issue-view','revenue-view','ticket-view'].forEach(id=>document.getElementById(id).style.display='none');
   document.getElementById(tab+'-view').style.display='block';
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   btn.classList.add('active');
@@ -2801,6 +3040,7 @@ function showTab(tab,btn){
   if(tab==='stats')stInit();
   if(tab==='issue')isuInit();
   if(tab==='revenue')revInit();
+  if(tab==='ticket')tkInit();
   if(tab==='masters'){initContactForm();syncRestrictUI();renderReportAccess();usrLoad();asstLoad();teAdminRender();}
   const sl=byId('seed-lbl');if(sl)sl.textContent=tab==='admin'?'Seedlings +':tab==='dist-entry'?'Seedlings −':'Seedlings';
   document.body.classList.remove('printing-report');

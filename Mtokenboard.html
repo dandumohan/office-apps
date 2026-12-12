@@ -3767,7 +3767,7 @@
         <div class="card-head">
           <h2 class="section-title">Accounts Report</h2>
           <div style="display:flex; gap:8px; align-items:center;">
-            <button class="action" style="font-size:11px; padding:4px 10px;" onclick="downloadAccReportPdf(this)" title="Generate a PDF report: Scheme > Estimate > Advance Token, with Advance/Credited amounts, Credited Date, and token-wise Expenditure">&#128196; Generate PDF Report</button>
+            <button class="action" style="font-size:11px; padding:4px 10px;" onclick="downloadAccReportPdf(this)" title="Generate a PDF report: Scheme > Estimate > Advance Token, with Advance/Credited amounts, Credited Date, and token-wise Expenditure">&#128196; Generate Accounts Report</button>
             <button class="action" style="font-size:11px; padding:4px 10px;" onclick="downloadTokensReportPdf(this)" title="Generate a per-token PDF report: Sl.No, Scheme, Advance Token No, Advance/Credited amounts and dates, and month-wise Expenditure">&#128196; Generate Tokens Report</button>
             <button class="action" style="font-size:11px; padding:4px 10px;" onclick="downloadBudgetAdvanceReportPdf(this)" title="Generate a PDF: Scheme > HOA with No. of Tokens, Budget Released, Advance Amount and To Be Advance (Budget Released - Advance)">&#128196; Generate Budget vs Advance Report</button>
             <button class="action" style="font-size:11px; padding:4px 10px;" onclick="downloadEstimateReportPdf(this)" title="Generate the Estimate report (Abstract: month-wise DSO / RSO / CSO counts and costs; Details: per-estimate cost, expenditure, status and expenditure months) for the chosen Estimate Report Type">&#128196; Generate Estimate Report</button>
@@ -3782,7 +3782,7 @@
             </select>
           </div>
           <div class="field-row">
-            <label>Financial Year (for PDF report)</label>
+            <label>Financial Year (for the reports)</label>
             <input type="text" id="report_acc_financial_year" placeholder="e.g. 2026-27">
           </div>
           <div class="field-row">
@@ -3790,6 +3790,14 @@
             <select id="report_acc_unit">
               <option value="rupees">Rupees</option>
               <option value="lakhs">Lakhs</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label>Download as</label>
+            <select id="report_acc_format" title="Format of the report buttons above: PDF, Excel or Word (same content in all three)">
+              <option value="pdf">PDF</option>
+              <option value="xlsx">Excel (.xlsx)</option>
+              <option value="doc">Word (.doc)</option>
             </select>
           </div>
           <div class="field-row">
@@ -3913,6 +3921,7 @@
         <div class="btn-row" style="margin-top:10px;">
           <button class="action primary" onclick="blsBuild_()">Generate Report</button>
           <button class="action" onclick="blsXlsx_()">Excel</button>
+          <button class="action" onclick="blsWord_()">Word</button>
           <button class="action" onclick="blsPdf_()">PDF</button>
           <button class="action" onclick="blsPrint_()">Print</button>
         </div>
@@ -5623,9 +5632,154 @@
      ============================================================ */
   function jsPdfCtor_() {
     if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('The PDF library could not be loaded. Check your internet connection.');
-    return window.jspdf.jsPDF;
+    const J = window.jspdf.jsPDF;
+    if (!window.__repCap_) return J;                                  // normal PDF run
+    return function () { return repCapInstrument_(new J(...arguments)); };   // Excel / Word run: record what is drawn
   }
   function pdfBase64_(doc) { return doc.output('datauristring').split(',')[1]; }
+  /* ---------- Report export: Excel and Word copies of the Accounts-screen PDF reports ----------
+     The PDF reports are built with jsPDF (titles with doc.text, tables with doc.autoTable). While an
+     Excel / Word download runs, every title and table the report draws is recorded, so the Excel and
+     Word files contain exactly what the PDF would. */
+  function repCapInstrument_(d) {
+    const cap = window.__repCap_; if (!cap) return d;
+    const H = d.internal.pageSize.getHeight();
+    if (cap.landscape === undefined) cap.landscape = d.internal.pageSize.getWidth() > H;
+    const pageNo = () => { try { return d.internal.getCurrentPageInfo().pageNumber; } catch (e) { return 1; } };
+    const text0 = d.text;
+    d.text = function (t, x, y) {
+      try {
+        const s = (Array.isArray(t) ? t.join(' ') : String(t)).replace(/\s+/g, ' ').trim();
+        const last = cap.items[cap.items.length - 1];
+        if (!cap.busy && s && y < H * 0.93 && !/^(page\s*)?\d+\s*(\/|of)\s*\d+$/i.test(s) && !/^page\s+\d+/i.test(s) && !(last && last.k === 'text' && last.t === s && last.p === pageNo()))
+          cap.items.push({ k: 'text', t: s, y: Number(y) || 0, p: pageNo() });
+      } catch (e) { }
+      return text0.apply(d, arguments);
+    };
+    const at0 = d.autoTable;
+    if (typeof at0 === 'function') d.autoTable = function (o) {
+      try { cap.items.push({ k: 'table', head: (o && o.head) || [], body: (o && o.body) || [], foot: (o && o.foot) || [], y: Number(o && o.startY) || 0, p: pageNo(), heads: [], notes: [] }); } catch (e) { }
+      cap.busy = true;                       // autoTable writes every cell with doc.text: do not record those as titles
+      try { return at0.apply(d, arguments); } finally { cap.busy = false; }
+    };
+    return d;
+  }
+  const repCellOf_ = c => (c && typeof c === 'object' && !Array.isArray(c)) ? c : { content: c };
+  const repText_ = c => { const v = repCellOf_(c).content; return v == null ? '' : String(v); };
+  function repNumVal_(s) {
+    const t = String(s).trim();
+    if (/^-?\d{1,3}(,\d{2,3})+(\.\d+)?$/.test(t) || /^-?\d+\.\d+$/.test(t)) return Number(t.replace(/,/g, ''));
+    if (t === '0' || /^-?[1-9]\d{0,8}$/.test(t)) return Number(t);
+    return s;
+  }
+  // tables with the title lines before them and the notes after them
+  function repSections_(items) {
+    const secs = []; let pending = [], lastT = null;
+    items.forEach(it => {
+      if (it.k === 'text') {
+        if (lastT && it.p === lastT.p && it.y > lastT.y) lastT.notes.push(it.t); else pending.push(it.t);
+      } else { it.heads = pending; pending = []; secs.push(it); lastT = it; }
+    });
+    if (pending.length && lastT) lastT.notes = lastT.notes.concat(pending);
+    return secs;
+  }
+  const repRowW_ = row => (row || []).reduce((s, c) => s + (repCellOf_(c).colSpan || 1), 0);
+  function repPlace_(rows, aoa, merges, r0) {
+    const occ = {};
+    rows.forEach((row, ri) => {
+      let c = 0; const R = r0 + ri; aoa[R] = aoa[R] || [];
+      (row || []).forEach(cell => {
+        while (occ[R + ',' + c]) c++;
+        const o = repCellOf_(cell), rs = o.rowSpan || 1, cs = o.colSpan || 1, txt = repText_(o);
+        aoa[R][c] = txt === '' ? null : repNumVal_(txt);
+        for (let a = 0; a < rs; a++) for (let b = 0; b < cs; b++) occ[(R + a) + ',' + (c + b)] = 1;
+        if (rs > 1 || cs > 1) merges.push({ s: { r: R, c: c }, e: { r: R + rs - 1, c: c + cs - 1 } });
+        c += cs;
+      });
+    });
+    return r0 + rows.length;
+  }
+  function repSaveBlob_(blob, name) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  function repXlsx_(cap, base) {
+    if (!window.XLSX) throw new Error('The Excel library could not be loaded. Check your internet connection.');
+    const secs = repSections_(cap.items); if (!secs.length) throw new Error('This report has no table to export.');
+    const wb = XLSX.utils.book_new(), used = {};
+    secs.forEach(s => {
+      const rowsAll = [].concat(s.head, s.body, s.foot), width = Math.max(1, ...rowsAll.map(repRowW_));
+      const aoa = [], merges = []; let r = 0;
+      s.heads.forEach(h => { aoa[r] = [h]; if (width > 1) merges.push({ s: { r: r, c: 0 }, e: { r: r, c: width - 1 } }); r++; });
+      if (s.heads.length) aoa[r++] = [];
+      const tableTop = r;
+      r = repPlace_(s.head, aoa, merges, r); r = repPlace_(s.body, aoa, merges, r); r = repPlace_(s.foot, aoa, merges, r);
+      if (s.notes.length) { r++; s.notes.forEach(n => { aoa[r] = [n]; r++; }); }
+      for (let i = 0; i < aoa.length; i++) { aoa[i] = aoa[i] || []; for (let c = 0; c < width; c++) if (aoa[i][c] === undefined) aoa[i][c] = null; }
+      const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!merges'] = merges;
+      ws['!cols'] = Array.from({ length: width }, (_, c) => { let m = 6; for (let i = tableTop; i < tableTop + rowsAll.length; i++) { const v = aoa[i] && aoa[i][c]; if (v != null) m = Math.max(m, String(v).length + 2); } return { wch: Math.min(m, 55) }; });
+      let name = (s.heads[0] || 'Report').split(/\s[\u2014-]\s/)[0].replace(/[\\\/?*\[\]:]/g, ' ').trim().slice(0, 28) || 'Report';
+      used[name] = (used[name] || 0) + 1; if (used[name] > 1) name = name.slice(0, 26) + ' ' + used[name];
+      XLSX.utils.book_append_sheet(wb, ws, name);
+    });
+    XLSX.writeFile(wb, base + '.xlsx');
+  }
+  function repTableHtml_(s) {
+    const width = Math.max(1, ...[].concat(s.head, s.body, s.foot).map(repRowW_));
+    const fs = width > 16 ? 6.5 : width > 10 ? 7.5 : 9;
+    const rgb = a => Array.isArray(a) && a.length === 3 ? 'rgb(' + a.join(',') + ')' : '';
+    const cell = (c, tag, isHead) => {
+      const o = repCellOf_(c), st = o.styles || {}, txt = repText_(o), num = typeof repNumVal_(txt) === 'number';
+      const al = st.halign || (isHead ? 'center' : (num ? 'right' : 'left')), bold = st.fontStyle === 'bold' || isHead;
+      const bg = isHead ? '#2E4053' : rgb(st.fillColor), col = isHead ? '#FFFFFF' : '';
+      return '<' + tag + (o.colSpan > 1 ? ' colspan="' + o.colSpan + '"' : '') + (o.rowSpan > 1 ? ' rowspan="' + o.rowSpan + '"' : '') +
+        ' style="border:1px solid #777;text-align:' + al + ';' + (bold ? 'font-weight:bold;' : '') + (bg ? 'background:' + bg + ';' : '') + (col ? 'color:' + col + ';' : '') + '">' + umEsc(txt).replace(/\n/g, '<br>') + '</' + tag + '>';
+    };
+    const rows = (arr, tag, isHead) => arr.map(r => '<tr>' + (r || []).map(c => cell(c, tag, isHead)).join('') + '</tr>').join('');
+    return '<table border="1" cellspacing="0" cellpadding="3" width="100%" style="font-size:' + fs + 'pt"><thead>' + rows(s.head, 'th', true) + '</thead><tbody>' + rows(s.body, 'td', false) + rows(s.foot, 'td', false) + '</tbody></table>';
+  }
+  // a .doc file that Word opens (HTML inside the Word wrapper); landscape or portrait
+  function repWordFile_(base, title, css, body, landscape) {
+    const size = landscape ? '841.9pt 595.3pt' : '595.3pt 841.9pt';
+    const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + umEsc(title) + '</title>' +
+      '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
+      '<style>@page Section1{size:' + size + ';' + (landscape ? 'mso-page-orientation:landscape;' : '') + 'margin:28pt}div.Section1{page:Section1}' +
+      'body{font-family:Arial,Helvetica,sans-serif}table{border-collapse:collapse;width:100%}th,td{border:1px solid #777;padding:2pt 4pt;vertical-align:middle}' +
+      'p.rt{text-align:center;font-weight:bold;font-size:12pt;margin:0 0 6pt}p.rs{text-align:center;font-size:10pt;margin:0 0 4pt}p.rn{font-size:8pt;margin:4pt 0}' + (css || '') + '</style></head>' +
+      '<body><div class="Section1">' + body + '</div></body></html>';
+    repSaveBlob_(new Blob(['\ufeff', html], { type: 'application/msword' }), base + '.doc');
+  }
+  function repWord_(cap, base) {
+    const secs = repSections_(cap.items); if (!secs.length) throw new Error('This report has no table to export.');
+    let body = '', prevP = null;
+    secs.forEach((s, i) => {
+      if (i > 0 && s.p !== prevP) body += '<br clear="all" style="page-break-before:always">';
+      prevP = s.p;
+      s.heads.forEach((h, k) => { body += '<p class="' + (k === 0 ? 'rt' : 'rs') + '">' + umEsc(h) + '</p>'; });
+      body += repTableHtml_(s);
+      s.notes.forEach(n => { body += '<p class="rn">' + umEsc(n) + '</p>'; });
+    });
+    repWordFile_(base, (secs[0].heads[0] || 'Report'), '', body, cap.landscape !== false);
+  }
+  function accFmt_() { const el = document.getElementById('report_acc_format'); return el ? el.value : 'pdf'; }
+  function accReportExport_(btnEl, fmt, apiName, args, label) {
+    const originalHtml = btnEl ? btnEl.innerHTML : null;
+    if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = '&#8987; Generating...'; }
+    const finish = () => { window.__repCap_ = null; if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = originalHtml; } };
+    window.__repCap_ = { items: [] };
+    applyRepFont_();
+    const g = gsr().withSuccessHandler(res => {
+      const cap = window.__repCap_; finish();
+      if (!res || res.success === false) { alert((res && res.message) || 'Nothing to export for these settings.'); return; }
+      try {
+        const base = String(res.filename || label).replace(/\.pdf$/i, '');
+        if (fmt === 'xlsx') repXlsx_(cap, base); else repWord_(cap, base);
+      } catch (e) { alert('Could not create the ' + (fmt === 'xlsx' ? 'Excel' : 'Word') + ' file: ' + (e && e.message ? e.message : e)); }
+    }).withFailureHandler(err => { finish(); alert('Unable to generate the ' + label + '. Reason: ' + (err && err.message ? err.message : err)); });
+    g[apiName].apply(null, args);
+  }
+
+
 
   function drawVoucher_(doc, v, est, task, st) {
     const W = doc.internal.pageSize.getWidth(), M = 50;
@@ -7135,6 +7289,7 @@
       cols: [['level', 'Level', 'r', () => MT_OFFICE_LEVELS],
              ['parent_id', 'Parent office', '', () => [['', '(none - top office)']].concat(mtRows.filter(r => String(r.id) !== String(mtEdit)).map(r => [String(r.id), (MT_OFFICE_LEVELS.find(l => l[0] === r.level) || [, r.level])[1] + ' \u00b7 ' + mtOfficePath(r.id)])), v => v === '' ? null : Number(v)],
              ['name', 'Office name', 'r'], ['short_code', 'Short code'], ['head_designation', 'Head (signs as)'], ['address', 'Address'],
+             ['ddo_code', 'DDO code'], ['ddo_name', 'DDO office name'], ['district', 'District'], ['treasury_office', 'Treasury office'],
              ['active', 'Active', '', () => [['true', 'Yes'], ['false', 'No']], v => v !== 'false']] },
     org:    { label: 'Org_master',               table: 'org_units',           pk: 'id',    cols: [['circle', 'Circle', 'r'], ['division', 'Division', 'r'], ['range_name', 'Range', 'r'], ['section', 'Section', 'r'], ['beat', 'Beat', 'r']] },
     vss:    { label: 'VSS_master',               table: 'vss',                 pk: 'id',    cols: [['vss_name', 'VSS Name', 'r'], ['account_no', 'VSS Account No'], ['chairman_name', 'Chairman'], ['members', 'Members'], ['beat', 'Beat']] },
@@ -9897,6 +10052,244 @@
     el.innerHTML = '<option value="">All</option>' + schemeList(estimateCache.map(e => e.Scheme)).map(v => `<option value="${String(v).replace(/"/g, '&quot;')}">${v}</option>`).join('');
     if (cur) el.value = cur; el.dataset.populated = '1';
   }
+  /* ---------- Estimate Details: CFMS "Bill Details" style view of one estimate ---------- */
+  var edTab_ = 'basic', edData_ = null, edSec_ = { overview: true, desc: true };
+  const ED_TABS = [['basic', 'Basic Information'], ['component', 'Component'], ['invoice', 'Invoice/Order Details'], ['benef', 'Beneficiary Details'],
+    ['checklist', 'Checklist'], ['workflow', 'Workflow'], ['notes', 'Notes & Documents'], ['errors', 'Errors'], ['history', 'Attribute History']];
+  const ED_CSS = `<style>
+    #ed_overlay{position:fixed;inset:0;z-index:9998;background:#fff;display:flex;flex-direction:column;font-family:"72","72full",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#32363A}
+    #ed_overlay .ed-top{background:#BFD3E8;padding:10px 16px;display:flex;align-items:center;gap:12px;color:#1D3A5C;flex:none}
+    #ed_overlay .ed-top b{font-size:17px;font-weight:600}
+    #ed_overlay .ed-sub{background:#F2F6FA;border-bottom:1px solid #D9D9D9;display:flex;align-items:center;gap:10px;padding:6px 16px;flex:none}
+    #ed_overlay .ed-sub .ed-ttl{flex:1;text-align:center;color:#515559;font-size:14px}
+    #ed_overlay .ed-back{background:none;border:0;font-size:20px;color:#0A6ED1;cursor:pointer;padding:2px 8px;width:auto}
+    #ed_overlay .ed-btn{background:#fff;border:1px solid #0A6ED1;color:#0A6ED1;border-radius:6px;padding:4px 12px;font-size:13px;cursor:pointer;width:auto}
+    #ed_overlay .ed-btn.pri{background:#0A6ED1;color:#fff}
+    #ed_overlay .ed-scroll{flex:1;overflow:auto}
+    #ed_overlay .ed-head{background:#F7F7F7;padding:26px 32px 22px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:1px solid #E5E5E5}
+    #ed_overlay .ed-no{font-size:24px;font-weight:600;color:#32363A;word-break:break-word}
+    #ed_overlay .ed-schm{color:#6A6D70;font-size:13px;margin-top:10px}
+    #ed_overlay .ed-st{font-size:21px;font-weight:600;text-align:right}
+    #ed_overlay .ed-cost{color:#6A6D70;font-size:13px;text-align:right}
+    #ed_overlay .ed-tabs{display:flex;gap:26px;overflow-x:auto;padding:0 32px;background:#F7F7F7;border-bottom:1px solid #D9D9D9;position:sticky;top:0;z-index:2}
+    #ed_overlay .ed-tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:14px 2px 12px;font-size:14px;color:#32363A;cursor:pointer;white-space:nowrap;width:auto;border-radius:0}
+    #ed_overlay .ed-tabs button.on{color:#0A6ED1;border-bottom-color:#0A6ED1}
+    #ed_overlay .ed-bad{display:inline-block;background:#BB0000;color:#fff;border-radius:999px;font-size:10px;padding:0 6px;margin-left:5px}
+    #ed_overlay .ed-body{padding:10px 32px 60px;max-width:1280px}
+    #ed_overlay .ed-sec{border-bottom:1px solid #E5E5E5}
+    #ed_overlay .ed-sech{display:flex;align-items:center;gap:12px;padding:16px 4px;cursor:pointer;font-size:16px;color:#32363A}
+    #ed_overlay .ed-sech i{font-style:normal;color:#0A6ED1;width:16px}
+    #ed_overlay .ed-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 40px;padding:6px 0 22px}
+    @media(max-width:900px){#ed_overlay .ed-grid{grid-template-columns:1fr}#ed_overlay .ed-body,#ed_overlay .ed-head,#ed_overlay .ed-tabs{padding-left:14px;padding-right:14px}}
+    #ed_overlay .ed-f{display:grid;grid-template-columns:150px minmax(120px,230px) 1fr;gap:10px;align-items:center;padding:3px 0;font-size:13px}
+    #ed_overlay .ed-f .l{text-align:right;color:#32363A}
+    #ed_overlay .ed-f .l em{color:#BB0000;font-style:normal;margin-right:2px}
+    #ed_overlay .ed-f .b{background:#F5F5F5;border:1px solid #BFBFBF;border-radius:3px;padding:6px 8px;min-height:30px;word-break:break-word}
+    #ed_overlay .ed-f .d{color:#32363A}
+    #ed_overlay .ed-body>table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0}
+    #ed_overlay .ed-body>table th{background:#F2F2F2;text-align:left;padding:8px 10px;border-bottom:2px solid #D9D9D9;color:#515559;font-weight:600;white-space:nowrap;position:static}
+    #ed_overlay .ed-body>table td{padding:8px 10px;border-bottom:1px solid #E5E5E5;vertical-align:top}
+    #ed_overlay .ed-body>table td.n,#ed_overlay .ed-body>table th.n{text-align:right;font-variant-numeric:tabular-nums}
+    #ed_overlay .ed-body>table tr.tot td{font-weight:700;background:#FAFAFA}
+    #ed_overlay .ed-body>h4{margin:18px 0 4px;font-size:14px;color:#32363A}
+    #ed_overlay .ed-empty{color:#6A6D70;padding:18px 0;font-size:13px}
+    #ed_overlay .ed-ck{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #EEE;font-size:13px}
+    #ed_overlay .ed-ic{width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;background:#A9A9A9}
+    #ed_overlay .ed-ic.ok{background:#107E3E}#ed_overlay .ed-ic.bad{background:#BB0000}#ed_overlay .ed-ic.warn{background:#E9730C}
+    #ed_overlay .ed-wf{position:relative;margin:14px 0 6px 10px;padding-left:26px;border-left:3px solid #D9D9D9}
+    #ed_overlay .ed-wf .s{position:relative;padding:0 0 22px}
+    #ed_overlay .ed-wf .s::before{content:'';position:absolute;left:-36px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #BFBFBF}
+    #ed_overlay .ed-wf .s.done::before{background:#107E3E;border-color:#107E3E}
+    #ed_overlay .ed-wf .s b{font-size:14px}#ed_overlay .ed-wf .s small{display:block;color:#6A6D70;margin-top:2px}
+    #ed_overlay .ed-msg{border-radius:6px;padding:10px 12px;margin:8px 0;font-size:13px}
+    #ed_overlay .ed-msg.err{background:#FFEBEB;color:#880000;border:1px solid #F2B8B8}
+    #ed_overlay .ed-msg.warn{background:#FEF3E5;color:#7A3E00;border:1px solid #F5CFA0}
+    #ed_overlay .ed-msg.ok{background:#EBF5EB;color:#0B5E2A;border:1px solid #B7DDB9}
+  </style>`;
+  function edDate_(d) { if (!d) return '\u2014'; const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d)); return m ? m[3] + '.' + m[2] + '.' + m[1] : String(d); }
+  function edNum_(n) { return (Number(n) || 0).toLocaleString('en-IN'); }
+  function edStatusColor_(s) {
+    s = String(s || '');
+    if (/^Completed/.test(s)) return '#107E3E';
+    if (/Cancel|Not Executed/i.test(s)) return '#BB0000';
+    if (/Progress/i.test(s)) return '#E9730C';
+    return '#6A6D70';
+  }
+  function estDetailOpenById_(id) {
+    const r = estimateCache.find(e => String(e.Est_id) === String(id));
+    if (r) estDetailOpen_(r);
+  }
+  function edClose_() { const o = document.getElementById('ed_overlay'); if (o) o.remove(); document.removeEventListener('keydown', edKey_); }
+  function edKey_(e) { if (e.key === 'Escape' && !document.getElementById('tk_modal')) edClose_(); }
+  function edEdit_() {
+    const r = edData_ && edData_.r; edClose_();
+    if (r) { loadEstimateIntoForm(r); const el = document.getElementById('est_esti_no'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }
+  }
+  async function edQ_(table, col, val, order) {
+    try {
+      let q = db().from(table).select('*').eq(col, val);
+      if (order) q = q.order(order, { ascending: true });
+      return ck_(await q.limit(2000)) || [];
+    } catch (e) { return null; }
+  }
+  async function estDetailOpen_(r) {
+    edClose_();
+    const ov = document.createElement('div');
+    ov.id = 'ed_overlay';
+    ov.innerHTML = ED_CSS + '<div class="ed-top"><b>Estimate Management</b><span style="flex:1"></span><span style="font-size:13px">' + umEsc(officeName_(ACTIVE_OFFICE_)) + '</span></div>' +
+      '<div class="ed-sub"><button class="ed-back" onclick="edClose_()" title="Back">&#8592;</button><div class="ed-ttl">Details</div>' +
+      '<button class="ed-btn" onclick="edRefresh_()">Refresh</button><button class="ed-btn pri" onclick="edEdit_()">Edit estimate</button></div>' +
+      '<div class="ed-scroll" id="ed_scroll"><div style="padding:40px;color:#6A6D70">Loading the estimate details\u2026</div></div>';
+    document.body.appendChild(ov);
+    document.addEventListener('keydown', edKey_);
+    edTab_ = 'basic';
+    await edLoad_(r);
+  }
+  function edRefresh_() { if (edData_ && edData_.r) edLoad_(edData_.r); }
+  async function edLoad_(r0) {
+    const r = estimateCache.find(e => String(e.Est_id) === String(r0.Est_id)) || r0;     // latest copy (cost, status ...)
+    const no = r.Esti_no;
+    const [tasks, vouchers, fa, wd, hist, est, off] = await Promise.all([
+      edQ_('esti_task', 'task_esti_no', no, 'est_slno'), edQ_('voucher_details', 'esti_no', no, 'voucher_date'), edQ_('fund_application', 'esti_no', no, 'application_date'),
+      edQ_('withdrawn_details', 'esti_no', no, 'withdrawn_date'), edQ_('estimate_history', 'est_id', r.Est_id, 'changed_at'), edQ_('estimate', 'est_id', r.Est_id), edQ_('offices', 'id', ACTIVE_OFFICE_)]);
+    const adv = advanceCache.filter(a => String(a.Trans_id) === String(no));
+    const tokens = adv.map(a => String(a.Token_No));
+    const expRows = expenditureCache.filter(e => tokens.includes(String(e.Adv_Token_No)));
+    const sum = (a, f) => (a || []).reduce((s, x) => s + (Number(x[f]) || 0), 0);
+    const d = { r: r, tasks: tasks || [], vouchers: vouchers || [], fa: fa || [], wd: wd || [], hist: hist, est: (est && est[0]) || {}, off: (off && off[0]) || {}, adv: adv, expRows: expRows };
+    d.cost = Number(r.Est_cost) || 0; d.exp = sum(expRows, 'Amount'); d.credited = computeEstimateAdvCredited(no); d.issued = sum(adv, 'Amount');
+    d.taskTotal = sum(d.tasks, 'amount'); d.vchTotal = sum(d.vouchers, 'voucher_amount'); d.wdTotal = sum(d.wd, 'withdrawn_amount');
+    d.checks = edChecks_(d); d.errors = edErrors_(d);
+    edData_ = d;
+    edRender_();
+  }
+  /* ----- derived: checklist and errors ----- */
+  function edChecks_(d) {
+    const r = d.r, v = d.vouchers, all = (f) => v.length > 0 && v.every(x => String(x[f] == null ? '' : x[f]).trim() !== '');
+    const items = [];
+    const add = (ok, label, detail) => items.push({ ok: ok, label: label, detail: detail || '' });
+    add(d.cost > 0 && !!r.Est_date, 'Estimate sanctioned', 'Cost Rs. ' + edNum_(d.cost) + ' dated ' + edDate_(r.Est_date));
+    add(d.tasks.length > 0, 'Task components entered', d.tasks.length + ' task(s), total Rs. ' + edNum_(d.taskTotal));
+    add(!!String(r.VSS || '').trim(), 'VSS assigned', r.VSS || 'No VSS chosen for this estimate');
+    add(d.fa.length > 0, 'Fund application filed', d.fa.length + ' line(s)');
+    add(d.adv.length > 0, 'Advance token raised', d.adv.length + ' token(s), Rs. ' + edNum_(d.issued));
+    add(d.issued > 0 && d.credited >= d.issued, 'Advance credited', 'Credited Rs. ' + edNum_(d.credited) + ' of Rs. ' + edNum_(d.issued));
+    add(v.length > 0, 'Vouchers prepared', v.length + ' voucher(s), Rs. ' + edNum_(d.vchTotal));
+    add(all('measured_by') && all('measurement_date'), 'Measurement recorded on every voucher');
+    add(all('check_measured_by') && all('check_measurement_date'), 'Check measurement recorded on every voucher');
+    add(all('test_checked_by') && all('test_check_date'), 'Test check recorded on every voucher');
+    add(all('payee_name') && all('mbook_no') && all('page_from'), 'Payee and M-Book pages entered on every voucher');
+    add(d.wd.length > 0, 'Payment withdrawn', d.wd.length + ' withdrawal(s), Rs. ' + edNum_(d.wdTotal));
+    add(d.exp > 0, 'Expenditure recorded', 'Rs. ' + edNum_(d.exp));
+    add(!(d.cost > 0 && d.exp >= d.cost) || r.Est_closed_status === 'Yes', 'Estimate closed once fully spent', r.Est_closed_status === 'Yes' ? 'Closed' : 'Open');
+    return items;
+  }
+  function edErrors_(d) {
+    const out = [], r = d.r, v = d.vouchers;
+    const add = (lvl, text) => out.push({ lvl: lvl, text: text });
+    if (d.exp > d.cost && d.cost > 0) add('err', 'Expenditure Rs. ' + edNum_(d.exp) + ' is more than the estimate cost Rs. ' + edNum_(d.cost) + '.');
+    if (d.exp > d.credited) add('err', 'Expenditure Rs. ' + edNum_(d.exp) + ' is more than the advances credited, Rs. ' + edNum_(d.credited) + '.');
+    if (d.vchTotal > d.cost && d.cost > 0) add('err', 'Vouchers total Rs. ' + edNum_(d.vchTotal) + ', which is more than the estimate cost Rs. ' + edNum_(d.cost) + '.');
+    const seen = {}, dup = new Set(); v.forEach(x => { const k = String(x.voucher_no || '').trim(); if (!k) return; if (seen[k]) dup.add(k); seen[k] = 1; });
+    if (dup.size) add('err', 'Voucher number used more than once: ' + [...dup].join(', ') + '.');
+    if (d.tasks.length && Math.abs(d.taskTotal - d.cost) > 1) add('warn', 'Task components total Rs. ' + edNum_(d.taskTotal) + ' but the estimate cost is Rs. ' + edNum_(d.cost) + '.');
+    if (v.length && d.exp && Math.abs(d.vchTotal - d.exp) > 1) add('warn', 'Vouchers total Rs. ' + edNum_(d.vchTotal) + ' and expenditure Rs. ' + edNum_(d.exp) + ' differ by Rs. ' + edNum_(Math.abs(d.vchTotal - d.exp)) + '.');
+    const miss = (f) => v.filter(x => String(x[f] == null ? '' : x[f]).trim() === '').length;
+    [['payee_name', 'a payee'], ['mbook_no', 'an M-Book number'], ['measured_by', 'a measurement']].forEach(p => { const n = miss(p[0]); if (n) add('warn', n + ' voucher(s) have no ' + p[1].replace(/^an? /, '') + '.'); });
+    if (r.Est_closed_status === 'Yes' && d.cost - d.exp !== 0) add('warn', 'The estimate is marked closed but Rs. ' + edNum_(d.cost - d.exp) + ' of the cost is not spent.');
+    if (/^Completed/.test(String(r.status || '')) && r.Est_closed_status !== 'Yes') add('warn', 'The status is ' + r.status + ' but the estimate is not marked closed.');
+    return out;
+  }
+  /* ----- drawing ----- */
+  function edTabSet_(t) {
+    const was = edTab_, work = x => x === 'component' || x === 'invoice';
+    edTab_ = t;
+    // tasks / vouchers may have been changed: reload the figures before showing any other tab
+    if (work(was) && !work(t) && edData_) edLoad_(edData_.r); else edRender_();
+  }
+  function edSecToggle_(k) { edSec_[k] = !edSec_[k]; edRender_(); }
+  function edRender_() {
+    const d = edData_, sc = document.getElementById('ed_scroll'); if (!d || !sc) return;
+    const r = d.r, nErr = d.errors.filter(e => e.lvl === 'err').length;
+    const tabs = ED_TABS.map(t => '<button class="' + (t[0] === edTab_ ? 'on' : '') + '" onclick="edTabSet_(\'' + t[0] + '\')">' + umEsc(t[1]) +
+      (t[0] === 'errors' && d.errors.length ? '<span class="ed-bad">' + d.errors.length + '</span>' : '') + '</button>').join('');
+    const body = ({ basic: edBasic_, component: edComponent_, invoice: edInvoice_, benef: edBenef_, checklist: edChecklist_, workflow: edWorkflow_, notes: edNotes_, errors: edErrorsTab_, history: edHistory_ }[edTab_] || edBasic_)(d);
+    sc.innerHTML = '<div class="ed-head"><div><div class="ed-no">' + umEsc(r.Esti_no) + '</div><div class="ed-schm">' + umEsc(r.Scheme || '') + (r.VSS ? ' \u00b7 ' + umEsc(r.VSS) + ' VSS' : '') + '</div>' +
+      '<div class="ed-schm" style="margin-top:4px">' + umEsc(String(r.Esti_Description || '').slice(0, 140)) + (String(r.Esti_Description || '').length > 140 ? '\u2026' : '') + '</div></div>' +
+      '<div><div class="ed-cost">Estimate cost Rs. ' + edNum_(d.cost) + '</div><div class="ed-st" style="color:' + edStatusColor_(r.status) + '">' + umEsc(r.status || 'Pending') + '</div>' +
+      '<div class="ed-cost">' + (r.Est_closed_status === 'Yes' ? 'Closed' : 'Open') + '</div></div></div>' +
+      '<div class="ed-tabs">' + tabs + '</div><div class="ed-body">' + body + '</div>';
+    if (edTab_ === 'component' || edTab_ === 'invoice') {
+      if (edTab_ === 'invoice') expandedVoucherForm.add(String(r.Est_id));       // the voucher part is always open here
+      loadAndRenderEstimateTasks(r);
+    }
+  }
+  function edField_(label, value, req, desc) {
+    return '<div class="ed-f"><div class="l">' + (req ? '<em>*</em>' : '') + umEsc(label) + ':</div><div class="b">' + (value === '' || value == null ? '\u00a0' : umEsc(value)) + '</div><div class="d">' + umEsc(desc || '') + '</div></div>';
+  }
+  function edSec_h_(key, title, inner) {
+    return '<div class="ed-sec"><div class="ed-sech" onclick="edSecToggle_(\'' + key + '\')"><i>' + (edSec_[key] ? '&#9662;' : '&#9656;') + '</i>' + umEsc(title) + '</div>' + (edSec_[key] ? inner : '') + '</div>';
+  }
+  function edBasic_(d) {
+    const r = d.r, o = d.off, e = d.est;
+    const div = officeAbove_(ACTIVE_OFFICE_, 'division'), rng = officeAbove_(ACTIVE_OFFICE_, 'range'), cir = officeAbove_(ACTIVE_OFFICE_, 'circle');
+    const left = edField_('DDO Code', o.ddo_code || '', true, o.ddo_name || '') + edField_('District', o.district || '', true) + edField_('Treasury Office', o.treasury_office || '', true) +
+      edField_('Circle', cir ? cir.name : '', false) + edField_('Division', div ? div.name : '', false) + edField_('Range', rng ? rng.name : '', false) + edField_('VSS', r.VSS || '', false) + edField_('Scheme', r.Scheme || '', true);
+    const right = edField_('Created By', e.created_by_name || '', true) + edField_('Created On', e.created_at ? edDate_(String(e.created_at).slice(0, 10)) + ' ' + new Date(e.created_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false }) : '', true) +
+      edField_('Estimate Date', edDate_(r.Est_date), true) + edField_('Estimate Cost', edNum_(d.cost), true) + edField_('Advance Credited', edNum_(d.credited), false) + edField_('Expenditure', edNum_(d.exp), false) +
+      edField_('Balance (Credited - Exp)', edNum_(d.credited - d.exp), false) + edField_('Balance (Cost - Exp)', edNum_(d.cost - d.exp), false);
+    return edSec_h_('overview', 'Overview', '<div class="ed-grid"><div>' + left + '</div><div>' + right + '</div></div>') +
+      edSec_h_('desc', 'Estimate Description / Remarks', '<div style="padding:4px 4px 22px;font-size:13px;white-space:pre-wrap">' + umEsc(r.Esti_Description || '\u2014') + '<div style="margin-top:12px;color:#6A6D70">Remarks</div>' + umEsc(r.remarks || '\u2014') + '</div>');
+  }
+  // Component and Invoice/Order Details are the working tasks / vouchers panels (the same ones that used to sit in the estimate row)
+  function edComponent_(d) { return '<div id="est_tasks_section_' + d.r.Est_id + '"><div class="linked-empty">Loading tasks...</div></div>'; }
+  function edInvoice_(d) { return '<div id="est_vouchers_wrap_' + d.r.Est_id + '"><div class="linked-empty">Loading vouchers...</div></div>'; }
+  function edBenef_(d) {
+    const by = {}; d.vouchers.forEach(v => { const k = String(v.payee_name || '').trim() || '(no payee)'; (by[k] = by[k] || { n: 0, amt: 0 }); by[k].n++; by[k].amt += Number(v.voucher_amount) || 0; });
+    const keys = Object.keys(by).sort();
+    let h = '<h4>Payees (from vouchers)</h4>' + (keys.length ? '<table><thead><tr><th>Payee</th><th class="n">Vouchers</th><th class="n">Amount</th></tr></thead><tbody>' + keys.map(k => '<tr><td>' + umEsc(k) + '</td><td class="n">' + by[k].n + '</td><td class="n">' + edNum_(by[k].amt) + '</td></tr>').join('') + '<tr class="tot"><td>Total</td><td class="n">' + d.vouchers.length + '</td><td class="n">' + edNum_(d.vchTotal) + '</td></tr></tbody></table>' : '<div class="ed-empty">No payees yet.</div>');
+    h += '<h4>Advance tokens</h4>' + (d.adv.length ? '<table><thead><tr><th>Token</th><th>Date</th><th class="n">Amount</th><th>Credited</th><th>Credited on</th><th class="n">Credited amount</th></tr></thead><tbody>' + d.adv.map(a => '<tr><td>' + umEsc(a.Token_No) + '</td><td>' + edDate_(a.Dt) + '</td><td class="n">' + edNum_(a.Amount) + '</td><td>' + umEsc(a.Credited || '') + '</td><td>' + edDate_(a.Credited_Date) + '</td><td class="n">' + edNum_(a.Credited_Amt) + '</td></tr>').join('') + '</tbody></table>' : '<div class="ed-empty">No advance tokens.</div>');
+    h += '<h4>Withdrawals</h4>' + (d.wd.length ? '<table><thead><tr><th>Token</th><th>Date</th><th>Cheque No</th><th>Status</th><th class="n">Amount</th></tr></thead><tbody>' + d.wd.map(w => '<tr><td>' + umEsc(w.advance_token_no || '') + '</td><td>' + edDate_(w.withdrawn_date) + '</td><td>' + umEsc(w.withdrawn_cheque_no || '') + '</td><td>' + umEsc(w.credited_status || '') + '</td><td class="n">' + edNum_(w.withdrawn_amount) + '</td></tr>').join('') + '<tr class="tot"><td colspan="4" class="n">Total</td><td class="n">' + edNum_(d.wdTotal) + '</td></tr></tbody></table>' : '<div class="ed-empty">No withdrawals recorded.</div>');
+    h += '<h4>Expenditure</h4>' + (d.expRows.length ? '<table><thead><tr><th>Token</th><th>Date</th><th class="n">Amount</th></tr></thead><tbody>' + d.expRows.map(x => '<tr><td>' + umEsc(x.Adv_Token_No) + '</td><td>' + edDate_(x.Dt) + '</td><td class="n">' + edNum_(x.Amount) + '</td></tr>').join('') + '<tr class="tot"><td colspan="2" class="n">Total</td><td class="n">' + edNum_(d.exp) + '</td></tr></tbody></table>' : '<div class="ed-empty">No expenditure recorded.</div>');
+    return h;
+  }
+  function edChecklist_(d) {
+    const done = d.checks.filter(c => c.ok).length;
+    return '<div style="padding:12px 0 6px;font-size:13px;color:#6A6D70">' + done + ' of ' + d.checks.length + ' steps complete</div>' +
+      d.checks.map(c => '<div class="ed-ck"><div class="ed-ic ' + (c.ok ? 'ok' : '') + '">' + (c.ok ? '\u2713' : '') + '</div><div><b style="font-weight:600">' + umEsc(c.label) + '</b>' + (c.detail ? '<div style="color:#6A6D70">' + umEsc(c.detail) + '</div>' : '') + '</div></div>').join('');
+  }
+  function edWorkflow_(d) {
+    const r = d.r, mn = (a, f) => a.map(x => x[f]).filter(Boolean).sort()[0], mx = (a, f) => a.map(x => x[f]).filter(Boolean).sort().slice(-1)[0];
+    const steps = [
+      [d.cost > 0, 'Estimate sanctioned', edDate_(r.Est_date), 'Rs. ' + edNum_(d.cost)],
+      [d.fa.length > 0, 'Fund application filed', edDate_(mn(d.fa, 'application_date')), d.fa.length + ' line(s)'],
+      [d.adv.length > 0, 'Advance token raised', edDate_(mn(d.adv, 'Dt')), d.adv.length + ' token(s), Rs. ' + edNum_(d.issued)],
+      [d.issued > 0 && d.credited > 0, 'Advance credited', edDate_(mx(d.adv.filter(a => String(a.Credited || '').toLowerCase() === 'yes'), 'Credited_Date')), 'Rs. ' + edNum_(d.credited)],
+      [d.vouchers.length > 0, 'Vouchers prepared', edDate_(mn(d.vouchers, 'voucher_date')), d.vouchers.length + ' voucher(s), Rs. ' + edNum_(d.vchTotal)],
+      [d.wd.length > 0, 'Payment withdrawn', edDate_(mx(d.wd, 'withdrawn_date')), 'Rs. ' + edNum_(d.wdTotal)],
+      [d.exp > 0, 'Expenditure booked', edDate_(mx(d.expRows, 'Dt')), 'Rs. ' + edNum_(d.exp)],
+      [r.Est_closed_status === 'Yes', 'Estimate closed', edDate_(r.Est_exp_dt), r.status || '']];
+    let h = '<div class="ed-wf">' + steps.map(s => '<div class="s' + (s[0] ? ' done' : '') + '"><b>' + umEsc(s[1]) + '</b><small>' + (s[0] ? umEsc(s[2] + (s[3] ? ' \u00b7 ' + s[3] : '')) : 'Pending') + '</small></div>').join('') + '</div>';
+    if (d.fa.length) h += '<h4>Fund application lines</h4><table><thead><tr><th>Batch</th><th>Date</th><th>Task</th><th class="n">Qty</th><th class="n">Amount</th><th>Token</th></tr></thead><tbody>' +
+      d.fa.map(f => '<tr><td>' + umEsc(f.batch_no || '') + '</td><td>' + edDate_(f.application_date) + '</td><td>' + umEsc(f.task_description || '') + '</td><td class="n">' + umEsc((f.qnty == null ? '' : f.qnty) + ' ' + (f.unit || '')) + '</td><td class="n">' + edNum_(f.amount) + '</td><td>' + umEsc(f.token_no || '') + '</td></tr>').join('') + '</tbody></table>';
+    return h;
+  }
+  function edNotes_(d) {
+    return '<h4>Remarks</h4><div style="white-space:pre-wrap;font-size:13px;border:1px solid #E5E5E5;border-radius:6px;padding:10px 12px;min-height:44px">' + umEsc(d.r.remarks || '\u2014') + '</div>' +
+      '<div class="ed-msg warn" style="margin-top:14px">Documents cannot be attached to estimates yet. Remarks are written in the estimate form (Edit estimate).</div>';
+  }
+  function edErrorsTab_(d) {
+    if (!d.errors.length) return '<div class="ed-msg ok">No errors or warnings found for this estimate.</div>';
+    return d.errors.map(e => '<div class="ed-msg ' + e.lvl + '"><b>' + (e.lvl === 'err' ? 'Error' : 'Warning') + ':</b> ' + umEsc(e.text) + '</div>').join('');
+  }
+  const ED_FIELDS = { esti_no: 'Estimate number', scheme: 'Scheme', esti_description: 'Description', est_cost: 'Estimate cost', est_date: 'Estimate date', status: 'Status', est_exp: 'Expenditure', est_exp_dt: 'Expenditure date', est_closed_status: 'Closed', remarks: 'Remarks', vss: 'VSS' };
+  function edHistory_(d) {
+    if (d.hist === null) return '<div class="ed-msg warn">Change history is not set up yet. Run <b>estimate_details.sql</b> in the SQL editor to switch it on.</div>';
+    if (!d.hist.length) return '<div class="ed-empty">No changes recorded yet. History starts from when estimate_details.sql was run.</div>';
+    return '<table><thead><tr><th>When</th><th>By</th><th>Field</th><th>Old value</th><th>New value</th></tr></thead><tbody>' + d.hist.slice().reverse().map(h =>
+      '<tr><td style="white-space:nowrap">' + edDate_(String(h.changed_at).slice(0, 10)) + ' ' + new Date(h.changed_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false }) + '</td><td>' + umEsc(h.changed_by_name || '') + '</td><td>' + umEsc(ED_FIELDS[h.field] || h.field) + '</td><td>' + umEsc(h.old_value == null ? '\u2014' : h.old_value) + '</td><td>' + umEsc(h.new_value == null ? '\u2014' : h.new_value) + '</td></tr>').join('') + '</tbody></table>';
+  }
+
   /* ---------- Support tickets: 1. Application  2. Technical ---------- */
   var tkTab_ = 'new', tkRows_ = [], tkMe_ = null, tkCur_ = null, tkFilter_ = { status: 'active', cat: '', q: '' };
   const TK_STATUS = { open: ['Open', '#1D4ED8', '#DBEAFE'], in_progress: ['In progress', '#B45309', '#FEF3C7'], waiting_user: ['Waiting for reply', '#7C3AED', '#EDE9FE'],
@@ -10875,6 +11268,8 @@
   (function () { try { const v = localStorage.getItem(BAL_ALERT_KEY_), el = document.getElementById('report_acc_bal_alert'); if (v !== null && el) el.value = v; } catch (e) { /* ignore */ } })();
 
   function downloadAccReportPdf(btnEl) {
+    const fmt_ = accFmt_();
+    if (fmt_ !== 'pdf') { accReportExport_(btnEl, fmt_, 'generateAccReportPdf', [document.getElementById('report_acc_filter_scheme').value, document.getElementById('report_acc_financial_year').value, document.getElementById('report_acc_unit').value, document.getElementById('report_acc_type').value, document.getElementById('report_acc_upto_month').value], 'accounts report'); return; }
     const schemeFilter = document.getElementById('report_acc_filter_scheme').value;
     const financialYear = document.getElementById('report_acc_financial_year').value;
     const unit = document.getElementById('report_acc_unit').value;
@@ -10893,6 +11288,8 @@
   }
 
   function downloadBudgetAdvanceReportPdf(btnEl) {
+    const fmt_ = accFmt_();
+    if (fmt_ !== 'pdf') { accReportExport_(btnEl, fmt_, 'generateBudgetAdvanceReportPdf', [document.getElementById('report_acc_filter_scheme').value, document.getElementById('report_acc_unit').value, balAlertLimit_()], 'budget vs advance report'); return; }
     const schemeFilter = document.getElementById('report_acc_filter_scheme').value;
     const unit = document.getElementById('report_acc_unit').value;
     const originalHtml = btnEl ? btnEl.innerHTML : null;
@@ -10908,6 +11305,8 @@
   }
 
   function downloadEstimateReportPdf(btnEl) {
+    const fmt_ = accFmt_();
+    if (fmt_ !== 'pdf') { accReportExport_(btnEl, fmt_, 'generateEstimateReportPdf', [document.getElementById('report_acc_filter_scheme').value, document.getElementById('report_acc_financial_year').value, document.getElementById('report_acc_unit').value, document.getElementById('report_acc_est_type').value, document.getElementById('report_acc_est_remarks').value !== "no"], 'estimate report'); return; }
     const schemeFilter = document.getElementById('report_acc_filter_scheme').value;
     const financialYear = document.getElementById('report_acc_financial_year').value;
     const unit = document.getElementById('report_acc_unit').value;
@@ -10926,6 +11325,8 @@
   }
 
   function downloadTokensReportPdf(btnEl) {
+    const fmt_ = accFmt_();
+    if (fmt_ !== 'pdf') { accReportExport_(btnEl, fmt_, 'generateTokensReportPdf', [document.getElementById('report_acc_filter_scheme').value, document.getElementById('report_acc_financial_year').value, document.getElementById('report_acc_unit').value, document.getElementById('report_acc_upto_month').value], 'tokens report'); return; }
     const schemeFilter = document.getElementById('report_acc_filter_scheme').value;
     const financialYear = document.getElementById('report_acc_financial_year').value;
     const unit = document.getElementById('report_acc_unit').value;
@@ -11560,7 +11961,7 @@
     loadFaStatus(() => {
       faMgrRender(); repaintFaCells(); faMgrMsg(okText);
       const er = estimateCache.find(e => String(e.Esti_no) === String(esti));
-      if (er && document.getElementById('est_tasks_section_' + er.Est_id)) loadAndRenderEstimateTasks(er);
+      if (er && (document.getElementById('est_tasks_section_' + er.Est_id) || document.getElementById('est_vouchers_wrap_' + er.Est_id))) loadAndRenderEstimateTasks(er);
     });
     return true;
   }
@@ -12005,7 +12406,7 @@
           <span class="fa-cell" data-est="${ntEsc_(r.Esti_no)}" data-fa-est="${ntEsc_(r.Esti_no)}" title="Processed | To be processed fund application. Click to manage" onclick="event.stopPropagation(); openFaManager(this.dataset.est)">${faHtml(faTotals([r.Esti_no]))}</span>
           <span>${r.Est_date}</span>
           <span>${r.status}</span>
-          <span title="Edit" style="text-align:right; color:var(--muted);" onclick="event.stopPropagation(); loadEstimateById('${r.Est_id}');">&#9998;</span>`;
+          <span title="Select this estimate: opens its details and loads it into the form" style="text-align:right; color:var(--muted); cursor:pointer;" onclick="event.stopPropagation(); loadEstimateById('${r.Est_id}'); estDetailOpenById_('${r.Est_id}');">&#9998;</span>`;
         row.onclick = () => toggleEstimateLinkedTokens(r);
 
         const panel = document.createElement('div');
@@ -12140,11 +12541,9 @@
         })}
       </div>
       <div class="est-linked-col" style="grid-column: 1 / -1;">
-        <h4>Tasks</h4>
-        <div id="est_tasks_section_${estId}"><div class="linked-empty">Loading tasks...</div></div>
+        <div class="linked-empty" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">Tasks, vouchers and their buttons are now in Estimate Management.
+          <button class="action primary" style="width:auto;" onclick="estDetailOpenById_('${estId}')">Open Estimate Management</button></div>
       </div>`;
-
-    loadAndRenderEstimateTasks(estRow);
   }
 
   let tasksCache = {};                    // estId -> most recently fetched tasks array for that estimate
@@ -12222,8 +12621,9 @@
   }
 
   function renderEstimateTasksSection(estRow, tasks) {
-    const container = document.getElementById('est_tasks_section_' + estRow.Est_id);
-    if (!container) return;
+    const container = document.getElementById('est_tasks_section_' + estRow.Est_id);       // Component tab of Estimate Management
+    const vwrap = document.getElementById('est_vouchers_wrap_' + estRow.Est_id);         // Invoice/Order Details tab
+    if (!container && !vwrap) return;
     const estId = String(estRow.Est_id);
     const estiNo = estRow.Esti_no;
 
@@ -12258,7 +12658,7 @@
     const addRowHtml = isAdding ? buildTaskAddRow(estiNo, estId) : '';
     const taskTotal = tasks.reduce((s, t) => s + (Number(t.amount) || 0), 0);
 
-    container.innerHTML = `
+    const tasksHtml = `
       <div class="scheme-card-header scheme-strip" style="cursor:pointer; border:1px solid var(--border); border-radius:var(--radius-sm);" onclick="toggleTasksSection('${estId}')">
         <span class="scheme-card-title"><span style="display:inline-block; transition: transform 0.15s; transform: rotate(${tasksCollapsed ? '-90deg' : '0deg'}); margin-right:6px;">&#9660;</span>Tasks (${tasks.length})</span>
         <div class="strip-metrics" id="est_tasks_strip_${estId}">${tasksStripHtml(estId, taskTotal)}</div>
@@ -12280,18 +12680,20 @@
           <button class="action" onclick="openWithdrawModal('${estId}')" title="Record a bank withdrawal against an advance token">&#128176; Withdraw</button>
         </div>
         <div class="status" id="est_task_status_msg_${estId}"></div>
-      </div>
-
+      </div>`;
+    const voucherHtml = `
       <div class="scheme-card-header" style="cursor:pointer; margin-top:10px; border:1px solid var(--border); border-radius:var(--radius-sm);" onclick="toggleVoucherFormSection('${estId}')">
         <span class="scheme-card-title"><span style="display:inline-block; transition: transform 0.15s; transform: rotate(${voucherFormOpen ? '0deg' : '-90deg'}); margin-right:6px;">&#9660;</span><span id="voucher_details_label_${estId}">Voucher Details${(typeof voucherCountByEst[estId] === 'number') ? ` (${voucherCountByEst[estId]})` : ''}</span></span>
       </div>
       <div id="est_voucher_form_body_${estId}" style="display:${voucherFormOpen ? 'block' : 'none'}; padding:10px 4px;">
-        <div id="est_voucher_section_${estId}"><div class="linked-empty">Click the Voucher icon on a task above to manage its vouchers.</div></div>
+        <div id="est_voucher_section_${estId}"><div class="linked-empty">Click the Voucher icon on a task in the Component tab to manage its vouchers.</div></div>
       </div>`;
+    if (container) container.innerHTML = tasksHtml;
+    if (vwrap) vwrap.innerHTML = voucherHtml;
 
     refreshTasksStrip(estRow);      // fetch Fund Amt / Voucher Amt for the strip
 
-    if (voucherFormOpen) {
+    if (vwrap && voucherFormOpen) {
       if (activeVoucherTask[estId]) {
         const at = activeVoucherTask[estId];
         loadAndRenderVoucherPanel(at.estiNo, at.taskNo, at.taskDesc, at.taskAmount, estId, at.taskQty);
@@ -12359,6 +12761,7 @@
     activeVoucherTask[estId] = { estiNo, taskNo, taskDesc, taskAmount, taskQty };
     delete voucherCountByEst[estId];
     expandedVoucherForm.add(estId);
+    if (document.getElementById('ed_overlay')) { edTabSet_('invoice'); return; }
     const estRow = estimateCache.find(e => String(e.Est_id) === String(estId));
     if (estRow) loadAndRenderEstimateTasks(estRow);
   }
@@ -12647,7 +13050,7 @@
         refreshTasksStripById(estId);
         c.innerHTML = `
           <div id="all_vouchers_block_${estId}">${buildAllVouchersBlockHtml(estId)}</div>
-          <div class="linked-empty" style="margin-top:10px;">Click the Voucher icon on a task above, or the &#9998; on any voucher below, to add or edit vouchers.</div>`;
+          <div class="linked-empty" style="margin-top:10px;">Click the Voucher icon on a task in the Component tab, or the &#9998; on any voucher above, to add or edit vouchers.</div>`;
       })
       .catch(() => {
         container.innerHTML = '<div class="linked-empty">The vouchers could not be loaded. Please try again.</div>';
@@ -19844,6 +20247,14 @@ __copyGuard();
       const w2 = XLSX.utils.aoa_to_sheet(sa); w2['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 7 } }]; w2['!cols'] = [{ wch: 6 }, { wch: 50 }, { wch: 16 }, { wch: 18 }, { wch: 18 }, { wch: 16 }, { wch: 22 }, { wch: 22 }]; XLSX.utils.book_append_sheet(wb, w2, 'Scheme Summary');
     }
     XLSX.writeFile(wb, 'Bills_Status_' + m.fy.replace(/[^\w-]+/g, '') + '_' + m.asOn.slice(0, 7) + '.xlsx');
+  };
+
+  /* ----- Word ----- */
+  window.blsWord_ = function () {
+    const m = need(); if (!m) return; const D = docHtml(m);
+    D.h = D.h.replace(/<table(?![^>]*border=)/g, '<table border="1" cellspacing="0" cellpadding="3" width="100%"');   // Word needs the borders on the table itself
+    try { repWordFile_('Bills_Status_' + m.fy.replace(/[^\\w-]+/g, '') + '_' + m.asOn.slice(0, 7), m.title || 'Status of Bills', D.css, D.h, true); }
+    catch (e) { say('Could not create the Word file: ' + (e.message || e), true); }
   };
 
   /* ----- Print ----- */

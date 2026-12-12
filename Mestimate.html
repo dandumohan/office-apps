@@ -125,6 +125,34 @@ td input.unitin{width:80px;text-align:left}
 .stat.rso{background:var(--ok-soft);color:var(--ok);border-color:transparent}
 .stat.cso{background:var(--warn-soft);color:var(--warn);border-color:transparent}
 .stat.zero{opacity:.5}
+.xhead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.xhead h3{flex:1;margin:0;font-size:17px;font-weight:500}
+.xicon{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--fg);cursor:pointer}
+.xicon:hover{background:var(--surface2)}
+.xmenu{padding:6px 12px 14px}
+.xlbl{font-size:13px;color:var(--muted);padding:10px 4px 6px}
+.xrow{display:flex;align-items:center;gap:14px;width:100%;padding:9px 8px;border:0;border-radius:12px;background:transparent;color:var(--fg);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.xrow:hover:not(:disabled){background:var(--surface2)}
+.xrow:disabled{opacity:.45;cursor:not-allowed}
+.xrow .xname{flex:1}
+.xtile{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;color:#fff;font-weight:700;font-size:13px;letter-spacing:.2px;flex:none}
+.xtile.xl{background:#1d6f42;font-size:16px}
+.xtile.wd{background:#2b579a;font-size:16px}
+.xtile.pd{background:#d93025;font-size:11px}
+.xtile.md{background:#3b3b3b;font-size:12px}
+.xrow .xdl{color:var(--muted);flex:none}
+.wf{display:inline-block;font:inherit;font-size:11px;line-height:1.3;padding:2px 9px;margin-left:8px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--fg);cursor:pointer;vertical-align:middle;white-space:nowrap}
+.wf.wf-technical{background:var(--accent-soft)}
+.wf.wf-administrative{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.wf.wf-approved{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.wf.wf-returned{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.wf.mine{box-shadow:0 0 0 2px var(--accent)}
+.wf.wf-techok{background:var(--accent-soft);cursor:default}
+.wf.wf-adminok{background:var(--ok-soft);color:var(--ok);border-color:transparent;cursor:default}
+#wHist{list-style:none;margin:8px 0;padding:0;max-height:34vh;overflow:auto;font-size:13px}
+#wHist li{padding:6px 0 6px 12px;border-left:2px solid var(--line)}
+#wHist small{color:var(--muted)}
+#wfModal textarea{width:100%;min-height:60px}
 .sgrp{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .sgrp .stats{gap:4px}
 .sgrp .stat{font-size:11px;padding:2px 8px}
@@ -237,7 +265,7 @@ body:not(.sb-collapsed) #sbOpen{display:none}
 /* reports / masters shown as screens in the content area */
 .modal.screen{position:static;inset:auto;background:transparent;padding:18px 0 0;display:block;overflow:visible;z-index:auto}
 .modal.screen .sheet{width:100%}
-#app[data-view="rep"],#app[data-view="mst"],#app[data-view="abs"],#app[data-view="imp"],#app[data-view="fimp"]{display:none}
+#app[data-view="rep"],#app[data-view="mst"],#app[data-view="abs"],#app[data-view="imp"],#app[data-view="fimp"],#app[data-view="box"]{display:none}
 /* New estimate screen: the form only */
 #app[data-view="new"]{grid-template-columns:minmax(0,1fr)}
 #app[data-view="new"]>aside{display:none}
@@ -293,7 +321,7 @@ body:not(.sb-collapsed) #sbOpen{display:none}
 .slbtn:disabled{opacity:.35;cursor:default}
 .fslide{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:2px 2px 8px}
 .fslide .fcard{flex:0 0 220px;scroll-snap-align:start}
-#absPanel,#impPanel,#fiPanel{margin-top:18px}
+#absPanel,#impPanel,#fiPanel,#boxPanel{margin-top:18px}
 /* previous-year import */
 #impPanel .imp-help,#fiPanel .imp-help{padding:14px 16px;color:var(--muted);border-bottom:1px solid var(--line)}
 #impPanel .imp-help ol{margin:6px 0 0;padding-left:20px}
@@ -331,6 +359,7 @@ body:not(.sb-collapsed) #sbOpen{display:none}
     <button class="navitem active" id="navNew" type="button"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg><span>New estimate</span></button>
     <button class="navitem" id="navPick" type="button"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="14" height="13" rx="2.5"/><path d="M6.8 10.2l2.2 2.2 4.2-4.6"/></svg><span>Picked tasks</span></button>
     <button class="navitem" id="navSearch" type="button"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg><span>Search FSR items</span></button>
+    <button class="navitem" id="navBox" type="button" disabled><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5l2-6.5h10l2 6.5v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4z"/><path d="M3 11.5h4l1 2h4l1-2h4"/></svg><span>Inbox / Outbox <b id="navBoxN" style="font-weight:600"></b></span></button>
     <button class="navitem" id="navAbs" type="button" disabled><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 8.5h14M8.5 8.5V16"/></svg><span>Abstract</span></button>
     <button class="navitem" id="repBtn" type="button" disabled><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16V9M10 16V4M16 16v-5"/></svg><span>Reports</span></button>
     <button class="navitem" id="mstBtn" type="button" disabled hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6M14 6h2M4 14h2M10 14h6"/><circle cx="12" cy="6" r="1.8"/><circle cx="8" cy="14" r="1.8"/></svg><span>Masters</span></button>
@@ -384,7 +413,8 @@ body:not(.sb-collapsed) #sbOpen{display:none}
 <div class="lbar" id="eBar">
       <div class="lcol grow"><label class="lbl" for="eQ">Search</label><input class="lsearch" id="eQ" type="search" placeholder="Search estimate no, description, scheme…" autocomplete="off"></div>
       <div class="lcol frel"><span class="lbl">Filters</span><div class="frow"><button class="filterbtn" id="eFBtn" type="button" title="Filters" aria-label="Filters" aria-haspopup="true" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5h14M6 10h8M8.5 14.5h3"/></svg></button><span class="ftxt" id="eFTxt">No filter</span></div>
-        <div class="fpop" id="eFPop" hidden><label>Esti_type<select id="eFType"><option value="">All types</option><option>DSO</option><option>RSO</option><option>CSO</option></select></label><label>Scheme<select id="eFScheme"></select></label><label>Year<select id="eFYear"></select></label><label>Chapter<select id="eFChap"></select></label><button class="btn small" type="button" data-clear>Clear filters</button></div></div>
+        <div class="fpop" id="eFPop" hidden><label>Esti_type<select id="eFType"><option value="">All types</option><option>DSO</option><option>RSO</option><option>CSO</option></select></label><label>Scheme<select id="eFScheme"></select></label><label>Year<select id="eFYear"></select></label><label>Chapter<select id="eFChap"></select></label><label>Workflow<select id="eFWf"><option value="">All</option><option value="me">With me</option><option>Draft</option><option>Technical</option><option>Administrative</option><option>Approved</option><option>Returned</option></select></label><button class="btn small" type="button" data-clear>Clear filters</button></div></div>
+      <div class="lcol" id="eInboxCol" hidden><span class="lbl caps">Inbox</span><button class="btn small" id="eInbox" type="button">With me</button></div>
       <div class="lcol"><span class="lbl caps">Layout</span><div class="seg" id="eLay"><button type="button" data-lay="rows" class="on">Rows</button><button type="button" data-lay="grid">Grid</button><button type="button" data-lay="full">Full text</button></div></div>
       <div class="lcol"><label class="lbl caps" for="eSort">Sort by</label><select class="lsel" id="eSort"><option value="default">Default order</option><option value="no">Estimate no. (low → high)</option><option value="no_desc">Estimate no. (high → low)</option><option value="amount_desc">Amount (high → low)</option><option value="amount_asc">Amount (low → high)</option><option value="desc">Description (A → Z)</option><option value="date_desc">Date (newest first)</option><option value="date_asc">Date (oldest first)</option><option value="recent">Recently added</option></select></div>
     </div>
@@ -392,7 +422,7 @@ body:not(.sb-collapsed) #sbOpen{display:none}
     </section>
 
     <section class="panel" id="formPanel">
-      <header><h2 id="modeTitle">New estimate</h2><span class="note" id="modeNote"></span></header>
+      <header><h2 id="modeTitle">New estimate</h2><span class="note" id="modeNote"></span><button class="btn small" id="adminDetBtn" type="button" hidden title="Only an administrator can set or change these">Sanction date &amp; chapter</button></header>
       <div class="body form">
         <div class="f"><label for="fCircle">Circle</label>
           <select id="fCircle"><option>Ananthapuramu Circle</option></select></div>
@@ -453,6 +483,34 @@ body:not(.sb-collapsed) #sbOpen{display:none}
   </aside>
 </div>
 
+<div class="modal" id="delModal" hidden>
+  <div class="sheet" style="max-width:460px">
+    <h2 id="xTitle">Delete estimate</h2>
+    <p style="color:var(--muted);margin:4px 0 8px">The estimate and its tasks are removed. The deletion, your name and the reason are kept in the deletion history.</p>
+    <div class="f"><label for="xReason">Reason for deletion *</label><textarea id="xReason" style="width:100%;min-height:70px"></textarea></div>
+    <div class="rsum" id="xMsg" role="status"></div>
+    <div class="foot"><button class="btn" id="xCancel" type="button">Cancel</button><button class="btn danger" id="xConfirm" type="button">Delete</button></div>
+  </div>
+</div>
+<div class="modal" id="wfModal" hidden>
+  <div class="sheet" style="max-width:560px">
+    <h2 id="wTitle">Workflow</h2>
+    <div id="wStat" style="margin-bottom:6px"></div>
+    <b style="font-size:13px">History</b>
+    <ul id="wHist"></ul>
+    <div id="wActBox" hidden>
+      <div class="f" id="wToBox"><label for="wTo" id="wToLbl">Send to</label><select id="wTo"></select></div>
+      <div class="f"><label for="wRem">Remarks</label><textarea id="wRem" placeholder="Optional (required when returning)"></textarea></div>
+    </div>
+    <div id="wAdminBox" hidden style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px">
+      <b style="font-size:13px">Sanction date and chapter (administrator only, any time)</b>
+      <div class="rgrid"><div class="f"><label for="wSanc2">Sanction date</label><input id="wSanc2" type="date"></div><div class="f"><label for="wChap2">Chapter</label><select id="wChap2"><option value="">- not set -</option><option value="01">Chapter I: Nurseries</option><option value="02">Chapter II: Plantations</option><option value="03">Chapter III: Departmental Extraction Works</option><option value="04">Chapter IV: Research Items</option><option value="05">Chapter V: Miscellaneous Items</option></select></div></div>
+      <button class="btn small" id="wSaveDet" type="button">Save sanction date and chapter</button>
+    </div>
+    <div class="rsum" id="wMsg" role="status"></div>
+    <div class="foot"><button class="btn" id="wClose" type="button">Close</button><span id="wBtns" style="display:contents"></span></div>
+  </div>
+</div>
 <div class="modal" id="detModal" hidden>
   <div class="sheet" style="max-width:460px">
     <h2 id="dTitle">Sanction date and chapter</h2>
@@ -559,9 +617,22 @@ body:not(.sb-collapsed) #sbOpen{display:none}
   <div class="foot"><button class="btn" id="fiClear" type="button">Clear</button><button class="btn primary" id="fiGo" type="button" disabled>Import</button></div>
 </section>
 
+<section class="panel" id="boxPanel" hidden>
+  <header><h2>Inbox and outbox</h2></header>
+  <div class="lbar">
+    <div class="lcol"><span class="lbl caps">Show</span><div class="seg" id="boxTabs"><button type="button" data-box="in" class="on">Inbox</button><button type="button" data-box="out">Outbox</button><button type="button" data-box="del" id="boxDelTab" hidden>Deleted</button></div></div>
+  </div>
+  <div class="imp-sum" id="boxSum"></div>
+  <div class="scroll" id="boxBody"></div>
+</section>
+
 <div class="modal screen" id="repModal" hidden>
   <div class="sheet">
-    <h2>Generate report</h2>
+    <div class="xhead">
+      <button class="xicon" id="rBack" type="button" aria-label="Back"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg></button>
+      <h3>Export report</h3>
+      <button class="xicon" id="rClose" type="button" aria-label="Close"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    </div>
     <div class="rgrid">
       <div class="f"><label for="rScheme">Scheme</label><select id="rScheme"></select></div>
       <div class="f"><label for="rYear">Year</label><select id="rYear"></select></div>
@@ -580,9 +651,12 @@ body:not(.sb-collapsed) #sbOpen{display:none}
       </div>
     </div>
     <div class="rsum" id="rSum"></div>
-    <div class="foot">
-      <button class="btn" id="rClose" type="button">Close</button>
-      <button class="btn primary" id="rGo" type="button">Generate report</button>
+    <div class="xmenu" id="rMenu">
+      <div class="xlbl">Download as</div>
+      <button class="xrow" type="button" data-fmt="docx"><span class="xtile wd">W</span><span class="xname">Word</span><svg class="xdl" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5v9M6.5 9.5L10 13l3.5-3.5M4 16.5h12"/></svg></button>
+      <button class="xrow" type="button" data-fmt="pdf"><span class="xtile pd">PDF</span><span class="xname">PDF</span><svg class="xdl" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5v9M6.5 9.5L10 13l3.5-3.5M4 16.5h12"/></svg></button>
+      <button class="xrow" type="button" data-fmt="md"><span class="xtile md">M&#8595;</span><span class="xname">Markdown</span><svg class="xdl" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5v9M6.5 9.5L10 13l3.5-3.5M4 16.5h12"/></svg></button>
+      <button class="xrow" type="button" data-fmt="xlsx"><span class="xtile xl">X</span><span class="xname">Excel</span><svg class="xdl" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5v9M6.5 9.5L10 13l3.5-3.5M4 16.5h12"/></svg></button>
     </div>
   </div>
 </div>
@@ -625,6 +699,8 @@ window.FSR_CONFIG={ url:'https://ewnrcnfyiulrjritaeam.supabase.co', anonKey:'eyJ
 const $=id=>document.getElementById(id);
 const CHAP={'01':'Chapter I: Nurseries','02':'Chapter II: Plantations','03':'Chapter III: Departmental Extraction Works','04':'Chapter IV: Research Items','05':'Chapter V: Miscellaneous Items'};
 let SKIPPED=[];                  // database rows whose estimate number could not be read
+let MYWF='';                     // my workflow role: '', Technical or Administrative
+const heldByMe=id=>{ const w=WF[id]; return !!(w&&user&&w.holder===user.id); };
 let HIDDEN=0;                    // estimates left out because they belong to another office
 let MYSCOPE={level:'State'};   // office this user is limited to
 let FMAPR=[], FDMAP={};         // division -> circle whose FSR it uses
@@ -667,6 +743,14 @@ function officeDb(sb,ok,all){
   return {
     async officeInfo(uid){ const p=ok(await sb.from('profiles').select('office_id').eq('id',uid).maybeSingle()), o=ok(await sb.from('offices').select('id,name,parent_id').order('id')); return {home:p?p.office_id:null,offices:o||[]}; },
     async setDetails(id,sanction,chapter){ ok(await sb.rpc('set_fsr_estimate_details',{p_id:id,p_sanction:sanction||null,p_chapter:chapter||''})); },
+    async wfList(){ return ok(await sb.from('estimate_workflow').select('*')); },
+    async wfLog(id){ return ok(await sb.from('estimate_workflow_log').select('*').eq('est_id',id).order('at',{ascending:true})); },
+    async wfApprovers(){ return ok(await sb.from('fsr_user_scope').select('user_id,user_name,wf_role').not('wf_role','is',null)); },
+    async wfRegister(id,byName){ ok(await sb.rpc('wf_register',{p_est:id,p_by_name:byName||''})); },
+    async wfDelete(id,reason,byName){ ok(await sb.rpc('wf_delete',{p_est:id,p_reason:reason,p_by_name:byName||''})); },
+    async wfLogAll(){ return ok(await sb.from('estimate_workflow_log').select('*').order('at',{ascending:false}).limit(3000)); },
+    async wfDeleted(){ return ok(await sb.from('estimate_deletion_log').select('*').order('deleted_at',{ascending:false}).limit(500)); },
+    async wfMove(id,action,to,remarks,byName,sanction,chapter){ ok(await sb.rpc('wf_move',{p_est:id,p_action:action,p_to:to||null,p_remarks:remarks||'',p_by_name:byName||'',p_sanction:sanction||null,p_chapter:chapter||null})); },
     async myScope(uid){ return ok(await sb.from('fsr_user_scope').select('*').eq('user_id',uid).maybeSingle()); },
     async scopeList(){ return ok(await sb.from('fsr_user_scope').select('*')); },
     async scopeUsers(){ return ok(await sb.from('profiles').select('*')); },
@@ -863,28 +947,28 @@ function refreshLists(reset){
   cascade(0, reset?['','','','','']:null);
 }
 function mapEstimates(d){
-  masters=d.estimates.map(e=>({id:e.id,date:e.esti_date?String(e.esti_date).slice(0,10):'',sdate:e.esti_sanction_date?String(e.esti_sanction_date).slice(0,10):'',no:e.esti_no,type:e.esti_type,desc:e.description||'',year:e.year,chapter:e.chapter||'',scheme:e.scheme||'',amount:Number(e.amount)||0,division:e.division||'',range:e.range_name||'',beat:e.beat||'',vss:e.vss||'',circle:e.circle||''})).filter(inScope);
+  masters=d.estimates.map(e=>({id:e.id,date:e.esti_date?String(e.esti_date).slice(0,10):'',sdate:e.esti_sanction_date?String(e.esti_sanction_date).slice(0,10):'',no:e.esti_no,type:e.esti_type,desc:e.description||'',year:e.year,chapter:e.chapter||'',scheme:e.scheme||'',amount:Number(e.amount)||0,division:e.division||'',range:e.range_name||'',beat:e.beat||'',vss:e.vss||'',circle:e.circle||''})).filter(m=>inScope(m)||heldByMe(m.id));   // an estimate sent to me is always shown, whatever my office limit
   HIDDEN=d.estimates.length-masters.length; SKIPPED=d.skipped||[];
   const byId=new Map(masters.map(m=>[m.id,m]));
   tasks=d.tasks.filter(t=>byId.has(t.estimate_id)).map(t=>{ const m=byId.get(t.estimate_id); return {no:m.no,type:m.type,year:m.year,slno:Number(t.slno)||0,task:t.task||'',code:t.fsr_code||'',qty:Number(t.qty)||0,unit:t.unit||'',rate:Number(t.rate)||0,per:Number(t.per)||1,duration:Number(t.duration)||1,amount:Number(t.amount)||0}; });
 }
-async function reloadEstimates(){ mapEstimates(await db.loadEstimates()); }
+async function reloadEstimates(){ const d=await db.loadEstimates(); await loadWf(); mapEstimates(d); }
 async function reloadMasters(){ const d=await db.loadMasters(); ORG=d.org; VSSR=d.vss; SCH=d.schemes; }
 const opsToPerms=o=>{ const p=[]; o=String(o||'').toUpperCase(); if(o.includes('V')) p.push('read'); if(o.includes('A')) p.push('write'); if(o.includes('E')) p.push('update'); if(o.includes('D')) p.push('delete'); return p; };
 async function loadMyScope(){
-  MYSCOPE={level:'State'}; FMAPR=[]; FDMAP={};
+  MYSCOPE={level:'State'}; FMAPR=[]; FDMAP={}; MYWF='';
   try{ FMAPR=await db.fmapList(); FMAPR.forEach(r=>{ FDMAP[r.division]=r.fsr_circle; }); }catch(e){}
   if(!user||user.role==='Admin') return;
   try{ const r=await db.myScope(user.id);
     if(r){ if(r.level&&r.level!=='State') MYSCOPE={level:r.level,circle:r.circle||'',division:r.division||'',range:r.range_name||''};
-           if(r.ops) user.perms=opsToPerms(r.ops); } }catch(e){}
+           MYWF=r.wf_role||''; if(r.ops) user.perms=opsToPerms(r.ops); } }catch(e){}
 }
 const scopeText=s=>!s||s.level==='State'?'All offices':s.level+': '+[s.circle,s.division,s.range].filter(Boolean).join(' / ');
 async function loadAll(){
   const d=await db.loadAll();
   ORG=d.org; VSSR=d.vss; SCH=d.schemes;
   await loadMyScope();
-  setAllItems(d.items); mapEstimates(d);
+  setAllItems(d.items); await loadWf(); mapEstimates(d);
 }
 const tsFmt=t=>{ const d=new Date(t); if(isNaN(d)) return String(t||''); const z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()); };
 
@@ -907,7 +991,8 @@ function showLogin(){
 async function signOut(){ try{ sessionStorage.setItem('fsrManualSignOut','1'); }catch(e){} try{ await db.signOut(); }catch(e){} $('officeWrap').hidden=true; showLogin(); $('lUser').focus(); }
 function applyRole(){
   const admin=user.role==='Admin';
-  $('login').hidden=true; $('app').hidden=false; $('repBtn').disabled=!can('read'); $('navAbs').disabled=!can('read'); $('navImp').disabled=!can('write'); $('navFsrImp').hidden=!admin; $('navFsrImp').disabled=!(admin&&can('write')); $('newBtn').disabled=!can('write'); $('navNew').disabled=!can('write');
+  $('login').hidden=true; $('app').hidden=false; $('repBtn').disabled=!can('read'); $('navAbs').disabled=!can('read'); $('navBox').disabled=!can('read');
+  [$('fSanc'),$('fEChap')].forEach(el=>{ el.disabled=!isAdministrator(); el.title=isAdministrator()?'':'Entered by the administrator when the estimate is approved'; }); $('navImp').disabled=!can('write'); $('navFsrImp').hidden=!admin; $('navFsrImp').disabled=!(admin&&can('write')); $('newBtn').disabled=!can('write'); $('navNew').disabled=!can('write');
   $('mstBtn').hidden=!admin; $('mstBtn').disabled=!admin;
   $('userChip').hidden=false; $('userChip').textContent=user.name+' ('+user.role+(MYSCOPE.level!=='State'?' · '+scopeText(MYSCOPE):'')+')'; $('avatar').textContent=(String(user.name||'?').trim().charAt(0)||'?').toUpperCase(); $('logoutBtn').hidden=false;
   renderList();
@@ -1265,8 +1350,8 @@ function estRow(m){
   const k=mKey(m), n=tasks.filter(t=>tKey(t)===k).length, isOpen=openEsts.has(k);
   return '<div class="erow'+(cur.mode==='edit'&&cur.key===k?' active':'')+'">'+
     '<div class="ebar" data-etog="'+esc(k)+'" role="button" tabindex="0" aria-expanded="'+isOpen+'"><span class="caret" aria-hidden="true">'+(isOpen?'▾':'▸')+'</span>'+
-    '<div class="bandtxt"><b>'+esc(estiLabel(m))+'</b><small>'+esc((m.desc||'').slice(0,80))+(m.desc&&m.desc.length>80?'…':'')+'</small>'+(m.date?'<small>Date: '+esc(fmtDate(m.date))+'</small>':'')+(m.sdate?'<small>Sanctioned: '+esc(fmtDate(m.sdate))+'</small>':'')+'<small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+'</small></div>'+
-    '<div class="row-actions"><button class="btn small" data-open="'+esc(k)+'" type="button">Open</button><button class="btn small" data-det="'+esc(k)+'" type="button">Sanction / chapter</button><button class="btn small danger" data-ask="'+esc(k)+'" type="button">Delete</button></div></div>'+
+    '<div class="bandtxt"><span><b>'+esc(estiLabel(m))+'</b>'+wfChip(m)+'</span><small>'+esc((m.desc||'').slice(0,80))+(m.desc&&m.desc.length>80?'…':'')+'</small>'+(m.date?'<small>Date: '+esc(fmtDate(m.date))+'</small>':'')+(m.sdate?'<small>Sanctioned: '+esc(fmtDate(m.sdate))+'</small>':'')+'<small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+'</small></div>'+
+    '<div class="row-actions"><button class="btn small" data-open="'+esc(k)+'" type="button">Open</button><button class="btn small" data-wf="'+esc(k)+'" type="button">Workflow</button>'+(isAdministrator()?'<button class="btn small" data-det="'+esc(k)+'" type="button">Sanction / chapter</button>':'')+'<button class="btn small danger" data-ask="'+esc(k)+'" type="button">Delete</button></div></div>'+
     '<div class="ebody"'+(isOpen?'':' hidden')+'>'+(isOpen?taskTable(k):'')+'</div></div>';
 }
 function lastNo(type,year){
@@ -1279,7 +1364,9 @@ function updateLast(){
   $('fLastDso').value=d==null?'-':d; $('fLastRso').value=r==null?'-':r;
 }
 $('fYear').addEventListener('change',updateLast);
-function renderList(){ updateLast(); updateRecents(); if(!$('absPanel').hidden) renderAbs();
+function renderList(){
+  try{ wfInbox(); }catch(e){}
+  try{ $('adminDetBtn').hidden=!(isAdministrator()&&cur&&cur.mode==='edit'); }catch(e){} updateLast(); updateRecents(); if(!$('absPanel').hidden) renderAbs();
   if(!user){ $('estList').innerHTML=''; return; }
   if(!can('read')){ $('estList').innerHTML='<div class="empty">You do not have Read permission.</div>'; return; }
   const uniq=f=>[...new Set(masters.map(f).filter(x=>x!==undefined&&x!==null))];
@@ -1332,6 +1419,7 @@ function toggleEst(bar){
 }
 $('estList').onclick=e=>{
   const o=e.target.closest('[data-open]'), a=e.target.closest('[data-ask]'), y=e.target.closest('[data-yes]'), dt=e.target.closest('[data-det]');
+  { const wb=e.target.closest('[data-wf]'); if(wb){ openWf(wb.dataset.wf); return; } }
   if(dt){ openDet(dt.dataset.det); return; }
   if(o){ openEstimate(o.dataset.open); return; }
   if(a){ if(!can('delete')){ deny('delete'); return; } a.outerHTML='<button class="btn small danger" data-yes="'+a.dataset.ask+'" type="button">Confirm delete</button>'; return; }
@@ -1365,14 +1453,30 @@ function newEstimate(){
   $('modeTitle').textContent='New estimate'; $('modeNote').textContent=''; hush(); renderLines(); renderFsr(); renderList(); setFsr(true);
 }
 $('newBtn').onclick=newEstimate;
+let delKey='';
 async function deleteEstimate(k){
+  const m=masters.find(x=>mKey(x)===k); if(!m) return;
   if(!can('delete')) return deny('delete');
-  const m=masters.find(x=>mKey(x)===k); if(!m) return; const label=estiLabel(m);
-  try{ await db.deleteEstimate(m.id); await reloadEstimates(); }
-  catch(e){ say('Could not delete '+label+': '+(e.message||e),'err'); return; }
-  if(cur.mode==='edit'&&cur.key===k) newEstimate();
-  renderList(); say('Estimate '+label+' deleted.');
+  if(!canModify(m)){ say(wfWhyNot(m,true),'err'); return; }
+  if(!WF_OK){   // workflow tables not installed yet: plain delete as before
+    const label=estiLabel(m);
+    try{ await db.deleteEstimate(m.id); await reloadEstimates(); }
+    catch(e){ say('Could not delete '+label+': '+(e.message||e),'err'); return; }
+    if(cur.mode==='edit'&&cur.key===k) newEstimate();
+    renderList(); say('Estimate '+label+' deleted.'); return; }
+  delKey=k; $('xTitle').textContent='Delete '+estiLabel(m); $('xReason').value=''; $('xMsg').textContent=''; $('xMsg').className='rsum'; $('delModal').hidden=false; $('xReason').focus();
 }
+$('xCancel').onclick=()=>{ $('delModal').hidden=true; };
+$('xConfirm').onclick=async()=>{
+  const m=masters.find(x=>mKey(x)===delKey); if(!m) return; const reason=$('xReason').value.trim(), label=estiLabel(m);
+  if(!reason){ $('xMsg').className='rsum bad'; $('xMsg').textContent='Write the reason for deleting this estimate.'; return; }
+  $('xConfirm').disabled=true;
+  try{ await db.wfDelete(m.id,reason,user.name); await reloadEstimates(); $('delModal').hidden=true;
+    if(cur.mode==='edit'&&cur.key===delKey) newEstimate();
+    renderList(); say('Estimate '+label+' deleted. The reason is kept in the deletion history.'); if($('app').dataset.view==='box') refreshBox(); }
+  catch(e){ $('xMsg').className='rsum bad'; $('xMsg').textContent=(/wf_delete|estimate_deletion_log|schema cache|does not exist/i.test(e.message||'')?'Run fsr_workflow_rules.sql in Supabase first. ':'')+(e.message||e); }
+  finally{ $('xConfirm').disabled=false; }
+};
 
 /* ---------- preview + save ---------- */
 function formKey(){ return keyOf($('fType').value,$('fNo').value.trim(),$('fYear').value); }
@@ -1399,15 +1503,17 @@ $('prevBtn').onclick=()=>{
 $('pvBack').onclick=()=>{$('modal').hidden=true;};
 $('pvSave').onclick=async()=>{
   { const need=cur.mode==='edit'?'update':'write'; if(!can(need)){ $('modal').hidden=true; return deny(need); } }
+  { const om=cur.mode==='edit'?masters.find(x=>mKey(x)===cur.key):null; if(om&&!canModify(om)){ $('modal').hidden=true; say(wfWhyNot(om,false),'err'); return; } }
   const err=validate(); if(err){ $('modal').hidden=true; say(err,'err'); return; }
   const no=$('fNo').value.trim(), type=$('fType').value, year=$('fYear').value, k=keyOf(type,no,year), old=cur.mode==='edit'?cur.key:null;
   const oldM=old?masters.find(m=>mKey(m)===old):null;
-  const m={esti_no:no,esti_date:$('fDate').value||null,esti_sanction_date:$('fSanc').value||null,esti_type:type,year,description:$('fDesc').value.trim(),chapter:$('fEChap').value||$('fChap').value,scheme:$('fScheme').value,circle:$('fCircle').value,division:$('fDiv').value,range_name:$('fRange').value,beat:$('fBeat').value,vss:$('fVss').value};
+  const m={esti_no:no,esti_date:$('fDate').value||null,esti_sanction_date:isAdministrator()?($('fSanc').value||null):((oldM&&oldM.sdate)||null),esti_type:type,year,description:$('fDesc').value.trim(),chapter:isAdministrator()?($('fEChap').value||$('fChap').value):((oldM&&oldM.chapter)||''),scheme:$('fScheme').value,circle:$('fCircle').value,division:$('fDiv').value,range_name:$('fRange').value,beat:$('fBeat').value,vss:$('fVss').value};
   const t=cur.lines.map((l,n)=>({slno:n+1,task:l.task,fsr_code:l.code,qty:Number(l.qty),unit:l.unit,rate:Number(l.rate),per:Number(l.per),duration:Number(l.duration)}));
   $('pvSave').disabled=true;
   let sancWarn='';
   try{ const sid=await db.saveEstimate(oldM?oldM.id:null,m,t), eid=(typeof sid==='number'||/^\d+$/.test(String(sid)))?sid:(oldM?oldM.id:null);
-    if(eid&&(m.esti_sanction_date||(oldM&&oldM.sdate))){ try{ await db.setDetails(eid,m.esti_sanction_date,m.chapter); }catch(e2){ sancWarn=' The sanction date could not be stored ('+(e2.message||e2)+'). Run fsr_sanction_setup.sql in Supabase.'; } }
+    if(!oldM&&eid&&WF_OK){ try{ await db.wfRegister(eid,user.name); }catch(e3){} }
+    if(eid&&isAdministrator()&&(m.esti_sanction_date||(oldM&&oldM.sdate))){ try{ await db.setDetails(eid,m.esti_sanction_date,m.chapter); }catch(e2){ sancWarn=' The sanction date could not be stored ('+(e2.message||e2)+'). Run fsr_sanction_setup.sql in Supabase.'; } }
     await reloadEstimates(); }
   catch(e){ $('modal').hidden=true;
     if(e.code==='23505'){ say(dupMsg(e,estiLabel({type,no,year})),'err'); return; }
@@ -1428,10 +1534,12 @@ function repMatches(){ return masters.filter(m=>RF.every(([id,f])=>!$(id).value|
 function repSummary(){
   const ms=repMatches(), tot=ms.reduce((s,m)=>s+tasks.filter(t=>tKey(t)===mKey(m)).reduce((a,t)=>a+t.amount,0),0);
   $('rSum').innerHTML='<b>'+ms.length+'</b> estimate(s) match. Total amount <b>'+fmt0(tot)+'</b>.';
-  $('rGo').disabled=!ms.length||!($('rAbs').checked||$('rEst').checked);
+  rMenuDisable(!ms.length||!($('rAbs').checked||$('rEst').checked));
 }
 $('repBtn').onclick=()=>{ fillReportFilters(); repSummary(); $('repModal').hidden=false; };
+const rMenuDisable=d=>$('rMenu').querySelectorAll('.xrow').forEach(b=>{ b.disabled=d; });
 $('rClose').onclick=()=>{ $('repModal').hidden=true; };
+$('rBack').onclick=()=>{ $('repModal').hidden=true; };
 [...RF.map(r=>r[0]),'rAbs','rEst'].forEach(id=>$(id).onchange=repSummary);
 
 const GROUPS={circle:'Circle',scheme:'Scheme',year:'Year',range:'Range',division:'Division',beat:'Beat',vss:'VSS',type:'Esti_type',no:'Esti_no',chapter:'Chapter'};
@@ -1532,10 +1640,164 @@ async function saveBlob(name,blob){
   if(claudeDownloads){ await claudeDownloads.save({filename:name,data:blob}); return; }
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
 }
-$('rGo').onclick=async()=>{
+/* ---------- report formats: Word, PDF, Markdown (Excel is generated above) ---------- */
+function estimateModel(m,rows){
+  const total=rows.reduce((s,l)=>s+l.amount,0), big=total>200000, rng=m.range||'', ch=((vssInfo[m.vss]||{}).chair||'').trim();
+  return {kind:'est',title:'ESTIMATE',label:estiLabel(m),work:m.desc||'',scheme:m.scheme||'',vss:m.vss||'',total,big,
+    rows:rows.map((l,i)=>[String(i+1),(l.qty+' '+nounQ(l.unit,l.qty)).trim(),durText(l),l.task||'',l.code||'',String(l.rate),perText(l),rupees(l.amount)]),
+    submit:big?'Submitted to the Divisional Forest Officer, '+String(rng).replace(/\s*Range$/i,'')+' for favour of kind sanction.':'Submitted to Forest Range Officer, '+rng+' for favour of kind sanction.',
+    officer:big?['Forest Range Officer,',rng+(rng?',':''),(m.beat||'')+(m.beat?'.':'')]:[],
+    chair:['Chairman',(m.vss||'')+' VSS'].concat(ch&&!/^to be updated$/i.test(ch)?['('+ch+')']:[]),
+    head:['Head of Account : '+(m.scheme||''),m.type+'.No. '+estiLabel(m).slice(m.type.length+1)+', dt.','Sanctioned for Rs : '+rupees(total)+'/- Rupees( '+words(total)+') only.'],
+    closing:big?['Divisional Forest Officer,','Social Forestry Division,','Chittoor.']:['Forest Range Officer,',rng?rng+',':'',m.beat?m.beat+'.':''].filter(Boolean)};
+}
+function abstractModel(ms,gkey){
+  const groups=new Map(); ms.forEach(m=>{ const g=String(m[gkey]||'(blank)'); if(!groups.has(g)) groups.set(g,[]); groups.get(g).push(m); });
+  let n=1, grand=0;
+  const out=[...groups.keys()].sort().map(g=>{ let sum=0;
+    const rows=groups.get(g).map(m=>{ const amt=tasks.filter(t=>tKey(t)===mKey(m)).reduce((a,t)=>a+t.amount,0); sum+=amt; return [String(n++),m.type,estiLabel(m),m.year,m.desc||'',m.scheme||'',m.division||'',m.range||'',m.beat||'',m.vss||'',rupees(amt)]; });
+    grand+=sum; return {name:g,label:GROUPS[gkey]+' : '+g,rows,sum}; });
+  return {kind:'abs',title:'ABSTRACT OF ESTIMATES',sub:GROUPS[gkey]+'-wise',cols:['Sl. No.','Esti_type','Esti_no','Year','Name of the work','Scheme','Division','Range','Beat','VSS','Amount (Rs.)'],groups:out,grand};
+}
+
+/* Markdown */
+const mdc=s=>String(s==null?'':s).replace(/\|/g,'\\|').replace(/\s*\n\s*/g,' ');
+const mdTable=(head,rows)=>'| '+head.map(mdc).join(' | ')+' |\n|'+head.map(()=>'---').join('|')+'|\n'+rows.map(r=>'| '+r.map(mdc).join(' | ')+' |').join('\n')+'\n';
+function toMarkdown(models){
+  return models.map(m=>{
+    if(m.kind==='abs'){
+      let t='# '+m.title+'\n\n**'+m.sub+'**\n\n';
+      m.groups.forEach(g=>{ t+='### '+g.label+'\n\n'+mdTable(m.cols,g.rows.concat([['','','','','','','','','','**Sub-total**','**'+rupees(g.sum)+'**']]))+'\n'; });
+      return t+'**GRAND TOTAL : Rs. '+rupees(m.grand)+'**\n';
+    }
+    const L=a=>a.filter(Boolean).join('  \n');
+    return '## '+m.title+' - '+m.label+'\n\n**Name of the work:** '+m.work+'\n\n**Scheme:** '+m.scheme+'    **VSS:** '+m.vss+'\n\n'+
+      mdTable(['Sl. No.','Quantity','Duration','Description of work','FSR Item No.','Rate','Per','Amount'],m.rows.concat([['','','','**TOTAL**','','','','**'+rupees(m.total)+'**']]))+'\n'+
+      m.submit+'\n\n'+(m.officer.length?L(m.officer)+'\n\n':'')+L(m.chair)+'\n\n'+L(m.head)+'\n\n'+L(m.closing)+'\n';
+  }).join('\n---\n\n');
+}
+
+/* Word (.docx): built by hand, no library needed */
+const xe=s=>String(s==null?'':s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const wRun=(t,o={})=>'<w:r><w:rPr><w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:cs="Tahoma"/>'+(o.b?'<w:b/>':'')+'<w:sz w:val="'+Math.round((o.sz||10)*2)+'"/></w:rPr><w:t xml:space="preserve">'+xe(t)+'</w:t></w:r>';
+const wPara=(runs,o={})=>'<w:p><w:pPr>'+(o.keep?'<w:keepNext/>':'')+'<w:spacing w:before="'+(o.before||0)+'" w:after="'+(o.after==null?60:o.after)+'"/><w:jc w:val="'+(o.jc||'left')+'"/></w:pPr>'+runs+'</w:p>';
+const wText=(t,o={})=>wPara(wRun(t,o),o);
+const wCell=(text,w,o={})=>'<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(o.span?'<w:gridSpan w:val="'+o.span+'"/>':'')+(o.fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+o.fill+'"/>':'')+'<w:vAlign w:val="'+(o.va||'top')+'"/></w:tcPr>'+String(text==null?'':text).split('\n').map(t=>wPara(wRun(t,{b:o.b,sz:o.sz||9}),{jc:o.jc,after:20})).join('')+'</w:tc>';
+const wBorders='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>'<w:'+k+' w:val="single" w:sz="4" w:space="0" w:color="000000"/>').join('')+'</w:tblBorders>';
+const wTable=(widths,rowsXml,borders)=>'<w:tbl><w:tblPr><w:tblW w:w="'+widths.reduce((a,b)=>a+b,0)+'" w:type="dxa"/>'+(borders===false?'':wBorders)+'<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+widths.map(w=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>'+rowsXml+'</w:tbl>';
+const wRow=(cells,head)=>'<w:tr><w:trPr><w:cantSplit/>'+(head?'<w:tblHeader/>':'')+'</w:trPr>'+cells+'</w:tr>';
+function docxBody(m){
+  if(m.kind==='abs'){
+    const W=[560,900,1500,1000,3300,1500,1400,1300,900,1500,1538], J=['center','center','center','center','left','center','center','center','center','center','right'];
+    let x=wText(m.title,{b:true,sz:15,jc:'center',after:40})+wText(m.sub,{b:true,sz:12,jc:'center',after:120});
+    let rows=wRow(m.cols.map((c,i)=>wCell(c,W[i],{b:true,jc:'center',fill:'E7ECE3',va:'center'})).join(''),true);
+    m.groups.forEach(g=>{
+      rows+=wRow(wCell(g.label,W.reduce((a,b)=>a+b,0),{span:11,b:true,fill:'F4F6F1'}));
+      g.rows.forEach(r=>{ rows+=wRow(r.map((v,i)=>wCell(v,W[i],{jc:J[i],sz:8.5})).join('')); });
+      rows+=wRow(wCell('Sub-total : '+g.name,W.slice(0,10).reduce((a,b)=>a+b,0),{span:10,b:true,jc:'right'})+wCell(rupees(g.sum),W[10],{b:true,jc:'right'}));
+    });
+    rows+=wRow(wCell('GRAND TOTAL ::',W.slice(0,10).reduce((a,b)=>a+b,0),{span:10,b:true,jc:'right',fill:'F4F6F1'})+wCell(rupees(m.grand),W[10],{b:true,jc:'right',fill:'F4F6F1'}));
+    return {xml:x+wTable(W,rows),landscape:true};
+  }
+  const W=[650,1100,1000,3700,1300,900,900,916], J=['center','center','center','left','center','center','center','right'];
+  let x=wText(m.title,{b:true,sz:16,jc:'center',after:100})+wText('Name of the work :-  '+m.work,{b:true,sz:11,after:80})+wText('SCHEME : '+m.scheme+'        VSS : '+m.vss,{b:true,sz:11,after:100});
+  const H=wRow(wCell('Sl. No.',W[0],{b:true,jc:'center',va:'center',fill:'E7ECE3'})+wCell('Quantity',W[1]+W[2],{span:2,b:true,jc:'center',va:'center',fill:'E7ECE3'})+['Description of work','FSR Item No.','Rate','Per','Amount'].map((c,i)=>wCell(c,W[i+3],{b:true,jc:'center',va:'center',fill:'E7ECE3'})).join(''),true)+
+    wRow(['1','2','','3','4','5','6','7'].map((c,i)=>i===2?'':wCell(c,i===1?W[1]+W[2]:W[i],{span:i===1?2:0,jc:'center'})).join(''),true);
+  let rows=H+m.rows.map(r=>wRow(r.map((v,i)=>wCell(v,W[i],{jc:J[i]})).join(''))).join('');
+  rows+=wRow(wCell('TOTAL ::',W.slice(0,7).reduce((a,b)=>a+b,0),{span:7,b:true,jc:'right'})+wCell(rupees(m.total),W[7],{b:true,jc:'right'}));
+  x+=wTable(W,rows);
+  x+=wText(m.submit,{sz:10,before:160,after:200});
+  const half=[5200,5266], blk=(a,al)=>a.map(t=>wText(t,{sz:10,jc:al,after:20})).join('')||wPara('');
+  x+=wTable(half,wRow('<w:tc><w:tcPr><w:tcW w:w="5200" w:type="dxa"/></w:tcPr>'+blk(m.officer,'left')+'</w:tc><w:tc><w:tcPr><w:tcW w:w="5266" w:type="dxa"/></w:tcPr>'+blk(m.chair,'right')+'</w:tc>'),false);
+  x+=m.head.map((t,i)=>wText(t,{sz:11,before:i?0:160,after:60})).join('');
+  x+=wTable(half,wRow('<w:tc><w:tcPr><w:tcW w:w="5200" w:type="dxa"/></w:tcPr>'+wPara('')+'</w:tc><w:tc><w:tcPr><w:tcW w:w="5266" w:type="dxa"/></w:tcPr>'+blk(m.closing,'right')+'</w:tc>'),false);
+  return {xml:x,landscape:false};
+}
+const CRC32T=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+const crc32=b=>{ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=CRC32T[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+function zipStore(files,mime){
+  const enc=new TextEncoder(), parts=[], cen=[]; let off=0;
+  files.forEach(f=>{ const name=enc.encode(f.name), data=enc.encode(f.data), crc=crc32(data);
+    const lh=new DataView(new ArrayBuffer(30)); lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true); lh.setUint16(12,0x21,true); lh.setUint32(14,crc,true); lh.setUint32(18,data.length,true); lh.setUint32(22,data.length,true); lh.setUint16(26,name.length,true);
+    parts.push(new Uint8Array(lh.buffer),name,data);
+    const ch=new DataView(new ArrayBuffer(46)); ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(8,0x0800,true); ch.setUint16(14,0x21,true); ch.setUint32(16,crc,true); ch.setUint32(20,data.length,true); ch.setUint32(24,data.length,true); ch.setUint16(28,name.length,true); ch.setUint32(42,off,true);
+    cen.push(new Uint8Array(ch.buffer),name); off+=30+name.length+data.length; });
+  const cd=cen.reduce((s,a)=>s+a.length,0), end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true); end.setUint16(10,files.length,true); end.setUint32(12,cd,true); end.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(end.buffer)],{type:mime});
+}
+function toDocx(models){
+  const sect=l=>'<w:sectPr><w:pgSz w:w="'+(l?16838:11906)+'" w:h="'+(l?11906:16838)+'"'+(l?' w:orient="landscape"':'')+'/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr>';
+  const parts=models.map(docxBody);
+  const body=parts.map((p,i)=>i<parts.length-1?p.xml+'<w:p><w:pPr>'+sect(p.landscape)+'</w:pPr></w:p>':p.xml+sect(p.landscape)).join('');
+  const head='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return zipStore([
+    {name:'[Content_Types].xml',data:head+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+    {name:'_rels/.rels',data:head+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name:'word/document.xml',data:head+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'</w:body></w:document>'}
+  ],'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
+
+/* PDF: jsPDF + AutoTable, loaded only when a PDF is asked for */
+const loadScript=src=>new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('Could not load '+src+'. Check the internet connection.')); document.head.appendChild(s); });
+async function ensurePdf(){
+  if(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable) return;
+  if(!(window.jspdf&&window.jspdf.jsPDF)) await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+  await loadScript('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js');
+}
+async function toPdf(models){
+  await ensurePdf(); const {jsPDF}=window.jspdf; let doc=null;
+  const newPage=o=>{ if(!doc) doc=new jsPDF({orientation:o,unit:'pt',format:'a4'}); else doc.addPage('a4',o); };
+  models.forEach(m=>{
+    if(m.kind==='abs'){
+      newPage('landscape'); const W=doc.internal.pageSize.getWidth();
+      doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.text(m.title,W/2,38,{align:'center'}); doc.setFontSize(11); doc.text(m.sub,W/2,56,{align:'center'});
+      const body=[]; m.groups.forEach(g=>{
+        body.push([{content:g.label,colSpan:11,styles:{fontStyle:'bold',fillColor:[244,246,241]}}]);
+        g.rows.forEach(r=>body.push(r));
+        body.push([{content:'Sub-total : '+g.name,colSpan:10,styles:{halign:'right',fontStyle:'bold'}},{content:rupees(g.sum),styles:{halign:'right',fontStyle:'bold'}}]); });
+      body.push([{content:'GRAND TOTAL ::',colSpan:10,styles:{halign:'right',fontStyle:'bold',fillColor:[244,246,241]}},{content:rupees(m.grand),styles:{halign:'right',fontStyle:'bold',fillColor:[244,246,241]}}]);
+      doc.autoTable({startY:70,head:[m.cols],body,theme:'grid',margin:{left:30,right:30},styles:{font:'helvetica',fontSize:8,cellPadding:3,valign:'top',lineColor:[0,0,0],lineWidth:.4,textColor:20},headStyles:{fillColor:[231,236,227],textColor:20,halign:'center',valign:'middle'},
+        columnStyles:{0:{cellWidth:26,halign:'center'},1:{cellWidth:48,halign:'center'},2:{cellWidth:60,halign:'center'},3:{cellWidth:48,halign:'center'},4:{cellWidth:184},5:{cellWidth:78,halign:'center'},6:{cellWidth:70,halign:'center'},7:{cellWidth:64,halign:'center'},8:{cellWidth:48,halign:'center'},9:{cellWidth:72,halign:'center'},10:{cellWidth:64,halign:'right'}}});
+      return;
+    }
+    newPage('portrait'); const W=doc.internal.pageSize.getWidth(), M=36; let y=46;
+    doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.text(m.title,W/2,y,{align:'center'}); y+=24;
+    doc.setFontSize(10.5); doc.text('Name of the work :-',M,y); const wl=doc.splitTextToSize(m.work,W-M-150); doc.setFont('helvetica','normal'); doc.text(wl,150,y); y+=Math.max(16,wl.length*13)+4;
+    doc.setFont('helvetica','bold'); doc.text('SCHEME : '+m.scheme,M,y); doc.text('VSS : '+m.vss,W-M,y,{align:'right'}); y+=10;
+    const cs={halign:'center',valign:'middle',fillColor:[231,236,227],fontStyle:'bold',textColor:20}, ns={halign:'center',fillColor:[255,255,255],fontStyle:'normal',textColor:20};
+    doc.autoTable({startY:y,theme:'grid',margin:{left:M,right:M},
+      head:[[{content:'Sl. No.',styles:cs},{content:'Quantity',colSpan:2,styles:cs},{content:'Description of work',styles:cs},{content:'FSR Item No.',styles:cs},{content:'Rate',styles:cs},{content:'Per',styles:cs},{content:'Amount',styles:cs}],
+             [{content:'1',styles:ns},{content:'2',colSpan:2,styles:ns},{content:'3',styles:ns},{content:'4',styles:ns},{content:'5',styles:ns},{content:'6',styles:ns},{content:'7',styles:ns}]],
+      body:m.rows.concat([[{content:'TOTAL ::',colSpan:7,styles:{halign:'right',fontStyle:'bold'}},{content:rupees(m.total),styles:{halign:'right',fontStyle:'bold'}}]]),
+      styles:{font:'helvetica',fontSize:9,cellPadding:3,valign:'top',lineColor:[0,0,0],lineWidth:.5,textColor:20},headStyles:{textColor:20},showHead:'everyPage',
+      columnStyles:{0:{cellWidth:28,halign:'center'},1:{cellWidth:52,halign:'center'},2:{cellWidth:50,halign:'center'},3:{cellWidth:176},4:{cellWidth:62,halign:'center'},5:{cellWidth:42,halign:'center'},6:{cellWidth:40,halign:'center'},7:{cellWidth:70,halign:'right'}}});
+    y=doc.lastAutoTable.finalY+22; const H=doc.internal.pageSize.getHeight();
+    const need=n=>{ if(y+n>H-40){ doc.addPage('a4','portrait'); y=46; } };
+    const lines=(arr,x,al,gap)=>{ arr.filter(Boolean).forEach(t=>{ need(14); doc.text(t,x,y,{align:al}); y+=gap||14; }); };
+    doc.setFont('helvetica','normal'); doc.setFontSize(10); need(40); doc.text(m.submit,M,y); y+=34;
+    need(60); const y0=y; if(m.officer.length) lines(m.officer,M,'left'); const y1=y; y=y0; lines(m.chair,W-M,'right'); y=Math.max(y,y1)+10;
+    doc.setFontSize(10.5); lines(m.head,M,'left',16); y+=14; need(60); doc.setFontSize(10.5); lines(m.closing,W-M,'right');
+  });
+  return doc.output('blob');
+}
+async function exportReport(fmt,ms){
+  const models=[]; if($('rAbs').checked) models.push(abstractModel(ms,$('rGroup').value));
+  if($('rEst').checked) ms.forEach(m=>models.push(estimateModel(m,tasks.filter(t=>tKey(t)===mKey(m)).sort((a,b)=>a.slno-b.slno))));
+  const nm=(ms.length===1?'Estimate_'+estiLabel(ms[0]).replace(/[ \/]/g,'_'):'Estimates_'+GROUPS[$('rGroup').value]+'_wise').replace(/[^\w.-]+/g,'_');
+  if(fmt==='md') await saveBlob(nm+'.md',new Blob([toMarkdown(models)],{type:'text/markdown;charset=utf-8'}));
+  else if(fmt==='docx') await saveBlob(nm+'.docx',toDocx(models));
+  else await saveBlob(nm+'.pdf',await toPdf(models));
+}
+async function runReportInner(fmt){
   if(!can('read')) return deny('read');
   const ms=repMatches(); if(!ms.length) return;
-  logAct('Report','Generate','Grouped by '+$('rGroup').value,ms.length+' estimate(s)');
+  logAct('Report','Generate','Grouped by '+$('rGroup').value+' ('+fmt+')',ms.length+' estimate(s)');
+  if(fmt!=='xlsx'){
+    try{ await exportReport(fmt,ms); say('Report generated for '+ms.length+' estimate(s).'); }
+    catch(e){ if(!(e&&e.code==='declined')) say('Could not generate the report: '+(e.message||e),'err'); }
+    return;
+  }
   try{
     const wb2=new ExcelJS.Workbook(); let total=0;
     if($('rAbs').checked) abstractSheet(wb2,ms,$('rGroup').value);
@@ -1546,6 +1808,8 @@ $('rGo').onclick=async()=>{
     say('Report generated for '+ms.length+' estimate(s).');
   }catch(e){ if(e&&e.code==='declined') return; say('Could not generate the report: '+(e.message||e),'err'); }
 };
+async function runReport(fmt){ rMenuDisable(true); try{ await runReportInner(fmt); } finally{ repSummary(); } }
+$('rMenu').onclick=e=>{ const b=e.target.closest('[data-fmt]'); if(b&&!b.disabled) runReport(b.dataset.fmt); };
 /* ---------- sidebar navigation ---------- */
 function setSb(c){ document.body.classList.toggle('sb-collapsed',c); try{ localStorage.setItem('mest_sb',c?'1':'0'); }catch(_){} }
 function mobileSb(){ return window.matchMedia('(max-width:860px)').matches; }
@@ -1561,8 +1825,8 @@ $('recHead').onclick=()=>{ const h=$('recHead'), o=h.getAttribute('aria-expanded
 let lastView='new';
 function setView(v){
   const app=$('app'); app.dataset.view=v;
-  if(v!=='rep'&&v!=='mst'&&v!=='abs'&&v!=='imp'&&v!=='fimp') lastView=v;
-  $('repModal').hidden=v!=='rep'; $('mstModal').hidden=v!=='mst'; $('absPanel').hidden=v!=='abs'; $('impPanel').hidden=v!=='imp'; $('fiPanel').hidden=v!=='fimp'; if(v==='abs') renderAbs();
+  if(v!=='rep'&&v!=='mst'&&v!=='abs'&&v!=='imp'&&v!=='fimp'&&v!=='box') lastView=v;
+  $('repModal').hidden=v!=='rep'; $('mstModal').hidden=v!=='mst'; $('absPanel').hidden=v!=='abs'; $('impPanel').hidden=v!=='imp'; $('fiPanel').hidden=v!=='fimp'; $('boxPanel').hidden=v!=='box'; if(v==='abs') renderAbs();
   app.classList.remove('fsrwide'); const b=$('sideBtn'); b.setAttribute('aria-pressed','false'); b.title='Expand FSR sidebar'; b.setAttribute('aria-label','Expand FSR sidebar');
   syncNav(); window.scrollTo(0,0);
 }
@@ -1570,12 +1834,13 @@ function syncNav(){
   const v=$('app').dataset.view, open=!$('app').classList.contains('nofsr');
   $('navNew').classList.toggle('active',v==='new'); $('navEst').classList.toggle('active',v==='est');
   $('navSearch').classList.toggle('active',v==='pick'&&open); $('navPick').classList.toggle('active',v==='pick'&&!open);
-  $('navAbs').classList.toggle('active',v==='abs'); $('navImp').classList.toggle('active',v==='imp'); $('navFsrImp').classList.toggle('active',v==='fimp'); $('repBtn').classList.toggle('active',v==='rep'); $('mstBtn').classList.toggle('active',v==='mst');
+  $('navAbs').classList.toggle('active',v==='abs'); $('navImp').classList.toggle('active',v==='imp'); $('navFsrImp').classList.toggle('active',v==='fimp'); $('navBox').classList.toggle('active',v==='box'); $('repBtn').classList.toggle('active',v==='rep'); $('mstBtn').classList.toggle('active',v==='mst');
 }
 $('navNew').onclick=()=>{ if(!$('newBtn').disabled) $('newBtn').click(); afterNav(); };
 $('navSearch').onclick=()=>{ setView('pick'); setFsr(true); afterNav(); };
 $('navEst').onclick=()=>{ setView('est'); afterNav(); };
 $('navAbs').onclick=()=>{ setView('abs'); afterNav(); };
+$('navBox').onclick=()=>{ if(!can('read')) return deny('read'); openBox(); afterNav(); };
 $('navFsrImp').onclick=()=>{ if(!can('write')) return deny('write'); fillFiCircle(); setView('fimp'); afterNav(); };
 $('navImp').onclick=()=>{ if(!can('write')) return deny('write'); setView('imp'); afterNav(); };
 $('navPick').onclick=()=>{ setView('pick'); setFsr(false); afterNav(); };
@@ -1646,8 +1911,8 @@ $('absXls').onclick=async()=>{
 const todayStr=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 const fmtDate=d=>d?String(d).slice(0,10).split('-').reverse().join('-'):'';
 function estSel(){
-  const q=$('eQ').value.trim().toLowerCase(), ft=$('eFType').value, fs=$('eFScheme').value, fy=$('eFYear').value, fc=$('eFChap').value, so=$('eSort').value;
-  let a=masters.filter(m=>(!ft||m.type===ft)&&(!fs||m.scheme===fs)&&(!fy||m.year===fy)&&(!fc||(m.chapter||'')===(fc==='-'?'':fc))&&(!q||[estiLabel(m),m.no,m.desc,m.scheme,chapName(m.chapter||''),m.division,m.range,m.beat,m.vss,m.year,fmtDate(m.date),fmtDate(m.sdate)].join(' ').toLowerCase().includes(q)));
+  const q=$('eQ').value.trim().toLowerCase(), ft=$('eFType').value, fs=$('eFScheme').value, fy=$('eFYear').value, fc=$('eFChap').value, fw=$('eFWf').value, so=$('eSort').value;
+  let a=masters.filter(m=>(!ft||m.type===ft)&&(!fs||m.scheme===fs)&&(!fy||m.year===fy)&&(!fc||(m.chapter||'')===(fc==='-'?'':fc))&&(!fw||(fw==='me'?wfMine(m):wfStage(m)===fw))&&(!q||[estiLabel(m),m.no,m.desc,m.scheme,chapName(m.chapter||''),m.division,m.range,m.beat,m.vss,m.year,fmtDate(m.date),fmtDate(m.sdate)].join(' ').toLowerCase().includes(q)));
   const num=m=>{ const n=parseFloat(String(m.no).replace(/[^\d.]/g,'')); return isNaN(n)?0:n; };
   if(so==='recent') a=a.slice().reverse();
   else if(so==='no') a=a.slice().sort((x,y)=>x.type.localeCompare(y.type)||num(x)-num(y));
@@ -1659,11 +1924,11 @@ function estSel(){
   else if(so==='date_asc') a=a.slice().sort((x,y)=>String(x.date||'~').localeCompare(String(y.date||'~')));
   return a;
 }
-const estActs=k=>'<div class="row-actions"><button class="btn small" data-open="'+esc(k)+'" type="button">Open</button><button class="btn small" data-det="'+esc(k)+'" type="button">Sanction / chapter</button><button class="btn small danger" data-ask="'+esc(k)+'" type="button">Delete</button></div>';
+const estActs=k=>'<div class="row-actions"><button class="btn small" data-open="'+esc(k)+'" type="button">Open</button><button class="btn small" data-wf="'+esc(k)+'" type="button">Workflow</button>'+(isAdministrator()?'<button class="btn small" data-det="'+esc(k)+'" type="button">Sanction / chapter</button>':'')+'<button class="btn small danger" data-ask="'+esc(k)+'" type="button">Delete</button></div>';
 const estCard=m=>{ const k=mKey(m), n=tasks.filter(t=>tKey(t)===k).length;
-  return '<div class="ecard'+(cur.mode==='edit'&&cur.key===k?' active':'')+'"><div class="ecard-top"><b>'+esc(estiLabel(m))+'</b><span class="tag">'+esc(m.year)+'</span></div><p class="ecard-desc">'+esc(m.desc||'No description')+'</p><small>'+esc(chapName(m.chapter||''))+'</small><small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+'</small>'+estActs(k)+'</div>'; };
+  return '<div class="ecard'+(cur.mode==='edit'&&cur.key===k?' active':'')+'"><div class="ecard-top"><b>'+esc(estiLabel(m))+'</b>'+wfChip(m)+'<span class="tag">'+esc(m.year)+'</span></div><p class="ecard-desc">'+esc(m.desc||'No description')+'</p><small>'+esc(chapName(m.chapter||''))+'</small><small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+'</small>'+estActs(k)+'</div>'; };
 const estFull=m=>{ const k=mKey(m);
-  return '<div class="efull'+(cur.mode==='edit'&&cur.key===k?' active':'')+'"><div class="efull-head"><div><b>'+esc(estiLabel(m))+'</b><small>'+esc(chapName(m.chapter||''))+' · '+esc(m.scheme)+' · '+esc(m.year)+(m.date?' · '+esc(fmtDate(m.date)):'')+(m.sdate?' · Sanctioned '+esc(fmtDate(m.sdate)):'')+' · Rs. '+fmt0(m.amount)+'</small></div>'+estActs(k)+'</div><p class="efull-desc">'+esc(m.desc||'')+'</p>'+taskTable(k,true)+'</div>'; };
+  return '<div class="efull'+(cur.mode==='edit'&&cur.key===k?' active':'')+'"><div class="efull-head"><div><b>'+esc(estiLabel(m))+'</b>'+wfChip(m)+'<small>'+esc(chapName(m.chapter||''))+' · '+esc(m.scheme)+' · '+esc(m.year)+(m.date?' · '+esc(fmtDate(m.date)):'')+(m.sdate?' · Sanctioned '+esc(fmtDate(m.sdate)):'')+' · Rs. '+fmt0(m.amount)+'</small></div>'+estActs(k)+'</div><p class="efull-desc">'+esc(m.desc||'')+'</p>'+taskTable(k,true)+'</div>'; };
 $('sbClose').onclick=()=>setSb(true); $('sbOpen').onclick=()=>setSb(false); $('sbBack').onclick=()=>setSb(true);
 $('userBtn').onclick=e=>{ e.stopPropagation(); const m=$('userMenu'); m.hidden=!m.hidden; $('userBtn').setAttribute('aria-expanded',m.hidden?'false':'true'); };
 document.addEventListener('click',e=>{ if(!$('userMenu').hidden&&!e.target.closest('.side-foot')){ $('userMenu').hidden=true; $('userBtn').setAttribute('aria-expanded','false'); } });
@@ -1777,6 +2042,7 @@ $('iGo').onclick=async()=>{
   for(const r of todo){
     $('iSum').innerHTML='Importing '+(done+failed+1)+' of '+todo.length+'...';
     try{ const sid=await db.saveEstimate(null,r.m,r.t); r.status='skip'; r.msgs=['Imported']; done++;
+      if(sid&&WF_OK){ try{ await db.wfRegister(sid,user.name); }catch(e3){} }
       if(r.m.esti_sanction_date&&sid){ try{ await db.setDetails(sid,r.m.esti_sanction_date,r.m.chapter); }catch(e2){ r.msgs=['Imported, but the sanction date was not stored - run fsr_sanction_setup.sql']; } } }
     catch(e){ r.status='err'; r.msgs=[e.code==='23505'?dupMsg(e,estiLabel({type:r.g.type,no:r.g.no,year:r.g.year})):'Could not save: '+(e.message||e)]; failed++; }
   }
@@ -1832,7 +2098,8 @@ function scRender(){
   $('mForm').innerHTML='<div class="f"><label for="sf0">User *</label><select id="sf0">'+users.map(u=>'<option value="'+esc(u.id)+'">'+esc(uName(u)+(u.email&&u.name?' <'+u.email+'>':'')+(u.is_admin||u.role==='Admin'?' (admin)':''))+'</option>').join('')+'</select></div>'+
     '<div class="f"><label for="sf1">Works at level *</label><select id="sf1"><option>State</option><option>Circle</option><option>Division</option><option>Range</option></select></div>'+
     '<div class="f"><label for="sf2">Circle</label><select id="sf2"></select></div><div class="f"><label for="sf3">Division</label><select id="sf3"></select></div><div class="f"><label for="sf4">Range</label><select id="sf4"></select></div>'+
-    '<div class="f"><label for="sf5">Role *</label><select id="sf5">'+SROLES.map(r=>'<option value="'+r[0]+'">'+r[1]+'</option>').join('')+'</select></div>';
+    '<div class="f"><label for="sf5">Role *</label><select id="sf5">'+SROLES.map(r=>'<option value="'+r[0]+'">'+r[1]+'</option>').join('')+'</select></div>'+
+    '<div class="f"><label for="sf6">Workflow role</label><select id="sf6"><option value="">Normal user (creates estimates)</option><option value="Technical">Technical approver</option><option value="Administrative">Administrative approver</option></select></div>';
   const casc=(c,d,r)=>{ const lv=$('sf1').value, rows=ORG;
     $('sf2').innerHTML=optHtml(circles); if(c&&circles.includes(c)) $('sf2').value=c;
     const ds=uniqSorted(rows.filter(x=>x.circle===$('sf2').value).map(x=>x.division)); $('sf3').innerHTML=optHtml(ds); if(d&&ds.includes(d)) $('sf3').value=d;
@@ -1840,23 +2107,23 @@ function scRender(){
     $('sf2').disabled=lv==='State'; $('sf3').disabled=lv==='State'||lv==='Circle'; $('sf4').disabled=lv!=='Range'; };
   $('sf1').onchange=()=>casc($('sf2').value,$('sf3').value,$('sf4').value);
   $('sf2').onchange=()=>casc($('sf2').value,'',''); $('sf3').onchange=()=>casc($('sf2').value,$('sf3').value,'');
-  if(ed){ $('sf0').value=ed.user_id; $('sf0').disabled=true; $('sf1').value=ed.level; $('sf5').value=ed.ops||'V'; casc(ed.circle,ed.division,ed.range_name); } else casc('','','');
-  $('mHead').innerHTML='<tr><th>#</th><th>User</th><th>Level</th><th>Office</th><th>Role</th><th></th></tr>';
+  if(ed){ $('sf0').value=ed.user_id; $('sf0').disabled=true; $('sf1').value=ed.level; $('sf5').value=ed.ops||'V'; $('sf6').value=ed.wf_role||''; casc(ed.circle,ed.division,ed.range_name); } else casc('','','');
+  $('mHead').innerHTML='<tr><th>#</th><th>User</th><th>Level</th><th>Office</th><th>Role</th><th>Workflow role</th><th></th></tr>';
   const byId=new Map(SUSERS.map(u=>[u.id,u]));
-  $('mBody').innerHTML=SCOPES.map((r,k)=>{ const u=byId.get(r.user_id); return '<tr'+(r.user_id===scEdit?' class="picked"':'')+'><td>'+(k+1)+'</td><td>'+esc(u?uName(u):r.user_id)+'</td><td>'+esc(r.level)+'</td><td>'+esc(r.level==='State'?'All offices':[r.circle,r.division,r.range_name].filter(Boolean).join(' / '))+'</td><td>'+esc((SROLES.find(x=>x[0]===r.ops)||[0,r.ops||'As in user account'])[1])+'</td><td style="white-space:nowrap"><button class="btn small" type="button" data-scedit="'+esc(r.user_id)+'"'+(can('update')?'':' disabled')+'>Edit</button> <button class="btn small danger" type="button" data-scdel="'+esc(r.user_id)+'"'+(can('delete')?'':' disabled')+'>'+(mArm===r.user_id?'Confirm remove':'Remove')+'</button></td></tr>'; }).join('')||'<tr><td colspan="6" class="empty">No office is assigned yet. Users without an assignment can work in every office with the permissions of their account.</td></tr>';
+  $('mBody').innerHTML=SCOPES.map((r,k)=>{ const u=byId.get(r.user_id); return '<tr'+(r.user_id===scEdit?' class="picked"':'')+'><td>'+(k+1)+'</td><td>'+esc(u?uName(u):r.user_id)+'</td><td>'+esc(r.level)+'</td><td>'+esc(r.level==='State'?'All offices':[r.circle,r.division,r.range_name].filter(Boolean).join(' / '))+'</td><td>'+esc((SROLES.find(x=>x[0]===r.ops)||[0,r.ops||'As in user account'])[1])+'</td><td>'+esc(r.wf_role?r.wf_role+' approver':'Normal user')+'</td><td style="white-space:nowrap"><button class="btn small" type="button" data-scedit="'+esc(r.user_id)+'"'+(can('update')?'':' disabled')+'>Edit</button> <button class="btn small danger" type="button" data-scdel="'+esc(r.user_id)+'"'+(can('delete')?'':' disabled')+'>'+(mArm===r.user_id?'Confirm remove':'Remove')+'</button></td></tr>'; }).join('')||'<tr><td colspan="7" class="empty">No office is assigned yet. Users without an assignment can work in every office with the permissions of their account.</td></tr>';
   $('mSave').textContent=ed?'Update':'Assign'; $('mCancel').hidden=!ed;
   if(!ed&&!$('mMsg').textContent) mMsg('Create login accounts in your token dashboard, then assign each user an office and a role here.');
 }
 async function scSave(){
   const p=scEdit?'update':'write'; if(!can(p)) return deny(p,true);
-  const uid=$('sf0').value, lv=$('sf1').value, c=$('sf2').value, d=$('sf3').value, r=$('sf4').value, ops=$('sf5').value;
+  const uid=$('sf0').value, lv=$('sf1').value, c=$('sf2').value, d=$('sf3').value, r=$('sf4').value, ops=$('sf5').value, wfr=$('sf6').value, un=(SUSERS.find(u=>u.id===uid)?uName(SUSERS.find(u=>u.id===uid)):'');
   if(!uid){ mMsg('Choose a user.',true); return; }
   if(lv!=='State'&&!c){ mMsg('Choose the circle.',true); return; }
   if((lv==='Division'||lv==='Range')&&!d){ mMsg('Choose the division.',true); return; }
   if(lv==='Range'&&!r){ mMsg('Choose the range.',true); return; }
-  try{ await db.scopeSave({user_id:uid,level:lv,circle:lv==='State'?'':c,division:(lv==='Division'||lv==='Range')?d:'',range_name:lv==='Range'?r:'',ops});
+  try{ await db.scopeSave({user_id:uid,level:lv,circle:lv==='State'?'':c,division:(lv==='Division'||lv==='Range')?d:'',range_name:lv==='Range'?r:'',ops,wf_role:wfr||null,user_name:un});
     SCOPES=await db.scopeList(); const was=!!scEdit; scEdit=''; scRender(); mMsg(was?'Updated.':'Assigned. It applies the next time that user signs in.'); }
-  catch(e){ mMsg((/fsr_user_scope|schema cache|does not exist/i.test(e.message||'')?'Run fsr_office_setup.sql first. ':'')+(e.message||e),true); }
+  catch(e){ mMsg((/fsr_user_scope|wf_role|user_name|schema cache|does not exist/i.test(e.message||'')?'Run fsr_office_setup.sql and fsr_workflow_setup.sql first. ':'')+(e.message||e),true); }
 }
 async function scClick(e){
   const ed=e.target.closest('[data-scedit]'); if(ed){ if(!can('update')) return deny('update',true); scEdit=ed.dataset.scedit; mArm=-1; mMsg('Editing - change the values above and press Update.'); scRender(); return; }
@@ -1966,7 +2233,7 @@ $('officeSel').onchange=()=>{ try{ localStorage.setItem(OFFICE_KEY,$('officeSel'
 let detKey='';
 function openDet(k){
   if(!can('update')) return deny('update');
-  const m=masters.find(x=>mKey(x)===k); if(!m) return; detKey=k;
+  const m=masters.find(x=>mKey(x)===k); if(!m) return; if(!isAdministrator()){ say('Only an administrator can change the sanction date and the chapter.','err'); return; } detKey=k;
   $('dTitle').textContent='Sanction date and chapter - '+estiLabel(m); $('dDate').value=m.sdate||''; $('dChap').value=m.chapter||''; $('dMsg').textContent=''; $('dMsg').className='rsum';
   $('detModal').hidden=false; $('dDate').focus();
 }
@@ -1978,6 +2245,125 @@ $('dSave').onclick=async()=>{
     await reloadEstimates(); renderList(); $('detModal').hidden=true; say('Saved for '+estiLabel(m)+'.'); }
   catch(e){ $('dMsg').className='rsum bad'; $('dMsg').textContent=(/set_fsr_estimate_details|esti_sanction_date|schema cache|does not exist/i.test(e.message||'')?'Run fsr_sanction_setup.sql in Supabase first. ':'')+(e.message||e); }
   finally{ $('dSave').disabled=false; }
+};
+
+/* ---------- approval workflow: user -> technical approver -> administrative approver -> back to user ---------- */
+let WF={}, WF_OK=false, wfKey='', wfApp=[];
+const WF_LABEL={Draft:'Draft',Technical:'Technical approval',Administrative:'Administrative approval',Approved:'Approved',Returned:'Returned for changes'};
+async function loadWf(){ try{ const rows=await db.wfList(); WF={}; rows.forEach(r=>{ WF[r.est_id]=r; }); WF_OK=true; }catch(e){ WF={}; WF_OK=false; } const c=$('eInboxCol'); if(c) c.hidden=!WF_OK; }
+const wfOf=m=>WF[m.id]||null;
+const wfStage=m=>{ const w=wfOf(m); return w?w.stage:'Draft'; };
+const wfMine=m=>{ const w=wfOf(m); return !!(w&&user&&w.holder===user.id); };
+function wfChip(m){
+  if(!WF_OK) return '';
+  const w=wfOf(m), st=w?w.stage:'Draft', who=w&&w.holder_name&&st!=='Draft'?' · with '+w.holder_name:'';
+  const tip=n=>' title="'+esc(n)+'"';
+  return '<button class="wf wf-'+st.toLowerCase()+(wfMine(m)?' mine':'')+'" type="button" data-wf="'+esc(mKey(m))+'" title="Workflow status and history">'+esc(WF_LABEL[st]+who)+'</button>'+
+    (w&&w.tech_approved_by?'<span class="wf wf-techok"'+tip('Technically approved'+(w.tech_approved_at?' on '+new Date(w.tech_approved_at).toLocaleDateString():''))+'>&#10003; Tech-Approved by '+esc(w.tech_approved_by)+'</span>':'')+
+    (w&&w.admin_approved_by?'<span class="wf wf-adminok"'+tip('Administratively approved'+(w.admin_approved_at?' on '+new Date(w.admin_approved_at).toLocaleDateString():''))+'>&#10003; Admin-Approved by '+esc(w.admin_approved_by)+'</span>':'');
+}
+function wfInbox(){ const n=WF_OK?masters.filter(wfMine).length:0; $('navBoxN').textContent=n?'('+n+')':''; $('eInbox').textContent='With me ('+n+')'; $('eInbox').classList.toggle('primary',$('eFWf').value==='me'); }
+$('eInbox').onclick=()=>{ $('eFWf').value=$('eFWf').value==='me'?'':'me'; renderList(); };
+async function openWf(k){
+  const m=masters.find(x=>mKey(x)===k); if(!m) return; wfKey=k;
+  $('wTitle').textContent='Workflow - '+estiLabel(m); $('wMsg').textContent=''; $('wMsg').className='rsum'; $('wRem').value='';
+  $('wHist').innerHTML='<li>Loading...</li>'; $('wfModal').hidden=false;
+  let log=[]; try{ [log,wfApp]=await Promise.all([db.wfLog(m.id),db.wfApprovers()]); }catch(e){ log=[]; wfApp=[]; }
+  wfRender(m,log);
+}
+function wfRender(m,log){
+  const w=wfOf(m), st=w?w.stage:'Draft', admin=user.role==='Admin', mine=!w||w.holder===user.id||admin;
+  $('wStat').innerHTML=wfChip(m).replace(/ data-wf=/g,' data-x=')+(w&&w.created_by_name?'<small style="margin-left:8px;color:var(--muted)">Created by '+esc(w.created_by_name)+'</small>':'');
+  $('wHist').innerHTML=log.map(l=>'<li><b>'+esc(l.action)+'</b> '+esc(l.by_name||'')+(l.to_name?' &rarr; '+esc(l.to_name):'')+' <small>'+esc(new Date(l.at).toLocaleString())+'</small>'+(l.remarks?'<br><small>'+esc(l.remarks)+'</small>':'')+'</li>').join('')||'<li>Not sent yet. It is a draft with its creator.</li>';
+  const acts=[];
+  if(mine&&(st==='Draft'||st==='Returned')) acts.push(['send','Send to technical approver','Technical',true]);
+  if(mine&&st==='Technical'){ acts.push(['forward','Forward to administrative approver','Administrative',true]); acts.push(['return','Return to creator',null,false]); }
+  if(mine&&st==='Administrative'){ acts.push(['approve','Approve and send back to creator',null,true]); acts.push(['return','Return to creator',null,false]); }
+  const role=(acts.find(a=>a[2])||[])[2];
+  $('wActBox').hidden=!acts.length; $('wToBox').hidden=!role;
+  $('wAdminBox').hidden=!isAdministrator(); $('wSanc2').value=m.sdate||''; $('wChap2').value=m.chapter||'';
+  if(role){ const list=wfApp.filter(a=>a.wf_role===role&&a.user_id!==user.id); $('wToLbl').textContent=(role==='Technical'?'Technical approver':'Administrative approver');
+    $('wTo').innerHTML=list.map(a=>'<option value="'+esc(a.user_id)+'">'+esc(a.user_name||a.user_id)+'</option>').join('')||'<option value="">- none set -</option>';
+    if(!list.length){ $('wMsg').className='rsum bad'; $('wMsg').textContent='No '+role.toLowerCase()+' approver is set. An admin can set one in Masters > Office access > Workflow role.'; } }
+  $('wBtns').innerHTML=acts.map(a=>'<button class="btn'+(a[3]?' primary':'')+'" type="button" data-wact="'+a[0]+'">'+a[1]+'</button>').join('');
+}
+$('wClose').onclick=()=>{ $('wfModal').hidden=true; };
+$('wBtns').onclick=async e=>{
+  const b=e.target.closest('[data-wact]'); if(!b) return; const act=b.dataset.wact, m=masters.find(x=>mKey(x)===wfKey); if(!m) return;
+  const need={send:'Technical',forward:'Administrative'}[act], rem=$('wRem').value.trim(); let to=null;
+  const bad=t=>{ $('wMsg').className='rsum bad'; $('wMsg').textContent=t; };
+  if(need){ to=$('wTo').value; if(!to){ bad('Choose the approver.'); return; } }
+  if(act==='return'&&!rem){ bad('Write the reason for returning it.'); return; }
+  const toName=to?($('wTo').options[$('wTo').selectedIndex]||{}).text:'';
+  [...$('wBtns').querySelectorAll('button')].forEach(x=>x.disabled=true);
+  try{ await db.wfMove(m.id,act,to,rem,user.name); await reloadEstimates(); renderList();
+    $('wfModal').hidden=true; if($('app').dataset.view==='box') refreshBox(); say({send:'Sent to '+toName+' for technical approval.',forward:'Forwarded to '+toName+' for administrative approval.',approve:'Approved. It is back with its creator.',return:'Returned to its creator.'}[act]); }
+  catch(err){ [...$('wBtns').querySelectorAll('button')].forEach(x=>x.disabled=false); bad((/wf_move|estimate_workflow|schema cache|does not exist/i.test(err.message||'')?'Run fsr_workflow_approval.sql in Supabase first. ':'')+(err.message||err)); }
+};
+
+/* ---------- who may change / delete an estimate (same rules as fsr_workflow_rules.sql) ---------- */
+const isAdministrator=()=>!!user&&(user.role==='Admin'||MYWF==='Administrative');
+function canModify(m){
+  if(!WF_OK) return true; const w=wfOf(m); if(!w) return true; if(isAdministrator()) return true;
+  if(w.stage==='Draft'||w.stage==='Returned') return w.holder===user.id||MYWF==='Technical';
+  if(w.stage==='Technical') return MYWF==='Technical';
+  return false;
+}
+function wfWhyNot(m,del){
+  const w=wfOf(m), st=w?w.stage:'Draft', what=del?'deleted':'changed';
+  if(st==='Technical') return 'This estimate has been sent for approval. It can be '+what+' only by the technical approver or an administrator.';
+  if(st==='Administrative') return 'This estimate is technically approved. It can be '+what+' only by an administrator.';
+  if(st==='Approved') return 'This estimate is approved. It can be '+what+' only by an administrator'+(del?', who must give a reason':'')+'.';
+  return 'This estimate is with '+((w&&w.holder_name)||'its creator')+'. It can be '+what+' only by them, the technical approver or an administrator.';
+}
+
+/* ---------- inbox / outbox / deletion history ---------- */
+let boxTab='in', boxLog=[], boxDel=[];
+async function openBox(){ boxTab='in'; setView('box'); await refreshBox(); }
+async function refreshBox(){
+  $('boxDelTab').hidden=!isAdministrator();
+  $('boxTabs').querySelectorAll('[data-box]').forEach(b=>b.classList.toggle('on',b.dataset.box===boxTab));
+  try{ boxLog=WF_OK?await db.wfLogAll():[]; }catch(e){ boxLog=[]; }
+  if(boxTab==='del'){ try{ boxDel=await db.wfDeleted(); }catch(e){ boxDel=[]; } }
+  boxRender();
+}
+const dt2=v=>{ try{ return v?new Date(v).toLocaleString():''; }catch(e){ return ''; } };
+function boxRender(){
+  const acts=m=>'<button class="btn small" type="button" data-bopen="'+esc(mKey(m))+'">Open</button> <button class="btn small" type="button" data-bwf="'+esc(mKey(m))+'">Workflow</button>';
+  let head='', rows='', n=0, sum='';
+  if(!WF_OK){ $('boxSum').textContent='The approval workflow is not installed yet. Run fsr_workflow_setup.sql and fsr_workflow_rules.sql in Supabase.'; $('boxBody').innerHTML=''; return; }
+  if(boxTab==='in'){
+    const mine=masters.filter(wfMine).sort((a,b)=>String(wfOf(b).updated_at).localeCompare(String(wfOf(a).updated_at)));
+    head='<tr><th>Estimate</th><th>Scheme</th><th class="num">Amount</th><th>Status</th><th>From</th><th>Received</th><th>Remarks</th><th></th></tr>';
+    rows=mine.map(m=>{ const w=wfOf(m), l=boxLog.find(x=>x.est_id===m.id&&x.to_user===user.id); return '<tr><td class="mono">'+esc(estiLabel(m))+'</td><td>'+esc(m.scheme)+'</td><td class="num mono">'+fmt0(m.amount)+'</td><td>'+wfChip(m)+'</td><td>'+esc(l?(l.action==='Created'?'Me (draft)':l.by_name):'')+'</td><td>'+esc(dt2(w.updated_at))+'</td><td>'+esc(l&&l.remarks||'')+'</td><td style="white-space:nowrap">'+acts(m)+'</td></tr>'; }).join('');
+    n=mine.length; sum='<b>'+n+'</b> estimate'+(n===1?'':'s')+' with you now.';
+  } else if(boxTab==='out'){
+    const seen=new Set(), out=[];
+    boxLog.forEach(l=>{ if(l.by_user!==user.id||l.action==='Created'||seen.has(l.est_id)) return; seen.add(l.est_id); const m=masters.find(x=>x.id===l.est_id); if(m&&!wfMine(m)) out.push([m,l]); });
+    head='<tr><th>Estimate</th><th>Scheme</th><th class="num">Amount</th><th>You</th><th>To</th><th>Date</th><th>Now</th><th>Remarks</th><th></th></tr>';
+    rows=out.map(([m,l])=>'<tr><td class="mono">'+esc(estiLabel(m))+'</td><td>'+esc(m.scheme)+'</td><td class="num mono">'+fmt0(m.amount)+'</td><td>'+esc(l.action)+'</td><td>'+esc(l.to_name||'')+'</td><td>'+esc(dt2(l.at))+'</td><td>'+wfChip(m)+'</td><td>'+esc(l.remarks||'')+'</td><td style="white-space:nowrap">'+acts(m)+'</td></tr>').join('');
+    n=out.length; sum='<b>'+n+'</b> estimate'+(n===1?'':'s')+' you sent on, with where each one is now.';
+  } else {
+    head='<tr><th>Estimate</th><th>Stage when deleted</th><th>Deleted by</th><th>Date</th><th>Reason</th></tr>';
+    rows=boxDel.map(d=>'<tr><td class="mono">'+esc(d.esti_no||'')+'</td><td>'+esc(d.stage||'')+'</td><td>'+esc(d.deleted_by_name||'')+'</td><td>'+esc(dt2(d.deleted_at))+'</td><td>'+esc(d.reason||'')+'</td></tr>').join('');
+    n=boxDel.length; sum='<b>'+n+'</b> deleted estimate'+(n===1?'':'s')+', newest first.';
+  }
+  $('boxSum').innerHTML=sum;
+  $('boxBody').innerHTML='<table><thead>'+head+'</thead><tbody>'+(rows||'<tr><td colspan="9" class="empty">Nothing here.</td></tr>')+'</tbody></table>';
+}
+$('boxTabs').onclick=e=>{ const b=e.target.closest('[data-box]'); if(!b) return; boxTab=b.dataset.box; refreshBox(); };
+$('boxBody').onclick=e=>{ const o=e.target.closest('[data-bopen]'), w=e.target.closest('[data-bwf]'); if(o) openEstimate(o.dataset.bopen); else if(w) openWf(w.dataset.bwf); };
+
+/* administrator: sanction date and chapter, at any stage */
+$('adminDetBtn').onclick=()=>{ if(cur.mode==='edit') openDet(cur.key); };
+$('wSaveDet').onclick=async()=>{
+  const m=masters.find(x=>mKey(x)===wfKey); if(!m) return;
+  if(!isAdministrator()){ $('wMsg').className='rsum bad'; $('wMsg').textContent='Only an administrator can change the sanction date and the chapter.'; return; }
+  $('wSaveDet').disabled=true;
+  try{ await db.setDetails(m.id,$('wSanc2').value||null,$('wChap2').value); logAct('Estimate','Sanction/chapter',estiLabel(m),($('wSanc2').value||'no date')+' / '+($('wChap2').value||'no chapter'));
+    await reloadEstimates(); renderList(); $('wMsg').className='rsum'; $('wMsg').textContent='Saved.'; }
+  catch(e){ $('wMsg').className='rsum bad'; $('wMsg').textContent=(/set_fsr_estimate_details|esti_sanction_date|schema cache|does not exist/i.test(e.message||'')?'Run fsr_sanction_setup.sql and fsr_workflow_approval.sql in Supabase first. ':'')+(e.message||e); }
+  finally{ $('wSaveDet').disabled=false; }
 };
 boot();
 })();

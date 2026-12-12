@@ -216,6 +216,8 @@
                 <button id="tabEntries" onclick="showView('entries')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-white text-green-900">Entries</button>
                 <button id="tabReport" onclick="showView('report')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-file-excel mr-1"></i>Report</button>
                 <button id="tabLoc" onclick="showView('locations')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-file-excel mr-1"></i>Locations</button>
+                <button id="tabTickets" onclick="showView('tickets')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-ticket-alt mr-1"></i>Tickets<span id="tktBadge"></span></button>
+                <button id="tabAdmin" onclick="showView('admin')" class="hidden px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-user-shield mr-1"></i>Admin</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-6 text-center text-xs sm:text-sm border-t border-green-700 pt-2">
                 <div><div class="font-bold">Target</div><div class="opacity-80">3443.000 Ha <br> 105.700 Lakhs</div></div>
@@ -293,6 +295,74 @@
                 </div>
                 <div id="accordionContainer" class="space-y-4"></div>
             </section>
+        </main>
+        <main id="admView" class="hidden flex-1 overflow-y-auto p-4 lg:p-6 bg-gray-50">
+            <div style="max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+                <section class="bg-white border rounded-xl p-4">
+                    <h2 id="admFormTitle" class="text-lg font-bold text-green-900">Add user</h2>
+                    <form id="admForm" onsubmit="admSaveUser(event)" autocomplete="off" style="margin-top:8px">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+                            <label class="text-xs font-semibold text-green-800">Name<input id="admName" required maxlength="60" class="w-full p-2.5 border rounded-lg bg-white text-sm"></label>
+                            <label class="text-xs font-semibold text-green-800">Email (login)<input id="admEmail" type="email" required autocomplete="off" class="w-full p-2.5 border rounded-lg bg-white text-sm"></label>
+                            <label class="text-xs font-semibold text-green-800"><span id="admPwLabel">Password (min. 8 characters)</span><input id="admPw" type="password" minlength="8" autocomplete="new-password" class="w-full p-2.5 border rounded-lg bg-white text-sm"></label>
+                            <label class="text-xs font-semibold text-green-800">Role<select id="admRole" onchange="admRoleChange()" class="w-full p-2.5 border rounded-lg bg-white text-sm"><option value="user">User</option><option value="admin">Administrator</option></select></label>
+                        </div>
+                        <div id="admUserOnly">
+                            <p class="text-xs font-semibold text-green-800" style="margin-top:12px">Departments (required - the user can enter data only for these)</p>
+                            <div id="admDeptChecks" class="text-sm" style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px"></div>
+                            <p class="text-xs font-semibold text-green-800" style="margin-top:12px">Allowed actions</p>
+                            <div class="text-sm" style="display:flex;gap:18px">
+                                <label><input type="checkbox" id="admAdd" checked> Add</label><label><input type="checkbox" id="admEdit" checked> Edit / lock</label><label><input type="checkbox" id="admDel"> Delete</label>
+                            </div>
+                        </div>
+                        <label class="text-sm" style="display:block;margin-top:10px"><input type="checkbox" id="admActive" checked> Active (untick to block access)</label>
+                        <div style="display:flex;gap:8px;margin-top:12px">
+                            <button type="submit" id="admSaveBtn" class="rounded-lg text-white text-sm font-semibold" style="background:#15803d;padding:8px 16px">Save user</button>
+                            <button type="button" onclick="admReset()" class="rounded-lg text-sm font-semibold" style="background:#fff;border:1px solid #d1d5db;padding:8px 16px">Clear</button>
+                        </div>
+                        <p id="admMsg" class="text-sm" style="margin-top:8px;min-height:1.2em"></p>
+                    </form>
+                    <div style="overflow-x:auto"><table class="rp-plain" style="width:100%"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Departments</th><th>Status</th><th></th></tr></thead><tbody id="admUsers"></tbody></table></div>
+                </section>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+                    <section class="bg-white border rounded-xl p-4">
+                        <h2 class="text-lg font-bold text-green-900">Departments</h2>
+                        <div style="display:flex;gap:8px;margin:8px 0"><input id="admNewDept" maxlength="60" placeholder="New department" class="w-full p-2.5 border rounded-lg bg-white text-sm"><button type="button" onclick="admAddDept()" class="rounded-lg text-white text-sm font-semibold" style="background:#15803d;padding:8px 16px">Add</button></div>
+                        <div id="admDeptList"></div><p id="admDeptMsg" class="text-sm" style="margin-top:8px"></p>
+                    </section>
+                    <section class="bg-white border rounded-xl p-4">
+                        <h2 class="text-lg font-bold text-green-900">Nurseries / sources of plants</h2>
+                        <div style="display:flex;gap:8px;margin:8px 0"><input id="admNewSrc" maxlength="60" placeholder="New nursery or source" class="w-full p-2.5 border rounded-lg bg-white text-sm"><button type="button" onclick="admAddSrc()" class="rounded-lg text-white text-sm font-semibold" style="background:#15803d;padding:8px 16px">Add</button></div>
+                        <div id="admSrcList"></div><p id="admSrcMsg" class="text-sm" style="margin-top:8px"></p>
+                    </section>
+                </div>
+            </div>
+        </main>
+        <main id="tktView" class="hidden flex-1 overflow-y-auto p-4 lg:p-6 bg-gray-50">
+            <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+                <section class="bg-white border rounded-xl p-4">
+                    <h2 class="text-lg font-bold text-green-900">Raise a ticket</h2>
+                    <form onsubmit="tktSave(event)" style="margin-top:8px;display:flex;flex-direction:column;gap:10px">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+                            <label class="text-xs font-semibold text-green-800">Department<select id="tktDept" required class="w-full p-2.5 border rounded-lg bg-white text-sm"></select></label>
+                            <label class="text-xs font-semibold text-green-800">Type<select id="tktCat" class="w-full p-2.5 border rounded-lg bg-white text-sm"><option>Data correction</option><option>Unlock a record</option><option>New nursery / department</option><option>Login / password</option><option>Other</option></select></label>
+                            <label class="text-xs font-semibold text-green-800">Priority<select id="tktPri" class="w-full p-2.5 border rounded-lg bg-white text-sm"><option>Low</option><option selected>Normal</option><option>Urgent</option></select></label>
+                        </div>
+                        <label class="text-xs font-semibold text-green-800">Subject<input id="tktSubject" required maxlength="120" class="w-full p-2.5 border rounded-lg bg-white text-sm"></label>
+                        <label class="text-xs font-semibold text-green-800">Details<textarea id="tktDetails" rows="3" maxlength="2000" class="w-full p-2.5 border rounded-lg bg-white text-sm"></textarea></label>
+                        <div><button type="submit" id="tktBtn" class="rounded-lg text-white text-sm font-semibold" style="background:#15803d;padding:8px 16px">Submit ticket</button></div>
+                        <p id="tktMsg" class="text-sm" style="min-height:1.2em"></p>
+                    </form>
+                </section>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+                    <h2 class="text-lg font-bold text-green-900">Tickets</h2>
+                    <div style="display:flex;gap:8px">
+                        <select id="tktFilter" onchange="tktRender()" class="p-2 border rounded-lg bg-white text-sm"><option value="active">Open and in progress</option><option value="">All</option><option>Open</option><option>In progress</option><option>Resolved</option><option>Closed</option></select>
+                        <button type="button" class="rp-link" onclick="tktLoad()">Refresh</button>
+                    </div>
+                </div>
+                <div id="tktList" style="display:flex;flex-direction:column;gap:10px"></div>
+            </div>
         </main>
         <main id="locView" class="hidden flex-1 flex overflow-hidden">
             <section class="w-80 lg:w-96 flex-none border-r bg-white p-4 lg:p-6 overflow-y-auto">
@@ -414,6 +484,10 @@
                             </div>
                         </div>
                         <div>
+                            <label class="rp-label">Department</label>
+                            <select id="rptDept" onchange="rptRefresh()" class="rp-input"><option value="">All departments</option></select>
+                        </div>
+                        <div>
                             <label class="rp-label">Cumulative counted from</label>
                             <input type="date" id="rptYearStart" onchange="rptState.yearStartTouched=true;rptRefresh()" class="rp-input">
                         </div>
@@ -471,7 +545,7 @@
                         </div>
                     </div>
 
-                    <details class="rp-card rp-details" open>
+                    <details class="rp-card rp-details rpt-admin hidden" open>
                         <summary>Agencies - display &amp; targets<small>choose where each agency appears; targets are saved on this browser</small></summary>
                         <div class="rp-card-b" style="padding-bottom:8px">
                             <div style="display:flex;flex-wrap:wrap;gap:6px">
@@ -506,7 +580,7 @@
                         </div>
                     </details>
 
-                    <details class="rp-card rp-details">
+                    <details class="rp-card rp-details rpt-admin hidden">
                         <summary>Report customisation<small>headings, column names / visibility - used on screen, PDF and Excel (saved on this browser)</small></summary>
                         <div class="rp-card-b">
                             <div id="rptCfgPanel"></div>
@@ -561,7 +635,7 @@
                 </section>
 
                 <!-- ===== Shared: department mapping ===== -->
-                <details class="rp-card rp-details">
+                <details class="rp-card rp-details rpt-admin hidden">
                     <summary>Department mapping<small>which report row each tracker department goes to - applies to all reports (saved on this browser)</small></summary>
                     <div class="rp-scroll" style="padding:12px 20px 20px">
                         <table class="rp-plain">
@@ -589,6 +663,9 @@
             const ops = ['V', 'A', 'E', 'D'];
             const res = await Promise.all(ops.map(op => sb.rpc('plantation_can', { op })));
             ops.forEach((op, i) => { me.can[op] = res[i].data === true; });
+            me.admin = (await sb.rpc('plantation_is_admin')).data === true;
+            const md = await sb.rpc('plantation_my_departments');
+            me.depts = Array.isArray(md.data) ? md.data : null;      // null = not limited to particular departments
             const p = await sb.from('profiles').select('name').eq('id', user.id).maybeSingle();
             me.name = (p.data && p.data.name) || me.email;
         }
@@ -638,7 +715,10 @@ async function sendAction(action, p) {
        
        
         // department dropdown (built with DOM nodes so names containing quotes or < > stay harmless)
+        let allDepts = [];
+        const myDepts = list => (me.depts ? list.filter(n => me.depts.includes(n)) : list);
         function fillDepartments(names, selected) {
+            allDepts = names; names = myDepts(names);
             const select = document.getElementById('dept');
             const keep = selected !== undefined ? selected : select.value;
             select.innerHTML = '';
@@ -666,7 +746,7 @@ async function sendAction(action, p) {
             extraSources = srcLocal();
             try {
                 const r = await sb.from('plantation_settings').select('value').eq('key', SRC_KEY).maybeSingle();
-                if (!r.error && r.data && Array.isArray(r.data.value)) extraSources = [...new Set([...r.data.value, ...extraSources])];
+                if (!r.error && r.data && Array.isArray(r.data.value)) extraSources = r.data.value;
             } catch (e) { /* settings table is optional */ }
             fillSources();
         }
@@ -681,6 +761,7 @@ async function sendAction(action, p) {
         async function saveNewSource() {
             const inp = document.getElementById('newSourceName');
             const name = inp.value.replace(/\s+/g, ' ').trim();
+            if (!me.admin) { setNewSourceMsg('Only an administrator can add a source.', true); return; }
             if (!name) { setNewSourceMsg('Type the source of plants.', true); return; }
             const sel = document.getElementById('source');
             const ex = [...sel.options].find(o => o.value && (o.value.toLowerCase() === name.toLowerCase() || o.textContent.toLowerCase() === name.toLowerCase()));
@@ -689,7 +770,7 @@ async function sendAction(action, p) {
             try { localStorage.setItem(SRC_KEY, JSON.stringify(extraSources)); } catch (e) {}
             fillSources(name); inp.value = '';
             let shared = false;
-            if (me.can.E || me.can.A) {
+            if (me.admin) {
                 try { const r = await sb.from('plantation_settings').upsert({ key: SRC_KEY, value: extraSources, updated_by: me.email || null, updated_at: new Date().toISOString() }, { onConflict: 'key' }); shared = !r.error; } catch (e) {}
             }
             setNewSourceMsg('Added “' + name + '” and selected it.' + (shared ? '' : ' (Saved on this device; it is also kept once a record uses it.)'), false);
@@ -699,12 +780,12 @@ async function sendAction(action, p) {
             const show = force === undefined ? box.classList.contains('hidden') : force;
             box.classList.toggle('hidden', !show);
             document.getElementById('newDeptMsg').textContent = '';
-            if (show) { if (!me.can.A) { setNewDeptMsg('You do not have permission to add a department.', true); } document.getElementById('newDeptName').focus(); }
+            if (show) { document.getElementById('newDeptName').focus(); }
         }
         function setNewDeptMsg(t, bad) { const m = document.getElementById('newDeptMsg'); m.textContent = t; m.style.color = bad ? '#b91c1c' : '#166534'; }
         async function saveNewDept() {
             const inp = document.getElementById('newDeptName'), btn = document.getElementById('newDeptSave');
-            if (!me.can.A) { setNewDeptMsg('You do not have permission to add a department.', true); return; }
+            if (!me.admin) { setNewDeptMsg('Only an administrator can add a department.', true); return; }
             const name = inp.value.replace(/\s+/g, ' ').trim();
             if (!name) { setNewDeptMsg('Type the department / agency name.', true); return; }
             const select = document.getElementById('dept');
@@ -773,7 +854,15 @@ function entBucket(rows, from, mStart, mEnd) {
 // ----- Entries: Row / Grid / Full text layouts, with month-wise totals in Grid and Full text -----
 let entLayout = 'row', entSize = 220;
 try { entLayout = localStorage.getItem('plantEntLayout') || 'row'; entSize = Number(localStorage.getItem('plantEntSize')) || 220; } catch (e) {}
-function entSetLayout(l) { entLayout = l; try { localStorage.setItem('plantEntLayout', l); } catch (e) {} render(); }
+// a department login sees only its own department(s) on the Entries screen
+const entKey = n => String(n || '').replace(/\s+/g, ' ').trim().toLowerCase();
+function entRows() {
+    if (!me.depts) return allData;
+    const mine = new Set(me.depts.map(entKey));
+    return allData.filter(r => mine.has(entKey(r.department)));
+}
+let entAutoOpened = false;
+function entSetLayout(l) { if (!entRows().some(r => openDepartments.has(r.department))) entRows().forEach(r => openDepartments.add(r.department)); entLayout = l; try { localStorage.setItem('plantEntLayout', l); } catch (e) {} render(); }
 function entSetSize(v) {
     entSize = Number(v); try { localStorage.setItem('plantEntSize', String(entSize)); } catch (e) {}
     document.getElementById('accordionContainer').style.setProperty('--ecw', entSize + 'px');
@@ -822,15 +911,19 @@ function render() {
     container.innerHTML = '';
     let totalA = 0, totalP = 0;
     
-    const grouped = allData.reduce((acc, row) => {
+    const shown = entRows();
+    if (me.depts && !entAutoOpened && shown.length) { entAutoOpened = true; shown.forEach(r => openDepartments.add(r.department)); }
+    const grouped = shown.reduce((acc, row) => {
         if (!acc[row.department]) acc[row.department] = { rows: [], plants: 0, area: 0 };
         acc[row.department].rows.push(row);
         acc[row.department].plants += Number(row.no_of_plants || 0);
         acc[row.department].area += Number(row.area_ha || 0);
-        totalA += Number(row.area_ha || 0);
-        totalP += Number(row.no_of_plants || 0);
         return acc;
     }, {});
+    allData.forEach(r => { totalA += Number(r.area_ha || 0); totalP += Number(r.no_of_plants || 0); });
+    if (!shown.length) container.innerHTML = `<div class="p-4 rounded-xl border bg-white text-sm text-gray-600">${me.depts
+        ? 'No entries found for your department: <b>' + (me.depts.map(rptEsc).join(', ') || 'none assigned - ask the administrator') + '</b>.'
+        : 'No entries could be read for this login.'}</div>`;
 
     document.getElementById('achieveStats').innerHTML = `Area: ${totalA.toFixed(3)} Ha<br>Plants: ${(totalP/100000).toFixed(3)} Lakhs`;
     document.getElementById('balanceStats').innerHTML = `Area: ${(3443-totalA).toFixed(3)} Ha<br>Plants: ${((10570000-totalP)/100000).toFixed(3)} Lakhs`;
@@ -840,7 +933,7 @@ function render() {
     const mStart = ym + '-01', mEnd = ym + '-' + String(new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate()).padStart(2, '0');
     const monName = ym ? new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1, 1).toLocaleString('en-GB', { month: 'long', year: 'numeric' }) : '';
     const fmtD = x => x ? x.split('-').reverse().join('-') : '';
-    const tot = entBucket(allData, ys, mStart, mEnd);
+    const tot = entBucket(shown, ys, mStart, mEnd);
     const tile = (title, sub, a, p, bg) => `<div style="flex:1;min-width:150px;background:${bg};border:1px solid #bbf7d0;border-radius:12px;padding:10px 14px">
         <div class="text-xs font-bold text-green-900">${title}</div><div style="font-size:.68rem;color:#4b5563;margin-bottom:4px">${sub}</div>
         <div class="text-sm font-bold text-green-900">${a.toFixed(3)} Ha</div><div class="text-xs text-green-800">${(p / 100000).toFixed(3)} Lakhs plants</div></div>`;
@@ -936,9 +1029,12 @@ function toggleDept(deptName) {
       document.getElementById('mainContent').classList.remove('hidden');
       document.getElementById('userNameDisplay').innerText = `Welcome, ${username}`;
       document.getElementById('plantForm').classList.toggle('hidden', !(me.can.A || me.can.E));
-      document.getElementById('addDeptBtn').classList.toggle('hidden', !me.can.A);
-      document.getElementById('addSourceBtn').classList.toggle('hidden', !(me.can.A || me.can.E));
+      document.getElementById('addDeptBtn').classList.toggle('hidden', !me.admin);
+      document.getElementById('tabAdmin').classList.toggle('hidden', !me.admin);
+      document.querySelectorAll('.rpt-admin').forEach(e => e.classList.toggle('hidden', !me.admin));
+      document.getElementById('addSourceBtn').classList.toggle('hidden', !me.admin);
       init();
+      tktLoad();
                 
         }
         
@@ -1185,7 +1281,7 @@ function rptSyncMsg(t, bad) {
 }
 function rptSave(k, v) {
     try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage may be blocked */ }
-    if (typeof me === 'undefined' || !me || !me.can || !me.can.E) return;       // viewers cannot change shared settings
+    if (typeof me === 'undefined' || !me || !me.admin) return;       // only administrators cannot change shared settings
     clearTimeout(rptSyncT[k]);
     rptSyncT[k] = setTimeout(() => rptPush(k), 600);
 }
@@ -1205,12 +1301,12 @@ async function rptPull() {
         const r = await sb.from(RPT_SET_TABLE).select('key,value');
         if (r.error) throw r.error;
         const got = {}; (r.data || []).forEach(x => { got[x.key] = x.value; });
-        const canWrite = me && me.can && me.can.E;
+        const canWrite = me && me.admin;
         for (const k of keys) {
             if (got[k] && typeof got[k] === 'object') { try { localStorage.setItem(k, JSON.stringify(got[k])); } catch (e) {} }
             else if (canWrite && Object.keys(rptLoad(k)).length) await rptPush(k);
         }
-        rptSyncOk = true; rptSyncMsg('Settings are shared through the database' + (canWrite ? '' : ' (view only).'));
+        rptSyncOk = true; rptSyncMsg('Settings are shared through the database' + (canWrite ? '' : ' (only an administrator can change them for everyone).'));
     } catch (e) {
         rptSyncOk = false;
         rptSyncMsg('Shared settings are not available yet (' + ((e && e.message) || e) + '). Using this device only - create the plantation_settings table to share them.', true);
@@ -1222,12 +1318,14 @@ const rptCap = s => s.charAt(0) + s.slice(1).toLowerCase();
 const rptMon = (y, m) => rptCap(RPT_MONTHS[m - 1].slice(0, 3)) + ' ' + y;
 
 function showView(v) {
-    const views = { entries: 'entryView', report: 'reportView', locations: 'locView' }, tabs = { entries: 'tabEntries', report: 'tabReport', locations: 'tabLoc' };
+    const views = { entries: 'entryView', report: 'reportView', locations: 'locView', admin: 'admView', tickets: 'tktView' }, tabs = { entries: 'tabEntries', report: 'tabReport', locations: 'tabLoc', admin: 'tabAdmin', tickets: 'tabTickets' };
     Object.keys(views).forEach(k => {
         document.getElementById(views[k]).classList.toggle('hidden', k !== v);
-        document.getElementById(tabs[k]).className = 'px-4 py-1.5 rounded-lg text-sm font-semibold ' + (k === v ? 'bg-white text-green-900' : 'bg-green-800 text-green-100 hover:bg-green-700');
+        document.getElementById(tabs[k]).className = (k === 'admin' && !me.admin ? 'hidden ' : '') + 'px-4 py-1.5 rounded-lg text-sm font-semibold ' + (k === v ? 'bg-white text-green-900' : 'bg-green-800 text-green-100 hover:bg-green-700');
     });
     if (v === 'report') rptInit();
+    if (v === 'admin') admInit();
+    if (v === 'tickets') tktInit();
     if (v === 'locations') locInit();
 }
 
@@ -1305,9 +1403,26 @@ function rptPeriod() {
 
 function rptDepartments() {
     const names = new Set();
-    document.querySelectorAll('#dept option').forEach(o => { if (o.value) names.add(o.value); });
+    allDepts.forEach(n => names.add(n));
     allData.forEach(r => { if (r.department) names.add(r.department); });
     return [...names].sort((a, b) => a.localeCompare(b));
+}
+
+// ----- department choice for the reports: '' = all departments (a department login: all of its own) -----
+const rptDeptSel = () => document.getElementById('rptDept').value;
+function rptFillDeptSelect() {
+    const el = document.getElementById('rptDept'), keep = el.value;
+    const list = me.depts ? me.depts : rptDepartments();
+    const all = me.depts && me.depts.length < 2 ? '' : `<option value="">${me.depts ? 'All my departments' : 'All departments'}</option>`;
+    el.innerHTML = all + list.map(d => `<option value="${rptEsc(d)}">${rptEsc(d)}</option>`).join('');
+    if (list.includes(keep)) el.value = keep;
+}
+// departments the report is limited to, or null for no limit
+const rptOnlyDepts = () => (rptDeptSel() ? [rptDeptSel()] : me.depts);
+function rptData() {
+    const only = rptOnlyDepts(); if (!only) return allData;
+    const set = new Set(only.map(entKey));
+    return allData.filter(r => set.has(entKey(r.department)));
 }
 
 const rptN = (v, d) => (Math.abs(v) < 1e-9 ? '–' : v.toFixed(d));
@@ -1317,6 +1432,7 @@ function rptRefresh() {
     if (!rptInited) return;
     const depts = rptDepartments();
     rptEnsureMapping();
+    rptFillDeptSelect();
     rptRenderAgencyPanel();
 
     const opts = a => '<option value="">— not in report —</option>' + rptAllAgencies().map(x => `<option value="${x.key}" ${a === x.key ? 'selected' : ''}>${rptEsc(x.label)}${x.custom ? ' (own row)' : ''}</option>`).join('');
@@ -1333,7 +1449,7 @@ function rptRefresh() {
     const pr = rptPeriod(), msg = document.getElementById('rptMsg'), body = document.getElementById('rptPreviewBody');
     const btn = document.getElementById('rptDownloadBtn');
     if (pr.error) { msg.textContent = pr.error; msg.style.color = '#dc2626'; body.innerHTML = ''; btn.disabled = true; return; }
-    const p = pr.period, agg = rptAggregate(allData, rptState.mapping, p);
+    const p = pr.period, agg = rptAggregate(rptData(), rptState.mapping, p);
     const t = rptTotals(agg);
     const prow = (label, cells, cls) => `<tr class="${cls || ''}"><td>${label}</td>${cells.map(c => `<td class="num">${c}</td>`).join('')}</tr>`;
     const tri = (o, d) => [rptN(o.prev, d), rptN(o.cur, d), rptN(o.prev + o.cur, d)];
@@ -1346,6 +1462,7 @@ function rptRefresh() {
     const un = Object.entries(agg.unmapped);
     document.getElementById('rptUnmapped').innerHTML = un.length
         ? `<div class="p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm"><b>Not included in the reports:</b> ${un.map(([d, n]) => `${rptEsc(d)} (${n} record${n > 1 ? 's' : ''})`).join(', ')}. Assign them to an agency under “Department mapping” below.</div>` : '';
+    if (!me.admin && un.length) document.getElementById('rptUnmapped').innerHTML = `<div class="p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm"><b>Not included in the reports:</b> ${un.map(([d]) => rptEsc(d)).join(', ')}. Please ask the administrator.</div>`;
     const custom = rptAllAgencies().filter(a => a.custom);
     if (custom.length) document.getElementById('rptUnmapped').innerHTML += `<div class="p-3 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 text-sm" style="margin-top:8px"><b>Own row in the Achievement report:</b> ${custom.map(a => rptEsc(a.label)).join(', ')}. The Annexure-II template has fixed rows, so these are not in that sheet - map a department to one of the standard agencies (under “Department mapping”) to include it there.</div>`;
     const lbl = p.mode === 'week' ? `${rptDMY(p.from)} to ${rptDMY(p.to)}` : rptTitle(p).split('MONTH OF ')[1];
@@ -1380,10 +1497,10 @@ async function rptDownload() {
         let buf = rptState.tplBuf;
         if (!buf) { const bin = atob(RPT_TEMPLATE_B64); buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); }
         const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf);
-        const agg = rptAggregate(allData, rptState.mapping, pr.period);
+        const agg = rptAggregate(rptData(), rptState.mapping, pr.period);
         rptFillWorkbook(wb, agg, pr.period, document.getElementById('rptZero').checked);
         const out = await wb.xlsx.writeBuffer();
-        rptSaveBlob(out, rptFileName(pr.period), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        rptSaveBlob(out, (rptOnlyDepts() ? rptOnlyDepts().join('-').replace(/[^A-Za-z0-9]+/g, '_') + '-' : '') + rptFileName(pr.period), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     } catch (e) { alert('Could not generate the report: ' + (e.message || e)); console.error(e); }
     finally { btn.disabled = false; btn.innerHTML = old; }
 }
@@ -1674,11 +1791,14 @@ function rptAchData(kind) {
     const pr = rptPeriod();
     if (pr.error) return { error: pr.error };
     const p = pr.period;
-    const sel = rptAgencies().filter(a => rptShown(a.key, kind));
+    const only = rptOnlyDepts();
+    const keys = only && new Set(only.map(d => (rptState.mapping[d] || {}).agency).filter(Boolean));
+    const sel = rptAgencies().filter(a => (keys ? keys.has(a.key) : rptShown(a.key, kind)));
+    if (!sel.length && only) return { error: 'This department is not linked to a report agency. An administrator can set it under “Department mapping”.' };
     if (!sel.length) return { error: kind === 'report'
         ? 'No agency is marked “In report”. Tick at least one agency under “Agencies - display & targets”.'
         : 'No agency is marked “On screen”. Tick at least one agency under “Agencies - display & targets”.' };
-    const allSel = sel.length === rptAgencies().length;
+    const allSel = !only && sel.length === rptAgencies().length;
     const num = v => Number(v) || 0;
     const tg = a => rptState.targets[a.key] || {};
     const tot = allSel ? { ha: 3443, lk: 105.7 }
@@ -1695,7 +1815,7 @@ function rptAchData(kind) {
         for (let guard = 0; (y < y1 || (y === y1 && m <= m1)) && guard < 36; guard++) {
             const mp = rptMonthPeriod(`${y}-${rptPad(m)}`, p.yearStart);
             if (mp.to > p.to) mp.to = p.to;
-            out.push({ label: rptMon(y, m), ag: rptAggregate(allData, rptState.mapping, mp) });
+            out.push({ label: rptMon(y, m), ag: rptAggregate(rptData(), rptState.mapping, mp) });
             if (++m > 12) { m = 1; y++; }
         }
         return out;
@@ -1703,7 +1823,7 @@ function rptAchData(kind) {
     const fromTo = ms => `${ms[0].label} to ${ms[ms.length - 1].label}`;
 
     if (mode === 'agency') {
-        const agg = rptAggregate(allData, rptState.mapping, p);
+        const agg = rptAggregate(rptData(), rptState.mapping, p);
         rows = sel.map(a => ({
             label: rptAgName(a), wrap: rptAgWrap(a), agKey: a.key,
             tHa: num(tg(a).ha), dHa: areaB(agg, a, 'cur'), cHa: areaB(agg, a, 'prev') + areaB(agg, a, 'cur'),
@@ -1759,13 +1879,14 @@ function rptAchData(kind) {
     return {
         mode, firstCol, p, sel, allSel, rows, total, sub1, grouped,
         title: String(rptCfg().title || '').trim() || 'Achievement against target - ' + (mode === 'month' ? 'month wise' : mode === 'both' ? 'agency and month wise' : 'agency wise'),
-        sub2: allSel ? 'All agencies' : 'Agencies: ' + sel.map(rptAgName).join(', ')
+        dept: only ? only.join(', ') : '',
+        sub2: only ? 'Department: ' + only.join(', ') : allSel ? 'All agencies' : 'Agencies: ' + sel.map(rptAgName).join(', ')
     };
 }
 function rptAchFileName(d, ext) {
     const p = d.p, y = p.to.slice(0, 4), m = Number(p.to.slice(5, 7));
     const per = p.mode === 'week' ? `${p.from}_to_${p.to}` : RPT_MONTHS[m - 1].slice(0, 3) + y;
-    return `SFCTR-Achievement-${d.mode === 'month' ? 'Monthwise' : d.mode === 'both' ? 'AgencyMonthwise' : 'Agencywise'}${d.grouped ? '-Grouped' : ''}${d.allSel ? '' : '-Selected'}-${per}.${ext}`;
+    return `SFCTR-Achievement-${d.mode === 'month' ? 'Monthwise' : d.mode === 'both' ? 'AgencyMonthwise' : 'Agencywise'}${d.grouped ? '-Grouped' : ''}${d.dept ? '-' + d.dept.replace(/[^A-Za-z0-9]+/g, '_') : d.allSel ? '' : '-Selected'}-${per}.${ext}`;
 }
 
 // ----- Achievement against target: on-screen table -----
@@ -2200,9 +2321,9 @@ async function locInit() {
     const depts = rptDepartments();
     const opt = (list, first) => (first ? `<option value="">${first}</option>` : '') + list.map(d => `<option value="${rptEsc(d)}">${rptEsc(d)}</option>`).join('');
     const keepF = locV('locFDept'), keepD = locV('locDept'), keepI = locV('locImpDept');
-    document.getElementById('locDept').innerHTML = opt(depts, 'Select Department'); locSet('locDept', keepD);
+    document.getElementById('locDept').innerHTML = opt(myDepts(depts), 'Select Department'); locSet('locDept', keepD);
     document.getElementById('locFDept').innerHTML = opt(depts, 'All departments'); locSet('locFDept', keepF);
-    document.getElementById('locImpDept').innerHTML = opt(depts, 'Select Department'); locSet('locImpDept', keepI);
+    document.getElementById('locImpDept').innerHTML = opt(myDepts(depts), 'Select Department'); locSet('locImpDept', keepI);
     const canAdd = me.can.A || (locEditing && me.can.E);
     document.getElementById('locSaveBtn').disabled = !canAdd;
     if (!me.can.A) locMsg('You do not have permission to add locations.', true);
@@ -2548,6 +2669,170 @@ async function locImport(inp) {
         for (let i = 0; i < fresh.length; i += 100) { const r = await sb.from(LOC_TABLE).insert(fresh.slice(i, i + 100)); if (r.error) throw new Error(r.error.message); }
         locLoaded = false; await locLoad(); locRender(); say(`Added ${fresh.length} location(s) to ${dept}.`);
     } catch (e) { say('Import failed: ' + (e.message || e), true); }
+}
+</script>
+<script>
+// ===== Admin screen (every change is also checked by the database) =====
+let admList = [];
+const admEl = id => document.getElementById(id);
+function admSay(id, t, bad) { const m = admEl(id); m.textContent = t || ''; m.style.color = bad ? '#b91c1c' : '#166534'; }
+function admRoleChange() { admEl('admUserOnly').classList.toggle('hidden', admEl('admRole').value === 'admin'); }
+function admChecks(selected) {
+    admEl('admDeptChecks').innerHTML = allDepts.map(d => `<label><input type="checkbox" value="${rptEsc(d)}" ${selected.includes(d) ? 'checked' : ''}> ${rptEsc(d)}</label>`).join('') || 'Add a department below first.';
+}
+const admChecked = () => [...document.querySelectorAll('#admDeptChecks input:checked')].map(c => c.value);
+function admReset() {
+    admEl('admForm').reset(); admEl('admEmail').readOnly = false; admEl('admFormTitle').textContent = 'Add user';
+    admEl('admPwLabel').textContent = 'Password (min. 8 characters)'; admChecks([]); admRoleChange(); admSay('admMsg', '');
+}
+async function admInit() { if (!me.admin) return; admReset(); admMasters(); await admLoadUsers(); }
+async function admLoadUsers() {
+    const r = await sb.rpc('plantation_user_list');
+    if (r.error) { admSay('admMsg', 'Could not load users: ' + r.error.message, true); return; }
+    admList = r.data || [];
+    admEl('admUsers').innerHTML = admList.map((u, i) => `<tr><td>${rptEsc(u.name || '-')}</td><td>${rptEsc(u.email)}</td><td>${u.role === 'admin' ? 'Administrator' : 'User'}</td>
+        <td>${u.role === 'admin' ? 'All' : u.departments.map(rptEsc).join(', ')}</td><td>${u.active ? 'Active' : 'Blocked'}</td><td><button type="button" class="rp-link" onclick="admEditUser(${i})">Edit</button></td></tr>`).join('');
+}
+function admEditUser(i) {
+    const u = admList[i]; admReset();
+    admEl('admFormTitle').textContent = 'Edit user'; admEl('admName').value = u.name; admEl('admEmail').value = u.email; admEl('admEmail').readOnly = true;
+    admEl('admRole').value = u.role; admEl('admAdd').checked = u.can_add; admEl('admEdit').checked = u.can_edit; admEl('admDel').checked = u.can_delete; admEl('admActive').checked = u.active;
+    admEl('admPwLabel').textContent = u.created_here ? 'New password (leave empty to keep)' : 'Password (existing login - leave empty)';
+    admChecks(u.departments); admRoleChange(); admEl('admFormTitle').scrollIntoView({ behavior: 'smooth' });
+}
+async function admSaveUser(e) {
+    e.preventDefault();
+    const role = admEl('admRole').value, depts = admChecked();
+    if (role === 'user' && !depts.length) { admSay('admMsg', 'Select at least one department.', true); return; }
+    const btn = admEl('admSaveBtn'); btn.disabled = true;
+    try {
+        const r = await sb.rpc('plantation_user_save', { p_email: admEl('admEmail').value, p_password: admEl('admPw').value, p_name: admEl('admName').value,
+            p_departments: role === 'admin' ? [] : depts, p_role: role, p_add: admEl('admAdd').checked, p_edit: admEl('admEdit').checked, p_delete: admEl('admDel').checked, p_active: admEl('admActive').checked });
+        if (r.error) { admSay('admMsg', r.error.message, true); return; }
+        const email = admEl('admEmail').value; await admLoadUsers(); admReset(); admSay('admMsg', 'User ' + email + ' ' + r.data + '.');
+    } finally { btn.disabled = false; }
+}
+function admSources() { return [...new Set([...extraSources, ...allData.map(r => r.source_of_plants)].filter(Boolean).filter(n => !SRC_BASE.some(b => b[0].toLowerCase() === String(n).toLowerCase())))]; }
+function admRows(list, fn) {
+    return list.map((n, i) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #f3f4f6"><span class="text-sm">${rptEsc(n)}</span>
+        <span style="white-space:nowrap"><button type="button" class="rp-link" onclick="${fn}Rename(${i})">Rename</button> &nbsp; <button type="button" class="rp-link" style="color:#b91c1c" onclick="${fn}Delete(${i})">Delete</button></span></div>`).join('');
+}
+function admMasters() {
+    const picked = admChecked();
+    admChecks(picked);
+    admEl('admDeptList').innerHTML = admRows(allDepts, 'admDept');
+    admEl('admSrcList').innerHTML = SRC_BASE.map(b => `<div class="text-sm" style="padding:7px 0;border-top:1px solid #f3f4f6">${rptEsc(b[1])} <span style="color:#9ca3af">(standard)</span></div>`).join('') + admRows(admSources(), 'admSrc');
+}
+async function admRun(msgId, call, done) {
+    const r = await call;
+    if (r.error) { admSay(msgId, r.error.message, true); return false; }
+    await init(); locLoaded = false; admMasters(); admSay(msgId, done); return true;
+}
+async function admAddDept() {
+    const n = admEl('admNewDept').value.replace(/\s+/g, ' ').trim();
+    if (!n) return;
+    if (allDepts.some(d => d.toLowerCase() === n.toLowerCase())) { admSay('admDeptMsg', 'Already in the list.', true); return; }
+    if (await admRun('admDeptMsg', sb.from('plantation_departments').insert({ name: n }), 'Added ' + n + '.')) admEl('admNewDept').value = '';
+}
+// the report's department mapping is also cached in this browser; move it to the new name
+function admMoveMapping(o, n) {
+    const m = rptLoad(RPT_MAP_KEY);
+    if (o in m) { m[n] = m[o]; delete m[o]; try { localStorage.setItem(RPT_MAP_KEY, JSON.stringify(m)); } catch (e) {} if (rptInited) rptState.mapping = m; }
+}
+async function admDeptRename(i) {
+    const o = allDepts[i], n = (prompt('New name for "' + o + '" (existing records move to it):', o) || '').replace(/\s+/g, ' ').trim();
+    if (!n || n === o) return;
+    admMoveMapping(o, n);
+    if (await admRun('admDeptMsg', sb.rpc('plantation_dept_rename', { p_old: o, p_new: n }), 'Renamed to ' + n + '.')) await admLoadUsers();
+    else admMoveMapping(n, o);
+}
+async function admDeptDelete(i) {
+    const o = allDepts[i];
+    if (!confirm('Delete department "' + o + '"?')) return;
+    if (await admRun('admDeptMsg', sb.rpc('plantation_dept_delete', { p_name: o }), 'Deleted ' + o + '.')) await admLoadUsers();
+}
+const admSrcChange = (o, n, done) => admRun('admSrcMsg', sb.rpc('plantation_source_change', { p_old: o, p_new: n }), done);
+async function admAddSrc() {
+    const n = admEl('admNewSrc').value.replace(/\s+/g, ' ').trim();
+    if (!n) return;
+    if ([...SRC_BASE.map(b => b[0]), ...SRC_BASE.map(b => b[1]), ...extraSources].some(x => x.toLowerCase() === n.toLowerCase())) { admSay('admSrcMsg', 'Already in the list.', true); return; }
+    if (await admSrcChange(null, n, 'Added ' + n + '.')) admEl('admNewSrc').value = '';
+}
+async function admSrcRename(i) {
+    const o = admSources()[i], n = (prompt('New name for "' + o + '" (existing records move to it):', o) || '').replace(/\s+/g, ' ').trim();
+    if (n && n !== o) await admSrcChange(o, n, 'Renamed to ' + n + '.');
+}
+async function admSrcDelete(i) {
+    const o = admSources()[i];
+    if (confirm('Delete "' + o + '"?')) await admSrcChange(o, null, 'Deleted ' + o + '.');
+}
+</script>
+<script>
+// ===== Tickets (who may see and change what is decided by the database) =====
+const TKT_STATUS = ['Open', 'In progress', 'Resolved', 'Closed'];
+let tktData = [], tktReplies = [], tktOpen = new Set();
+const tktEl = id => document.getElementById(id);
+function tktSay(t, bad) { const m = tktEl('tktMsg'); m.textContent = t || ''; m.style.color = bad ? '#b91c1c' : '#166534'; }
+const tktWhen = t => new Date(t).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+async function tktInit() {
+    const list = me.depts || allDepts, keep = tktEl('tktDept').value;
+    tktEl('tktDept').innerHTML = (list.length === 1 ? '' : '<option value="">Select Department</option>') + list.map(d => `<option value="${rptEsc(d)}">${rptEsc(d)}</option>`).join('');
+    if (list.includes(keep)) tktEl('tktDept').value = keep;
+    await tktLoad();
+}
+async function tktLoad() {
+    const [t, r] = await Promise.all([
+        sb.from('plantation_tickets').select('*').order('updated_at', { ascending: false }),
+        sb.from('plantation_ticket_replies').select('*').order('created_at', { ascending: true })
+    ]);
+    if (t.error || r.error) { tktEl('tktList').innerHTML = `<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-sm">Could not load tickets (${rptEsc((t.error || r.error).message)}). Run <b>plantation_tickets.sql</b> once in the Supabase SQL Editor.</div>`; return; }
+    tktData = t.data || []; tktReplies = r.data || [];
+    tktRender();
+}
+function tktRender() {
+    const open = tktData.filter(t => t.status === 'Open').length;
+    tktEl('tktBadge').textContent = open ? ' (' + open + ')' : '';
+    const f = tktEl('tktFilter').value;
+    const rows = tktData.filter(t => !f || (f === 'active' ? t.status === 'Open' || t.status === 'In progress' : t.status === f));
+    const col = { Open: '#b45309', 'In progress': '#1d4ed8', Resolved: '#15803d', Closed: '#6b7280' };
+    tktEl('tktList').innerHTML = rows.map(t => {
+        const reps = tktReplies.filter(r => r.ticket_id === t.id), shown = tktOpen.has(t.id);
+        const body = !shown ? '' : `<div style="border-top:1px solid #f3f4f6;margin-top:10px;padding-top:10px">
+            <p class="text-sm" style="white-space:pre-wrap">${rptEsc(t.details || 'No details given.')}</p>
+            ${reps.map(r => `<div class="text-sm" style="margin-top:8px;background:#f9fafb;border-radius:8px;padding:8px 10px"><b>${rptEsc(r.created_name || '-')}</b> <span style="color:#6b7280;font-size:.75rem">${tktWhen(r.created_at)}</span><div style="white-space:pre-wrap">${rptEsc(r.message)}</div></div>`).join('')}
+            ${t.status === 'Closed' ? '' : `<div style="display:flex;gap:8px;margin-top:10px"><input id="tktR${t.id}" maxlength="2000" placeholder="Write a reply" class="w-full p-2.5 border rounded-lg bg-white text-sm" onkeydown="if(event.key==='Enter')tktReply(${t.id})"><button type="button" class="rounded-lg text-white text-sm font-semibold" style="background:#15803d;padding:0 14px" onclick="tktReply(${t.id})">Reply</button></div>`}
+            ${me.admin ? `<label class="text-xs font-semibold text-green-800" style="display:inline-block;margin-top:10px">Status <select class="p-2 border rounded-lg bg-white text-sm" onchange="tktStatus(${t.id}, this.value)">${TKT_STATUS.map(x => `<option ${x === t.status ? 'selected' : ''}>${x}</option>`).join('')}</select></label>` : ''}
+        </div>`;
+        return `<div class="bg-white border rounded-xl p-4">
+            <div style="display:flex;justify-content:space-between;gap:10px;cursor:pointer" onclick="tktToggle(${t.id})">
+                <div><div class="font-bold text-green-900">#${t.id} ${rptEsc(t.subject)}</div>
+                    <div class="text-xs text-gray-600">${rptEsc(t.department)} &middot; ${rptEsc(t.category)} &middot; ${t.priority === 'Urgent' ? '<b style="color:#b91c1c">Urgent</b>' : rptEsc(t.priority)} &middot; ${rptEsc(t.created_name || '-')} &middot; ${tktWhen(t.created_at)} &middot; ${reps.length} ${reps.length === 1 ? 'reply' : 'replies'}</div></div>
+                <b class="text-sm" style="white-space:nowrap;color:${col[t.status]}">${rptEsc(t.status)} ${shown ? '▲' : '▼'}</b>
+            </div>${body}</div>`;
+    }).join('') || '<div class="p-4 rounded-xl border bg-white text-sm text-gray-600">No tickets to show.</div>';
+}
+function tktToggle(id) { tktOpen.has(id) ? tktOpen.delete(id) : tktOpen.add(id); tktRender(); }
+async function tktSave(e) {
+    e.preventDefault();
+    const subject = tktEl('tktSubject').value.trim();
+    if (!subject) { tktSay('Type a subject.', true); return; }
+    const btn = tktEl('tktBtn'); btn.disabled = true;
+    try {
+        const r = await sb.from('plantation_tickets').insert({ department: tktEl('tktDept').value, category: tktEl('tktCat').value, priority: tktEl('tktPri').value, subject, details: tktEl('tktDetails').value.trim() });
+        if (r.error) { tktSay('Could not submit: ' + r.error.message, true); return; }
+        tktEl('tktSubject').value = ''; tktEl('tktDetails').value = ''; tktSay('Ticket submitted.'); await tktLoad();
+    } finally { btn.disabled = false; }
+}
+async function tktReply(id) {
+    const message = tktEl('tktR' + id).value.trim(); if (!message) return;
+    const r = await sb.from('plantation_ticket_replies').insert({ ticket_id: id, message });
+    if (r.error) { alert('Could not send the reply: ' + r.error.message); return; }
+    await tktLoad();
+}
+async function tktStatus(id, status) {
+    const r = await sb.from('plantation_tickets').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
+    if (r.error) alert('Could not change the status: ' + r.error.message);
+    await tktLoad();
 }
 </script>
 </body>

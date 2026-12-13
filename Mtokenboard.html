@@ -578,13 +578,13 @@
     }
     .scheme-card-header .num { font-weight: 700; color: var(--ink); font-size: 13px; }
     .scheme-col-labels {
-      display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr 1.7fr 1fr 1.3fr 32px;
+      display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr 1.7fr 1fr 0.9fr 1.6fr 32px;
       padding: 6px 16px; gap: 6px;
       font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em;
       border-bottom: 1px solid var(--border);
     }
     .est-row {
-      display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr 1.7fr 1fr 1.3fr 32px;
+      display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr 1.7fr 1fr 0.9fr 1.6fr 32px;
       padding: 9px 16px; gap: 6px;
       font-size: 12.5px; cursor: pointer;
       border-bottom: 1px solid #F0F1F4;
@@ -1133,15 +1133,8 @@
     <div class="tab-nav level-2" id="acctNav" style="display: flex;">
       <button class="tab-btn" data-acc="apo" onclick="showAccTab('apo')">APOs</button>
       <button class="tab-btn" data-acc="budget" onclick="showAccTab('budget')">Budget</button>
-      <button class="tab-btn" data-acc="fsrest" onclick="showAccTab('fsrest')">FSR Estimate</button>
-      <button class="tab-btn" data-acc="fundapp" onclick="showAccTab('fundapp')">Fund Application</button>
       <button class="tab-btn active" data-acc="estimate" onclick="showAccTab('estimate')">Estimate</button>
-      <button class="tab-btn" data-acc="tokens" onclick="showAccTab('tokens')">Tokens</button>
-      <button class="tab-btn" data-acc="mbook" onclick="showAccTab('mbook')">Mbook</button>
-      <button class="tab-btn" data-acc="overview" onclick="showAccTab('overview')">Overview</button>
-      <button class="tab-btn" data-acc="acc" onclick="showAccTab('acc')">Acc</button>
       <button class="tab-btn" data-acc="bank" onclick="showAccTab('bank')">Bank</button>
-      <button class="tab-btn" data-acc="mreports" onclick="showAccTab('mreports')">Mreports</button>
       <button class="tab-btn" data-acc="labour" onclick="showAccTab('labour')">Labour</button>
       <button class="tab-btn" data-acc="suppliers" onclick="showAccTab('suppliers')">Material Suppliers</button>
     </div>
@@ -1176,9 +1169,14 @@
       <button class="tab-btn" data-tok="adjustment" onclick="showTokTab('adjustment')">Adjustment</button>
     </div>
 
+    <div id="movedBar" style="display:none; align-items:center; gap:10px; margin:0 0 10px;">
+      <button class="action" style="width:auto;" onclick="showAccTab('estimate')" title="Back to Estimate Records">&#8592; Estimate</button>
+      <b id="movedBarTitle" style="font-size:15px;"></b>
+    </div>
+
     <!-- ===================== OVERVIEW SCREEN ===================== -->
     <div class="screen" id="screen-overview">
-      <div class="card">
+      <div class="card" id="ov_budget_card">
         <div class="card-head"><h2 class="section-title">Budget Stats</h2></div>
         <div class="form-grid" style="margin-bottom: 10px;">
           <div class="field-row">
@@ -1236,7 +1234,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="ov_adv_card">
         <div class="card-head"><h2 class="section-title">Advance Token Stats</h2></div>
         <div class="stats-board">
           <div class="stat-card"><div class="stat-label">No. of Advance Tokens</div><div class="stat-value" id="stat_count">0</div></div>
@@ -1247,7 +1245,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="ov_dash_card">
         <div class="card-head">
           <h2 class="section-title">Token Dashboard</h2>
           <button class="icon-btn" title="Refresh" onclick="refreshDashboard()">&#8635;</button>
@@ -1843,7 +1841,7 @@
 
     <!-- ===================== ESTIMATE SCREEN ===================== -->
     <div class="screen active" id="screen-estimate">
-      <div class="card">
+      <div class="card" id="est_form_card">
         <div class="card-head"><h2 class="section-title">Estimate</h2></div>
         <div class="form-grid">
           <div class="field-row">
@@ -1910,10 +1908,16 @@
         <div class="status" id="est_status_msg"></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-chip-src="est_stat_count,est_stat_cost,est_stat_adv,est_stat_exp">
         <div class="card-head">
           <h2 class="section-title">Estimate Records</h2>
-          <button class="icon-btn" title="Refresh" onclick="refreshEstimateTable(true)">&#8635;</button>
+          <span style="display:flex; gap:8px; align-items:center;"><button class="action primary" style="width:auto;" onclick="estNewOpen_()" title="Enter a new estimate (opens in Estimate Management)">+ New Estimate</button>
+          <button class="action" style="width:auto;" onclick="esOpen_()" title="Stats, expenditure and month-wise tables of the estimates">&#128202; Estimate Stats</button>
+          <button class="action" style="width:auto;" data-go-acc="tokens" onclick="showAccTab('tokens')" title="Advance, Expenditure and Adjustment tokens">Tokens</button>
+          <button class="action" style="width:auto;" data-go-acc="mbook" onclick="showAccTab('mbook')" title="Measurement books">Mbook</button>
+          <button class="action" style="width:auto;" data-go-acc="mreports" onclick="showAccTab('mreports')" title="Mreports">Mreports</button>
+          <button class="action" style="width:auto;" data-go-acc="fsrest" onclick="showAccTab('fsrest')" title="FSR estimate entry">FSR Estimate</button>
+          <button class="icon-btn" title="Refresh" onclick="refreshEstimateTable(true)">&#8635;</button></span>
         </div>
         <div class="filter-line" style="margin-bottom: 6px;">
           <div class="field-row">
@@ -1950,9 +1954,9 @@
         <div id="est_cards_container"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="est_stats_card" title="Open Estimate Stats" data-chip-src="est_stat_count,est_stat_cost,est_stat_adv">
         <div class="card-head"><h2 class="section-title">Estimate Stats</h2></div>
-        <div class="stats-board">
+        <div class="stats-board" id="est_blk_summary">
           <div class="stat-card"><div class="stat-label">No. of Estimates</div><div class="stat-value" id="est_stat_count">0</div></div>
           <div class="stat-card"><div class="stat-label">Sum Est_cost</div><div class="stat-value" id="est_stat_cost">0</div><div class="stat-words" id="est_stat_cost_words"></div></div>
           <div class="stat-card"><div class="stat-label">Sum Adv. Credited</div><div class="stat-value" id="est_stat_adv">0</div><div class="stat-words" id="est_stat_adv_words"></div></div>
@@ -1962,8 +1966,8 @@
           <div class="stat-card"><div class="stat-label">Closed / Open</div><div class="stat-value" id="est_stat_closed" style="font-size:16px;">0 / 0</div></div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 18px;">
-          <div>
+        <div id="est_stats_grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 18px;">
+          <div id="est_blk_byno">
             <div class="stat-label" style="margin-bottom: 6px;">Expenditure by Estimate (Esti_no)</div>
             <div class="list-wrap" style="max-height: 220px;">
               <table class="grid">
@@ -1972,7 +1976,7 @@
               </table>
             </div>
           </div>
-          <div>
+          <div id="est_blk_bymonth">
             <div class="stat-label" style="margin-bottom: 6px;">Expenditure by Month</div>
             <div class="list-wrap" style="max-height: 220px;">
               <table class="grid">
@@ -1983,7 +1987,7 @@
           </div>
         </div>
 
-        <div style="margin-top: 16px;">
+        <div id="est_blk_msx" style="margin-top: 16px;">
           <div class="stat-label" style="margin-bottom: 6px;">Expenditure by Month, Scheme &amp; Type</div>
           <div class="list-wrap" style="max-height: 280px;">
             <table class="grid">
@@ -1996,9 +2000,9 @@
 
       <div class="card" id="est_month_scheme_card">
         <div class="card-head"><h2 class="section-title">Estimates by Month &amp; Scheme</h2></div>
-        <div class="list-wrap">
+        <div class="list-wrap" id="est_blk_ms">
           <table class="grid">
-            <thead><tr><th>Month</th><th>Scheme</th><th>Esti Type</th><th>No. of Estimates</th></tr></thead>
+            <thead><tr><th>Month</th><th>Scheme</th><th style="text-align:right">DSO</th><th style="text-align:right">RSO</th><th style="text-align:right">CSO</th><th style="text-align:right">Total</th></tr></thead>
             <tbody id="est_by_month_scheme_table"></tbody>
           </table>
         </div>
@@ -3763,7 +3767,7 @@
 
     <!-- ===================== REPORTS: ACC SCREEN ===================== -->
     <div class="screen" id="screen-report-acc">
-      <div class="card">
+      <div class="card" id="acc_reports_card">
         <div class="card-head">
           <h2 class="section-title">Accounts Report</h2>
           <div style="display:flex; gap:8px; align-items:center;">
@@ -3942,7 +3946,7 @@
 
     <!-- ===================== REPORTS: FUND APPLICATION STATUS SCREEN ===================== -->
     <div class="screen" id="screen-report-fundapp">
-      <div class="card">
+      <div class="card" id="fa_stats_card">
         <div class="card-head"><h2 class="section-title">Fund Application Stats</h2>
           <label class="unit-switch" style="margin-left:auto;" title="Show the figures in rupees or in lakhs"><span id="fa_unit_rs" class="on">&#8377; Rupees</span><input type="checkbox" id="fa_unit_chk" onchange="faLayout.setUnit(this.checked)"><span class="unit-slider"></span><span id="fa_unit_l">Lakhs</span></label>
         </div>
@@ -3958,7 +3962,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="fa_status_card">
         <div class="card-head">
           <h2 class="section-title">Fund Application Status</h2>
           <button class="icon-btn" title="Refresh" onclick="renderFundAppStatusReport()">&#8635;</button>
@@ -6834,6 +6838,7 @@
   function applyPermissionsToUI() {
     const accMap = { apo: 'APOs', budget: 'Budget', estimate: 'Estimate', fsrest: 'FSR', mbook: 'Mbook', tokens: 'Tokens (Advance)', bank: 'Withdrawal Accounts' };
     const accBtns = Array.from(document.querySelectorAll('#acctNav .tab-btn'));
+    document.querySelectorAll('[data-go-acc]').forEach(b => { const m = accMap[b.dataset.goAcc]; b.style.display = (!m || permCan(m, 'V')) ? '' : 'none'; });
     accBtns.forEach(b => { const m = accMap[b.dataset.acc]; b.style.display = (!m || permCan(m, 'V') || (b.dataset.acc === 'bank' && permCan('Cheque Books', 'V'))) ? '' : 'none'; });
     const repBtn = document.querySelector('#topNav .tab-btn[data-top="reports"]');
     const canReports = permCan('Reports', 'V');
@@ -8198,7 +8203,15 @@
     renderActiveScreen();
   }
 
+  const MOVED_SCREENS = { tokens: 'Tokens', mbook: 'Mbook', mreports: 'Mreports', fsrest: 'FSR Estimate' };
+  function movedBarUpdate_() {
+    const bar = document.getElementById('movedBar'); if (!bar) return;
+    const on = currentTop === 'accounts' && !!MOVED_SCREENS[currentAcc];
+    bar.style.display = on ? 'flex' : 'none';
+    if (on) document.getElementById('movedBarTitle').textContent = MOVED_SCREENS[currentAcc];
+  }
   function renderActiveScreen() {
+    movedBarUpdate_();
     let screenName;
     if (currentTop === 'reports') screenName = 'report-' + currentReport;
     else if (currentTop === 'establishment') screenName = 'personnel';
@@ -10103,9 +10116,67 @@
     el.innerHTML = '<option value="">All</option>' + schemeList(estimateCache.map(e => e.Scheme)).map(v => `<option value="${String(v).replace(/"/g, '&quot;')}">${v}</option>`).join('');
     if (cur) el.value = cur; el.dataset.populated = '1';
   }
+  /* ---------- Estimate Stats: one full-screen view, every stats block / report is a tab ---------- */
+  var esTab_ = 'summary';
+  // [tab id, tab name, id(s) of the page block(s) shown in it]
+  const ES_TABS = [['summary', 'Summary', 'est_blk_summary'], ['byno', 'Expenditure by Estimate', 'est_blk_byno'], ['bymonth', 'Expenditure by Month', 'est_blk_bymonth'],
+    ['msx', 'Month, Scheme & Type', 'est_blk_msx'], ['ms', 'Estimates by Month & Scheme', 'est_blk_ms'],
+    ['fastats', 'Fund Application Stats', 'fa_stats_card'], ['fastatus', 'Fund Application Status', 'fa_status_card'],
+    ['overview', 'Overview', ['ov_budget_card', 'ov_adv_card', 'ov_dash_card']],
+    ['reports', 'Accounts Report', 'acc_reports_card'], ['bills', 'Status of Bills', 'bills_status_card']];
+  const esIds_ = t => Array.isArray(t[2]) ? t[2] : [t[2]];
+  // the blocks stay alive (so the existing code keeps filling them) but are kept out of sight until their tab is open
+  function esInit_() {
+    let h = document.getElementById('est_stats_holder');
+    if (!h) { h = document.createElement('div'); h.id = 'est_stats_holder'; h.style.display = 'none'; document.body.appendChild(h); }
+    ES_TABS.forEach(t => esIds_(t).forEach(id => { const el = document.getElementById(id); if (el) h.appendChild(el); }));
+    const grid = document.getElementById('est_stats_grid'); if (grid && !grid.children.length) grid.remove();
+    const old = document.getElementById('est_month_scheme_card'); if (old) old.remove();          // its table is now a tab
+    const card = document.getElementById('est_stats_card'); if (card) card.remove();               // opened from the Estimate Stats button instead
+    // the Acc, Fund Application and Overview tabs are gone: a short pointer for anyone whose browser reopens on one of their pages
+    ['screen-report-acc', 'screen-report-fundapp', 'screen-overview'].forEach(id => {
+      const scr = document.getElementById(id);
+      if (scr && !scr.querySelector('.card')) scr.innerHTML = '<div class="card"><div class="card-head"><h2 class="section-title">Moved to Estimate Stats</h2></div>' +
+        '<div class="mb-note">The reports, the Fund Application stats and status, and the Overview are now under <b>Estimate &rsaquo; Estimate Stats</b>.</div>' +
+        '<div style="padding:4px 16px 16px"><button class="action primary" style="width:auto" onclick="esOpen_()">Open Estimate Stats</button></div></div>';
+    });
+  }
+  function esPark_() { const h = document.getElementById('est_stats_holder'); if (!h) return; ES_TABS.forEach(t => esIds_(t).forEach(id => { const el = document.getElementById(id); if (el && el.parentNode !== h) h.appendChild(el); })); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', esInit_); else esInit_();
+  function esOpen_(tab) {
+    edClose_();
+    const ov = document.createElement('div');
+    ov.id = 'ed_overlay';                                    // same look as Estimate Management
+    ov.innerHTML = ED_CSS + '<style>#ed_overlay .list-wrap{max-height:none !important}</style>' +
+      '<div class="ed-top"><b>Estimate Stats</b><span style="flex:1"></span><span style="font-size:13px">' + umEsc(officeName_(ACTIVE_OFFICE_)) + '</span></div>' +
+      '<div class="ed-sub"><button class="ed-back" onclick="edClose_()" title="Back">&#8592;</button><div class="ed-ttl">Stats, reports and overview</div>' +
+      '<button class="ed-btn" onclick="refreshEstimateTable(true)">Refresh</button></div>' +
+      '<div class="ed-scroll" id="ed_scroll"><div class="ed-tabs" id="es_tabs"></div><div class="ed-body"><div id="es_host"></div></div></div>';
+    document.body.appendChild(ov);
+    document.addEventListener('keydown', edKey_);
+    esTab_ = tab || 'summary';
+    esRender_();
+  }
+  function esTabSet_(t) { esTab_ = t; esRender_(); }
+  function esRender_() {
+    esPark_();
+    document.getElementById('es_tabs').innerHTML = ES_TABS.map(t => '<button class="' + (t[0] === esTab_ ? 'on' : '') + '" onclick="esTabSet_(\'' + t[0] + '\')">' + umEsc(t[1]) + '</button>').join('');
+    const cur = ES_TABS.find(t => t[0] === esTab_) || ES_TABS[0], host = document.getElementById('es_host');
+    const els = esIds_(cur).map(id => document.getElementById(id)).filter(Boolean);
+    els.forEach(el => {
+      host.appendChild(el);
+      if (el.classList.contains('coll')) { el.classList.remove('coll'); const h = el.querySelector(':scope > .card-head'); if (h) h.setAttribute('aria-expanded', 'true'); }   // report cards open here
+    });
+    const first = els[0];
+    if (cur[0] === 'reports') { try { renderAccReport(); } catch (e) { } }                                // fill the scheme list and the on-screen report
+    if (cur[0] === 'bills' && first && !first._blsStarted) { first._blsStarted = true; try { blsInit_(); } catch (e) { } }   // load the Status of Bills settings once
+    if (cur[0] === 'fastats' || cur[0] === 'fastatus') { try { renderFundAppStatusReport(); } catch (e) { } }
+    if (cur[0] === 'overview') { try { refreshDashboard(); } catch (e) { } try { applyBudgetFiltersFor('_ov'); } catch (e) { } }
+  }
+
   /* ---------- Estimate Details: CFMS "Bill Details" style view of one estimate ---------- */
   var edTab_ = 'basic', edData_ = null, edSec_ = { overview: true, desc: true };
-  const ED_TABS = [['basic', 'Basic Information'], ['component', 'Component'], ['invoice', 'Invoice/Order Details'], ['fund', 'Fund & Withdrawal'], ['benef', 'Beneficiary Details'],
+  const ED_TABS = [['edit', '\u270E Estimate'], ['basic', 'Basic Information'], ['component', 'Component'], ['invoice', 'Invoice/Order Details'], ['fund', 'Fund & Withdrawal'], ['benef', 'Beneficiary Details'],
     ['checklist', 'Checklist'], ['workflow', 'Workflow'], ['notes', 'Notes & Documents'], ['errors', 'Errors'], ['history', 'Attribute History']];
   const ED_CSS = `<style>
     #ed_overlay{position:fixed;inset:0;z-index:9998;background:#fff;display:flex;flex-direction:column;font-family:"72","72full",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#32363A}
@@ -10166,16 +10237,46 @@
     if (/Progress/i.test(s)) return '#E9730C';
     return '#6A6D70';
   }
-  function estDetailOpenById_(id) {
+  function estDetailOpenById_(id, tab) {
     const r = estimateCache.find(e => String(e.Est_id) === String(id));
-    if (r) estDetailOpen_(r);
+    if (r) estDetailOpen_(r, tab);
   }
-  function edClose_() { const o = document.getElementById('ed_overlay'); if (o) o.remove(); document.removeEventListener('keydown', edKey_); }
+  function edClose_() { edFormPark_(); esPark_(); const o = document.getElementById('ed_overlay'); if (o) o.remove(); document.removeEventListener('keydown', edKey_); edData_ = null; }
+  /* the Estimate form (a card of the Estimate screen) is parked out of sight and shown inside Estimate Management */
+  function edFormInit_() {
+    const c = document.getElementById('est_form_card'); if (!c) return;
+    let h = document.getElementById('est_form_holder');
+    if (!h) { h = document.createElement('div'); h.id = 'est_form_holder'; h.style.display = 'none'; document.body.appendChild(h); }
+    h.appendChild(c);
+  }
+  function edFormPark_() { const c = document.getElementById('est_form_card'), h = document.getElementById('est_form_holder'); if (c && h && c.parentNode !== h) h.appendChild(c); }
+  function edFormMount_() {
+    const c = document.getElementById('est_form_card'), host = document.getElementById('ed_form_host'); if (!c || !host) return;
+    host.appendChild(c);
+    if (c.classList.contains('coll')) { c.classList.remove('coll'); const h = c.querySelector(':scope > .card-head'); if (h) h.setAttribute('aria-expanded', 'true'); }   // open the form here
+  }
+  function edEditTab_() { return '<div id="ed_form_host"></div>'; }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', edFormInit_); else edFormInit_();
+  function estNewOpen_() {
+    edClose_();
+    const ov = document.createElement('div');
+    ov.id = 'ed_overlay';
+    ov.innerHTML = ED_CSS + '<div class="ed-top"><b>Estimate Management</b><span style="flex:1"></span><span style="font-size:13px">' + umEsc(officeName_(ACTIVE_OFFICE_)) + '</span></div>' +
+      '<div class="ed-sub"><button class="ed-back" onclick="edClose_()" title="Back">&#8592;</button><div class="ed-ttl">New Estimate</div></div>' +
+      '<div class="ed-scroll" id="ed_scroll"><div class="ed-body"><div id="ed_form_host"></div>' +
+      '<div class="ed-empty">Fill in the form and press Save. The new estimate then appears in Estimate Records; open it there to add its tasks and vouchers.</div></div></div>';
+    document.body.appendChild(ov);
+    document.addEventListener('keydown', edKey_);
+    edTab_ = 'new';
+    clearEstimateForm();
+    edFormMount_();
+  }
+  // after Estimate Records is reloaded (for example after Save / Update) bring the open details up to date
+  function edAfterCacheRefresh_() {
+    if (document.getElementById('ed_overlay') && edData_ && ['basic', 'checklist', 'workflow', 'errors', 'history', 'benef', 'notes'].includes(edTab_)) edRefresh_();
+  }
   function edKey_(e) { if (e.key === 'Escape' && !document.getElementById('tk_modal')) edClose_(); }
-  function edEdit_() {
-    const r = edData_ && edData_.r; edClose_();
-    if (r) { loadEstimateIntoForm(r); const el = document.getElementById('est_esti_no'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }
-  }
+  function edEdit_() { edTabSet_('edit'); }
   async function edQ_(table, col, val, order) {
     try {
       let q = db().from(table).select('*').eq(col, val);
@@ -10183,17 +10284,18 @@
       return ck_(await q.limit(2000)) || [];
     } catch (e) { return null; }
   }
-  async function estDetailOpen_(r) {
+  async function estDetailOpen_(r, tab) {
     edClose_();
     const ov = document.createElement('div');
     ov.id = 'ed_overlay';
     ov.innerHTML = ED_CSS + '<div class="ed-top"><b>Estimate Management</b><span style="flex:1"></span><span style="font-size:13px">' + umEsc(officeName_(ACTIVE_OFFICE_)) + '</span></div>' +
       '<div class="ed-sub"><button class="ed-back" onclick="edClose_()" title="Back">&#8592;</button><div class="ed-ttl">Details</div>' +
-      '<button class="ed-btn" onclick="edRefresh_()">Refresh</button><button class="ed-btn pri" onclick="edEdit_()">Edit estimate</button></div>' +
+      '<button class="ed-btn" onclick="edRefresh_()">Refresh</button><button class="ed-btn pri" onclick="edEdit_()">&#9998; Edit estimate</button></div>' +
       '<div class="ed-scroll" id="ed_scroll"><div style="padding:40px;color:#6A6D70">Loading the estimate details\u2026</div></div>';
     document.body.appendChild(ov);
     document.addEventListener('keydown', edKey_);
-    edTab_ = 'basic';
+    edTab_ = tab || 'basic';
+    if (edTab_ === 'edit') loadEstimateIntoForm(r);
     await edLoad_(r);
   }
   function edRefresh_() { if (edData_ && edData_.r) edLoad_(edData_.r); }
@@ -10253,18 +10355,20 @@
   }
   /* ----- drawing ----- */
   function edTabSet_(t) {
-    const was = edTab_, work = x => x === 'component' || x === 'invoice' || x === 'fund';
+    const was = edTab_, work = x => x === 'component' || x === 'invoice' || x === 'fund' || x === 'edit';
     edTab_ = t;
+    if (t === 'edit' && was !== 'edit' && edData_) loadEstimateIntoForm(edData_.r);     // show this estimate in the form
     // tasks / vouchers may have been changed: reload the figures before showing any other tab
     if (work(was) && !work(t) && edData_) edLoad_(edData_.r); else edRender_();
   }
   function edSecToggle_(k) { edSec_[k] = !edSec_[k]; edRender_(); }
   function edRender_() {
     const d = edData_, sc = document.getElementById('ed_scroll'); if (!d || !sc) return;
+    edFormPark_();                      // keep the form safe while the page area is redrawn
     const r = d.r, nErr = d.errors.filter(e => e.lvl === 'err').length;
     const tabs = ED_TABS.map(t => '<button class="' + (t[0] === edTab_ ? 'on' : '') + '" onclick="edTabSet_(\'' + t[0] + '\')">' + umEsc(t[1]) +
       (t[0] === 'errors' && d.errors.length ? '<span class="ed-bad">' + d.errors.length + '</span>' : '') + '</button>').join('');
-    const body = ({ basic: edBasic_, component: edComponent_, invoice: edInvoice_, fund: edFund_, benef: edBenef_, checklist: edChecklist_, workflow: edWorkflow_, notes: edNotes_, errors: edErrorsTab_, history: edHistory_ }[edTab_] || edBasic_)(d);
+    const body = ({ basic: edBasic_, component: edComponent_, invoice: edInvoice_, edit: edEditTab_, fund: edFund_, benef: edBenef_, checklist: edChecklist_, workflow: edWorkflow_, notes: edNotes_, errors: edErrorsTab_, history: edHistory_ }[edTab_] || edBasic_)(d);
     sc.innerHTML = '<div class="ed-head"><div><div class="ed-no">' + umEsc(r.Esti_no) + '</div><div class="ed-schm">' + umEsc(r.Scheme || '') + (r.VSS ? ' \u00b7 ' + umEsc(r.VSS) + ' VSS' : '') + '</div>' +
       '<div class="ed-schm" style="margin-top:4px">' + umEsc(String(r.Esti_Description || '').slice(0, 140)) + (String(r.Esti_Description || '').length > 140 ? '\u2026' : '') + '</div></div>' +
       '<div><div class="ed-cost">Estimate cost Rs. ' + edNum_(d.cost) + '</div><div class="ed-st" style="color:' + edStatusColor_(r.status) + '">' + umEsc(r.status || 'Pending') + '</div>' +
@@ -10275,6 +10379,8 @@
       loadAndRenderEstimateTasks(r);
     } else if (edTab_ === 'fund') {
       loadAndRenderEstimateTasks(r);       // the fund application / voucher generator need the task list
+    } else if (edTab_ === 'edit') {
+      edFormMount_();
     }
   }
   function edField_(label, value, req, desc) {
@@ -10690,6 +10796,7 @@
       estimateCache = rows;
       populateEstimateSchemeFilter(rows);
       applyEstimateFilters();
+      edAfterCacheRefresh_();
       loadedTabs.estimate = true;
       populateAdvTransIdDropdown();
       loadFaStatus(applyEstimateFilters);
@@ -12190,6 +12297,7 @@
       estimateCache = rows;
       populateEstimateSchemeFilter(rows);
       applyEstimateFilters();
+      edAfterCacheRefresh_();
       loadedTabs.estimate = true;
       populateAdvTransIdDropdown();
       loadFaStatus(applyEstimateFilters);
@@ -12286,35 +12394,50 @@
     });
   }
 
+  // Month | Scheme | DSO | RSO | CSO | Total  (number of estimates; the type is the first 3 letters of Esti_no)
   function renderEstMonthSchemeBreakdown(rows) {
+    const TYPES = ['DSO', 'RSO', 'CSO'];
     const groups = {};
     rows.forEach(r => {
       const d = new Date(r.Est_date);
       const monthKey = isNaN(d) ? 'Unspecified' : (d.getFullYear() * 100 + d.getMonth());
       const monthLabel = isNaN(d) ? 'Unspecified' : d.toLocaleString('default', { month: 'short', year: 'numeric' });
       const scheme = r.Scheme || 'Unspecified';
-      const estiType = String(r.Esti_no || '').trim().slice(0, 3).toUpperCase() || 'Unspecified';
-      const key = monthKey + '||' + scheme + '||' + estiType;
-      if (!groups[key]) groups[key] = { monthKey, monthLabel, scheme, estiType, count: 0 };
-      groups[key].count += 1;
+      const estiType = String(r.Esti_no || '').trim().slice(0, 3).toUpperCase();
+      const col = TYPES.includes(estiType) ? estiType : 'Other';
+      const key = monthKey + '||' + scheme;
+      if (!groups[key]) groups[key] = { monthKey, monthLabel, scheme, counts: { DSO: 0, RSO: 0, CSO: 0, Other: 0 }, total: 0 };
+      groups[key].counts[col] += 1;
+      groups[key].total += 1;
     });
-
+    const list = Object.values(groups).sort((a, b) => {
+      if (a.monthKey === 'Unspecified' && b.monthKey !== 'Unspecified') return 1;
+      if (b.monthKey === 'Unspecified' && a.monthKey !== 'Unspecified') return -1;
+      const m = a.monthKey === b.monthKey ? 0 : a.monthKey - b.monthKey;
+      return m !== 0 ? m : a.scheme.localeCompare(b.scheme);
+    });
+    const hasOther = list.some(g => g.counts.Other > 0);          // estimates with some other prefix still count in the Total
+    const cols = hasOther ? TYPES.concat('Other') : TYPES;
     const tbody = document.getElementById('est_by_month_scheme_table');
+    const thead = tbody.parentNode.querySelector('thead');
+    const R = 'text-align:right;';
+    thead.innerHTML = '<tr><th>Month</th><th>Scheme</th>' + cols.map(c => `<th style="${R}">${c}</th>`).join('') + `<th style="${R}">Total</th></tr>`;
+    const cell = n => n ? n : '<span style="color:var(--muted)">-</span>';
     tbody.innerHTML = '';
-    Object.values(groups)
-      .sort((a, b) => {
-        if (a.monthKey === 'Unspecified') return 1;
-        if (b.monthKey === 'Unspecified') return -1;
-        const monthCompare = a.monthKey - b.monthKey;
-        if (monthCompare !== 0) return monthCompare;
-        const schemeCompare = a.scheme.localeCompare(b.scheme);
-        return schemeCompare !== 0 ? schemeCompare : a.estiType.localeCompare(b.estiType);
-      })
-      .forEach(g => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${g.monthLabel}</td><td>${g.scheme}</td><td>${g.estiType}</td><td>${g.count}</td>`;
-        tbody.appendChild(tr);
-      });
+    const sums = { DSO: 0, RSO: 0, CSO: 0, Other: 0, total: 0 };
+    list.forEach(g => {
+      cols.forEach(c => { sums[c] += g.counts[c]; });
+      sums.total += g.total;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${g.monthLabel}</td><td>${g.scheme}</td>` + cols.map(c => `<td style="${R}">${cell(g.counts[c])}</td>`).join('') + `<td style="${R} font-weight:700;">${g.total}</td>`;
+      tbody.appendChild(tr);
+    });
+    if (list.length) {
+      const tr = document.createElement('tr');
+      tr.style.cssText = 'font-weight:700; background:#F7F8FA; border-top:2px solid var(--border);';
+      tr.innerHTML = '<td>Total</td><td></td>' + cols.map(c => `<td style="${R}">${sums[c]}</td>`).join('') + `<td style="${R}">${sums.total}</td>`;
+      tbody.appendChild(tr);
+    }
   }
 
   function renderEstNoBreakdown(rows) {
@@ -12446,7 +12569,7 @@
         </div>
         <div class="scheme-band-body" style="display:${isCollapsed ? 'none' : 'block'};">
           <div class="scheme-col-labels">
-            <span>Esti_no</span><span>Est Cost</span><span>Adv. Credited</span><span>Adv. To Be Credited</span><span>Exp</span><span>Exp To Be Incurred</span><span title="Fund application amount: Processed (voucher generated) | To be processed">Fund Appl. (Proc. | To be proc.)</span><span>Date</span><span>Status</span><span></span>
+            <span>Esti_no</span><span>Est Cost</span><span>Adv. Credited</span><span>Adv. To Be Credited</span><span>Exp</span><span>Exp To Be Incurred</span><span title="Fund application amount: Processed (voucher generated) | To be processed">Fund Appl. (Proc. | To be proc.)</span><span>Date</span><span>Status</span><span>Estimate Mgmt</span><span></span>
           </div>
         </div>`;
 
@@ -12471,8 +12594,9 @@
           <span style="font-weight:700; color:${rowBal < 0 ? 'var(--danger)' : (rowBal > 0 ? 'var(--success)' : 'var(--muted)')};" title="Adv. Credited minus Exp">${rowBal.toLocaleString('en-IN')}</span>
           <span class="fa-cell" data-est="${ntEsc_(r.Esti_no)}" data-fa-est="${ntEsc_(r.Esti_no)}" title="Processed | To be processed fund application. Click to manage" onclick="event.stopPropagation(); openFaManager(this.dataset.est)">${faHtml(faTotals([r.Esti_no]))}</span>
           <span>${r.Est_date}</span>
-          <span>${r.status}<br><button type="button" class="action primary" style="width:auto; margin-top:5px; padding:3px 8px; font-size:10.5px; line-height:1.25; text-align:left;" title="Tasks, vouchers and all details of this estimate" onclick="event.stopPropagation(); estDetailOpenById_('${r.Est_id}');">Open Estimate Management</button></span>
-          <span title="Select this estimate: opens its details and loads it into the form" style="text-align:right; color:var(--muted); cursor:pointer;" onclick="event.stopPropagation(); loadEstimateById('${r.Est_id}'); estDetailOpenById_('${r.Est_id}');">&#9998;</span>`;
+          <span>${r.status}</span>
+          <span><button type="button" class="action primary" style="width:auto; padding:4px 9px; font-size:11px; line-height:1.25; text-align:left;" title="Tasks, vouchers, fund application and all details of this estimate" onclick="event.stopPropagation(); estDetailOpenById_('${r.Est_id}');">Open Estimate Management</button></span>
+          <span title="Edit this estimate (opens the estimate form inside Estimate Management)" style="text-align:right; color:var(--muted); cursor:pointer;" onclick="event.stopPropagation(); estDetailOpenById_('${r.Est_id}', 'edit');">&#9998;</span>`;
         row.onclick = () => toggleEstimateLinkedTokens(r);
 
         const panel = document.createElement('div');

@@ -217,6 +217,7 @@
                 <button id="tabEntries" onclick="showView('entries')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-white text-green-900">Entries</button>
                 <button id="tabReport" onclick="showView('report')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-file-excel mr-1"></i>Report</button>
                 <button id="tabLoc" onclick="showView('locations')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-file-excel mr-1"></i>Locations</button>
+                <button id="tabTargets" onclick="showView('targets')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-bullseye mr-1"></i>Planting Targets</button>
                 <button id="tabTickets" onclick="showView('tickets')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-ticket-alt mr-1"></i>Tickets<span id="tktBadge"></span></button>
                 <button id="tabAdmin" onclick="showView('admin')" class="hidden px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-user-shield mr-1"></i>Admin</button>
             </div>
@@ -251,12 +252,21 @@
                       <input type="date" id="date" required class="w-full p-2.5 border rounded-lg">
                       </div>
                       <div>
-                      <p class="text-xs text-green-600 mt-1">Enter no.of Plants</p>
-                      <input type="number" id="plants" placeholder="Plants" required class="w-full p-2.5 border rounded-lg">
+                      <p class="text-xs text-green-600 mt-1">Inside or outside Reserve Forest (RF)</p>
+                      <select id="landType" required onchange="calcArea()" class="w-full p-2.5 border rounded-lg bg-gray-50 text-sm">
+                          <option value="">Select</option><option value="Outside RF">Outside RF (625 plants per Ha)</option><option value="Inside RF">Inside RF (1111 plants per Ha)</option>
+                      </select>
                       </div>
                       <div>
-                      <p class="text-xs text-green-600 mt-1">Enter area in Hectares (e.g., 2.5).</p>
-                      <input type="number" id="area" placeholder="Area (Ha)" step="0.01" required class="w-full p-2.5 border rounded-lg">
+                      <p class="text-xs text-green-600 mt-1">Enter no.of Plants</p>
+                      <input type="number" id="plants" placeholder="Plants" required min="1" step="1" oninput="calcArea()" class="w-full p-2.5 border rounded-lg">
+                      </div>
+                      <div>
+                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                          <label class="text-xs text-green-600 mt-1">Area in Hectares<input type="number" id="area" placeholder="Ha" step="any" min="0.001" required oninput="areaFromHa()" class="w-full p-2.5 border rounded-lg text-sm text-gray-900"></label>
+                          <label class="text-xs text-green-600 mt-1">Area in Acres<input type="number" id="areaAc" placeholder="Acres" step="any" min="0" oninput="areaFromAcres()" class="w-full p-2.5 border rounded-lg text-sm text-gray-900"></label>
+                      </div>
+                      <p class="text-xs text-gray-500" style="margin-top:4px">Filled from the number of plants. You can also type either area.</p>
                       </div>
                       <p class="text-xs text-green-600 mt-1">Enter source of Plants</p>
                     <div style="display:flex;gap:8px;align-items:stretch">
@@ -379,6 +389,22 @@
                     </div>
                 </div>
                 <div id="tktList" style="display:flex;flex-direction:column;gap:10px"></div>
+            </div>
+        </main>
+        <main id="tgtView" class="hidden flex-1 overflow-y-auto p-4 lg:p-6 bg-gray-50">
+            <div style="display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;justify-content:space-between">
+                    <div><h2 class="text-lg font-bold text-green-900">Planting targets, department-wise (2025-26 to 2029-30)</h2><p class="text-xs text-gray-500">Area in Ha / Km and number of seedlings</p></div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+                        <label class="text-xs font-semibold text-green-800">Department<select id="tgtDept" onchange="tgtRender()" class="w-full p-2 border rounded-lg bg-white text-sm" style="max-width:280px"></select></label>
+                        <label class="text-xs font-semibold text-green-800">Year<select id="tgtYear" onchange="tgtRender()" class="w-full p-2 border rounded-lg bg-white text-sm"><option value="">All years</option><option value="0">2025-26</option><option value="1">2026-27</option><option value="2">2027-28</option><option value="3">2028-29</option><option value="4">2029-30</option></select></label>
+                        <button type="button" id="tgtAddBtn" onclick="tgtForm()" class="hidden rounded-lg text-white text-sm font-semibold" style="background:#15803d;padding:9px 14px">+ Add target</button>
+                        <div class="tgt-unit " role="group" aria-label="Seedlings unit" style="display:inline-flex;align-items:center;gap:8px"><span class="tgt-unit-lbl text-xs font-semibold">Seedlings in</span><span style="display:inline-flex;border:1px solid #d1d5db;border-radius:8px;overflow:hidden"><button type="button" data-u="nos" aria-pressed="false" onclick="tgtSetUnit('nos')" class="text-sm font-semibold" style="padding:8px 12px;background:#fff;color:#374151">Nos</button><button type="button" data-u="lakhs" aria-pressed="true" onclick="tgtSetUnit('lakhs')" class="text-sm font-semibold" style="padding:8px 12px;background:#14532d;color:#fff">Lakhs</button></span></div>
+                        <button type="button" class="rm-btn" onclick="tgtReports()"><i class="fas fa-share-square"></i>Reports</button>
+                        <button type="button" onclick="tgtCsv()" class="rounded-lg text-sm font-semibold" style="background:#fff;border:1px solid #d1d5db;padding:8px 14px">Download CSV</button>
+                    </div>
+                </div>
+                <div class="bg-white border rounded-xl" style="overflow:auto;max-height:70vh"><table id="tgtTable" class="tgt"><thead></thead><tbody></tbody></table></div>
             </div>
         </main>
         <main id="locView" class="hidden flex-1 flex overflow-hidden">
@@ -723,10 +749,19 @@
 async function sendAction(action, p) {
     try {
         const T = sb.from('plantation_data');
-        const fields = () => ({ department: p.department, plant_date: p.date, area_ha: Number(p.area_ha), no_of_plants: Math.round(Number(p.no_of_plants)), source_of_plants: p.source_of_plants });
+        // until plantation_land_type.sql has been run the column is missing: save the rest anyway
+        const noColumn = r => r.error && /land_type/.test(r.error.message || '');
+        const fields = () => ({ department: p.department, plant_date: p.date, area_ha: Number(p.area_ha), no_of_plants: Math.round(Number(p.no_of_plants)), source_of_plants: p.source_of_plants, land_type: p.land_type });
+        const plain = () => { const f = fields(); delete f.land_type; return f; };
         let r, needRow = false;
-        if (action === 'CREATE') r = await T.insert(Object.assign({ id: p.id }, fields()));
-        else if (action === 'UPDATE') { needRow = true; r = await T.update(fields()).eq('id', p.id).select('id'); }
+        if (action === 'CREATE') {
+            r = await T.insert(Object.assign({ id: p.id }, fields()));
+            if (noColumn(r)) r = await sb.from('plantation_data').insert(Object.assign({ id: p.id }, plain()));
+        }
+        else if (action === 'UPDATE') {
+            needRow = true; r = await T.update(fields()).eq('id', p.id).select('id');
+            if (noColumn(r)) r = await sb.from('plantation_data').update(plain()).eq('id', p.id).select('id');
+        }
         else if (action === 'DELETE') { needRow = true; r = await T.delete().eq('id', p.id).select('id'); }
         else if (action === 'LOCK') { needRow = true; r = await T.update({ locked: true }).eq('id', p.id).select('id'); }
         else return { status: 'success' };
@@ -738,7 +773,7 @@ async function sendAction(action, p) {
        
        
         // department dropdown (built with DOM nodes so names containing quotes or < > stay harmless)
-        let allDepts = [];
+        let allDepts = [], hodNames = [];      // hodNames: departments named in the planting targets
         const myDepts = list => (me.depts ? list.filter(n => me.depts.includes(n)) : list);
         function fillDepartments(names, selected) {
             allDepts = names; names = myDepts(names);
@@ -747,7 +782,14 @@ async function sendAction(action, p) {
             select.innerHTML = '';
             const first = document.createElement('option'); first.value = ''; first.textContent = 'Select Department'; select.appendChild(first);
             names.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; select.appendChild(o); });
-            select.value = names.includes(keep) ? keep : '';
+            const have = new Set(allDepts.map(n => n.trim().toLowerCase()));
+            const hods = myDepts(hodNames.filter(n => !have.has(n.trim().toLowerCase())));
+            if (hods.length) {
+                const g = document.createElement('optgroup'); g.label = 'HOD / Departments';
+                hods.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; g.appendChild(o); });
+                select.appendChild(g);
+            }
+            select.value = [...select.options].some(o => o.value === keep) ? keep : '';
         }
         // ----- sources of plants: the three standard ones + any added here (kept in plantation_settings / this browser) + any already used in records -----
         const SRC_BASE = [['Departmental Nursery', 'Departmental Nursery'], ['Forest Department', 'Forest Department Nursery'], ['Private Nursery', 'Private Nursery']];
@@ -844,7 +886,8 @@ async function sendAction(action, p) {
                 if (dRes.error) throw dRes.error;
                 if (pRes.error) throw pRes.error;
                 allData = pRes.data.map(r => ({ id: r.id, department: r.department, date: r.plant_date, area_ha: r.area_ha,
-                    no_of_plants: r.no_of_plants, source_of_plants: r.source_of_plants, cdt: r.locked }));
+                    no_of_plants: r.no_of_plants, source_of_plants: r.source_of_plants, land_type: r.land_type || '', cdt: r.locked }));
+                try { const t = await sb.from('plantation_targets').select('department').order('sl_no', { ascending: true }); if (!t.error) hodNames = [...new Set((t.data || []).map(x => x.department).filter(Boolean))]; } catch (e) { /* targets not set up */ }
                 fillDepartments(dRes.data.map(d => d.name));
                 await loadSources();
                 render();
@@ -1024,10 +1067,16 @@ function toggleDept(deptName) {
                     date: document.getElementById('date').value,
                     area_ha: document.getElementById('area').value,
                     no_of_plants: document.getElementById('plants').value,
-                    source_of_plants: document.getElementById('source').value
+                    source_of_plants: document.getElementById('source').value,
+                    land_type: document.getElementById('landType').value
                 };
                 const result = await sendAction(payload.action, payload);
                 if(result.status === 'success') {
+                    // first entry for an HOD from the targets list: add it to the departments, so it can be given to logins
+                    if (me.admin && hodNames.includes(payload.department) && !allDepts.includes(payload.department)) {
+                        const a = await sb.from('plantation_departments').insert({ name: payload.department });
+                        if (a && a.error) console.warn('Department not added:', a.error.message);
+                    }
                     document.getElementById('plantForm').reset();
                     document.getElementById('hiddenId').value = '';
                     document.getElementById('formTitle').innerText = "New Entry";
@@ -1080,6 +1129,27 @@ function toggleDept(deptName) {
           
           
           
+// area (Ha) = number of plants / plants per hectare
+const PLANTS_PER_HA = { 'Outside RF': 625, 'Inside RF': 1111 };
+const ACRES_PER_HA = 2.4710538;
+let areaTyped = false;            // a typed area is not overwritten by the plants calculation
+const areaEl = id => document.getElementById(id);
+const fmtArea = v => (v > 0 ? v.toFixed(3) : '');
+function calcArea() {
+    if (areaTyped) return;
+    const per = PLANTS_PER_HA[areaEl('landType').value], n = Number(areaEl('plants').value);
+    areaEl('area').value = per && n > 0 ? (n / per).toFixed(3) : '';
+    showAcres();
+}
+function showAcres() { areaEl('areaAc').value = fmtArea(Number(areaEl('area').value) * ACRES_PER_HA); }
+function areaFromHa() { areaTyped = areaEl('area').value !== ''; showAcres(); if (!areaTyped) calcArea(); }
+function areaFromAcres() {
+    areaTyped = areaEl('areaAc').value !== '';
+    if (areaTyped) areaEl('area').value = fmtArea(Number(areaEl('areaAc').value) / ACRES_PER_HA);
+    else { areaEl('area').value = ''; calcArea(); }
+}
+document.getElementById('plantForm').addEventListener('reset', () => { areaTyped = false; });
+
         function editRecord(id) {
     const rec = allData.find(r => r.id == id);
     
@@ -1100,6 +1170,9 @@ function toggleDept(deptName) {
     document.getElementById('date').value = rec.date.substring(0,10);
     document.getElementById('area').value = rec.area_ha;
     document.getElementById('plants').value = rec.no_of_plants;
+    // an older record has no land type: its saved area stays until one is chosen
+    document.getElementById('landType').value = rec.land_type || '';
+    areaTyped = false; showAcres();
     fillSources(rec.source_of_plants);
     document.getElementById('formTitle').innerText = "Edit Record";
     window.scrollTo({top: 0, behavior: 'smooth'});
@@ -1350,7 +1423,7 @@ const rptCap = s => s.charAt(0) + s.slice(1).toLowerCase();
 const rptMon = (y, m) => rptCap(RPT_MONTHS[m - 1].slice(0, 3)) + ' ' + y;
 
 function showView(v) {
-    const views = { entries: 'entryView', report: 'reportView', locations: 'locView', admin: 'admView', tickets: 'tktView' }, tabs = { entries: 'tabEntries', report: 'tabReport', locations: 'tabLoc', admin: 'tabAdmin', tickets: 'tabTickets' };
+    const views = { entries: 'entryView', report: 'reportView', locations: 'locView', admin: 'admView', tickets: 'tktView', targets: 'tgtView' }, tabs = { entries: 'tabEntries', report: 'tabReport', locations: 'tabLoc', admin: 'tabAdmin', tickets: 'tabTickets', targets: 'tabTargets' };
     Object.keys(views).forEach(k => {
         document.getElementById(views[k]).classList.toggle('hidden', k !== v);
         document.getElementById(tabs[k]).className = (k === 'admin' && !me.admin ? 'hidden ' : '') + 'px-4 py-1.5 rounded-lg text-sm font-semibold ' + (k === v ? 'bg-white text-green-900' : 'bg-green-800 text-green-100 hover:bg-green-700');
@@ -1358,6 +1431,7 @@ function showView(v) {
     if (v === 'report') rptInit();
     if (v === 'admin') admInit();
     if (v === 'tickets') tktInit();
+    if (v === 'targets') tgtInit();
     if (v === 'locations') locInit();
 }
 
@@ -2159,7 +2233,7 @@ function rptExportPdf() {
     try {
         const J = window.jspdf && window.jspdf.jsPDF;
         if (!J) throw new Error('PDF library could not be loaded. Check your internet connection and reload.');
-        rptBuildAchPdf(d, J).save(rptAchFileName(d, 'pdf'));
+        rptInExportStyle(() => rptBuildAchPdf(d, J)).save(rptAchFileName(d, 'pdf'));
     } catch (e) { alert('Could not generate the PDF: ' + (e.message || e)); console.error(e); }
 }
 
@@ -2330,7 +2404,7 @@ async function rptExportXlsx() {
     const btn = document.getElementById('rptXlsBtn'); btn.disabled = true; const old = btn.innerHTML; btn.textContent = 'Generating…';
     try {
         if (typeof ExcelJS === 'undefined') throw new Error('Excel library could not be loaded. Check your internet connection and reload.');
-        const wb = rptBuildAchWorkbook(d, ExcelJS);
+        const wb = rptInExportStyle(() => rptBuildAchWorkbook(d, ExcelJS));
         const out = await wb.xlsx.writeBuffer();
         rptSaveBlob(out, rptAchFileName(d, 'xlsx'), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     } catch (e) { alert('Could not generate the Excel file: ' + (e.message || e)); console.error(e); }
@@ -3091,6 +3165,7 @@ button.exp-row:hover,button.exp-row:focus-visible{background:#3a3a3a}
       <button type="button" class="exp-row" onclick="expPage(2)"><span class="ico"><i class="fas fa-download"></i></span>Export<span class="end"><i class="fas fa-chevron-right"></i></span></button>
     </div>
     <div id="expPage2" class="hidden">
+      <div class="exp-style" role="group" aria-label="Export style"><span>Export style</span><span class="seg"><button type="button" data-c="0" aria-pressed="true" onclick="expSetColour(false)">Plain</button><button type="button" data-c="1" aria-pressed="false" onclick="expSetColour(true)">Colour</button></span></div>
       <div class="exp-lbl">Download as</div>
       <button type="button" class="exp-row" onclick="expDo('pdf')"><span class="ico" style="color:#f87171"><i class="fas fa-file-pdf"></i></span>PDF<span class="end"><i class="fas fa-download"></i></span></button>
       <button type="button" class="exp-row" onclick="expDo('xlsx')"><span class="ico" style="color:#4ade80"><i class="fas fa-file-excel"></i></span>Excel<span class="end"><i class="fas fa-download"></i></span></button>
@@ -3106,6 +3181,17 @@ button.exp-row:hover,button.exp-row:focus-visible{background:#3a3a3a}
 </div>
 <script>
 // ===== Share / Export pop-up for the reports =====
+let expColour = false;            // downloads are plain unless "Colour" is chosen; the screen is not affected
+function expSetColour(on) {
+    expColour = on;
+    document.querySelectorAll('.exp-style button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.c === '1') === on)));
+}
+// run a PDF / Excel builder in the chosen export style, leaving the on-screen style as it was
+function rptInExportStyle(fn) {
+    const c = rptState.cfg || (rptState.cfg = {}), keep = c.style;
+    c.style = expColour ? 'screen' : 'print';
+    try { return fn(); } finally { if (keep === undefined) delete c.style; else c.style = keep; }
+}
 let expData = null;
 const expEl = id => document.getElementById(id);
 function expOpen() {
@@ -3149,9 +3235,9 @@ async function expDo(kind) {
         rptSaveBlob('\ufeff' + [[d.title], [d.sub1], [d.sub2], t.head, ...t.rows].map(r => r.map(cell).join(',')).join('\r\n'), rptAchFileName(d, 'csv'), 'text/csv;charset=utf-8');
     } else if (kind === 'word') {
         const t = expTable(d), e = rptEsc;
-        const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page S{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:36pt}div.S{page:S}body{font-family:Calibri,Arial;font-size:10pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:3px 5px}h2,p{text-align:center;margin:2px}</style></head><body><div class="S">`
+        const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page S{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:36pt}div.S{page:S}body{font-family:Calibri,Arial;font-size:10pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:3px 5px}td.num{text-align:right}h2,p{text-align:center;margin:2px}${expColour ? 'th{background:#14532d;color:#ffffff}h2{color:#14532d}' : ''}</style></head><body><div class="S">`
             + ['line1', 'line2', 'line3'].map(k => String(rptCfg()[k] || '').trim()).filter(Boolean).map(x => `<p><b>${e(x)}</b></p>`).join('')
-            + `<h2>${e(d.title)}</h2><p>${e(d.sub1)}</p><p>${e(d.sub2)}</p><br><table><tr>${t.head.map(h => `<th>${e(h)}</th>`).join('')}</tr>`
+            + `<h2>${e(d.title)}</h2><p>${e(d.sub1)}</p><p>${e(d.sub2)}</p><br><table><tr>${t.head.map(h => `<th${expColour ? ' bgcolor="#14532d"' : ''}>${e(h)}</th>`).join('')}</tr>`
             + t.rows.map(r => `<tr>${r.length === 1 ? `<td colspan="${t.head.length}"><b>${e(r[0])}</b></td>` : r.map(c => `<td>${e(c)}</td>`).join('')}</tr>`).join('') + '</table></div></body></html>';
         rptSaveBlob('\ufeff' + doc, rptAchFileName(d, 'doc'), 'application/msword');
     } else if (kind === 'whatsapp') window.open('https://wa.me/?text=' + encodeURIComponent(expSummary(d)), '_blank', 'noopener');
@@ -3180,6 +3266,10 @@ async function clogLoad() {
 }
 </script>
 <style>
+.exp-style{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 10px 10px;font-size:.85rem;color:#cfcfcf}
+.exp-style .seg{display:inline-flex;border:1px solid #555;border-radius:8px;overflow:hidden}
+.exp-style button{padding:7px 16px;font-weight:600;background:transparent;color:#cfcfcf}
+.exp-style button[aria-pressed="true"]{background:#ececec;color:#111}
 .rm-btn{display:inline-flex;align-items:center;gap:10px;background:#2b2b2b;color:#ececec;border:1px solid #444;border-radius:10px;padding:9px 14px;font-size:.9rem;cursor:pointer}
 .rm-menu{position:absolute;z-index:50;top:calc(100% + 6px);left:0;width:320px;max-width:calc(100vw - 32px);max-height:65vh;overflow-y:auto;background:#2b2b2b;color:#ececec;border:1px solid #444;border-radius:12px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
 .rm-lbl{color:#9b9b9b;font-size:.82rem;padding:6px 10px 4px}
@@ -3224,12 +3314,12 @@ async function rmSlides() {
             document.head.appendChild(sc);
         });
         const deck = new window.PptxGenJS(); deck.layout = 'LAYOUT_WIDE';
-        const t = expTable(d), green = '14532D';
-        const first = deck.addSlide(); first.background = { color: green };
+        const t = expTable(d), green = expColour ? '14532D' : '000000', onDark = expColour ? 'FFFFFF' : '000000', soft = expColour ? 'DCFCE7' : '000000';
+        const first = deck.addSlide(); first.background = { color: expColour ? green : 'FFFFFF' };
         const line = (slide, text, y, size, color, bold) => slide.addText(String(text), { x: 0.5, y, w: 12.3, h: 0.6, fontSize: size, color, bold, align: 'center' });
-        line(first, rptCfg().line1 || 'Plantation Progress', 2.0, 30, 'FFFFFF', true); line(first, d.title, 3.0, 22, 'FFFFFF', false);
-        line(first, d.sub1, 3.8, 14, 'DCFCE7', false); line(first, d.sub2, 4.3, 14, 'DCFCE7', false);
-        const head = t.head.map(h => ({ text: h, options: { bold: true, color: 'FFFFFF', fill: { color: green } } }));
+        line(first, rptCfg().line1 || 'Plantation Progress', 2.0, 30, onDark, true); line(first, d.title, 3.0, 22, onDark, false);
+        line(first, d.sub1, 3.8, 14, soft, false); line(first, d.sub2, 4.3, 14, soft, false);
+        const head = t.head.map(h => ({ text: h, options: expColour ? { bold: true, color: 'FFFFFF', fill: { color: green } } : { bold: true, color: '000000' } }));
         const rows = t.rows.map(r => r.length === 1 ? [{ text: r[0], options: { colspan: t.head.length, bold: true } }] : r.map(c => ({ text: c })));
         for (let k = 0; k < rows.length; k += 14) {                       // 14 rows per slide
             const slide = deck.addSlide(); line(slide, d.title, 0.2, 18, green, true);
@@ -3249,20 +3339,43 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') rmShow(false
       <button type="button" onclick="arClose()" aria-label="Close" style="margin-left:auto"><i class="fas fa-times"></i></button>
     </div>
     <div id="arPage1">
-      <div class="exp-row" style="cursor:default"><span class="exp-av" id="arAv"></span><span><span id="arUser"></span> <span style="color:#9b9b9b">(you)</span></span><span class="end">Administrator</span></div>
+      <div class="exp-row" style="cursor:default"><span class="exp-av" id="arAv"></span><span><span id="arUser"></span> <span style="color:#9b9b9b">(you)</span></span><span class="end" id="arRole"></span></div>
       <div class="exp-sep"></div>
+      <div id="arAdminList">
       <div class="exp-lbl">Reports</div>
 <button type="button" class="exp-row" onclick="arPick('users')"><span class="ico" style="color:#60a5fa"><i class="fas fa-users"></i></span>Users and departments<span class="end"><i class="fas fa-chevron-right"></i></span></button>
 <button type="button" class="exp-row" onclick="arPick('contacts')"><span class="ico" style="color:#4ade80"><i class="fas fa-address-book"></i></span>Department nodal staff<span class="end"><i class="fas fa-chevron-right"></i></span></button>
 <button type="button" class="exp-row" onclick="arPick('hits')"><span class="ico" style="color:#fb923c"><i class="fas fa-chart-bar"></i></span>Logins month-wise<span class="end"><i class="fas fa-chevron-right"></i></span></button>
 <button type="button" class="exp-row" onclick="arPick('log')"><span class="ico" style="color:#a78bfa"><i class="fas fa-history"></i></span>Contact change log<span class="end"><i class="fas fa-chevron-right"></i></span></button>
 <button type="button" class="exp-row" onclick="arPick('tickets')"><span class="ico" style="color:#f87171"><i class="fas fa-ticket-alt"></i></span>Tickets<span class="end"><i class="fas fa-chevron-right"></i></span></button>
+</div>
+<div id="arTgtList" class="hidden">
+<div class="exp-lbl">Reports</div>
+<button type="button" class="exp-row" onclick="arPick('tgtAg')"><span class="ico" style="color:#60a5fa"><i class="fas fa-building"></i></span>Agency-wise<span class="end"><i class="fas fa-chevron-right"></i></span></button>
+<button type="button" class="exp-row" onclick="arPick('tgtYr')"><span class="ico" style="color:#fb923c"><i class="far fa-calendar-alt"></i></span>Year-wise<span class="end"><i class="fas fa-chevron-right"></i></span></button>
+<button type="button" class="exp-row" onclick="arPick('tgtTy')"><span class="ico" style="color:#4ade80"><i class="fas fa-seedling"></i></span>Plantation type-wise<span class="end"><i class="fas fa-chevron-right"></i></span></button>
+<button type="button" class="exp-row" onclick="arPick('tgtAT')"><span class="ico" style="color:#a78bfa"><i class="fas fa-layer-group"></i></span>Agency and plantation type<span class="end"><i class="fas fa-chevron-right"></i></span></button>
+<div class="exp-sep"></div>
+<div class="exp-lbl">With year-wise break-up</div>
+<button type="button" class="exp-row" onclick="arPick('tgtAgY')"><span class="ico" style="color:#60a5fa"><i class="fas fa-building"></i></span>Agency-wise, year-wise<span class="end"><i class="fas fa-chevron-right"></i></span></button>
+<button type="button" class="exp-row" onclick="arPick('tgtTyY')"><span class="ico" style="color:#4ade80"><i class="fas fa-seedling"></i></span>Plantation type-wise, year-wise<span class="end"><i class="fas fa-chevron-right"></i></span></button>
+<button type="button" class="exp-row" onclick="arPick('tgtATY')"><span class="ico" style="color:#a78bfa"><i class="fas fa-layer-group"></i></span>Agency and plantation type, year-wise<span class="end"><i class="fas fa-chevron-right"></i></span></button>
+</div>
     </div>
     <div id="arPage2" class="hidden">
+      <div id="arHeadBox" class="hidden" style="padding:0 8px 8px">
+        <label class="exp-lbl" style="display:block;padding:0 0 4px" for="arHeadIn">Custom header (up to 4 lines, saved for all reports here)</label>
+        <textarea id="arHeadIn" rows="3" maxlength="400" oninput="arHeadTyped()" onchange="arHeadSave()" placeholder="e.g. Government of Andhra Pradesh&#10;Forest Department - Social Forestry Division, Chittoor" style="width:100%;background:#1f1f1f;color:#ececec;border:1px solid #444;border-radius:8px;padding:8px;font:inherit;font-size:.9rem"></textarea>
+        <div id="arHeadMsg" style="font-size:.75rem;color:#9b9b9b;min-height:1em"></div>
+      </div>
+      <div id="arUnit" class="hidden" style="padding:0 8px 8px"><div class="tgt-unit " role="group" aria-label="Seedlings unit" style="display:inline-flex;align-items:center;gap:8px"><span class="tgt-unit-lbl text-xs font-semibold">Seedlings in</span><span style="display:inline-flex;border:1px solid #d1d5db;border-radius:8px;overflow:hidden"><button type="button" data-u="nos" aria-pressed="false" onclick="tgtSetUnit('nos')" class="text-sm font-semibold" style="padding:8px 12px;background:#fff;color:#374151">Nos</button><button type="button" data-u="lakhs" aria-pressed="true" onclick="tgtSetUnit('lakhs')" class="text-sm font-semibold" style="padding:8px 12px;background:#14532d;color:#fff">Lakhs</button></span></div></div>
+      <div id="arPreview" class="hidden" style="overflow:auto;max-height:38vh;margin-bottom:6px"></div>
+      <div class="exp-style" role="group" aria-label="Export style"><span>Export style</span><span class="seg"><button type="button" data-c="0" aria-pressed="true" onclick="expSetColour(false)">Plain</button><button type="button" data-c="1" aria-pressed="false" onclick="expSetColour(true)">Colour</button></span></div>
       <div class="exp-lbl">Download as</div>
 <button type="button" class="exp-row" onclick="arDo('word')"><span class="ico" style="color:#60a5fa"><i class="fas fa-file-word"></i></span>Word<span class="end"><i class="fas fa-download"></i></span></button>
 <button type="button" class="exp-row" onclick="arDo('pdf')"><span class="ico" style="color:#f87171"><i class="fas fa-file-pdf"></i></span>PDF<span class="end"><i class="fas fa-download"></i></span></button>
 <button type="button" class="exp-row" onclick="arDo('xlsx')"><span class="ico" style="color:#4ade80"><i class="fas fa-file-excel"></i></span>Excel<span class="end"><i class="fas fa-download"></i></span></button>
+<button type="button" class="exp-row" onclick="arDo('csv')"><span class="ico"><i class="fas fa-file-csv"></i></span>CSV<span class="end"><i class="fas fa-download"></i></span></button>
 <button type="button" class="exp-row" onclick="arDo('md')"><span class="ico" style="color:#ececec"><i class="fab fa-markdown"></i></span>Markdown<span class="end"><i class="fas fa-download"></i></span></button>
       <div class="exp-lbl">Send to</div>
       <button type="button" class="exp-row" onclick="arDo('copy')"><span class="ico"><i class="fas fa-copy"></i></span><span id="arCopy">Clipboard (paste into Google Docs or Sheets)</span></button>
@@ -3271,10 +3384,55 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') rmShow(false
 </div>
 <script>
 // ===== Admin reports: export what the Admin tab shows =====
-const AR = { users: 'Users and departments', contacts: 'Department nodal staff', hits: 'Logins month-wise', log: 'Contact change log', tickets: 'Tickets' };
-let arKind = '';
+const AR = { tgtAg: 'Targets - Agency-wise', tgtYr: 'Targets - Year-wise', tgtTy: 'Targets - Plantation type-wise', tgtAgY: 'Targets - Agency and year-wise', tgtTyY: 'Targets - Plantation type and year-wise', tgtAT: 'Targets - Agency and plantation type', tgtATY: 'Targets - Agency, plantation type and year-wise',
+    users: 'Users and departments', contacts: 'Department nodal staff', hits: 'Logins month-wise', log: 'Contact change log', tickets: 'Tickets' };
+let arKind = '', arForTargets = false;
 const arEl = id => document.getElementById(id);
-function arOpen() {
+const AR_HEAD_KEY = 'plantReportHeader.v1';
+let arHeader = '';
+const arHeadLines = () => arHeader.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 4);
+async function arHeadLoad() {
+    try { const r = await sb.from('plantation_settings').select('value').eq('key', AR_HEAD_KEY).maybeSingle(); if (!r.error && r.data && typeof r.data.value === 'string') arHeader = r.data.value; } catch (e) { /* keep what we have */ }
+}
+function arHeadTyped() { arHeader = arEl('arHeadIn').value; if (arKind.startsWith('tgt')) arDraw(); }
+async function arHeadSave() {
+    if (!me.admin) return;
+    const r = await sb.from('plantation_settings').upsert({ key: AR_HEAD_KEY, value: arHeader, updated_at: new Date().toISOString() });
+    arEl('arHeadMsg').textContent = r.error ? 'Could not save the header: ' + r.error.message : 'Header saved.';
+}
+// total and sub-total rows, set apart in bold (tinted when exporting in colour)
+const arIsTotal = r => !!r && r.slice(1, 3).some(v => v === 'Total' || / - total$/.test(v));
+// every report gets a Sl.No column; total rows are not numbered
+// (a report may bring its own numbers in d.sl, e.g. one number per agency)
+// figure columns are right-aligned and show "-" for zero
+const arIsNum = (d, i) => (d.kind.startsWith('tgt') ? i > (d.text || 1) : d.kind === 'hits' && i > 2);
+function arNumbered(d, kind) {
+    let n = 0;
+    const out = Object.assign({}, d, { kind, head: ['Sl.No', ...d.head] });
+    out.rows = d.rows.map((r, k) => [d.sl ? d.sl[k] : r[0] === 'Total' ? '' : String(++n), ...r]
+        .map((v, i) => (arIsNum(out, i) && /^0(\.0+)?$/.test(v) ? '-' : v)));
+    return out;
+}
+function arDraw() {
+    const d = arNumbered(tgtReport(arKind), arKind);
+    arEl('arPreview').innerHTML = arHeadLines().map(x => `<div style="text-align:center;font-weight:700">${rptEsc(x)}</div>`).join('') +
+        `<table class="tgt" style="color:#ececec;margin-top:6px"><thead>${arHeadHtml(d)}</thead><tbody>${d.rows.map(r => `<tr>${r.map((c, i) => `<td${arIsNum(d, i) ? ' class="n"' : ''}>${rptEsc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+const arFirsts = d => d.firsts || [d.first];
+function arHeadHtml(d) {
+    if (!d.groups) return `<tr>${d.head.map((h, i) => `<th${arIsNum(d, i) ? ' style="text-align:right"' : ''}>${rptEsc(h)}</th>`).join('')}</tr>`;
+    return `<tr><th rowspan="2">Sl.No</th>${arFirsts(d).map(f => `<th rowspan="2">${rptEsc(f)}</th>`).join('')}${d.groups.map(g => `<th colspan="2" style="text-align:center">${rptEsc(g)}</th>`).join('')}</tr><tr>${d.groups.map(() => d.sub.map(h => `<th style="text-align:right">${rptEsc(h)}</th>`).join('')).join('')}</tr>`;
+}
+function tgtReports() {
+    if (!tgtData.length) { alert('There are no targets to report yet.'); return; }
+    arOpen(true);
+}
+function arOpen(forTargets) {
+    arHeadLoad().then(() => { arEl('arHeadIn').value = arHeader; if (!arEl('arPage2').classList.contains('hidden') && arKind.startsWith('tgt')) arDraw(); });
+    arEl('arHeadMsg').textContent = '';
+    arForTargets = forTargets === true;
+    arEl('arRole').textContent = me.admin ? 'Administrator' : 'User';
+    arEl('arAdminList').classList.toggle('hidden', arForTargets); arEl('arTgtList').classList.toggle('hidden', !arForTargets);
     arEl('arUser').textContent = me.name || me.email;
     arEl('arAv').textContent = (me.name || me.email || '?').charAt(0).toUpperCase();
     arPage(1); arEl('arModal').classList.remove('hidden');
@@ -3283,7 +3441,14 @@ function arClose() { arEl('arModal').classList.add('hidden'); }
 function arPage(n) {
     arEl('arPage1').classList.toggle('hidden', n !== 1); arEl('arPage2').classList.toggle('hidden', n !== 2);
     arEl('arBack').classList.toggle('hidden', n !== 2);
-    arEl('arTitle').textContent = n === 1 ? 'Admin reports' : 'Export: ' + AR[arKind];
+    arEl('arTitle').textContent = n === 1 ? (arForTargets ? 'Planting target reports' : 'Admin reports') : 'Export: ' + AR[arKind];
+    const show = n === 2 && arKind.startsWith('tgt'), box = arEl('arPreview');
+    box.classList.toggle('hidden', !show);
+    arEl('arUnit').classList.toggle('hidden', !show);
+    document.querySelector('#arModal .exp-box').style.maxWidth = show ? '960px' : '520px';
+    arEl('arHeadBox').classList.toggle('hidden', !(n === 2 && me.admin));
+    arEl('arHeadIn').value = arHeader;
+    if (show) arDraw();
     arEl('arCopy').textContent = 'Clipboard (paste into Google Docs or Sheets)';
 }
 function arPick(k) { arKind = k; arPage(2); }
@@ -3310,39 +3475,371 @@ async function arData(k) {
 }
 async function arDo(kind) {
     try {
-        const d = await arData(arKind), title = AR[arKind], now = new Date().toLocaleDateString('en-CA');
+        const d = arNumbered(arKind.startsWith('tgt') ? tgtReport(arKind) : await arData(arKind), arKind), lines = arHeadLines(), title = AR[arKind], now = new Date().toLocaleDateString('en-CA');
         const name = ext => title.replace(/[^A-Za-z0-9]+/g, '-') + '-' + now + '.' + ext;
         const e = rptEsc;
         if (kind === 'pdf') {
             const J = window.jspdf && window.jspdf.jsPDF;
             if (!J) throw new Error('PDF library could not be loaded. Check your internet connection and reload.');
             const pdf = new J({ orientation: 'landscape' });
-            pdf.setFontSize(14); pdf.text(title + '  (' + now.split('-').reverse().join('-') + ')', 14, 14);
-            pdf.autoTable({ head: [d.head], body: d.rows, startY: 20, styles: { fontSize: d.head.length > 10 ? 7 : 9 }, headStyles: { fillColor: [20, 83, 45] } });
+            const mid = pdf.internal.pageSize.getWidth() / 2;
+            pdf.setFontSize(12);
+            lines.forEach((x, i) => pdf.text(x, mid, 12 + i * 6, { align: 'center' }));
+            const top = 12 + lines.length * 6 + 2;
+            pdf.setFontSize(14); pdf.text(title + '  (' + now.split('-').reverse().join('-') + ')', 14, top);
+            const head = d.groups ? [[{ content: 'Sl.No', rowSpan: 2 }, ...arFirsts(d).map(f => ({ content: f, rowSpan: 2 })), ...d.groups.map(g => ({ content: g, colSpan: 2, styles: { halign: 'center' } }))], d.groups.flatMap(() => d.sub)] : [d.head];
+            pdf.autoTable({ head, body: d.rows, startY: top + 6, theme: 'grid', styles: { fontSize: d.head.length > 10 ? 7 : 9 }, headStyles: expColour ? { fillColor: [20, 83, 45], textColor: 255, lineColor: [255, 255, 255], lineWidth: 0.2, valign: 'middle' }
+                    : { fillColor: [255, 255, 255], textColor: 0, lineColor: 0, lineWidth: 0.2, valign: 'middle' },
+                bodyStyles: expColour ? {} : { textColor: 0, lineColor: 0, lineWidth: 0.2 },
+                didParseCell: h => {
+                    if (arIsNum(d, h.column.index) && h.cell.colSpan === 1) h.cell.styles.halign = 'right';
+                    if (h.section === 'body' && arIsTotal(d.rows[h.row.index])) { h.cell.styles.fontStyle = 'bold'; if (expColour) h.cell.styles.fillColor = [236, 253, 245]; }
+                } });
             pdf.save(name('pdf'));
         } else if (kind === 'xlsx') {
             if (typeof ExcelJS === 'undefined') throw new Error('Excel library could not be loaded. Check your internet connection and reload.');
             const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(title.slice(0, 31));
-            ws.addRow(d.head).font = { bold: true };
-            d.rows.forEach(r => ws.addRow(r.map((v, i) => (arKind === 'hits' && i > 1 && /^\d+$/.test(v) ? Number(v) : v))));
-            ws.columns.forEach((c, i) => { c.width = Math.min(50, Math.max(d.head[i].length, ...d.rows.map(r => r[i].length)) + 2); });
+            lines.forEach((x, i) => {
+                const c = ws.addRow([x]).getCell(1);
+                ws.mergeCells(i + 1, 1, i + 1, d.head.length);
+                c.font = { bold: true, size: 13 }; c.alignment = { horizontal: 'center' };
+            });
+            const h = lines.length + 1;                 // first heading row
+            if (d.groups) {
+                const lead = ['Sl.No', ...arFirsts(d)], at = lead.length + 1;
+                ws.addRow([...lead, ...d.groups.flatMap(g => [g, ''])]);
+                ws.addRow([...lead.map(() => ''), ...d.groups.flatMap(() => d.sub)]);
+                lead.forEach((x, i) => ws.mergeCells(h, i + 1, h + 1, i + 1));
+                d.groups.forEach((g, i) => ws.mergeCells(h, at + i * 2, h, at + 1 + i * 2));
+            } else ws.addRow(d.head);
+            d.rows.forEach(r => ws.addRow(r.map((v, i) => ((i === 0 || arIsNum(d, i)) && /^\d+(\.\d+)?$/.test(v) ? Number(v) : v))));
+            const heads = d.groups ? 2 : 1, line = { style: 'thin', color: { argb: expColour ? 'FFD1D5DB' : 'FF000000' } };
+            ws.eachRow({ includeEmpty: true }, (row, n) => {
+                if (n <= lines.length) return;
+                const isHead = n < h + heads, isTotal = !isHead && arIsTotal(d.rows[n - h - heads]);
+                for (let col = 1; col <= d.head.length; col++) {
+                    const c = row.getCell(col);
+                    c.border = { top: line, left: line, bottom: line, right: line };
+                    if (isHead) {
+                        c.font = { bold: true, color: { argb: expColour ? 'FFFFFFFF' : 'FF000000' } };
+                        if (expColour) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF14532D' } };
+                        c.alignment = { horizontal: d.groups && n === h ? 'center' : arIsNum(d, col - 1) ? 'right' : 'left', vertical: 'middle', wrapText: true };
+                    } else {
+                        if (isTotal) { c.font = { bold: true }; if (expColour) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFECFDF5' } }; }
+                        if (arIsNum(d, col - 1)) c.alignment = { horizontal: 'right' };
+                    }
+                }
+            });
+            ws.columns.forEach((c, i) => { c.width = Math.min(50, Math.max(d.groups && arIsNum(d, i) ? 11 : d.head[i].length, ...d.rows.map(r => r[i].length)) + 2); });
             rptSaveBlob(await wb.xlsx.writeBuffer(), name('xlsx'), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         } else if (kind === 'word') {
-            const doc = `<html><head><meta charset="utf-8"><style>@page S{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:36pt}div.S{page:S}body{font-family:Calibri,Arial;font-size:10pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:3px 5px}</style></head><body><div class="S"><h2>${e(title)}</h2><table><tr>${d.head.map(h => `<th>${e(h)}</th>`).join('')}</tr>${d.rows.map(r => `<tr>${r.map(c => `<td>${e(c)}</td>`).join('')}</tr>`).join('')}</table></div></body></html>`;
+            const doc = `<html><head><meta charset="utf-8"><style>@page S{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:36pt}div.S{page:S}body{font-family:Calibri,Arial;font-size:10pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:3px 5px}${expColour ? 'th{background:#14532d;color:#ffffff}h2{color:#14532d}' : ''}</style></head><body><div class="S">${lines.map(x => `<p style="text-align:center;margin:0"><b>${e(x)}</b></p>`).join('')}<h2>${e(title)}</h2><table>${expColour ? arHeadHtml(d).replace(/<th/g, '<th bgcolor="#14532d"') : arHeadHtml(d)}${d.rows.map(r => `<tr${arIsTotal(r) ? ` style="font-weight:bold"${expColour ? ' bgcolor="#ecfdf5"' : ''}` : ''}>${r.map((c, i) => `<td${arIsNum(d, i) ? ' style="text-align:right"' : ''}>${e(c)}</td>`).join('')}</tr>`).join('')}</table></div></body></html>`;
             rptSaveBlob('\ufeff' + doc, name('doc'), 'application/msword');
+        } else if (kind === 'csv') {
+            const q = v => { v = String(v); if (v !== '-' && /^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+            rptSaveBlob('\ufeff' + [...lines.map(x => [x]), d.head, ...d.rows].map(r => r.map(q).join(',')).join('\r\n'), name('csv'), 'text/csv;charset=utf-8');
         } else if (kind === 'md') {
             const cell = v => v.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/</g, '&lt;').replace(/\r?\n/g, ' ');
             const line = r => '| ' + r.map(cell).join(' | ') + ' |';
-            rptSaveBlob(['# ' + title, '', line(d.head), line(d.head.map(() => '---')), ...d.rows.map(line)].join('\n'), name('md'), 'text/markdown;charset=utf-8');
+            rptSaveBlob([...lines.map(x => '**' + cell(x) + '**  '), '# ' + title, '', line(d.head), '| ' + d.head.map((h, i) => (arIsNum(d, i) ? '---:' : '---')).join(' | ') + ' |', ...d.rows.map(line)].join('\n'), name('md'), 'text/markdown;charset=utf-8');
         } else {
             // a leading = + - @ would be run as a formula when pasted into a spreadsheet
-            const cell = v => { v = v.replace(/[\t\r\n]+/g, ' '); return /^[=+\-@]/.test(v) ? "'" + v : v; };
-            await navigator.clipboard.writeText([d.head, ...d.rows].map(r => r.map(cell).join('\t')).join('\n'));
+            const cell = v => { v = v.replace(/[\t\r\n]+/g, ' '); return v !== '-' && /^[=+\-@]/.test(v) ? "'" + v : v; };
+            await navigator.clipboard.writeText([...lines.map(x => [x]), d.head, ...d.rows].map(r => r.map(cell).join('\t')).join('\n'));
             arEl('arCopy').textContent = 'Copied. Now paste it where you need it.';
             return;
         }
         arClose();
     } catch (err) { alert('Could not export: ' + (err.message || err)); console.error(err); }
+}
+</script>
+<style>
+.tgt{border-collapse:collapse;width:100%;font-size:.8rem}
+.tgt th,.tgt td{border:1px solid #e5e7eb;padding:5px 8px;vertical-align:top}
+.tgt thead th{background:#14532d;color:#fff;position:sticky;top:0}
+.tgt thead tr:nth-child(2) th{top:28px}
+.tgt td.n{text-align:right;white-space:nowrap}
+.tgt tr.sub td{background:#f0fdf4;font-weight:600}
+.tgt tr.grp td{background:#dcfce7;font-weight:700}
+.tgt tr.grand td{background:#14532d;color:#fff;font-weight:700}
+</style>
+<div id="tgtModal" class="tm-back hidden">
+  <form id="tgtForm" class="tm-box" onsubmit="tgtSave(event)" role="dialog" aria-modal="true" aria-labelledby="tgtFormTitle">
+    <div class="tm-head"><span class="tm-ico"><i class="fas fa-seedling"></i></span>
+      <div style="flex:1;min-width:0"><h3 id="tgtFormTitle">Add target</h3><p id="tgtFormSub"></p></div>
+      <button type="button" class="tm-x" onclick="tgtClose()" aria-label="Close"><i class="fas fa-times"></i></button></div>
+    <div class="tm-body">
+      <div class="tm-sec">Department and plantation</div>
+      <div class="tm-grid">
+        <label class="wide">HOD / Department<b>*</b><select id="tgtName" required onchange="tgtNamePick()"></select></label>
+        <label class="wide hidden" id="tgtNewBox">New HOD / Department name<b>*</b><input id="tgtNewName" maxlength="150" autocomplete="off"></label>
+        <label>Sl.No<b>*</b><input type="number" id="tgtSl" min="1" step="1" required></label>
+        <label>Group<select id="tgtLine"><option value="1">Line department / agency</option><option value="0">Forest Department</option></select></label>
+        <label class="wide">Type of plantation<input id="tgtType" list="tgtTypes" maxlength="150" autocomplete="off" placeholder="e.g. Block Plantation"><datalist id="tgtTypes"></datalist></label>
+      </div>
+      <div class="tm-sec">Year-wise targets</div>
+      <div style="overflow-x:auto"><table class="tm-years"><thead><tr><th>Year</th><th>Area (in Ha./Kms)</th><th>No.of Seedlings (Nos)</th><th>In Lakhs</th></tr></thead>
+        <tbody><tr><th scope="row">2025-26</th><td><input type="number" min="0" step="any" id="tgtA0" oninput="tgtSums()" placeholder="0" aria-label="Area 2025-26"></td><td><input type="number" min="0" step="1" id="tgtS0" oninput="tgtSums()" placeholder="0" aria-label="Seedlings 2025-26"></td><td class="lk" id="tgtL0">-</td></tr><tr><th scope="row">2026-27</th><td><input type="number" min="0" step="any" id="tgtA1" oninput="tgtSums()" placeholder="0" aria-label="Area 2026-27"></td><td><input type="number" min="0" step="1" id="tgtS1" oninput="tgtSums()" placeholder="0" aria-label="Seedlings 2026-27"></td><td class="lk" id="tgtL1">-</td></tr><tr><th scope="row">2027-28</th><td><input type="number" min="0" step="any" id="tgtA2" oninput="tgtSums()" placeholder="0" aria-label="Area 2027-28"></td><td><input type="number" min="0" step="1" id="tgtS2" oninput="tgtSums()" placeholder="0" aria-label="Seedlings 2027-28"></td><td class="lk" id="tgtL2">-</td></tr><tr><th scope="row">2028-29</th><td><input type="number" min="0" step="any" id="tgtA3" oninput="tgtSums()" placeholder="0" aria-label="Area 2028-29"></td><td><input type="number" min="0" step="1" id="tgtS3" oninput="tgtSums()" placeholder="0" aria-label="Seedlings 2028-29"></td><td class="lk" id="tgtL3">-</td></tr><tr><th scope="row">2029-30</th><td><input type="number" min="0" step="any" id="tgtA4" oninput="tgtSums()" placeholder="0" aria-label="Area 2029-30"></td><td><input type="number" min="0" step="1" id="tgtS4" oninput="tgtSums()" placeholder="0" aria-label="Seedlings 2029-30"></td><td class="lk" id="tgtL4">-</td></tr></tbody>
+        <tfoot><tr><th scope="row">Total</th><td id="tgtSumA">-</td><td id="tgtSumS">-</td><td class="lk" id="tgtSumL">-</td></tr></tfoot></table></div>
+      <label>Remarks<input id="tgtRem" maxlength="300" autocomplete="off"></label>
+    </div>
+    <p id="tgtMsg" role="alert"></p>
+    <div class="tm-foot">
+      <button type="button" id="tgtDelBtn" class="tm-btn danger-ghost hidden" onclick="tgtDelete(tgtEditId)"><i class="fas fa-trash"></i> Delete</button>
+      <span style="flex:1"></span>
+      <button type="button" class="tm-btn" onclick="tgtClose()">Cancel</button>
+      <button type="submit" id="tgtMoreBtn" class="tm-btn outline hidden" data-more="1">Save and add another</button>
+      <button type="submit" id="tgtSaveBtn" class="tm-btn primary"><i class="fas fa-check"></i> Save</button>
+    </div>
+  </form>
+</div>
+<div id="tgtAsk" class="tm-back hidden">
+  <div class="tm-box small" role="alertdialog" aria-modal="true" aria-labelledby="tgtAskTitle">
+    <div class="tm-body" style="text-align:center">
+      <span class="tm-ico red"><i class="fas fa-trash"></i></span>
+      <h3 id="tgtAskTitle" style="font-weight:700;font-size:1.05rem;color:#111827">Delete this target?</h3>
+      <p id="tgtAskText" style="color:#4b5563;font-size:.9rem"></p>
+      <p id="tgtAskMsg" role="alert" style="color:#b91c1c;font-size:.85rem"></p>
+    </div>
+    <div class="tm-foot"><span style="flex:1"></span><button type="button" class="tm-btn" id="tgtAskNo" onclick="tgtAskClose()">Cancel</button><button type="button" class="tm-btn danger" id="tgtAskYes">Delete</button></div>
+  </div>
+</div>
+<div id="tgtToast" class="tm-toast hidden" role="status"></div>
+<style>
+.tm-back{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.tm-back.hidden,.tm-box .hidden,.tm-toast.hidden{display:none}
+.tm-box{background:#fff;border-radius:16px;width:100%;max-width:680px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.tm-box.small{max-width:420px}
+.tm-head{display:flex;align-items:center;gap:12px;padding:14px 20px;background:#14532d;color:#fff}
+.tm-head h3{font-weight:700;font-size:1.1rem} .tm-head p{font-size:.8rem;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm-ico{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.16);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.tm-ico.red{background:#fee2e2;color:#b91c1c;border-radius:50%;margin:0 auto}
+.tm-x{color:#fff;padding:6px 10px;border-radius:8px} .tm-x:hover{background:rgba(255,255,255,.15)}
+.tm-body{padding:16px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.tm-body>*{flex:none}
+.tm-sec{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#15803d;border-bottom:1px solid #e5e7eb;padding-bottom:4px}
+.tm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px} .tm-grid .wide{grid-column:1/-1}
+.tm-body label{display:block;font-size:.78rem;font-weight:600;color:#374151} .tm-body label b{color:#b91c1c;margin-left:2px}
+.tm-body input,.tm-body select{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px solid #d1d5db;border-radius:8px;background:#fff;font-size:.9rem;font-weight:400;color:#111827}
+.tm-body input:focus,.tm-body select:focus{outline:2px solid #16a34a;outline-offset:0;border-color:#16a34a}
+.tm-years{width:100%;border-collapse:collapse;font-size:.85rem}
+.tm-years th,.tm-years td{border:1px solid #e5e7eb;padding:4px 8px;text-align:right;white-space:nowrap}
+.tm-years th:first-child{text-align:left} .tm-years thead th{background:#f0fdf4;color:#14532d;font-size:.75rem}
+.tm-years tfoot th,.tm-years tfoot td{background:#f9fafb;font-weight:700}
+.tm-years input{margin:0;text-align:right;min-width:100px} .tm-years .lk{color:#6b7280;min-width:70px}
+#tgtMsg{color:#b91c1c;font-size:.85rem;padding:0 20px} #tgtMsg:not(:empty){padding-bottom:8px}
+.tm-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px;border-top:1px solid #e5e7eb;background:#f9fafb}
+.tm-btn{border:1px solid #d1d5db;background:#fff;color:#374151;border-radius:8px;padding:9px 16px;font-size:.875rem;font-weight:600}
+.tm-btn:disabled{opacity:.6}
+.tm-btn.primary{background:#15803d;border-color:#15803d;color:#fff} .tm-btn.outline{border-color:#15803d;color:#15803d}
+.tm-btn.danger{background:#b91c1c;border-color:#b91c1c;color:#fff} .tm-btn.danger-ghost{border-color:#fecaca;color:#b91c1c}
+.tm-toast{position:fixed;right:16px;bottom:16px;z-index:70;background:#14532d;color:#fff;border-radius:10px;padding:11px 16px;font-size:.875rem;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.tgt-act{border:1px solid #e5e7eb;border-radius:7px;width:30px;height:30px;color:#15803d;background:#fff} .tgt-act.del{color:#b91c1c}
+@media (max-width:520px){.tm-grid{grid-template-columns:1fr} .tm-back{padding:6px}}
+</style>
+<script>
+// ===== Department-wise planting targets (only administrators can change them; the database enforces it) =====
+let tgtData = [], tgtEditId = null, tgtFailed = false;
+const tgtEl = id => document.getElementById(id);
+const tgtYears = () => (tgtEl('tgtYear').value === '' ? [0, 1, 2, 3, 4] : [Number(tgtEl('tgtYear').value)]);
+async function tgtInit() {
+    tgtEl('tgtAddBtn').classList.toggle('hidden', !me.admin);
+    tgtClose();
+    await tgtLoad();
+}
+async function tgtLoad() {
+    const r = await sb.from('plantation_targets').select('*').order('sl_no', { ascending: true }).order('id', { ascending: true });
+    tgtFailed = !!r.error;
+    if (r.error) { tgtData = []; tgtEl('tgtTable').tHead.innerHTML = ''; tgtEl('tgtTable').tBodies[0].innerHTML = `<tr><td>Could not load targets (${rptEsc(r.error.message)}). Run <b>plantation_targets.sql</b> once in the Supabase SQL Editor.</td></tr>`; return; }
+    tgtData = (r.data || []).slice().sort((a, b) => a.sl_no - b.sl_no || a.id - b.id);
+    const sel = tgtEl('tgtDept'), keep = sel.value, names = [...new Set(tgtData.map(x => x.department))];
+    sel.innerHTML = '<option value="">All departments</option>' + names.map(n => `<option value="${rptEsc(n)}">${rptEsc(n)}</option>`).join('');
+    if (names.includes(keep)) sel.value = keep;
+    hodNames = names; fillDepartments(allDepts);      // keep the New Entry list in step
+    tgtRender();
+}
+// the table as a list of rows, shared by the screen and the CSV download
+function tgtRows() {
+    const ys = tgtYears(), only = tgtEl('tgtDept').value;
+    const rows = tgtData.filter(x => !only || x.department === only);
+    const sum = list => ({ area: [0, 1, 2, 3, 4].map(i => list.reduce((t, x) => t + Number(x.area[i] || 0), 0)), seed: [0, 1, 2, 3, 4].map(i => list.reduce((t, x) => t + Number(x.seedlings[i] || 0), 0)) });
+    const nums = v => {
+        const out = []; ys.forEach(i => out.push(v.area[i], v.seed[i]));
+        if (ys.length > 1) out.push(ys.reduce((t, i) => t + v.area[i], 0), ys.reduce((t, i) => t + v.seed[i], 0));
+        return out;
+    };
+    const out = [];
+    [false, true].forEach(line => {
+        const g = rows.filter(x => x.is_line === line);
+        if (!g.length) return;
+        const names = [...new Set(g.map(x => x.department))];
+        names.forEach(n => {
+            const d = g.filter(x => x.department === n);
+            d.forEach((x, k) => out.push({ kind: 'row', x, sl: k ? '' : x.sl_no, dep: k ? '' : x.department, type: x.plant_type, nums: nums(sum([x])), rem: x.remarks }));
+            if (d.length > 1) out.push({ kind: 'sub', label: n + ' - total', nums: nums(sum(d)) });
+        });
+        if (!only) out.push({ kind: 'grp', label: line ? 'Line departments total' : 'Forest Department total', nums: nums(sum(g)) });
+    });
+    if (!only && rows.length) out.push({ kind: 'grand', label: 'District grand total', nums: nums(sum(rows)) });
+    return out;
+}
+function tgtHead() {
+    const ys = tgtYears(), cols = ys.map(i => (2025 + i) + '-' + (26 + i));
+    if (ys.length > 1) cols.push('Total');
+    return cols;
+}
+const TGT_AREA = 'Area (in Ha./Kms)';
+let tgtUnit = 'lakhs';                                   // seedlings shown in numbers or in lakhs
+const tgtSeedName = () => 'No.of Seedlings (' + (tgtUnit === 'lakhs' ? 'Lakhs' : 'Nos') + ')';
+const tgtSeed = v => (tgtUnit === 'lakhs' ? (v / 100000).toFixed(3) : String(Math.round(v)));
+const tgtFmt = (v, i) => (!v || (i % 2 && tgtUnit === 'lakhs' && v < 50) ? '-' : !(i % 2) ? v.toFixed(3) : tgtUnit === 'lakhs' ? (v / 100000).toFixed(3) : Math.round(v).toLocaleString('en-IN'));
+function tgtSetUnit(u) {
+    tgtUnit = u;
+    document.querySelectorAll('.tgt-unit button').forEach(b => { const on = b.dataset.u === u; b.style.background = on ? '#14532d' : '#fff'; b.style.color = on ? '#fff' : '#374151'; b.setAttribute('aria-pressed', String(on)); });
+    tgtRender();
+    if (!tgtEl('arModal').classList.contains('hidden') && arKind.startsWith('tgt')) arPage(2);
+}
+function tgtRender() {
+    if (tgtFailed) return;
+    const cols = tgtHead(), t = tgtEl('tgtTable');
+    t.tHead.innerHTML = `<tr><th rowspan="2">Sl.No</th><th rowspan="2">HOD / Department</th><th rowspan="2">Type of plantation</th>${cols.map(c => `<th colspan="2">${c}</th>`).join('')}<th rowspan="2">Remarks</th>${me.admin ? '<th rowspan="2">Action</th>' : ''}</tr><tr>${cols.map(() => `<th>${TGT_AREA}</th><th>${tgtSeedName()}</th>`).join('')}</tr>`;
+    const cells = r => r.nums.map((v, i) => `<td class="n">${tgtFmt(v, i)}</td>`).join('');
+    t.tBodies[0].innerHTML = tgtRows().map(r => r.kind === 'row'
+        ? `<tr><td>${r.sl}</td><td>${rptEsc(r.dep)}</td><td>${rptEsc(r.type || '-')}</td>${cells(r)}<td>${rptEsc(r.rem)}</td>${me.admin ? `<td style="white-space:nowrap"><button type="button" class="tgt-act" onclick="tgtForm(${r.x.id})" title="Edit" aria-label="Edit"><i class="fas fa-pen"></i></button> <button type="button" class="tgt-act del" onclick="tgtDelete(${r.x.id})" title="Delete" aria-label="Delete"><i class="fas fa-trash"></i></button></td>` : ''}</tr>`
+        : `<tr class="${r.kind}"><td></td><td colspan="2">${rptEsc(r.label)}</td>${cells(r)}<td></td>${me.admin ? '<td></td>' : ''}</tr>`).join('') || '<tr><td>No targets yet.</td></tr>';
+}
+const TGT_NEW = '__new__';
+function tgtForm(id, keep) {
+    if (!me.admin) return;
+    const x = tgtData.find(r => r.id === id);
+    tgtEditId = x ? x.id : null;
+    tgtEl('tgtFormTitle').textContent = x ? 'Edit target' : 'Add target';
+    tgtEl('tgtFormSub').textContent = x ? x.department + (x.plant_type ? ' - ' + x.plant_type : '') : 'New planting target, 2025-26 to 2029-30';
+    const names = [...new Set([...tgtData.map(r => r.department), ...allDepts])];
+    tgtEl('tgtName').innerHTML = '<option value="">Select HOD / Department</option>' + names.map(n => `<option value="${rptEsc(n)}">${rptEsc(n)}</option>`).join('') + `<option value="${TGT_NEW}">+ New HOD / Department...</option>`;
+    tgtEl('tgtTypes').innerHTML = [...new Set(tgtData.map(r => r.plant_type).filter(Boolean))].map(t => `<option value="${rptEsc(t)}"></option>`).join('');
+    tgtEl('tgtName').value = x ? x.department : keep ? keep.department : ''; tgtEl('tgtNewName').value = ''; tgtNamePick();
+    tgtEl('tgtSl').value = x ? x.sl_no : keep ? keep.sl_no : Math.max(0, ...tgtData.map(r => r.sl_no)) + 1;
+    tgtEl('tgtType').value = x ? x.plant_type : ''; tgtEl('tgtRem').value = x ? x.remarks : '';
+    tgtEl('tgtLine').value = (x || keep) && !(x || keep).is_line ? '0' : '1';
+    for (let i = 0; i < 5; i++) { tgtEl('tgtA' + i).value = x && Number(x.area[i]) ? x.area[i] : ''; tgtEl('tgtS' + i).value = x && Number(x.seedlings[i]) ? x.seedlings[i] : ''; }
+    tgtEl('tgtMsg').textContent = '';
+    tgtEl('tgtDelBtn').classList.toggle('hidden', !x); tgtEl('tgtMoreBtn').classList.toggle('hidden', !!x);
+    tgtSums();
+    tgtEl('tgtModal').classList.remove('hidden');
+    tgtEl(x || keep ? 'tgtType' : 'tgtName').focus();
+}
+// a department already in the table keeps its number and group
+function tgtNamePick() {
+    const v = tgtEl('tgtName').value, fresh = v === TGT_NEW;
+    tgtEl('tgtNewBox').classList.toggle('hidden', !fresh); tgtEl('tgtNewName').required = fresh;
+    const x = tgtData.find(r => r.department === v);
+    if (x && !tgtEditId) { tgtEl('tgtSl').value = x.sl_no; tgtEl('tgtLine').value = x.is_line ? '1' : '0'; }
+    else if (!tgtEditId && v) tgtEl('tgtSl').value = Math.max(0, ...tgtData.map(r => r.sl_no)) + 1;
+    if (fresh) tgtEl('tgtNewName').focus();
+}
+function tgtSums() {
+    let a = 0, n = 0;
+    const lk = v => (v >= 50 ? (v / 100000).toFixed(3) : '-');
+    for (let i = 0; i < 5; i++) { a += Number(tgtEl('tgtA' + i).value || 0); const s = Number(tgtEl('tgtS' + i).value || 0); n += s; tgtEl('tgtL' + i).textContent = lk(s); }
+    tgtEl('tgtSumA').textContent = a ? a.toFixed(3) : '-';
+    tgtEl('tgtSumS').textContent = n ? Math.round(n).toLocaleString('en-IN') : '-';
+    tgtEl('tgtSumL').textContent = lk(n);
+}
+function tgtClose() { tgtEl('tgtModal').classList.add('hidden'); tgtEditId = null; }
+let tgtToastTimer = 0;
+function tgtToast(msg) {
+    const t = tgtEl('tgtToast'); t.textContent = msg; t.classList.remove('hidden');
+    clearTimeout(tgtToastTimer); tgtToastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
+}
+async function tgtSave(e) {
+    e.preventDefault();
+    const more = !!(e.submitter && e.submitter.dataset.more);
+    const five = p => [0, 1, 2, 3, 4].map(i => Number(tgtEl(p + i).value || 0));
+    const picked = tgtEl('tgtName').value;
+    const row = { sl_no: Number(tgtEl('tgtSl').value), department: (picked === TGT_NEW ? tgtEl('tgtNewName').value : picked).replace(/\s+/g, ' ').trim(), plant_type: tgtEl('tgtType').value.trim(),
+        is_line: tgtEl('tgtLine').value === '1', area: five('tgtA'), seedlings: five('tgtS').map(Math.round), remarks: tgtEl('tgtRem').value.trim() };
+    // a picked name is stored exactly as it is listed, so it stays one department in the table
+    if (picked && picked !== TGT_NEW) row.department = picked;
+    if (!row.department) { tgtEl('tgtMsg').textContent = 'Select the department.'; return; }
+    const btns = [tgtEl('tgtSaveBtn'), tgtEl('tgtMoreBtn')]; btns.forEach(b => (b.disabled = true));
+    try {
+        const T = sb.from('plantation_targets');
+        const r = tgtEditId ? await T.update(row).eq('id', tgtEditId).select('id') : await T.insert(row).select('id');
+        if (r.error || !r.data || !r.data.length) { tgtEl('tgtMsg').textContent = 'Could not save: ' + (r.error ? r.error.message : 'not allowed, or the row no longer exists.'); return; }
+        const msg = tgtEditId ? 'Target updated.' : 'Target added.';
+        tgtClose(); await tgtLoad(); tgtToast(msg);
+        if (more) tgtForm(undefined, row);
+    } finally { btns.forEach(b => (b.disabled = false)); }
+}
+function tgtAskClose() { tgtEl('tgtAsk').classList.add('hidden'); }
+function tgtDelete(id) {
+    const x = tgtData.find(r => r.id === id);
+    if (!me.admin || !x) return;
+    tgtEl('tgtAskText').textContent = x.department + (x.plant_type ? ' - ' + x.plant_type : '') + '. This cannot be undone.';
+    tgtEl('tgtAskMsg').textContent = '';
+    tgtEl('tgtAskYes').disabled = false;
+    tgtEl('tgtAskYes').onclick = async () => {
+        tgtEl('tgtAskYes').disabled = true;
+        const r = await sb.from('plantation_targets').delete().eq('id', id).select('id');
+        if (r.error || !r.data || !r.data.length) { tgtEl('tgtAskMsg').textContent = 'Could not delete: ' + (r.error ? r.error.message : 'not allowed, or the row no longer exists.'); tgtEl('tgtAskYes').disabled = false; return; }
+        tgtAskClose(); if (tgtEditId === id) tgtClose();
+        await tgtLoad(); tgtToast('Target deleted.');
+    };
+    tgtEl('tgtAsk').classList.remove('hidden'); tgtEl('tgtAskNo').focus();
+}
+document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!tgtEl('tgtAsk').classList.contains('hidden')) tgtAskClose(); else tgtClose();
+});
+// ----- summary reports (follow the Department filter on the tab) -----
+function tgtTypeName(t) {
+    const n = String(t || '').replace(/\(.*$/, '').replace(/planation/i, 'Plantation').replace(/\s+/g, ' ').trim();
+    return n ? n.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()) : 'Not specified';
+}
+function tgtReport(kind) {
+    const only = tgtEl('tgtDept').value, data = tgtData.filter(x => !only || x.department === only);
+    const years = [0, 1, 2, 3, 4], yl = i => (2025 + i) + '-' + (26 + i);
+    const add = list => ({ a: years.map(i => list.reduce((t, x) => t + Number(x.area[i] || 0), 0)), s: years.map(i => list.reduce((t, x) => t + Number(x.seedlings[i] || 0), 0)) });
+    const fa = v => v.toFixed(3), fs = tgtSeed, all = v => v.reduce((t, x) => t + x, 0);
+    const total = add(data);
+    if (kind === 'tgtYr') return { head: ['Year', TGT_AREA, tgtSeedName()],
+        rows: [...years.map(i => [yl(i), fa(total.a[i]), fs(total.s[i])]), ['Total', fa(all(total.a)), fs(all(total.s))]] };
+    if (kind.startsWith('tgtAT')) {
+        const wide = kind.endsWith('Y'), rows = [], sl = [];
+        const cells = v => (wide ? [...years.flatMap(i => [fa(v.a[i]), fs(v.s[i])]), fa(all(v.a)), fs(all(v.s))] : [fa(all(v.a)), fs(all(v.s))]);
+        const push = (no, a, b, v) => { sl.push(no); rows.push([a, b, ...cells(v)]); };
+        [...new Set(data.map(x => x.department))].forEach((dep, n) => {
+            const types = new Map();
+            data.filter(x => x.department === dep).forEach(x => { const k = tgtTypeName(x.plant_type); if (!types.has(k)) types.set(k, []); types.get(k).push(x); });
+            [...types].forEach(([t, v], k) => push(k ? '' : String(n + 1), k ? '' : dep, t, add(v)));
+            if (types.size > 1) push('', dep + ' - total', '', add([...types.values()].flat()));
+        });
+        push('', 'Total', '', total);
+        const firsts = ['HOD / Department', 'Plantation type'];
+        if (!wide) return { head: [...firsts, TGT_AREA, tgtSeedName()], rows, sl, text: 2 };
+        return { firsts, text: 2, sl, rows, groups: [...years.map(yl), 'Total'], sub: [TGT_AREA, tgtSeedName()],
+            head: [...firsts, ...[...years.map(yl), 'Total'].flatMap(g => [g + ' ' + TGT_AREA, g + ' ' + tgtSeedName()])] };
+    }
+    const byType = kind.startsWith('tgtTy'), label = byType ? 'Plantation type' : 'HOD / Department';
+    const groups = new Map();
+    data.forEach(x => { const k = byType ? tgtTypeName(x.plant_type) : x.department; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
+    // departments that have sent no targets have no plantation type to report
+    if (byType) { const none = groups.get('Not specified'); if (none && !all(add(none).a) && !all(add(none).s)) groups.delete('Not specified'); }
+    const list = [...groups].map(([k, v]) => [k, add(v)]).concat([['Total', total]]);
+    if (!kind.endsWith('Y')) return { head: [label, TGT_AREA, tgtSeedName()], rows: list.map(([k, v]) => [k, fa(all(v.a)), fs(all(v.s))]) };
+    // groups: two-level heading (year over Area / Seedlings); head: flat names for CSV, Markdown and copy
+    return { first: label, groups: [...years.map(yl), 'Total'], sub: [TGT_AREA, tgtSeedName()], head: [label, ...years.flatMap(i => [yl(i) + ' ' + TGT_AREA, yl(i) + ' ' + tgtSeedName()]), 'Total ' + TGT_AREA, 'Total ' + tgtSeedName()],
+        rows: list.map(([k, v]) => [k, ...years.flatMap(i => [fa(v.a[i]), fs(v.s[i])]), fa(all(v.a)), fs(all(v.s))]) };
+}
+async function tgtCsv() {
+    await arHeadLoad();
+    if (!tgtData.length) return;
+    const head = ['Sl.No', 'HOD / Department', 'Type of plantation', ...tgtHead().flatMap(c => [c + ' ' + TGT_AREA, c + ' ' + tgtSeedName()]), 'Remarks'];
+    const unit = a => a.map((v, i) => (!v || (i % 2 && tgtUnit === 'lakhs' && v < 50) ? '-' : i % 2 && tgtUnit === 'lakhs' ? (v / 100000).toFixed(3) : v));
+    const rows = tgtRows().map(r => r.kind === 'row' ? [r.sl, r.dep, r.type, ...unit(r.nums), r.rem] : ['', r.label, '', ...unit(r.nums), '']);
+    const cell = v => { v = typeof v === 'number' ? String(Math.round(v * 1000) / 1000) : String(v); if (v !== '-' && /^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    rptSaveBlob('﻿' + [...arHeadLines().map(x => [x]), head, ...rows].map(r => r.map(cell).join(',')).join('\r\n'), 'Planting-targets.csv', 'text/csv;charset=utf-8');
 }
 </script>
 </body>

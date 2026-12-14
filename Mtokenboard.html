@@ -1169,11 +1169,6 @@
       <button class="tab-btn" data-tok="adjustment" onclick="showTokTab('adjustment')">Adjustment</button>
     </div>
 
-    <div id="movedBar" style="display:none; align-items:center; gap:10px; margin:0 0 10px;">
-      <button class="action" style="width:auto;" onclick="showAccTab('estimate')" title="Back to Estimate Records">&#8592; Estimate</button>
-      <b id="movedBarTitle" style="font-size:15px;"></b>
-    </div>
-
     <!-- ===================== OVERVIEW SCREEN ===================== -->
     <div class="screen" id="screen-overview">
       <div class="card" id="ov_budget_card">
@@ -2012,11 +2007,11 @@
     <!-- ===================== MBOOK SCREEN ===================== -->
     <div class="screen" id="screen-nurtxn"><iframe id="nurtxnFrame" title="Nursery Transactions" style="width:100%;height:calc(100vh - 150px);min-height:520px;border:0;"></iframe></div>
 
-    <div class="screen" id="screen-report-mreports"><iframe id="mreportsFrame" title="Mreports" style="width:100%;height:calc(100vh - 150px);min-height:520px;border:0;"></iframe></div>
+    <div class="screen" id="screen-report-mreports"><iframe id="mreportsFrame" title="Mreports" style="width:100%;height:calc(100vh - 195px);min-height:520px;border:0;"></iframe></div>
 
     <div class="screen" id="screen-planting"><iframe id="plantFrame" title="Planting" style="width:100%;height:calc(100vh - 150px);min-height:520px;border:0;"></iframe></div>
 
-    <div class="screen" id="screen-fsrest"><iframe id="fsrFrame" title="FSR Estimate" style="width:100%;height:calc(100vh - 150px);min-height:520px;border:0;"></iframe></div>
+    <div class="screen" id="screen-fsrest"><iframe id="fsrFrame" title="FSR Estimate" style="width:100%;height:calc(100vh - 195px);min-height:520px;border:0;"></iframe></div>
 
     <div class="screen" id="screen-mbook">
       <div class="card" id="mbook_issue_card">
@@ -8203,15 +8198,18 @@
     renderActiveScreen();
   }
 
-  const MOVED_SCREENS = { tokens: 'Tokens', mbook: 'Mbook', mreports: 'Mreports', fsrest: 'FSR Estimate' };
-  function movedBarUpdate_() {
-    const bar = document.getElementById('movedBar'); if (!bar) return;
-    const on = currentTop === 'accounts' && !!MOVED_SCREENS[currentAcc];
-    bar.style.display = on ? 'flex' : 'none';
-    if (on) document.getElementById('movedBarTitle').textContent = MOVED_SCREENS[currentAcc];
+  // Tokens, Mbook, Mreports and FSR Estimate are opened from buttons in Estimate Records: each of their screens starts with a way back
+  function movedBarInit_() {
+    [['screen-advance', 'Tokens'], ['screen-expenditure', 'Tokens'], ['screen-adjustment', 'Tokens'], ['screen-mbook', 'Mbook'], ['screen-report-mreports', 'Mreports'], ['screen-fsrest', 'FSR Estimate']].forEach(x => {
+      const scr = document.getElementById(x[0]); if (!scr || scr.querySelector(':scope > .moved-bar')) return;
+      const bar = document.createElement('div');
+      bar.className = 'moved-bar'; bar.style.cssText = 'display:flex; align-items:center; gap:10px; margin:0 0 10px;';
+      bar.innerHTML = '<button class="action" style="width:auto;" onclick="showAccTab(\'estimate\')" title="Back to Estimate Records">&#8592; Estimate</button><b style="font-size:15px;">' + x[1] + '</b>';
+      scr.insertBefore(bar, scr.firstChild);
+    });
   }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', movedBarInit_); else movedBarInit_();
   function renderActiveScreen() {
-    movedBarUpdate_();
     let screenName;
     if (currentTop === 'reports') screenName = 'report-' + currentReport;
     else if (currentTop === 'establishment') screenName = 'personnel';
@@ -12595,7 +12593,7 @@
           <span class="fa-cell" data-est="${ntEsc_(r.Esti_no)}" data-fa-est="${ntEsc_(r.Esti_no)}" title="Processed | To be processed fund application. Click to manage" onclick="event.stopPropagation(); openFaManager(this.dataset.est)">${faHtml(faTotals([r.Esti_no]))}</span>
           <span>${r.Est_date}</span>
           <span>${r.status}</span>
-          <span><button type="button" class="action primary" style="width:auto; padding:4px 9px; font-size:11px; line-height:1.25; text-align:left;" title="Tasks, vouchers, fund application and all details of this estimate" onclick="event.stopPropagation(); estDetailOpenById_('${r.Est_id}');">Open Estimate Management</button></span>
+          <span><button type="button" class="action primary" style="width:auto; padding:4px 9px; font-size:11px; line-height:1.25; text-align:left;" title="Tasks, vouchers, fund application and all details of this estimate" onclick="event.stopPropagation(); estDetailOpenById_('${r.Est_id}');">Open</button></span>
           <span title="Edit this estimate (opens the estimate form inside Estimate Management)" style="text-align:right; color:var(--muted); cursor:pointer;" onclick="event.stopPropagation(); estDetailOpenById_('${r.Est_id}', 'edit');">&#9998;</span>`;
         row.onclick = () => toggleEstimateLinkedTokens(r);
 

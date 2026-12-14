@@ -756,6 +756,7 @@ body:not(.sb-collapsed) #sbOpen{display:none}
         <label><input type="checkbox" id="rAbs" checked> Abstract sheet (totals by the group above)</label>
         <label><input type="checkbox" id="rEst" checked> One estimate sheet for each estimate</label>
         <label><input type="checkbox" id="rSig" checked> Print digital signatures (technical and administrative sanction)</label>
+        <label><input type="checkbox" id="rGen" checked> Print genuineness mark (seal and verification code)</label>
       </div>
     </div>
       <div class="rsum" id="rSum"></div>
@@ -1773,6 +1774,7 @@ function addSanctionAndMark(wb2,ws,base,m,rows,lastCol){
     });
     row+=6;
   }
+  if(!GEN_ON) return;
   const mk=markInfo(m?estiLabel(m):'Abstract of estimates',m?estCode(m,rows):docCode('ABS'+row)), t=markText(mk);
   if(!m&&rows&&rows.code) mk.code=rows.code, t.l1='Document : '+mk.doc+'    Verification code : '+mk.code;
   const band=[[t.head,{size:11.5,bold:true,color:{argb:G}},24],[t.l1,{size:10},20],[t.l2,{size:8.5,color:{argb:'FF595959'}},30]];
@@ -1834,7 +1836,7 @@ function estCode(m,rows){
   const w=(typeof wfOf==='function')?wfOf(m):null, total=rows.reduce((s,l)=>s+l.amount,0);
   return docCode([estiLabel(m),m.year,m.scheme,m.vss,total,rows.map(l=>[l.code,l.task,l.qty,l.unit,l.rate,l.per,l.duration,l.amount].join('~')).join('|'),w?[w.tech_approved_by,w.tech_approved_at,w.admin_approved_by,w.admin_approved_at].join('~'):''].join('#'));
 }
-let SIGNS={}, MYSIG=false, SIGN_ON=true;   // SIGN_ON: print the e-signature boxes on the estimate sheets
+let SIGNS={}, MYSIG=false, SIGN_ON=true, GEN_ON=true;   // GEN_ON: print the genuineness mark at the bottom of each page   // SIGN_ON: print the e-signature boxes on the estimate sheets
 async function loadSigns(ms){
   SIGNS={};
   try{ const ids=ms.map(m=>m.id); for(let i=0;i<ids.length;i+=150){ (await db.signList(ids.slice(i,i+150))).forEach(r=>{ (SIGNS[r.est_id]=SIGNS[r.est_id]||{})[r.level]=r; }); } }catch(e){ SIGNS={}; }
@@ -1863,7 +1865,7 @@ function toMarkdown(models){
   return models.map(m=>{
     let t=toMarkdown0([m]), mt=markText(m.mark);
     if(m.kind==='est'&&m.sanction.length) t+='\n'+m.sanction.map(x=>'**'+x.level+':** '+(x.signed?'Digitally signed by '+x.name+(x.designation?', '+x.designation:'')+' on '+fdt(x.at)+' (Sign ID '+x.id+')':'Pending - not yet sanctioned')).join('  \n')+'\n';
-    return t+'\n> **\u2714 '+mt.head+'**  \n> '+mt.l1+'  \n> '+mt.l2+'\n';
+    return GEN_ON?t+'\n> **\u2714 '+mt.head+'**  \n> '+mt.l1+'  \n> '+mt.l2+'\n':t+'\n';
   }).join('\n---\n\n');
 }
 function estimateModel0(m,rows){
@@ -1975,17 +1977,17 @@ function footerXml(mk){
 }
 function toDocx(models){
   const ctx={images:[]}, head='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-  const sect=(l,i)=>'<w:sectPr><w:footerReference w:type="default" r:id="rIdF'+(i+1)+'"/><w:pgSz w:w="'+(l?16838:11906)+'" w:h="'+(l?11906:16838)+'"'+(l?' w:orient="landscape"':'')+'/><w:pgMar w:top="720" w:right="720" w:bottom="1500" w:left="720" w:header="360" w:footer="300" w:gutter="0"/></w:sectPr>';
+  const sect=(l,i)=>'<w:sectPr>'+(GEN_ON?'<w:footerReference w:type="default" r:id="rIdF'+(i+1)+'"/>':'')+'<w:pgSz w:w="'+(l?16838:11906)+'" w:h="'+(l?11906:16838)+'"'+(l?' w:orient="landscape"':'')+'/><w:pgMar w:top="720" w:right="720" w:bottom="'+(GEN_ON?1500:720)+'" w:left="720" w:header="360" w:footer="300" w:gutter="0"/></w:sectPr>';
   const parts=models.map(m=>docxBody(m,ctx));
   const body=parts.map((p,i)=>i<parts.length-1?p.xml+'<w:p><w:pPr>'+sect(p.landscape,i)+'</w:pPr></w:p>':p.xml+sect(p.landscape,i)).join('');
-  const rels=models.map((m,i)=>'<Relationship Id="rIdF'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer'+(i+1)+'.xml"/>').join('')+
+  const rels=(GEN_ON?models:[]).map((m,i)=>'<Relationship Id="rIdF'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer'+(i+1)+'.xml"/>').join('')+
              ctx.images.map((im,i)=>'<Relationship Id="rIdImg'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image'+(i+1)+'.png"/>').join('');
   const files=[
-    {name:'[Content_Types].xml',data:head+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'+models.map((m,i)=>'<Override PartName="/word/footer'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>').join('')+'</Types>'},
+    {name:'[Content_Types].xml',data:head+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'+(GEN_ON?models:[]).map((m,i)=>'<Override PartName="/word/footer'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>').join('')+'</Types>'},
     {name:'_rels/.rels',data:head+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
     {name:'word/document.xml',data:head+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>'+body+'</w:body></w:document>'},
     {name:'word/_rels/document.xml.rels',data:head+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rels+'</Relationships>'}
-  ].concat(models.map((m,i)=>({name:'word/footer'+(i+1)+'.xml',data:footerXml(m.mark)})))
+  ].concat((GEN_ON?models:[]).map((m,i)=>({name:'word/footer'+(i+1)+'.xml',data:footerXml(m.mark)})))
    .concat(ctx.images.map((im,i)=>({name:'word/media/image'+(i+1)+'.png',data:Uint8Array.from(atob(String(im).split(',')[1]),c=>c.charCodeAt(0))})));
   return zipStore(files,'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 }
@@ -2045,7 +2047,7 @@ async function toPdf(models){
       } else { doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(140); doc.text('Pending - not yet sanctioned',bx+10,y+56); doc.setTextColor(20); }
     });
   });
-  { /* genuineness mark at the bottom of every page */
+  if(GEN_ON){ /* genuineness mark at the bottom of every page */
     const N=doc.getNumberOfPages();
     for(let p=1;p<=N;p++){
       doc.setPage(p); let k=0; starts.forEach((st,i)=>{ if(st.from<=p) k=i; });
@@ -2065,7 +2067,7 @@ async function toPdf(models){
   return doc.output('blob');
 }
 async function exportReport(fmt,ms){
-  SIGN_ON=$('rSig').checked; await loadSigns(ms);
+  SIGN_ON=$('rSig').checked; GEN_ON=$('rGen').checked; await loadSigns(ms);
   const models=[]; if($('rAbs').checked) models.push(abstractModel(ms,$('rGroup').value));
   if($('rEst').checked) ms.forEach(m=>models.push(estimateModel(m,tasks.filter(t=>tKey(t)===mKey(m)).sort((a,b)=>a.slno-b.slno))));
   const nm=(ms.length===1?'Estimate_'+estiLabel(ms[0]).replace(/[ \/]/g,'_'):'Estimates_'+GROUPS[$('rGroup').value]+'_wise').replace(/[^\w.-]+/g,'_');
@@ -2084,7 +2086,7 @@ async function runReportInner(fmt){
     return;
   }
   try{
-    SIGN_ON=$('rSig').checked; await loadSigns(ms); const wb2=new ExcelJS.Workbook(); let total=0;
+    SIGN_ON=$('rSig').checked; GEN_ON=$('rGen').checked; await loadSigns(ms); const wb2=new ExcelJS.Workbook(); let total=0;
     if($('rAbs').checked) abstractSheet(wb2,ms,$('rGroup').value);
     if($('rEst').checked) ms.forEach(m=>{ total+=estimateSheet(wb2,m,tasks.filter(t=>tKey(t)===mKey(m)).sort((a,b)=>a.slno-b.slno)); });
     const buf=await wb2.xlsx.writeBuffer();

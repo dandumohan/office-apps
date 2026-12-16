@@ -188,6 +188,51 @@ td input.unitin{width:80px;text-align:left}
 #tkNew .rgrid{padding:0}
 #sigModal .foot,#tkNew .foot,#tkView .foot,#wfModal .foot,#delModal .foot,#detModal .foot{padding:12px 0 0;margin-top:10px}
 .xic{width:20px;height:20px;flex:none}
+.wc-tabs{display:flex;gap:18px;padding:12px 18px 0;border-bottom:1px solid var(--line);overflow:auto}
+.wc-tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;border-bottom:3px solid transparent;padding:6px 10px 8px;color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
+.wc-tab.on{border-bottom-color:var(--accent)}
+.wc-tab:hover:not(.on) .wc-ic{background:var(--surface2)}
+.wc-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent)}
+.wc-tab.on .wc-ic{background:var(--accent);color:#fff}
+.wc-tab sup{position:absolute;top:2px;right:2px;font-size:11px;font-weight:600;color:var(--fg)}
+.wc-search{position:relative;margin:14px 16px 10px}
+.wc-search input{width:100%;padding:9px 38px 9px 12px;border:1px solid var(--accent);border-radius:6px;background:transparent;color:var(--fg);font:inherit;font-size:14px;font-style:italic}
+.wc-search svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--accent);pointer-events:none}
+table.wc{width:100%;border-collapse:collapse;font-size:14px}
+table.wc th{background:var(--surface2);color:var(--fg);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.wc td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.wc tbody tr[data-bopen]{cursor:pointer}
+table.wc tbody tr[data-bopen]:hover{background:var(--surface2)}
+table.wc td.none{text-align:center;color:var(--muted);padding:12px}
+.wc-name{font-weight:500}
+.wc-star{background:none;border:0;cursor:pointer;color:var(--muted);font-size:16px;line-height:1;padding:0 6px 0 0}
+.wc-star.on{color:#e6a700}
+.wfhead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:10px}
+.wfhead h2{margin:0 0 2px!important}
+.wfhead small{color:var(--muted)}
+.wbig{font-size:22px;font-weight:500;white-space:nowrap;color:var(--muted)}
+.wbig.wb-approved{color:#2e9e4f}.wbig.wb-technical,.wbig.wb-administrative{color:var(--warn)}.wbig.wb-returned{color:var(--bad)}
+.wtabs{display:flex;gap:26px;border-bottom:1px solid var(--line);margin:4px 0 12px;overflow:auto}
+.wtabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 2px;color:var(--fg);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.wtabs button.on{border-bottom-color:var(--accent);color:var(--accent)}
+.wbar{display:flex;justify-content:flex-end;margin-bottom:8px}
+#wProc{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:13px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+#wProc b{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.wtab{width:100%;border-collapse:collapse;font-size:13.5px}
+.wtab th,.wtab td{border:1px solid var(--line);padding:7px 10px;text-align:left;height:33px}
+.wtab th{background:var(--surface2);font-weight:500;color:var(--muted)}
+.wtab .wsel{width:28px;padding:0}
+.wtab tr.cur td{background:var(--accent-soft)}
+.wtab td.bad{color:var(--bad)}
+.wtab td:nth-child(5),.wtab td:nth-child(6){white-space:nowrap}
+#wfModal .sheet{padding:18px 22px}
+#wfModal .wfhead h2{padding:0}
+.wproc{color:#2f7fd6;font-size:13px}
+.wtab td small{color:var(--muted)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:2px 24px;font-size:14px}
+.wgrid div{padding:7px 0;border-bottom:1px solid var(--line)}
+.wgrid span{display:block;font-size:12px;color:var(--muted)}
+.wgrid .wide{grid-column:1/-1}
 .xic.wd,.xic.ab{color:#4a8bf5}.xic.pd{color:#e5484d}.xic.xl{color:#3fb950}.xic.md{color:var(--muted)}
 .xtop{padding:10px 12px 10px 16px}
 #rFilters .rgrid{grid-template-columns:1fr 1fr;padding:6px 16px 12px}
@@ -587,20 +632,28 @@ body:not(.sb-collapsed) #sbOpen{display:none}
   </div>
 </div>
 <div class="modal" id="wfModal" hidden>
-  <div class="sheet" style="max-width:560px">
-    <h2 id="wTitle">Workflow</h2>
-    <div id="wStat" style="margin-bottom:6px"></div>
-    <div id="wCode" style="font-size:12px;color:var(--muted);margin-bottom:6px"></div>
-    <b style="font-size:13px">History</b>
-    <ul id="wHist"></ul>
+  <div class="sheet" style="max-width:920px">
+    <div class="wfhead"><div><h2 id="wTitle">Workflow</h2><small id="wSub"></small></div><div id="wBig" class="wbig"></div></div>
+    <div class="wtabs" id="wTabs"><button type="button" data-wt="b">Basic Information</button><button type="button" data-wt="w" class="on">Workflow</button><button type="button" data-wt="s">Sanction</button></div>
+    <div id="wPaneB" hidden><div id="wBasic" class="wgrid"></div></div>
+    <div id="wPaneW">
+      <div class="wbar"><button class="btn small primary" id="wProcBtn" type="button">Processor List</button></div>
+      <div id="wProc" hidden></div>
+      <div class="scroll"><table class="wtab"><thead><tr><th class="wsel"></th><th>Processors</th><th>Activity</th><th>Action</th><th>Start Date</th><th>End Date</th><th>Status</th></tr></thead><tbody id="wHist"></tbody></table></div>
     <div id="wActBox" hidden>
       <div class="f" id="wToBox"><label for="wTo" id="wToLbl">Send to</label><select id="wTo"></select></div>
       <div class="f"><label for="wRem">Remarks</label><textarea id="wRem" placeholder="Optional (required when returning)"></textarea></div>
     </div>
+    </div>
+    <div id="wPaneS" hidden>
+      <div id="wStat" style="margin:6px 0"></div>
+      <div id="wSan"></div>
+      <div id="wCode" style="font-size:12px;color:var(--muted);margin:6px 0"></div>
     <div id="wAdminBox" hidden style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px">
       <b style="font-size:13px">Sanction date and chapter (administrator only, any time)</b>
       <div class="rgrid"><div class="f"><label for="wSanc2">Sanction date</label><input id="wSanc2" type="date"></div><div class="f"><label for="wChap2">Chapter</label><select id="wChap2"><option value="">- not set -</option><option value="01">Chapter I: Nurseries</option><option value="02">Chapter II: Plantations</option><option value="03">Chapter III: Departmental Extraction Works</option><option value="04">Chapter IV: Research Items</option><option value="05">Chapter V: Miscellaneous Items</option></select></div></div>
       <button class="btn small" id="wSaveDet" type="button">Save sanction date and chapter</button>
+    </div>
     </div>
     <div class="rsum" id="wMsg" role="status"></div>
     <div class="foot"><button class="btn" id="wClose" type="button">Close</button><span id="wBtns" style="display:contents"></span></div>
@@ -713,11 +766,9 @@ body:not(.sb-collapsed) #sbOpen{display:none}
 </section>
 
 <section class="panel" id="boxPanel" hidden>
-  <header><h2>Inbox and outbox</h2></header>
-  <div class="lbar">
-    <div class="lcol"><span class="lbl caps">Show</span><div class="seg" id="boxTabs"><button type="button" data-box="in" class="on">Inbox</button><button type="button" data-box="out">Outbox</button><button type="button" data-box="del" id="boxDelTab" hidden>Deleted</button></div></div>
-  </div>
-  <div class="imp-sum" id="boxSum"></div>
+  <header><h2>Workcenter</h2></header>
+  <div class="wc-tabs" id="boxTabs"><button class="wc-tab on" type="button" data-box="in"><span class="wc-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14l2-8h12l2 8v5H4z"/><path d="M4 14h5l1 2h4l1-2h5"/><path d="M12 3v7M9 7.5l3 3 3-3"/></svg></span><sup id="bc_in">0</sup><span class="wc-lb">Intray</span></button><button class="wc-tab" type="button" data-box="draft"><span class="wc-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><sup id="bc_draft">0</sup><span class="wc-lb">Draft</span></button><button class="wc-tab" type="button" data-box="out"><span class="wc-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 13v5a2 2 0 01-2 2H6a2 2 0 01-2-2V9a2 2 0 012-2h5"/><path d="M14 3h7v7M21 3l-10 10"/></svg></span><sup id="bc_out">0</sup><span class="wc-lb">Sent</span></button><button class="wc-tab" type="button" data-box="trk"><span class="wc-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span><sup id="bc_trk">0</sup><span class="wc-lb">Tracked</span></button><button class="wc-tab" type="button" data-box="del" id="boxDelTab" hidden><span class="wc-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></span><sup id="bc_del">0</sup><span class="wc-lb">Deleted</span></button></div>
+  <div class="wc-search"><input id="boxQ" type="search" placeholder="Search Intray" autocomplete="off"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg></div>
   <div class="scroll" id="boxBody"></div>
 </section>
 
@@ -2555,19 +2606,53 @@ function wfChip(m){
     (w&&w.tech_approved_by?'<span class="wf wf-techok"'+tip('Technically approved'+(w.tech_approved_at?' on '+new Date(w.tech_approved_at).toLocaleDateString():''))+'>&#10003; Tech-Approved by '+esc(w.tech_approved_by)+'</span>':'')+
     (w&&w.admin_approved_by?'<span class="wf wf-adminok"'+tip('Administratively approved'+(w.admin_approved_at?' on '+new Date(w.admin_approved_at).toLocaleDateString():''))+'>&#10003; Admin-Approved by '+esc(w.admin_approved_by)+'</span>':'');
 }
-function wfInbox(){ const n=WF_OK?masters.filter(wfMine).length:0; $('navBoxN').textContent=n?'('+n+')':''; $('eInbox').textContent='With me ('+n+')'; $('eInbox').classList.toggle('primary',$('eFWf').value==='me'); }
+function wfInbox(){ const n=WF_OK?masters.filter(wfMine).length:0; { const ni=WF_OK?masters.filter(m=>wfMine(m)&&wfStage(m)!=='Draft').length:0; $('navBoxN').textContent=ni?'('+ni+')':''; } $('eInbox').textContent='With me ('+n+')'; $('eInbox').classList.toggle('primary',$('eFWf').value==='me'); }
 $('eInbox').onclick=()=>{ $('eFWf').value=$('eFWf').value==='me'?'':'me'; renderList(); };
+const fdots=v=>{ if(!v) return ''; const d=new Date(v); if(isNaN(d)) return ''; const p=n=>String(n).padStart(2,'0'); return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()); };
+const PROC_ICON='<svg width="22" height="18" viewBox="0 0 26 20" fill="none" aria-hidden="true" style="vertical-align:middle;margin-right:4px"><path d="M4 2v10M1 9l3 3 3-3" stroke="#4a7ff0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="6" r="3" stroke="#2f9e44" stroke-width="1.5"/><path d="M8.5 16c.6-3 2.7-4.5 5.5-4.5s4.9 1.5 5.5 4.5" stroke="#2f9e44" stroke-width="1.5" stroke-linecap="round"/><path d="M19 4l1.8 1.8L24 2.5" stroke="#2f9e44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function wfTab(t){ ['b','w','s'].forEach(k=>{ $('wPane'+k.toUpperCase()).hidden=k!==t; }); $('wTabs').querySelectorAll('[data-wt]').forEach(b=>b.classList.toggle('on',b.dataset.wt===t)); }
+$('wTabs').onclick=e=>{ const b=e.target.closest('[data-wt]'); if(b) wfTab(b.dataset.wt); };
+$('wProcBtn').onclick=()=>{ $('wProc').hidden=!$('wProc').hidden; };
+/* one row for each person the estimate was with: from the history of moves */
+function wfSteps(log){
+  const steps=[]; let cur=null;
+  const close=(action,at)=>{ if(cur){ cur.action=action; cur.end=at; cur.status='Completed'; steps.push(cur); cur=null; } };
+  log.forEach(l=>{ const a=String(l.action||'');
+    if(a==='Created') cur={who:l.by_name,activity:'Submission',start:l.at};
+    else if(a==='Sent'){ if(!cur) cur={who:l.by_name,activity:'Submission',start:null}; close(cur.activity==='Correction'?'Resubmitted':'Submitted',l.at); cur={who:l.to_name,activity:'Technical approval',start:l.at}; }
+    else if(/^Forwarded/.test(a)){ if(!cur) cur={who:l.by_name,activity:'Technical approval',start:null}; close('Forwarded',l.at); cur={who:l.to_name,activity:'Administrative approval',start:l.at}; }
+    else if(/^Approved/.test(a)){ if(!cur) cur={who:l.by_name,activity:'Administrative approval',start:null}; close('Approved',l.at); }
+    else if(a==='Returned'){ if(!cur) cur={who:l.by_name,activity:'Approval',start:null}; close('Returned',l.at); cur={who:l.to_name,activity:'Correction',start:l.at}; } });
+  if(cur){ cur.status='In progress'; cur.action=''; cur.end=null; steps.push(cur); }
+  return steps;
+}
+function wfPanes(m,log){
+  const w=wfOf(m), st=w?w.stage:'Draft', sg=sanctions(m);
+  $('wSub').textContent=[m.scheme,(m.desc||'').slice(0,90)].filter(Boolean).join('  -  ');
+  $('wBig').textContent=WF_LABEL[st]||st; $('wBig').className='wbig wb-'+st.toLowerCase();
+  const des={}; Object.values(SIGNS[m.id]||{}).forEach(x=>{ if(x.signer_name&&x.designation) des[x.signer_name]=x.designation; });
+  const steps=wfSteps(log);
+  const rows=steps.map(x=>'<tr'+(x.status==='In progress'?' class="cur"':'')+'><td class="wsel"></td><td>'+PROC_ICON+'<span class="wproc">'+esc(String(x.who||'').toUpperCase())+'</span>'+(des[x.who]?' <small>'+esc(des[x.who])+'</small>':'')+'</td><td>'+esc(x.activity)+'</td><td class="'+(x.action==='Returned'?'bad':'')+'">'+esc(x.action)+'</td><td>'+esc(fdots(x.start))+'</td><td>'+esc(fdots(x.end))+'</td><td>'+esc(x.status)+'</td></tr>');
+  if(!rows.length) rows.push('<tr><td class="wsel"></td><td colspan="6">Not sent yet. It is a draft with its creator.</td></tr>');
+  while(rows.length<6) rows.push('<tr><td class="wsel"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
+  $('wHist').innerHTML=rows.join('');
+  const ap=g=>wfApp.filter(a=>a.wf_role===g).map(a=>esc(a.user_name||a.user_id)).join('<br>')||'<span style="color:var(--muted)">none set</span>';
+  $('wProc').innerHTML='<div><b>Creator</b>'+esc((w&&w.created_by_name)||(steps[0]&&steps[0].who)||'-')+'</div><div><b>Technical approvers</b>'+ap('Technical')+'</div><div><b>Administrative approvers</b>'+ap('Administrative')+'</div>';
+  const rupee=n=>'Rs. '+rupees(n), kv=(k,v,c)=>'<div'+(c?' class="'+c+'"':'')+'><span>'+k+'</span>'+(esc(v)||'&nbsp;')+'</div>';
+  $('wBasic').innerHTML=kv('Estimate',estiLabel(m))+kv('Esti_type',m.type)+kv('Year',m.year)+kv('Scheme',m.scheme)+kv('Chapter',chapName(m.chapter))+kv('Estimate date',m.date)+kv('Sanction date',m.sdate)+kv('Amount',rupee(m.amount))+kv('Circle',m.circle)+kv('Division',m.division)+kv('Range',m.range)+kv('Beat',m.beat)+kv('VSS',m.vss)+kv('Description',m.desc,'wide');
+  $('wSan').innerHTML=sg.map(x=>'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>'+esc(x.level)+'</b> : '+(x.signed?'digitally signed by '+esc(x.name)+(x.designation?', '+esc(x.designation):'')+' on '+esc(fdt(x.at))+' <small style="color:var(--muted)">(Sign ID '+esc(x.id)+')</small>':'<span style="color:var(--muted)">pending</span>')+'</div>').join('');
+}
 async function openWf(k){
   const m=masters.find(x=>mKey(x)===k); if(!m) return; wfKey=k;
-  $('wTitle').textContent='Workflow - '+estiLabel(m); $('wMsg').textContent=''; $('wMsg').className='rsum'; $('wRem').value='';
-  $('wHist').innerHTML='<li>Loading...</li>'; $('wfModal').hidden=false;
-  let log=[]; try{ [log,wfApp]=await Promise.all([db.wfLog(m.id),db.wfApprovers()]); }catch(e){ log=[]; wfApp=[]; }
+  $('wTitle').textContent=estiLabel(m); $('wSub').textContent=''; $('wBig').textContent=''; $('wMsg').textContent=''; $('wMsg').className='rsum'; $('wRem').value='';
+  $('wHist').innerHTML='<tr><td class="wsel"></td><td colspan="6">Loading...</td></tr>'; $('wProc').hidden=true; wfTab('w'); $('wfModal').hidden=false;
+  let log=[]; try{ [log,wfApp]=await Promise.all([db.wfLog(m.id),db.wfApprovers()]); await loadSigns([m]); }catch(e){ log=[]; wfApp=[]; }
   wfRender(m,log);
 }
 function wfRender(m,log){
   const w=wfOf(m), st=w?w.stage:'Draft', admin=user.role==='Admin', mine=!w||w.holder===user.id||admin;
   $('wStat').innerHTML=wfChip(m).replace(/ data-wf=/g,' data-x=')+(w&&w.created_by_name?'<small style="margin-left:8px;color:var(--muted)">Created by '+esc(w.created_by_name)+'</small>':'');
-  $('wHist').innerHTML=log.map(l=>'<li><b>'+esc(l.action)+'</b> '+esc(l.by_name||'')+(l.to_name?' &rarr; '+esc(l.to_name):'')+' <small>'+esc(new Date(l.at).toLocaleString())+'</small>'+(l.remarks?'<br><small>'+esc(l.remarks)+'</small>':'')+'</li>').join('')||'<li>Not sent yet. It is a draft with its creator.</li>';
+  wfPanes(m,log);
   const acts=[];
   if(mine&&(st==='Draft'||st==='Returned')) acts.push(['send','Send to technical approver','Technical',true]);
   if(mine&&st==='Technical'){ acts.push(['forward','Forward to administrative approver','Administrative',true]); acts.push(['return','Return to creator',null,false]); }
@@ -2612,42 +2697,51 @@ function wfWhyNot(m,del){
   return 'This estimate is with '+((w&&w.holder_name)||'its creator')+'. It can be '+what+' only by them, the technical approver or an administrator.';
 }
 
-/* ---------- inbox / outbox / deletion history ---------- */
+/* ---------- Workcenter: Intray, Draft, Sent, Tracked, Deleted ---------- */
 let boxTab='in', boxLog=[], boxDel=[];
+const trkKey=()=>'fsr_tracked_'+(user?user.id:'');
+const trkGet=()=>{ try{ return new Set(JSON.parse(localStorage.getItem(trkKey())||'[]')); }catch(e){ return new Set(); } };
+const trkToggle=id=>{ const t=trkGet(); if(t.has(id)) t.delete(id); else t.add(id); try{ localStorage.setItem(trkKey(),JSON.stringify([...t])); }catch(e){} };
 async function openBox(){ boxTab='in'; setView('box'); await refreshBox(); }
 async function refreshBox(){
-  $('boxDelTab').hidden=!isAdministrator();
-  $('boxTabs').querySelectorAll('[data-box]').forEach(b=>b.classList.toggle('on',b.dataset.box===boxTab));
+  $('boxDelTab').hidden=!isAdministrator(); if(boxTab==='del'&&!isAdministrator()) boxTab='in';
   try{ boxLog=WF_OK?await db.wfLogAll():[]; }catch(e){ boxLog=[]; }
   if(boxTab==='del'){ try{ boxDel=await db.wfDeleted(); }catch(e){ boxDel=[]; } }
   boxRender();
 }
 const dt2=v=>{ try{ return v?new Date(v).toLocaleString():''; }catch(e){ return ''; } };
-function boxRender(){
-  const acts=m=>'<button class="btn small" type="button" data-bopen="'+esc(mKey(m))+'">Open</button> <button class="btn small" type="button" data-bwf="'+esc(mKey(m))+'">Workflow</button>';
-  let head='', rows='', n=0, sum='';
-  if(!WF_OK){ $('boxSum').textContent='The approval workflow is not installed yet. Run fsr_workflow_setup.sql and fsr_workflow_rules.sql in Supabase.'; $('boxBody').innerHTML=''; return; }
-  if(boxTab==='in'){
-    const mine=masters.filter(wfMine).sort((a,b)=>String(wfOf(b).updated_at).localeCompare(String(wfOf(a).updated_at)));
-    head='<tr><th>Estimate</th><th>Scheme</th><th class="num">Amount</th><th>Status</th><th>From</th><th>Received</th><th>Remarks</th><th></th></tr>';
-    rows=mine.map(m=>{ const w=wfOf(m), l=boxLog.find(x=>x.est_id===m.id&&x.to_user===user.id); return '<tr><td class="mono">'+esc(estiLabel(m))+'</td><td>'+esc(m.scheme)+'</td><td class="num mono">'+fmt0(m.amount)+'</td><td>'+wfChip(m)+'</td><td>'+esc(l?(l.action==='Created'?'Me (draft)':l.by_name):'')+'</td><td>'+esc(dt2(w.updated_at))+'</td><td>'+esc(l&&l.remarks||'')+'</td><td style="white-space:nowrap">'+acts(m)+'</td></tr>'; }).join('');
-    n=mine.length; sum='<b>'+n+'</b> estimate'+(n===1?'':'s')+' with you now.';
-  } else if(boxTab==='out'){
-    const seen=new Set(), out=[];
-    boxLog.forEach(l=>{ if(l.by_user!==user.id||l.action==='Created'||seen.has(l.est_id)) return; seen.add(l.est_id); const m=masters.find(x=>x.id===l.est_id); if(m&&!wfMine(m)) out.push([m,l]); });
-    head='<tr><th>Estimate</th><th>Scheme</th><th class="num">Amount</th><th>You</th><th>To</th><th>Date</th><th>Now</th><th>Remarks</th><th></th></tr>';
-    rows=out.map(([m,l])=>'<tr><td class="mono">'+esc(estiLabel(m))+'</td><td>'+esc(m.scheme)+'</td><td class="num mono">'+fmt0(m.amount)+'</td><td>'+esc(l.action)+'</td><td>'+esc(l.to_name||'')+'</td><td>'+esc(dt2(l.at))+'</td><td>'+wfChip(m)+'</td><td>'+esc(l.remarks||'')+'</td><td style="white-space:nowrap">'+acts(m)+'</td></tr>').join('');
-    n=out.length; sum='<b>'+n+'</b> estimate'+(n===1?'':'s')+' you sent on, with where each one is now.';
-  } else {
-    head='<tr><th>Estimate</th><th>Stage when deleted</th><th>Deleted by</th><th>Date</th><th>Reason</th></tr>';
-    rows=boxDel.map(d=>'<tr><td class="mono">'+esc(d.esti_no||'')+'</td><td>'+esc(d.stage||'')+'</td><td>'+esc(d.deleted_by_name||'')+'</td><td>'+esc(dt2(d.deleted_at))+'</td><td>'+esc(d.reason||'')+'</td></tr>').join('');
-    n=boxDel.length; sum='<b>'+n+'</b> deleted estimate'+(n===1?'':'s')+', newest first.';
-  }
-  $('boxSum').innerHTML=sum;
-  $('boxBody').innerHTML='<table><thead>'+head+'</thead><tbody>'+(rows||'<tr><td colspan="9" class="empty">Nothing here.</td></tr>')+'</tbody></table>';
+function boxLists(){
+  const held=masters.filter(wfMine), me=user.id, seen=new Set(), out=[], tk=trkGet();
+  boxLog.forEach(l=>{ if(l.by_user!==me||l.action==='Created'||seen.has(l.est_id)) return; seen.add(l.est_id); const m=masters.find(x=>x.id===l.est_id); if(m&&!wfMine(m)) out.push([m,l]); });
+  return {inl:held.filter(m=>wfStage(m)!=='Draft'),dr:held.filter(m=>wfStage(m)==='Draft'),out,tr:masters.filter(m=>tk.has(m.id))};
 }
-$('boxTabs').onclick=e=>{ const b=e.target.closest('[data-box]'); if(!b) return; boxTab=b.dataset.box; refreshBox(); };
-$('boxBody').onclick=e=>{ const o=e.target.closest('[data-bopen]'), w=e.target.closest('[data-bwf]'); if(o) openEstimate(o.dataset.bopen); else if(w) openWf(w.dataset.bwf); };
+const WC_ACT={Draft:'Draft (not sent yet)',Technical:'Technical approval',Administrative:'Administrative approval',Approved:'Approved - back with creator',Returned:'Correction (returned)'};
+function boxRender(){
+  $('boxTabs').querySelectorAll('[data-box]').forEach(b=>b.classList.toggle('on',b.dataset.box===boxTab));
+  $('boxQ').placeholder='Search '+({in:'Intray',draft:'Draft',out:'Sent',trk:'Tracked',del:'Deleted'})[boxTab];
+  if(!WF_OK){ $('boxBody').innerHTML='<table class="wc"><tbody><tr><td class="none">The approval workflow is not installed yet. Run fsr_workflow_setup.sql and fsr_workflow_rules.sql in Supabase.</td></tr></tbody></table>'; return; }
+  const L=boxLists(), tk=trkGet(), q=$('boxQ').value.trim().toLowerCase();
+  $('bc_in').textContent=L.inl.length; $('bc_draft').textContent=L.dr.length; $('bc_out').textContent=L.out.length; $('bc_trk').textContent=L.tr.length; $('bc_del').textContent=isAdministrator()?boxDel.length||'':'';
+  const th=(a,b)=>'<table class="wc"><thead><tr><th>Status</th><th>Name</th><th>Head Of Accounts</th><th>Activity</th><th>Created by</th><th>Type</th><th>'+a+'</th><th>'+b+'</th></tr></thead><tbody>';
+  const row=(m,act,at)=>{ const w=wfOf(m), dt=fdots(at).split(' '); return {txt:(estiLabel(m)+' '+m.scheme+' '+act+' '+(w&&w.created_by_name||'')+' '+m.type).toLowerCase(),
+    html:'<tr data-bopen="'+esc(mKey(m))+'"><td style="white-space:nowrap"><button class="wc-star'+(tk.has(m.id)?' on':'')+'" type="button" data-trk="'+m.id+'" title="Track this estimate">'+(tk.has(m.id)?'\u2605':'\u2606')+'</button>'+wfChip(m)+'</td><td class="wc-name">'+esc(estiLabel(m))+'</td><td>'+esc(m.scheme)+'</td><td>'+esc(act)+'</td><td>'+esc((w&&w.created_by_name)||'')+'</td><td>'+esc(m.type)+'</td><td style="white-space:nowrap">'+esc(dt[0]||'')+'</td><td style="white-space:nowrap">'+esc(dt[1]||'')+'</td></tr>'}; };
+  let head, items;
+  if(boxTab==='in'){ head=th('Received Date','Received Time'); items=L.inl.map(m=>row(m,WC_ACT[wfStage(m)]||'',wfOf(m).updated_at)); }
+  else if(boxTab==='draft'){ head=th('Received Date','Received Time'); items=L.dr.map(m=>row(m,WC_ACT.Draft,wfOf(m).updated_at)); }
+  else if(boxTab==='out'){ head=th('Sent Date','Sent Time'); items=L.out.map(([m,l])=>row(m,l.action+(l.to_name?' to '+l.to_name:''),l.at)); }
+  else if(boxTab==='trk'){ head=th('Updated Date','Updated Time'); items=L.tr.map(m=>row(m,WC_ACT[wfStage(m)]||'',(wfOf(m)||{}).updated_at)); }
+  else { const rows=boxDel.filter(d=>!q||JSON.stringify(d).toLowerCase().includes(q));
+    $('boxBody').innerHTML='<table class="wc"><thead><tr><th>Estimate</th><th>Stage when deleted</th><th>Deleted by</th><th>Date</th><th>Reason</th></tr></thead><tbody>'+(rows.map(d=>'<tr><td class="wc-name">'+esc(d.esti_no||'')+'</td><td>'+esc(d.stage||'')+'</td><td>'+esc(d.deleted_by_name||'')+'</td><td>'+esc(dt2(d.deleted_at))+'</td><td>'+esc(d.reason||'')+'</td></tr>').join('')||'<tr><td class="none" colspan="5">No data</td></tr>')+'</tbody></table>'; return; }
+  const shown=items.filter(x=>!q||x.txt.includes(q));
+  $('boxBody').innerHTML=head+(shown.map(x=>x.html).join('')||'<tr><td class="none" colspan="8">No data</td></tr>')+'</tbody></table>';
+}
+$('boxTabs').onclick=e=>{ const b=e.target.closest('[data-box]'); if(!b) return; boxTab=b.dataset.box; $('boxQ').value=''; refreshBox(); };
+$('boxQ').oninput=boxRender;
+$('boxBody').onclick=e=>{
+  const st=e.target.closest('[data-trk]'); if(st){ trkToggle(+st.dataset.trk); boxRender(); return; }
+  const w=e.target.closest('[data-wf]'); if(w){ openWf(w.dataset.wf); return; }
+  const r=e.target.closest('[data-bopen]'); if(r) openEstimate(r.dataset.bopen);
+};
 
 /* administrator: sanction date and chapter, at any stage */
 $('adminDetBtn').onclick=()=>{ if(cur.mode==='edit') openDet(cur.key); };

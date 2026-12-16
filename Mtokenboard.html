@@ -578,13 +578,13 @@
     }
     .scheme-card-header .num { font-weight: 700; color: var(--ink); font-size: 13px; }
     .scheme-col-labels {
-      display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr 1.7fr 1fr 0.9fr 1.6fr 32px;
+      display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr 1.7fr 1fr 0.9fr 1fr;
       padding: 6px 16px; gap: 6px;
       font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em;
       border-bottom: 1px solid var(--border);
     }
     .est-row {
-      display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr 1.7fr 1fr 0.9fr 1.6fr 32px;
+      display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr 1.7fr 1fr 0.9fr 1fr;
       padding: 9px 16px; gap: 6px;
       font-size: 12.5px; cursor: pointer;
       border-bottom: 1px solid #F0F1F4;
@@ -10146,10 +10146,10 @@
     const ov = document.createElement('div');
     ov.id = 'ed_overlay';                                    // same look as Estimate Management
     ov.innerHTML = ED_CSS + '<style>#ed_overlay .list-wrap{max-height:none !important}</style>' +
-      '<div class="ed-top"><b>Estimate Stats</b><span style="flex:1"></span><span style="font-size:13px">' + umEsc(officeName_(ACTIVE_OFFICE_)) + '</span></div>' +
+      edHeader_('Estimate Stats', true) +
       '<div class="ed-sub"><button class="ed-back" onclick="edClose_()" title="Back">&#8592;</button><div class="ed-ttl">Stats, reports and overview</div>' +
       '<button class="ed-btn" onclick="refreshEstimateTable(true)">Refresh</button></div>' +
-      '<div class="ed-scroll" id="ed_scroll"><div class="ed-tabs" id="es_tabs"></div><div class="ed-body"><div id="es_host"></div></div></div>';
+      '<div class="ed-scroll" id="ed_scroll"><div class="ed-body"><div id="es_host"></div></div></div>';
     document.body.appendChild(ov);
     document.addEventListener('keydown', edKey_);
     esTab_ = tab || 'summary';
@@ -10158,7 +10158,7 @@
   function esTabSet_(t) { esTab_ = t; esRender_(); }
   function esRender_() {
     esPark_();
-    document.getElementById('es_tabs').innerHTML = ES_TABS.map(t => '<button class="' + (t[0] === esTab_ ? 'on' : '') + '" onclick="esTabSet_(\'' + t[0] + '\')">' + umEsc(t[1]) + '</button>').join('');
+    edTabsSet_(ES_TABS.map(t => [t[0], t[1], 0]), esTab_, 'esTabSet_');
     const cur = ES_TABS.find(t => t[0] === esTab_) || ES_TABS[0], host = document.getElementById('es_host');
     const els = esIds_(cur).map(id => document.getElementById(id)).filter(Boolean);
     els.forEach(el => {
@@ -10225,6 +10225,64 @@
     #ed_overlay .ed-msg.err{background:#FFEBEB;color:#880000;border:1px solid #F2B8B8}
     #ed_overlay .ed-msg.warn{background:#FEF3E5;color:#7A3E00;border:1px solid #F5CFA0}
     #ed_overlay .ed-msg.ok{background:#EBF5EB;color:#0B5E2A;border:1px solid #B7DDB9}
+    #ed_overlay .nd-title{font-size:13px;text-transform:uppercase;letter-spacing:.03em;border-bottom:1px solid #D9D9D9;padding:22px 0 8px;margin-bottom:20px;width:max-content;min-width:130px}
+    #ed_overlay .nd-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:34px;padding:0 6px}
+    @media(max-width:900px){#ed_overlay .nd-wrap{grid-template-columns:1fr}}
+    #ed_overlay .nd-lbl{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px;color:#32363A}
+    #ed_overlay .nd-ico{background:none;border:0;color:#515559;cursor:pointer;padding:2px 6px;border-radius:5px;width:auto;font-size:16px;line-height:1}
+    #ed_overlay .nd-ico:hover{background:#E8EEF5;color:#0A6ED1}
+    #ed_overlay .nd-tb{display:flex;flex-wrap:wrap;gap:2px;align-items:center;border:1px solid #BFBFBF;border-bottom:0;background:#fff;padding:6px 8px;border-radius:3px 3px 0 0}
+    #ed_overlay .nd-b{background:none;border:0;min-width:28px;height:28px;border-radius:4px;color:#32363A;cursor:pointer;font-size:13px;width:auto;padding:0 6px}
+    #ed_overlay .nd-b:hover{background:#E8EEF5}
+    #ed_overlay .nd-sel{width:128px;height:28px;border:0;background:none;font-size:12px;color:#515559;padding:0 4px}
+    #ed_overlay .nd-sep{width:1px;height:20px;background:#D9D9D9;margin:0 6px}
+    #ed_overlay .nd-ed{border:1px solid #BFBFBF;background:#fff;padding:10px 12px;outline:none;overflow:auto;border-radius:0 0 3px 3px;line-height:1.45}
+    #ed_overlay .nd-ed:focus{border-color:#0A6ED1}
+    #ed_overlay .nd-act{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:10px 0 4px}
+    #ed_overlay .nd-pc{background:none;border:0;color:#0A6ED1;cursor:pointer;font-size:13px;display:flex;gap:6px;align-items:center;padding:6px 10px;border-radius:5px;width:auto}
+    #ed_overlay .nd-pc:hover:not(:disabled){background:#E8EEF5}
+    #ed_overlay .nd-pc:disabled{color:#9AA0A6;cursor:default}
+    #ed_overlay .nd-nodata{text-align:center;color:#515559;font-size:13px;padding:12px 0;border-bottom:1px solid #E5E5E5}
+    #ed_overlay .nd-note{border-bottom:1px solid #E5E5E5;padding:10px 2px}
+    #ed_overlay .nd-nh{display:flex;gap:10px;align-items:center;font-size:12px;color:#6A6D70;margin-bottom:4px}
+    #ed_overlay .nd-nh b{color:#32363A}
+    #ed_overlay .nd-nb{font-size:13px;word-break:break-word}
+    #ed_overlay .nd-x{margin-left:auto;background:none;border:0;color:#BB0000;font-size:18px;cursor:pointer;width:auto;line-height:1}
+    #ed_overlay .nd-dh{display:flex;justify-content:space-between;align-items:center;font-size:14px;border-bottom:2px solid #D9D9D9;padding:6px 2px 6px;margin-bottom:6px}
+    #ed_overlay .nd-dh span{display:flex;gap:8px;align-items:center}
+    #ed_overlay .nd-cath{display:flex;align-items:center;gap:8px;font-size:15px;padding:12px 2px 4px;border-bottom:1px solid #E5E5E5}
+    #ed_overlay .nd-cath span{flex:1}
+    #ed_overlay .nd-t{border-collapse:collapse;width:100%;font-size:12px}
+    #ed_overlay .nd-t th{background:#F2F2F2;text-align:left;padding:6px 8px;color:#515559;border-bottom:1px solid #D9D9D9}
+    #ed_overlay .nd-t td{padding:6px 8px;border-bottom:1px solid #EEE;vertical-align:top}
+    #ed_overlay .nd-t .n{text-align:right}
+    #ed_overlay .nd-t a{color:#0A6ED1;text-decoration:none;word-break:break-all}
+    #ed_overlay .nd-lnk{background:none;border:0;color:#0A6ED1;cursor:pointer;font-size:12px;width:auto;padding:0 4px}
+    #ed_overlay .nd-lnk.red{color:#BB0000}
+    /* CFMS header: pale blue band with the title, user, and a tab strip */
+    #ed_overlay .ed-top{background:#BCD2E7;padding:0;display:block;color:#346187;flex:none;position:relative}
+    #ed_overlay .ed-h1{display:flex;align-items:center;gap:14px;padding:10px 20px 4px}
+    #ed_overlay .ed-logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#F58220,#D6247F);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
+    #ed_overlay .ed-title{background:none;border:0;color:#346187;font-size:17px;font-weight:700;cursor:pointer;width:auto;padding:4px 2px;font-family:inherit}
+    #ed_overlay .ed-title i{font-style:normal;font-size:12px}
+    #ed_overlay .ed-user{font-size:13px;letter-spacing:.03em;text-transform:uppercase;color:#346187}
+    #ed_overlay .ed-office{font-size:12px;color:#5F82A4}
+    #ed_overlay .ed-ic{background:none;border:0;color:#346187;cursor:pointer;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0}
+    #ed_overlay .ed-ic:hover{background:rgba(52,97,135,.14)}
+    #ed_overlay .ed-h2{display:flex;align-items:center;gap:8px;padding:0 20px 0 14px}
+    #ed_overlay .ed-chev{background:none;border:0;color:#346187;font-size:26px;line-height:1;cursor:pointer;width:26px;padding:0 0 4px;flex:none}
+    #ed_overlay .ed-tabs2{flex:1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+    #ed_overlay .ed-tabs2::-webkit-scrollbar{display:none}
+    #ed_overlay .ed-tabs2 button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:14px 14px 11px;font-size:16px;color:#346187;cursor:pointer;white-space:nowrap;width:auto;font-family:inherit}
+    #ed_overlay .ed-tabs2 button:hover{background:rgba(52,97,135,.08)}
+    #ed_overlay .ed-tabs2 button.on{border-bottom-color:#346187}
+    #ed_overlay .ed-dd{background:#346187;color:#fff;border:0;border-radius:5px;width:34px;height:26px;cursor:pointer;font-size:14px;flex:none;padding:0}
+    #ed_overlay .ed-menu{position:fixed;z-index:30;background:#fff;color:#32363A;border:1px solid #D9D9D9;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);min-width:210px;max-width:330px;max-height:70vh;overflow:auto;padding:4px}
+    #ed_overlay .ed-mi{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 12px;border-radius:6px;font-size:14px;color:#32363A;cursor:pointer;font-family:inherit}
+    #ed_overlay .ed-mi:hover{background:#EAF1F8}
+    #ed_overlay .ed-mi.on{color:#346187;font-weight:700}
+    #ed_overlay .ed-menu .ed-bad{margin-left:6px}
+    #ed_overlay .ed-sub{background:#F2F6FA}
   </style>`;
   function edDate_(d) { if (!d) return '\u2014'; const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d)); return m ? m[3] + '.' + m[2] + '.' + m[1] : String(d); }
   function edNum_(n) { return (Number(n) || 0).toLocaleString('en-IN'); }
@@ -10259,7 +10317,7 @@
     edClose_();
     const ov = document.createElement('div');
     ov.id = 'ed_overlay';
-    ov.innerHTML = ED_CSS + '<div class="ed-top"><b>Estimate Management</b><span style="flex:1"></span><span style="font-size:13px">' + umEsc(officeName_(ACTIVE_OFFICE_)) + '</span></div>' +
+    ov.innerHTML = ED_CSS + edHeader_('Estimate Management', false) +
       '<div class="ed-sub"><button class="ed-back" onclick="edClose_()" title="Back">&#8592;</button><div class="ed-ttl">New Estimate</div></div>' +
       '<div class="ed-scroll" id="ed_scroll"><div class="ed-body"><div id="ed_form_host"></div>' +
       '<div class="ed-empty">Fill in the form and press Save. The new estimate then appears in Estimate Records; open it there to add its tasks and vouchers.</div></div></div>';
@@ -10273,7 +10331,11 @@
   function edAfterCacheRefresh_() {
     if (document.getElementById('ed_overlay') && edData_ && ['basic', 'checklist', 'workflow', 'errors', 'history', 'benef', 'notes'].includes(edTab_)) edRefresh_();
   }
-  function edKey_(e) { if (e.key === 'Escape' && !document.getElementById('tk_modal')) edClose_(); }
+  function edKey_(e) {
+    if (e.key !== 'Escape' || document.getElementById('tk_modal')) return;
+    if (document.getElementById('ed_menu')) { edPopClose_(); return; }
+    edClose_();
+  }
   function edEdit_() { edTabSet_('edit'); }
   async function edQ_(table, col, val, order) {
     try {
@@ -10282,11 +10344,70 @@
       return ck_(await q.limit(2000)) || [];
     } catch (e) { return null; }
   }
+  /* ---------- Header and tab strip of Estimate Management / Estimate Stats (CFMS style) ---------- */
+  var edTabsCfg_ = null;
+  const ED_SVG = {
+    search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>',
+    user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>'
+  };
+  function edHeader_(title, withTabs) {
+    const user = String((document.getElementById('userChip') || {}).textContent || '').trim();
+    return '<div class="ed-top"><div class="ed-h1"><span class="ed-logo">TD</span>' +
+      '<button type="button" class="ed-title" onclick="edMenuTitle_(event)">' + umEsc(title) + ' <i>&#9662;</i></button>' +
+      '<span class="ed-user">' + umEsc(user) + '</span><span class="ed-office">' + umEsc(officeName_(ACTIVE_OFFICE_)) + '</span><span style="flex:1"></span>' +
+      '<button type="button" class="ed-ic" title="Find an estimate" onclick="edMenuSearch_(event)">' + ED_SVG.search + '</button>' +
+      '<button type="button" class="ed-ic" title="Signed in" onclick="edMenuUser_(event)">' + ED_SVG.user + '</button></div>' +
+      (withTabs ? '<div class="ed-h2"><button type="button" class="ed-chev" title="Scroll the tabs" onclick="edTabsScroll_(-1)">&#8249;</button><div class="ed-tabs2" id="ed_tabs"></div>' +
+        '<button type="button" class="ed-chev" title="Scroll the tabs" onclick="edTabsScroll_(1)">&#8250;</button>' +
+        '<button type="button" class="ed-dd" title="All tabs" onclick="edMenuTabs_(event)">&#9662;</button></div>' : '<div style="height:12px"></div>') + '</div>';
+  }
+  // items: [[id, label, badge]]; fn: the global function that opens a tab
+  function edTabsSet_(items, active, fn) {
+    edTabsCfg_ = { items: items, active: active, fn: fn };
+    const host = document.getElementById('ed_tabs'); if (!host) return;
+    host.innerHTML = items.map(t => '<button type="button" class="' + (t[0] === active ? 'on' : '') + '" onclick="' + fn + '(\'' + t[0] + '\')">' + umEsc(t[1]) + (t[2] ? '<span class="ed-bad">' + t[2] + '</span>' : '') + '</button>').join('');
+    const on = host.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    if (!host._wheel) { host._wheel = true; host.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { host.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false }); }
+  }
+  function edTabsScroll_(dir) { const h = document.getElementById('ed_tabs'); if (h) h.scrollBy({ left: dir * 260, behavior: 'smooth' }); }
+  function edPopClose_() { const m = document.getElementById('ed_menu'); if (m) m.remove(); }
+  function edPop_(e, html, right) {
+    e.stopPropagation(); edPopClose_();
+    const ov = document.getElementById('ed_overlay'), b = e.currentTarget.getBoundingClientRect(), m = document.createElement('div');
+    m.id = 'ed_menu'; m.className = 'ed-menu'; m.innerHTML = html; m.style.top = (b.bottom + 4) + 'px';
+    if (right) m.style.right = Math.max(8, innerWidth - b.right) + 'px'; else m.style.left = Math.max(8, Math.min(b.left, innerWidth - 330)) + 'px';
+    m.addEventListener('click', ev => { if (ev.target.closest('.ed-keep')) ev.stopPropagation(); });
+    ov.appendChild(m);
+    const off = () => { edPopClose_(); document.removeEventListener('click', off); };
+    setTimeout(() => document.addEventListener('click', off), 0);
+    return m;
+  }
+  function edMenuTitle_(e) {
+    edPop_(e, '<button class="ed-mi" onclick="esOpen_()">Estimate Stats</button><button class="ed-mi" onclick="estNewOpen_()">New Estimate</button><button class="ed-mi" onclick="edClose_()">Close</button>', false);
+  }
+  function edMenuTabs_(e) {
+    const c = edTabsCfg_; if (!c) return;
+    edPop_(e, c.items.map(t => '<button class="ed-mi' + (t[0] === c.active ? ' on' : '') + '" onclick="' + c.fn + '(\'' + t[0] + '\')">' + umEsc(t[1]) + (t[2] ? ' <span class="ed-bad">' + t[2] + '</span>' : '') + '</button>').join(''), true);
+  }
+  function edMenuUser_(e) {
+    const user = String((document.getElementById('userChip') || {}).textContent || '').trim();
+    edPop_(e, '<div class="ed-mi" style="cursor:default"><b>' + umEsc(user || 'Signed in') + '</b><br><span style="color:#6A6D70;font-size:12px">' + umEsc(officeName_(ACTIVE_OFFICE_)) + '</span></div>', true);
+  }
+  function edMenuSearch_(e) {
+    const m = edPop_(e, '<div class="ed-keep" style="padding:8px"><input type="text" id="ed_find" placeholder="Estimate no., scheme or description" autocomplete="off" oninput="edFind_(this.value)" style="width:290px"></div><div id="ed_find_res" class="ed-keep"></div>', true);
+    const i = m.querySelector('#ed_find'); if (i) i.focus();
+  }
+  function edFind_(q) {
+    q = String(q || '').trim().toLowerCase();
+    const res = !q ? [] : estimateCache.filter(r => (String(r.Esti_no) + ' ' + String(r.Scheme || '') + ' ' + String(r.Esti_Description || '')).toLowerCase().includes(q)).slice(0, 8);
+    document.getElementById('ed_find_res').innerHTML = res.length ? res.map(r => '<button class="ed-mi" onclick="estDetailOpenById_(\'' + r.Est_id + '\')"><b>' + umEsc(r.Esti_no) + '</b><br><span style="font-size:12px;color:#6A6D70">' + umEsc(r.Scheme || '') + ' \u00b7 ' + umEsc(String(r.Esti_Description || '').slice(0, 60)) + '</span></button>').join('') :
+      (q ? '<div class="ed-mi" style="cursor:default;color:#6A6D70">No estimate found</div>' : '');
+  }
   async function estDetailOpen_(r, tab) {
     edClose_();
     const ov = document.createElement('div');
     ov.id = 'ed_overlay';
-    ov.innerHTML = ED_CSS + '<div class="ed-top"><b>Estimate Management</b><span style="flex:1"></span><span style="font-size:13px">' + umEsc(officeName_(ACTIVE_OFFICE_)) + '</span></div>' +
+    ov.innerHTML = ED_CSS + edHeader_('Estimate Management', true) +
       '<div class="ed-sub"><button class="ed-back" onclick="edClose_()" title="Back">&#8592;</button><div class="ed-ttl">Details</div>' +
       '<button class="ed-btn" onclick="edRefresh_()">Refresh</button><button class="ed-btn pri" onclick="edEdit_()">&#9998; Edit estimate</button></div>' +
       '<div class="ed-scroll" id="ed_scroll"><div style="padding:40px;color:#6A6D70">Loading the estimate details\u2026</div></div>';
@@ -10300,14 +10421,16 @@
   async function edLoad_(r0) {
     const r = estimateCache.find(e => String(e.Est_id) === String(r0.Est_id)) || r0;     // latest copy (cost, status ...)
     const no = r.Esti_no;
-    const [tasks, vouchers, fa, wd, hist, est, off] = await Promise.all([
+    try { await tkMe(); } catch (e) { }          // only needed to know which notes / files are yours
+    const [tasks, vouchers, fa, wd, hist, est, off, notes, docs] = await Promise.all([
       edQ_('esti_task', 'task_esti_no', no, 'est_slno'), edQ_('voucher_details', 'esti_no', no, 'voucher_date'), edQ_('fund_application', 'esti_no', no, 'application_date'),
-      edQ_('withdrawn_details', 'esti_no', no, 'withdrawn_date'), edQ_('estimate_history', 'est_id', r.Est_id, 'changed_at'), edQ_('estimate', 'est_id', r.Est_id), edQ_('offices', 'id', ACTIVE_OFFICE_)]);
+      edQ_('withdrawn_details', 'esti_no', no, 'withdrawn_date'), edQ_('estimate_history', 'est_id', r.Est_id, 'changed_at'), edQ_('estimate', 'est_id', r.Est_id), edQ_('offices', 'id', ACTIVE_OFFICE_),
+      edQ_('estimate_notes', 'est_id', r.Est_id, 'created_at'), edQ_('estimate_documents', 'est_id', r.Est_id, 'created_at')]);
     const adv = advanceCache.filter(a => String(a.Trans_id) === String(no));
     const tokens = adv.map(a => String(a.Token_No));
     const expRows = expenditureCache.filter(e => tokens.includes(String(e.Adv_Token_No)));
     const sum = (a, f) => (a || []).reduce((s, x) => s + (Number(x[f]) || 0), 0);
-    const d = { r: r, tasks: tasks || [], vouchers: vouchers || [], fa: fa || [], wd: wd || [], hist: hist, est: (est && est[0]) || {}, off: (off && off[0]) || {}, adv: adv, expRows: expRows };
+    const d = { r: r, tasks: tasks || [], vouchers: vouchers || [], fa: fa || [], wd: wd || [], hist: hist, est: (est && est[0]) || {}, off: (off && off[0]) || {}, adv: adv, expRows: expRows, notes: notes, docs: docs };
     d.cost = Number(r.Est_cost) || 0; d.exp = sum(expRows, 'Amount'); d.credited = computeEstimateAdvCredited(no); d.issued = sum(adv, 'Amount');
     d.taskTotal = sum(d.tasks, 'amount'); d.vchTotal = sum(d.vouchers, 'voucher_amount'); d.wdTotal = sum(d.wd, 'withdrawn_amount');
     d.checks = edChecks_(d); d.errors = edErrors_(d);
@@ -10364,14 +10487,13 @@
     const d = edData_, sc = document.getElementById('ed_scroll'); if (!d || !sc) return;
     edFormPark_();                      // keep the form safe while the page area is redrawn
     const r = d.r, nErr = d.errors.filter(e => e.lvl === 'err').length;
-    const tabs = ED_TABS.map(t => '<button class="' + (t[0] === edTab_ ? 'on' : '') + '" onclick="edTabSet_(\'' + t[0] + '\')">' + umEsc(t[1]) +
-      (t[0] === 'errors' && d.errors.length ? '<span class="ed-bad">' + d.errors.length + '</span>' : '') + '</button>').join('');
+    edTabsSet_(ED_TABS.map(t => [t[0], t[1], t[0] === 'errors' ? d.errors.length : 0]), edTab_, 'edTabSet_');
     const body = ({ basic: edBasic_, component: edComponent_, invoice: edInvoice_, edit: edEditTab_, fund: edFund_, benef: edBenef_, checklist: edChecklist_, workflow: edWorkflow_, notes: edNotes_, errors: edErrorsTab_, history: edHistory_ }[edTab_] || edBasic_)(d);
     sc.innerHTML = '<div class="ed-head"><div><div class="ed-no">' + umEsc(r.Esti_no) + '</div><div class="ed-schm">' + umEsc(r.Scheme || '') + (r.VSS ? ' \u00b7 ' + umEsc(r.VSS) + ' VSS' : '') + '</div>' +
       '<div class="ed-schm" style="margin-top:4px">' + umEsc(String(r.Esti_Description || '').slice(0, 140)) + (String(r.Esti_Description || '').length > 140 ? '\u2026' : '') + '</div></div>' +
       '<div><div class="ed-cost">Estimate cost Rs. ' + edNum_(d.cost) + '</div><div class="ed-st" style="color:' + edStatusColor_(r.status) + '">' + umEsc(r.status || 'Pending') + '</div>' +
       '<div class="ed-cost">' + (r.Est_closed_status === 'Yes' ? 'Closed' : 'Open') + '</div></div></div>' +
-      '<div class="ed-tabs">' + tabs + '</div><div class="ed-body">' + body + '</div>';
+      '<div class="ed-body">' + body + '</div>';
     if (edTab_ === 'component' || edTab_ === 'invoice') {
       if (edTab_ === 'invoice') expandedVoucherForm.add(String(r.Est_id));       // the voucher part is always open here
       loadAndRenderEstimateTasks(r);
@@ -10444,9 +10566,196 @@
     let h = '<div class="ed-wf">' + steps.map(s => '<div class="s' + (s[0] ? ' done' : '') + '"><b>' + umEsc(s[1]) + '</b><small>' + (s[0] ? umEsc(s[2] + (s[3] ? ' \u00b7 ' + s[3] : '')) : 'Pending') + '</small></div>').join('') + '</div>';
     return h;
   }
+  /* ---------- Estimate Management > Notes & Documents: formatted notes and uploaded documents ---------- */
+  const ND_CATS = ['Scan Bills', 'Sanction / Orders', 'Estimate & Plans', 'Measurement & Test Check', 'Other'];
+  const ND_EXT = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'gif', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'csv'];
+  const ND_MAX = 10 * 1024 * 1024;
+  var ndRange_ = null, ndCat_ = 'Scan Bills', ndBig_ = false, ndDocsOpen_ = true;
+  // notes are stored as HTML: only a short list of formatting is kept, whatever was typed or pasted
+  function ndSafe_(html) {
+    const ALLOWED = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, STRIKE: 1, P: 1, DIV: 1, BR: 1, UL: 1, OL: 1, LI: 1, SPAN: 1, BLOCKQUOTE: 1 };
+    const OKSTYLE = ['font-family', 'font-size', 'text-align', 'margin-left', 'padding-left', 'text-decoration', 'font-weight', 'font-style'];
+    const doc = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
+    const root = doc.body.firstChild;
+    const clean = node => {
+      Array.from(node.childNodes).forEach(ch => {
+        if (ch.nodeType === 3) return;
+        if (ch.nodeType !== 1) { ch.remove(); return; }
+        if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|LINK|META|SVG|MATH|FORM|INPUT|TEXTAREA|BUTTON|SELECT|IMG|VIDEO|AUDIO)$/.test(ch.tagName)) { ch.remove(); return; }
+        clean(ch);
+        if (!ALLOWED[ch.tagName]) { while (ch.firstChild) node.insertBefore(ch.firstChild, ch); ch.remove(); return; }
+        const st = ch.getAttribute('style') || '';
+        Array.from(ch.attributes).forEach(a => ch.removeAttribute(a.name));
+        const keep = [];
+        st.split(';').forEach(rule => {
+          const i = rule.indexOf(':'); if (i < 0) return;
+          const n = rule.slice(0, i).trim().toLowerCase(), v = rule.slice(i + 1).trim();
+          if (OKSTYLE.includes(n) && /^[\w\s,.'"%#()-]+$/.test(v) && !/url|expression|javascript|import/i.test(v)) keep.push(n + ':' + v);
+        });
+        if (keep.length) ch.setAttribute('style', keep.join(';'));
+      });
+    };
+    clean(root);
+    return root.innerHTML;
+  }
+  const ndEd_ = () => document.getElementById('nd_editor');
+  document.addEventListener('selectionchange', () => {
+    const ed = ndEd_(); if (!ed) return; const sel = window.getSelection();
+    if (sel.rangeCount && ed.contains(sel.anchorNode)) ndRange_ = sel.getRangeAt(0).cloneRange();
+  });
+  function ndFocus_() {
+    const ed = ndEd_(); if (!ed) return false; ed.focus();
+    if (ndRange_) { const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(ndRange_); }
+    try { document.execCommand('styleWithCSS', false, true); } catch (e) { }
+    return true;
+  }
+  function ndFmt_(cmd) { if (!ndFocus_()) return; document.execCommand(cmd, false, null); ndChanged_(); }
+  function ndFont_(face) { if (!ndFocus_()) return; document.execCommand('fontName', false, face); ndChanged_(); }
+  function ndSize_(pt) {
+    if (!ndFocus_()) return;
+    document.execCommand('fontSize', false, '7');                    // then turn the placeholder size into the chosen point size
+    ndEd_().querySelectorAll('font[size="7"], span').forEach(n => {
+      if (n.tagName === 'FONT') { const sp = document.createElement('span'); sp.style.fontSize = pt + 'pt'; while (n.firstChild) sp.appendChild(n.firstChild); n.replaceWith(sp); }
+      else if (/xxx-large/.test(n.style.fontSize)) n.style.fontSize = pt + 'pt';
+    });
+    ndChanged_();
+  }
+  function ndChanged_() {
+    const ed = ndEd_(); if (!ed) return; const has = ed.innerText.trim().length > 0;
+    ['nd_post', 'nd_clear'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = !has; });
+  }
+  // pasted text keeps only the safe formatting (nothing from the web page or Word that could run code)
+  function ndPaste_(e) {
+    e.preventDefault();
+    const cd = e.clipboardData || window.clipboardData; if (!cd) return;
+    const html = cd.getData('text/html');
+    if (html) document.execCommand('insertHTML', false, ndSafe_(html)); else document.execCommand('insertText', false, cd.getData('text'));
+    ndChanged_();
+  }
+  function ndClear_() { const ed = ndEd_(); if (ed) { ed.innerHTML = ''; ndChanged_(); ed.focus(); } }
+  function ndExpand_() { ndBig_ = !ndBig_; const ed = ndEd_(); if (ed) ed.style.minHeight = ndBig_ ? '420px' : '150px'; }
+  function ndSize2_(b) { b = Number(b) || 0; return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  const ND_I = {
+    ul: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="4" cy="6" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="4" cy="18" r="1.6"/><path d="M9 5h12v2H9zM9 11h12v2H9zM9 17h12v2H9z"/></svg>',
+    ol: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><text x="1" y="8" font-size="7">1</text><text x="1" y="14" font-size="7">2</text><text x="1" y="20" font-size="7">3</text><path d="M9 5h12v2H9zM9 11h12v2H9zM9 17h12v2H9z"/></svg>',
+    left: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v2H3zM3 9h12v2H3zM3 13h18v2H3zM3 17h12v2H3z"/></svg>',
+    indent: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v2H3zM11 9h10v2H11zM11 13h10v2H11zM3 17h18v2H3zM3 8l4 3-4 3z"/></svg>',
+    undo: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></svg>',
+    redo: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 7 5 5-5 5"/><path d="M20 12H10a6 6 0 0 0-6 6"/></svg>',
+    expand: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>',
+    clip: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7l9-9a3.3 3.3 0 0 1 4.7 4.7l-9 9a1.7 1.7 0 0 1-2.4-2.4l8-8"/></svg>',
+    docs: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14v12H5z"/><path d="M8 7V4h8v3"/></svg>',
+    post: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+    clear: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="m9 9 6 6M15 9l-6 6"/></svg>'
+  };
+  function ndNotesList_(d) {
+    if (d.notes === null) return '';
+    if (!d.notes.length) return '<div class="nd-nodata">No data</div>';
+    return d.notes.slice().reverse().map(n => {
+      const mine = n.created_by && n.created_by === tkMe_;
+      return '<div class="nd-note"><div class="nd-nh"><b>' + umEsc(n.created_by_name || 'User') + '</b><span>' + umEsc(tkWhen_(n.created_at)) + '</span>' +
+        (mine || authIsAdmin ? '<button class="nd-x" title="Delete this note" onclick="ndDelNote_(' + n.id + ')">&times;</button>' : '') + '</div>' +
+        '<div class="nd-nb">' + ndSafe_(n.note_html || '') + '</div></div>';
+    }).join('');
+  }
+  function ndDocsList_(d) {
+    if (d.docs === null) return '';
+    const cats = ND_CATS.concat(Array.from(new Set(d.docs.map(x => x.category))).filter(c => !ND_CATS.includes(c)));
+    return cats.map(c => {
+      const rows = d.docs.filter(x => x.category === c);
+      return '<div class="nd-cat"><div class="nd-cath"><span>' + umEsc(c) + ' (' + rows.length + ')</span>' +
+        '<button class="nd-ico" title="Add a file to ' + umEsc(c) + '" onclick="ndPick_(\'' + c.replace(/'/g, "\\'") + '\')">' + ND_I.clip + '</button></div>' +
+        (rows.length ? '<table class="nd-t"><thead><tr><th>File</th><th class="n">Size</th><th>Added by</th><th>On</th><th></th></tr></thead><tbody>' + rows.map(x =>
+          '<tr><td><a href="#" onclick="ndOpen_(' + x.id + ',false);return false" title="Open">' + umEsc(x.file_name) + '</a></td><td class="n">' + ndSize2_(x.size_bytes) + '</td><td>' + umEsc(x.uploaded_by_name || '') + '</td><td style="white-space:nowrap">' + umEsc(tkWhen_(x.created_at)) + '</td>' +
+          '<td style="white-space:nowrap"><button class="nd-lnk" onclick="ndOpen_(' + x.id + ',true)">Download</button>' + ((x.uploaded_by && x.uploaded_by === tkMe_) || authIsAdmin ? ' <button class="nd-lnk red" onclick="ndDelDoc_(' + x.id + ')">Delete</button>' : '') + '</td></tr>').join('') + '</tbody></table>'
+          : '<div class="nd-nodata">No data</div>') + '</div>';
+    }).join('');
+  }
   function edNotes_(d) {
-    return '<h4>Remarks</h4><div style="white-space:pre-wrap;font-size:13px;border:1px solid #E5E5E5;border-radius:6px;padding:10px 12px;min-height:44px">' + umEsc(d.r.remarks || '\u2014') + '</div>' +
-      '<div class="ed-msg warn" style="margin-top:14px">Documents cannot be attached to estimates yet. Remarks are written in the estimate form (Edit estimate).</div>';
+    const rem = String(d.r.remarks || '').trim();
+    if (d.notes === null || d.docs === null) return '<div class="ed-msg warn">Notes and documents are not set up yet. Run <b>estimate_notes_documents.sql</b> in the SQL editor to switch them on.</div>' +
+      (rem ? '<h4>Remarks</h4><div style="white-space:pre-wrap;font-size:13px">' + umEsc(rem) + '</div>' : '');
+    const btn = (cmd, inner, title, st) => '<button type="button" class="nd-b" title="' + title + '" onmousedown="event.preventDefault()" onclick="ndFmt_(\'' + cmd + '\')"' + (st ? ' style="' + st + '"' : '') + '>' + inner + '</button>';
+    const faces = ['Verdana', 'Arial', 'Tahoma', 'Times New Roman', 'Courier New'], sizes = [9, 10, 11, 12, 14, 16, 18, 24];
+    return (rem ? '<div style="font-size:12px;color:#6A6D70;margin:8px 0 0">Estimate remarks: <span style="color:#32363A">' + umEsc(rem) + '</span></div>' : '') +
+      '<div class="nd-title">Notes and Documents</div><div class="nd-wrap"><div>' +
+      '<div class="nd-lbl"><span>Notes</span><button type="button" class="nd-ico" title="Make the notes box bigger or smaller" onclick="ndExpand_()">' + ND_I.expand + '</button></div>' +
+      '<div class="nd-tb">' + btn('bold', '<b>B</b>', 'Bold') + btn('italic', '<i>I</i>', 'Italic') + btn('underline', '<u>U</u>', 'Underline') + btn('strikeThrough', '<s>S</s>', 'Strikethrough') +
+      '<select class="nd-sel" title="Font" onchange="ndFont_(this.value)">' + faces.map(f => '<option' + (f === 'Verdana' ? ' selected' : '') + '>' + f + '</option>').join('') + '</select>' +
+      '<select class="nd-sel" style="width:64px" title="Size" onchange="ndSize_(this.value)">' + sizes.map(z => '<option value="' + z + '"' + (z === 11 ? ' selected' : '') + '>' + z + 'pt</option>').join('') + '</select><span class="nd-sep"></span>' +
+      btn('insertUnorderedList', ND_I.ul, 'Bullets') + btn('insertOrderedList', ND_I.ol, 'Numbering') + btn('justifyLeft', ND_I.left, 'Align left') + btn('indent', ND_I.indent, 'Indent') + '<span class="nd-sep"></span>' +
+      btn('undo', ND_I.undo, 'Undo') + btn('redo', ND_I.redo, 'Redo') + '</div>' +
+      '<div id="nd_editor" class="nd-ed" contenteditable="true" oninput="ndChanged_()" onpaste="ndPaste_(event)" style="font-family:Verdana;font-size:11pt;min-height:' + (ndBig_ ? 420 : 150) + 'px"></div>' +
+      '<div class="nd-act"><span id="nd_msg" style="margin-right:auto;font-size:12px"></span>' +
+      '<button type="button" id="nd_post" class="nd-pc" disabled onclick="ndPost_()">' + ND_I.post + ' Post</button><button type="button" id="nd_clear" class="nd-pc" disabled onclick="ndClear_()">' + ND_I.clear + ' Clear</button></div>' +
+      '<div id="nd_notes_list">' + ndNotesList_(d) + '</div></div>' +
+      '<div><div class="nd-dh"><span>' + ND_I.docs + ' Documents</span><button type="button" class="nd-ico" title="Show or hide" onclick="ndToggleDocs_()">' + (ndDocsOpen_ ? '&minus;' : '+') + '</button></div>' +
+      '<div id="nd_docs_list" style="' + (ndDocsOpen_ ? '' : 'display:none') + '">' + ndDocsList_(d) + '</div>' +
+      '<div id="nd_dmsg" style="font-size:12px;margin-top:8px"></div>' +
+      '<input type="file" id="nd_file" multiple style="display:none" accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.doc,.docx,.xls,.xlsx,.txt,.csv" onchange="ndUpload_(this.files); this.value=\'\'"></div></div>' +
+      '<div style="font-size:11px;color:#6A6D70;margin-top:14px">Files: PDF, images, Word, Excel, text; up to 10 MB each.</div>';
+  }
+  function ndToggleDocs_() { ndDocsOpen_ = !ndDocsOpen_; edRender_(); }
+  async function ndReload_() {
+    const d = edData_; if (!d) return;
+    try { await tkMe(); } catch (e) { }
+    d.notes = await edQ_('estimate_notes', 'est_id', d.r.Est_id, 'created_at');
+    d.docs = await edQ_('estimate_documents', 'est_id', d.r.Est_id, 'created_at');
+    const a = document.getElementById('nd_notes_list'), b = document.getElementById('nd_docs_list');
+    if (a) a.innerHTML = ndNotesList_(d);
+    if (b) b.innerHTML = ndDocsList_(d);
+  }
+  async function ndPost_() {
+    const d = edData_, ed = ndEd_(); if (!d || !ed || !ed.innerText.trim()) return;
+    const msg = document.getElementById('nd_msg'), btn = document.getElementById('nd_post');
+    btn.disabled = true; msg.style.color = '#6A6D70'; msg.textContent = 'Posting\u2026';
+    try {
+      ck_(await db().from('estimate_notes').insert({ est_id: d.r.Est_id, esti_no: d.r.Esti_no, note_html: ndSafe_(ed.innerHTML) }));
+      ed.innerHTML = ''; ndChanged_(); msg.textContent = '';
+      await ndReload_();
+    } catch (e) { btn.disabled = false; msg.style.color = '#BB0000'; msg.textContent = (e && e.message) || String(e); }
+  }
+  async function ndDelNote_(id) {
+    if (!(await askConfirm('Delete this note?', { title: 'Delete Note', confirmText: 'Delete', danger: true }))) return;
+    try { ck_(await db().from('estimate_notes').delete().eq('id', id)); await ndReload_(); } catch (e) { alert((e && e.message) || e); }
+  }
+  function ndPick_(cat) { ndCat_ = cat; const f = document.getElementById('nd_file'); if (f) f.click(); }
+  async function ndUpload_(files) {
+    const d = edData_, msg = document.getElementById('nd_dmsg'); if (!d || !files || !files.length) return;
+    const say = (t, bad) => { msg.style.color = bad ? '#BB0000' : '#6A6D70'; msg.textContent = t; };
+    const bad = [];
+    for (const f of Array.from(files)) {
+      const ext = (f.name.split('.').pop() || '').toLowerCase();
+      if (!ND_EXT.includes(ext)) { bad.push(f.name + ': this type of file is not allowed'); continue; }
+      if (f.size > ND_MAX) { bad.push(f.name + ': larger than 10 MB'); continue; }
+      say('Uploading ' + f.name + '\u2026');
+      const path = ACTIVE_OFFICE_ + '/' + d.r.Est_id + '/' + Date.now() + '_' + f.name.replace(/[^\w.\-]+/g, '_');
+      try {
+        const up = await db().storage.from('estimate-docs').upload(path, f, { contentType: f.type || undefined, upsert: false });
+        if (up.error) throw up.error;
+        const ins = await db().from('estimate_documents').insert({ est_id: d.r.Est_id, esti_no: d.r.Esti_no, category: ndCat_, file_name: f.name, mime_type: f.type || null, size_bytes: f.size, storage_path: path });
+        if (ins.error) { await db().storage.from('estimate-docs').remove([path]); throw ins.error; }
+      } catch (e) { bad.push(f.name + ': ' + ((e && e.message) || e)); }
+    }
+    await ndReload_();
+    say(bad.join(' \u00b7 '), bad.length > 0);
+  }
+  async function ndOpen_(id, download) {
+    const d = edData_, doc = d && d.docs && d.docs.find(x => x.id === id); if (!doc) return;
+    try {
+      const r = await db().storage.from('estimate-docs').createSignedUrl(doc.storage_path, 120, download ? { download: doc.file_name } : undefined);
+      if (r.error) throw r.error;
+      const a = document.createElement('a'); a.href = r.data.signedUrl; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) { alert('Could not open the file: ' + ((e && e.message) || e)); }
+  }
+  async function ndDelDoc_(id) {
+    const d = edData_, doc = d && d.docs && d.docs.find(x => x.id === id); if (!doc) return;
+    if (!(await askConfirm('Delete ' + doc.file_name + '? The file will be removed.', { title: 'Delete Document', confirmText: 'Delete', danger: true }))) return;
+    try {
+      ck_(await db().from('estimate_documents').delete().eq('id', id));
+      await db().storage.from('estimate-docs').remove([doc.storage_path]);
+      await ndReload_();
+    } catch (e) { alert((e && e.message) || e); }
   }
   function edErrorsTab_(d) {
     if (!d.errors.length) return '<div class="ed-msg ok">No errors or warnings found for this estimate.</div>';
@@ -12567,7 +12876,7 @@
         </div>
         <div class="scheme-band-body" style="display:${isCollapsed ? 'none' : 'block'};">
           <div class="scheme-col-labels">
-            <span>Esti_no</span><span>Est Cost</span><span>Adv. Credited</span><span>Adv. To Be Credited</span><span>Exp</span><span>Exp To Be Incurred</span><span title="Fund application amount: Processed (voucher generated) | To be processed">Fund Appl. (Proc. | To be proc.)</span><span>Date</span><span>Status</span><span>Estimate Mgmt</span><span></span>
+            <span>Esti_no</span><span>Est Cost</span><span>Adv. Credited</span><span>Adv. To Be Credited</span><span>Exp</span><span>Exp To Be Incurred</span><span title="Fund application amount: Processed (voucher generated) | To be processed">Fund Appl. (Proc. | To be proc.)</span><span>Date</span><span>Status</span><span>Estimate Mgmt</span>
           </div>
         </div>`;
 
@@ -12593,8 +12902,7 @@
           <span class="fa-cell" data-est="${ntEsc_(r.Esti_no)}" data-fa-est="${ntEsc_(r.Esti_no)}" title="Processed | To be processed fund application. Click to manage" onclick="event.stopPropagation(); openFaManager(this.dataset.est)">${faHtml(faTotals([r.Esti_no]))}</span>
           <span>${r.Est_date}</span>
           <span>${r.status}</span>
-          <span><button type="button" class="action primary" style="width:auto; padding:4px 9px; font-size:11px; line-height:1.25; text-align:left;" title="Tasks, vouchers, fund application and all details of this estimate" onclick="event.stopPropagation(); estDetailOpenById_('${r.Est_id}');">Open</button></span>
-          <span title="Edit this estimate (opens the estimate form inside Estimate Management)" style="text-align:right; color:var(--muted); cursor:pointer;" onclick="event.stopPropagation(); estDetailOpenById_('${r.Est_id}', 'edit');">&#9998;</span>`;
+          <span><button type="button" class="action primary" style="width:auto; padding:4px 9px; font-size:11px; line-height:1.25; text-align:left;" title="Tasks, vouchers, fund application and all details of this estimate" onclick="event.stopPropagation(); estDetailOpenById_('${r.Est_id}');">Open</button></span>`;
         row.onclick = () => toggleEstimateLinkedTokens(r);
 
         const panel = document.createElement('div');

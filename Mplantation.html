@@ -362,6 +362,11 @@
                         <div style="display:flex;gap:8px;margin:8px 0"><input id="admNewSrc" maxlength="60" placeholder="New nursery or source" class="w-full p-2.5 border rounded-lg bg-white text-sm"><button type="button" onclick="admAddSrc()" class="rounded-lg text-white text-sm font-semibold" style="background:#15803d;padding:8px 16px">Add</button></div>
                         <div id="admSrcList"></div><p id="admSrcMsg" class="text-sm" style="margin-top:8px"></p>
                     </section>
+                    <section class="bg-white border rounded-xl p-4" style="grid-column:1/-1">
+                        <h2 class="text-lg font-bold text-green-900">Nursery mapping by department</h2>
+                        <p class="text-sm text-gray-500" style="margin:4px 0 8px">Tick the nurseries that supply each department. In Locations, a department's nursery list shows only these (all nurseries if none are ticked).</p>
+                        <div id="admNmap"></div><p id="admNmapMsg" class="text-sm" style="margin-top:8px"></p>
+                    </section>
                 </div>
             </div>
         </main>
@@ -412,7 +417,7 @@
                 <h2 id="locFormTitle" class="text-lg font-bold text-green-900 mb-2">New Location Entry</h2>
                 <form id="locForm" onsubmit="locSave(event)">
                     <label class="loc-lb">Department / Agency</label>
-                    <select id="locDept" required class="loc-in"></select>
+                    <select id="locDept" required class="loc-in" onchange="locFillNursery()"></select>
                     <label class="loc-lb">Report date</label>
                     <input type="date" id="locDate" required class="loc-in">
                     <div class="loc-row2">
@@ -442,6 +447,8 @@
                         <div><label class="loc-lb">During the week (ha.)</label><input id="locDuring" type="number" step="any" min="0" class="loc-in" oninput="locCum()"></div>
                         <div><label class="loc-lb">Cumulative (ha.)</label><input id="locCumul" class="loc-in" readonly style="background:#f3f4f6"></div>
                     </div>
+                    <label class="loc-lb">Nursery (source of seedlings)</label>
+                    <select id="locNursery" class="loc-in"></select>
                     <label class="loc-lb">Species planted</label>
                     <textarea id="locSpecies" rows="2" class="loc-in"></textarea>
                     <label class="loc-lb">No. of seedlings planted</label>
@@ -821,6 +828,10 @@ async function sendAction(action, p) {
                 const r = await sb.from('plantation_settings').select('value').eq('key', SRC_KEY).maybeSingle();
                 if (!r.error && r.data && Array.isArray(r.data.value)) extraSources = r.data.value;
             } catch (e) { /* settings table is optional */ }
+            try {
+                const m = await sb.from('plantation_settings').select('value').eq('key', 'plantDeptNurseries.v1').maybeSingle();
+                if (!m.error && m.data && m.data.value && typeof m.data.value === 'object' && !Array.isArray(m.data.value)) nurseryMap = m.data.value;
+            } catch (e) { /* not mapped yet */ }
             fillSources();
         }
         function toggleNewSource(force) {
@@ -2435,6 +2446,7 @@ async function locInit() {
     if (!me.can.A) locMsg('You do not have permission to add locations.', true);
     if (!locV('locDate')) locSet('locDate', new Date().toLocaleDateString('en-CA'));
     if (!locV('locCircle') && !locEditing) locDefaults();
+    locFillNursery();
     if (!locLoaded) await locLoad();
     locRender();
 }
@@ -2479,7 +2491,7 @@ function locReset() {
     locEditing = null; locForm = []; locRemoved = [];
     document.getElementById('locForm').reset();
     ['locCircle', 'locDivision', 'locDistrict', 'locRange', 'locAc', 'locLocation', 'locLat', 'locLng', 'locComp', 'locTarget', 'locPrev', 'locDuring', 'locCumul', 'locSpecies', 'locSeed', 'locRemarks'].forEach(id => locSet(id, ''));
-    locDefaults(); locSet('locDate', new Date().toLocaleDateString('en-CA'));
+    locDefaults(); locSet('locDate', new Date().toLocaleDateString('en-CA')); locFillNursery('');
     document.getElementById('locFormTitle').textContent = 'New Location Entry';
     document.getElementById('locSaveBtn').textContent = 'Save Location';
     document.getElementById('locCancelBtn').classList.add('hidden');
@@ -2492,7 +2504,7 @@ function locEdit(id) {
     locSet('locDept', r.department); locSet('locDate', r.report_date); locSet('locCircle', r.circle); locSet('locDivision', r.division); locSet('locDistrict', r.district);
     locSet('locRange', r.range_name); locSet('locAc', r.constituency); locSet('locLocation', r.location); locSet('locLat', r.lat); locSet('locLng', r.lng);
     locSet('locComp', r.component); locSet('locTarget', r.target_ha); locSet('locPrev', r.prev_ha); locSet('locDuring', r.during_ha); locCum();
-    locSet('locSpecies', r.species); locSet('locSeed', r.seedlings); locSet('locRemarks', r.remarks);
+    locFillNursery(r.nursery || ''); locSet('locSpecies', r.species); locSet('locSeed', r.seedlings); locSet('locRemarks', r.remarks);
     document.getElementById('locFormTitle').textContent = 'Edit Location Entry';
     document.getElementById('locSaveBtn').textContent = 'Update Location'; document.getElementById('locSaveBtn').disabled = !me.can.E;
     document.getElementById('locCancelBtn').classList.remove('hidden'); locMsg(''); locDrawPhotos();
@@ -2543,12 +2555,16 @@ async function locSave(e) {
             department: dept, report_date: date, circle: locV('locCircle').trim(), division: locV('locDivision').trim(), district: locV('locDistrict').trim(),
             range_name: locV('locRange').trim(), constituency: locV('locAc').trim(), location: loc, lat, lng, component: locV('locComp').trim(),
             target_ha: locNum(locV('locTarget')), prev_ha: locNum(locV('locPrev')), during_ha: locNum(locV('locDuring')),
-            species: locV('locSpecies').trim(), seedlings: Math.round(locNum(locV('locSeed'))), remarks: locV('locRemarks').trim(),
+            nursery: locV('locNursery'), species: locV('locSpecies').trim(), seedlings: Math.round(locNum(locV('locSeed'))), remarks: locV('locRemarks').trim(),
             photos: locForm.map(p => p.path).filter(Boolean)
         };
         let r;
-        if (isEdit) r = await sb.from(LOC_TABLE).update(row).eq('id', id);
-        else r = await sb.from(LOC_TABLE).insert(Object.assign({ id, created_by: me.email || null }, row));
+        const put = rw => (isEdit ? sb.from(LOC_TABLE).update(rw).eq('id', id) : sb.from(LOC_TABLE).insert(Object.assign({ id, created_by: me.email || null }, rw)));
+        r = await put(row);
+        if (r.error && /nursery/i.test(r.error.message)) {       // column not added yet: save the rest
+            if (row.nursery) { locMsg('Run plantation_loc_nursery.sql once to save the nursery.', true); }
+            const rw = Object.assign({}, row); delete rw.nursery; r = await put(rw);
+        }
         if (r.error) throw new Error(r.error.message);
         if (locRemoved.length) { try { await sb.storage.from(LOC_BUCKET).remove(locRemoved); } catch (x) {} }
         try { localStorage.setItem('plantLocDefaults', JSON.stringify({ circle: row.circle, division: row.division, district: row.district, range: row.range_name })); } catch (x) {}
@@ -2605,6 +2621,7 @@ function locGridHtml(rs) {
     return `<div class="loc-grid">${rs.map(r => { const c = Number(r.prev_ha || 0) + Number(r.during_ha || 0), th = locThumbs(r);
         return `<div class="loc-card"><div class="h"><b>${rptEsc(r.location)}</b><span class="loc-sub">${[locDMY(r.report_date), r.range_name, r.constituency].filter(Boolean).map(rptEsc).join(' &middot; ')}</span></div>
         <div class="r"><span>Component</span><span>${rptEsc(r.component || '-')}</span></div>
+        <div class="r"><span>Nursery</span><span>${rptEsc(r.nursery || '-')}</span></div>
         <div class="r"><span>Target</span><span>${f2(r.target_ha)} ha</span></div>
         <div class="r"><span>Upto previous / During</span><span>${f2(r.prev_ha)} / ${f2(r.during_ha)} ha</span></div>
         <div class="r"><span>Cumulative</span><span style="color:#14532d">${f2(c)} ha (${locPct(c, Number(r.target_ha || 0))})</span></div>
@@ -2646,7 +2663,7 @@ function locAbstractHtml(rows, fdt) {
 async function locExportAbstract() {
     if (typeof ExcelJS === 'undefined') { alert('Excel library could not be loaded. Check your internet connection and reload.'); return; }
     const fd = locV('locFDept'), fdt = locV('locFDate'), q = locV('locFQ').toLowerCase().trim();
-    const rows = locData.filter(r => (!fd || r.department === fd) && (!fdt || r.report_date === fdt) && (!q || [r.location, r.range_name, r.constituency, r.species, r.remarks, r.component].join(' ').toLowerCase().includes(q)));
+    const rows = locData.filter(r => (!fd || r.department === fd) && (!fdt || r.report_date === fdt) && (!q || [r.location, r.range_name, r.constituency, r.species, r.remarks, r.component, r.nursery].join(' ').toLowerCase().includes(q)));
     const list = locAbstract(rows); if (!list.length) { alert('Nothing to export.'); return; }
     const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Abstract');
     const heads = ['S.No', 'Department', 'No. of locations', 'Geo-tagged', 'With photos', 'Target (ha)', 'Upto previous (ha)', 'During (ha)', 'Cumulative (ha)', '% Ach.', 'Seedlings', 'Completed', 'In progress', 'Not started'];
@@ -2693,7 +2710,7 @@ function locRender() {
     const fd = locV('locFDept'), fdt = dsel.value, q = locV('locFQ').toLowerCase().trim();
     locFillX();
     const rows0 = locData.filter(r => (!fd || r.department === fd) && (!fdt || r.report_date === fdt) &&
-        (!q || [r.location, r.range_name, r.constituency, r.species, r.remarks, r.component].join(' ').toLowerCase().includes(q)));
+        (!q || [r.location, r.range_name, r.constituency, r.species, r.remarks, r.component, r.nursery].join(' ').toLowerCase().includes(q)));
     const rows = rows0.filter(locPassX);
     const nF = ['locXRange', 'locXComp', 'locXStatus', 'locXGeo', 'locXPhoto'].filter(id => locV(id)).length;
     document.getElementById('locFCount').textContent = nF ? nF + (nF === 1 ? ' filter' : ' filters') : 'No filter';
@@ -2710,19 +2727,19 @@ function locRender() {
     const html = dnames.map(dn => {
         const rs = by[dn].slice().sort(locSortFn()), t = sum(rs);
         const head = `<div class="loc-dh"><b>${rptEsc(dn)}</b><span>${rs.length} location${rs.length === 1 ? '' : 's'} &middot; Target ${f2(t.t)} ha &middot; Cumulative ${f2(t.p + t.d)} ha &middot; ${t.s.toLocaleString('en-IN')} seedlings</span></div>`;
-        const tbl = `<div class="loc-wrap"><table class="loc-tbl"><thead><tr><th>S.No</th><th>Date</th><th>Location</th><th>Component</th><th class="n">Target (ha)</th><th class="n">Upto prev. (ha)</th><th class="n">During (ha)</th><th class="n">Cumul. (ha)</th><th>Species</th><th class="n">Seedlings</th><th>Geo</th><th>Photos</th><th>Remarks</th><th></th></tr></thead><tbody>
+        const tbl = `<div class="loc-wrap"><table class="loc-tbl"><thead><tr><th>S.No</th><th>Date</th><th>Location</th><th>Component</th><th class="n">Target (ha)</th><th class="n">Upto prev. (ha)</th><th class="n">During (ha)</th><th class="n">Cumul. (ha)</th><th>Nursery</th><th>Species</th><th class="n">Seedlings</th><th>Geo</th><th>Photos</th><th>Remarks</th><th></th></tr></thead><tbody>
         ${rs.map((r, i) => {
             const has = r.lat !== null && r.lat !== undefined && r.lng !== null && r.lng !== undefined;
             return `<tr><td>${i + 1}</td><td style="white-space:nowrap">${locDMY(r.report_date)}</td>
             <td style="min-width:200px"><b>${rptEsc(r.location)}</b><div class="loc-sub">${[r.range_name, r.constituency, r.division].filter(Boolean).map(rptEsc).join(' &middot; ')}</div></td>
             <td>${rptEsc(r.component || '')}</td><td class="n">${f2(Number(r.target_ha || 0))}</td><td class="n">${f2(Number(r.prev_ha || 0))}</td><td class="n">${f2(Number(r.during_ha || 0))}</td><td class="n"><b>${f2(Number(r.prev_ha || 0) + Number(r.during_ha || 0))}</b></td>
-            <td style="min-width:160px">${rptEsc(r.species || '')}</td><td class="n">${Number(r.seedlings || 0).toLocaleString('en-IN')}</td>
+            <td style="min-width:130px">${rptEsc(r.nursery || '')}</td><td style="min-width:160px">${rptEsc(r.species || '')}</td><td class="n">${Number(r.seedlings || 0).toLocaleString('en-IN')}</td>
             <td style="white-space:nowrap">${has ? `<a href="https://www.google.com/maps?q=${r.lat},${r.lng}" target="_blank" rel="noopener" style="color:#15803d;text-decoration:underline">${Number(r.lat).toFixed(5)}<br>${Number(r.lng).toFixed(5)}</a>` : '<span class="loc-sub">-</span>'}</td>
             <td><div style="display:flex;gap:4px;flex-wrap:wrap;max-width:150px">${(r.photos || []).map((p, k) => locUrls[p] ? `<div class="loc-th sm" onclick="locOpen('${r.id}|${k}')"><img src="${locUrls[p]}" alt="" loading="lazy"></div>` : '').join('') || '<span class="loc-sub">-</span>'}</div></td>
             <td style="min-width:110px">${rptEsc(r.remarks || '')}</td>
             <td style="white-space:nowrap">${me.can.E ? `<button class="text-blue-600 p-1" title="Edit" onclick="locEdit('${r.id}')"><i class="fas fa-edit"></i></button>` : ''}${me.can.D ? `<button class="text-red-600 p-1" title="Delete" onclick="locDelete('${r.id}')"><i class="fas fa-trash"></i></button>` : ''}</td></tr>`;
         }).join('')}
-        <tr class="tot"><td colspan="4">Total - ${rptEsc(dn)}</td><td class="n">${f2(t.t)}</td><td class="n">${f2(t.p)}</td><td class="n">${f2(t.d)}</td><td class="n">${f2(t.p + t.d)}</td><td></td><td class="n">${t.s.toLocaleString('en-IN')}</td><td colspan="4"></td></tr>
+        <tr class="tot"><td colspan="4">Total - ${rptEsc(dn)}</td><td class="n">${f2(t.t)}</td><td class="n">${f2(t.p)}</td><td class="n">${f2(t.d)}</td><td class="n">${f2(t.p + t.d)}</td><td></td><td></td><td class="n">${t.s.toLocaleString('en-IN')}</td><td colspan="4"></td></tr>
         </tbody></table></div>`;
         return head + (locLayout === 'grid' ? locGridHtml(rs) : locLayout === 'text' ? locTextHtml(rs) : tbl);
     }).join('');
@@ -2827,7 +2844,37 @@ function admMasters() {
     const picked = admChecked();
     admChecks(picked);
     admEl('admDeptList').innerHTML = admRows(allDepts, 'admDept');
+    admNmapDraw();
     admEl('admSrcList').innerHTML = SRC_BASE.map(b => `<div class="text-sm" style="padding:7px 0;border-top:1px solid #f3f4f6">${rptEsc(b[1])} <span style="color:#9ca3af">(standard)</span></div>`).join('') + admRows(admSources(), 'admSrc');
+}
+// ----- nursery mapping: which nurseries supply each department -----
+const NMAP_KEY = 'plantDeptNurseries.v1';
+let nurseryMap = {};
+const nurseryAll = () => { const seen = new Set(); return [...dbNurseries, ...extraSources].map(n => String(n || '').replace(/\s+/g, ' ').trim()).filter(n => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase())).sort((a, b) => a.localeCompare(b)); };
+function admNmapDraw() {
+    const all = nurseryAll();
+    admEl('admNmap').innerHTML = !all.length ? '<p class="text-sm text-gray-500">No nurseries yet. Add them above, or run plantation_nurseries.sql to read them from the nursery stock register.</p>'
+        : allDepts.map((d, i) => { const on = new Set(nurseryMap[d] || []);
+            return `<details style="border-top:1px solid #f3f4f6;padding:6px 0"><summary class="text-sm" style="cursor:pointer;display:flex;justify-content:space-between;gap:10px"><b>${rptEsc(d)}</b><span style="color:#6b7280">${on.size ? on.size + ' nurser' + (on.size === 1 ? 'y' : 'ies') : 'all nurseries'}</span></summary>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;padding:8px 4px">${all.map((n, k) => `<label class="text-sm" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-d="${i}" ${on.has(n) ? 'checked' : ''} value="${rptEsc(n)}" onchange="admNmapSave(${i})"> ${rptEsc(n)}</label>`).join('')}</div></details>`; }).join('');
+}
+async function admNmapSave(i) {
+    const d = allDepts[i], keep = (nurseryMap[d] || []).slice();
+    const picked = [...document.querySelectorAll(`#admNmap input[data-d="${i}"]:checked`)].map(x => x.value);
+    if (picked.length) nurseryMap[d] = picked; else delete nurseryMap[d];
+    const r = await sb.from('plantation_settings').upsert({ key: NMAP_KEY, value: nurseryMap, updated_at: new Date().toISOString() });
+    if (r.error) { if (keep.length) nurseryMap[d] = keep; else delete nurseryMap[d]; admSay('admNmapMsg', 'Could not save: ' + r.error.message, true); }
+    else admSay('admNmapMsg', 'Saved for ' + d + '.');
+    admNmapDraw(); document.querySelector(`#admNmap input[data-d="${i}"]`)?.closest('details')?.setAttribute('open', '');
+}
+// the nurseries a location of this department can use
+function locFillNursery(keep) {
+    const sel = document.getElementById('locNursery'); if (!sel) return;
+    const cur = keep !== undefined ? keep : sel.value, d = locV('locDept');
+    const mapped = (nurseryMap[d] || []).slice(), list = mapped.length ? mapped : nurseryAll();
+    if (cur && !list.some(n => n.toLowerCase() === cur.toLowerCase())) list.push(cur);   // an older value stays selectable
+    sel.innerHTML = '<option value="">' + (mapped.length ? 'Select nursery' : 'Select nursery (all)') + '</option>' + list.map(n => `<option value="${rptEsc(n)}">${rptEsc(n)}</option>`).join('');
+    sel.value = cur || '';
 }
 async function admRun(msgId, call, done) {
     const r = await call;
@@ -2849,7 +2896,10 @@ async function admDeptRename(i) {
     const o = allDepts[i], n = (prompt('New name for "' + o + '" (existing records move to it):', o) || '').replace(/\s+/g, ' ').trim();
     if (!n || n === o) return;
     admMoveMapping(o, n);
-    if (await admRun('admDeptMsg', sb.rpc('plantation_dept_rename', { p_old: o, p_new: n }), 'Renamed to ' + n + '.')) await admLoadUsers();
+    if (await admRun('admDeptMsg', sb.rpc('plantation_dept_rename', { p_old: o, p_new: n }), 'Renamed to ' + n + '.')) {
+        await admLoadUsers();
+        if (nurseryMap[o]) { nurseryMap[n] = nurseryMap[o]; delete nurseryMap[o]; await sb.from('plantation_settings').upsert({ key: NMAP_KEY, value: nurseryMap, updated_at: new Date().toISOString() }); admNmapDraw(); }
+    }
     else admMoveMapping(n, o);
 }
 async function admDeptDelete(i) {

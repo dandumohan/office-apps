@@ -237,6 +237,32 @@ table.wc td.none{text-align:center;color:var(--muted);padding:12px}
 .wgrid div{padding:7px 0;border-bottom:1px solid var(--line)}
 .wgrid span{display:block;font-size:12px;color:var(--muted)}
 .wgrid .wide{grid-column:1/-1}
+.sn-status{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.sn-lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.sn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.sn-card{border:1px solid var(--line);border-radius:14px;background:var(--surface2);overflow:hidden}
+.sn-card.ok{border-color:rgba(46,158,79,.55)}
+.sn-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;letter-spacing:.05em;text-transform:uppercase}
+.sn-h b{color:#2e9e4f;font-weight:600}
+.sn-pill{font-size:11px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-transform:none;letter-spacing:0}
+.sn-pill.ok{background:rgba(46,158,79,.15);color:#2e9e4f;border-color:transparent}
+.sn-body{padding:12px 14px 14px}
+.sn-sigbox{display:flex;align-items:center;min-height:74px;background:#fff;border-radius:10px;padding:6px 10px;margin-bottom:10px}
+.sn-sigbox img{max-height:62px;max-width:100%}
+.sn-typed{font-family:'Segoe Script','Brush Script MT','Lucida Handwriting',cursive;font-size:24px;color:#0a2a8a}
+.sn-pending{color:#8a8f98;font-size:13px;font-style:italic}
+.sn-name{font-weight:600;font-size:14.5px}
+.sn-des{font-size:13px;color:var(--fg)}
+.sn-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.sn-sec{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px}
+.sn-t{font-weight:600;font-size:14px;margin-bottom:8px}
+.sn-t small{font-weight:400;color:var(--muted);margin-left:6px}
+.sn-read{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sn-read span{display:block;font-size:12px;color:var(--muted)}
+.sn-seal{display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(46,158,79,.10);border:1px solid rgba(46,158,79,.35)}
+.sn-seal .sn-ico{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px solid #2e9e4f;color:#2e9e4f;flex:none}
+.sn-seal .sn-info{flex:1;min-width:0}
+.sn-code{font-family:var(--mono);font-size:15px;letter-spacing:.08em;font-weight:600}
 .xic.wd,.xic.ab{color:#4a8bf5}.xic.pd{color:#e5484d}.xic.xl{color:#3fb950}.xic.md{color:var(--muted)}
 .xtop{padding:10px 12px 10px 16px}
 #rFilters .rgrid{grid-template-columns:1fr 1fr;padding:6px 16px 12px}
@@ -665,14 +691,15 @@ body:not(.sb-collapsed) #sbOpen{display:none}
     </div>
     </div>
     <div id="wPaneS" hidden>
-      <div id="wStat" style="margin:6px 0"></div>
-      <div id="wSan"></div>
-      <div id="wCode" style="font-size:12px;color:var(--muted);margin:6px 0"></div>
-    <div id="wAdminBox" hidden style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px">
-      <b style="font-size:13px">Sanction date and chapter (administrator only, any time)</b>
-      <div class="rgrid"><div class="f"><label for="wSanc2">Sanction date</label><input id="wSanc2" type="date"></div><div class="f"><label for="wChap2">Chapter</label><select id="wChap2"><option value="">- not set -</option><option value="01">Chapter I: Nurseries</option><option value="02">Chapter II: Plantations</option><option value="03">Chapter III: Departmental Extraction Works</option><option value="04">Chapter IV: Research Items</option><option value="05">Chapter V: Miscellaneous Items</option></select></div></div>
-      <button class="btn small" id="wSaveDet" type="button">Save sanction date and chapter</button>
-    </div>
+      <div class="sn-status"><span class="sn-lbl">Current status</span><span id="wStat"></span></div>
+      <div class="sn-grid" id="wSan"></div>
+      <div class="sn-sec" id="wSanRead"></div>
+      <div class="sn-sec" id="wAdminBox" hidden>
+        <div class="sn-t">Sanction details <small>administrator only, can be changed at any time</small></div>
+        <div class="rgrid" style="grid-template-columns:1fr 1fr;padding:0"><div class="f"><label for="wSanc2">Sanction date</label><input id="wSanc2" type="date"></div><div class="f"><label for="wChap2">Chapter</label><select id="wChap2"><option value="">- not set -</option><option value="01">Chapter I: Nurseries</option><option value="02">Chapter II: Plantations</option><option value="03">Chapter III: Departmental Extraction Works</option><option value="04">Chapter IV: Research Items</option><option value="05">Chapter V: Miscellaneous Items</option></select></div></div>
+        <div style="text-align:right;margin-top:10px"><button class="btn primary small" id="wSaveDet" type="button">Save sanction details</button></div>
+      </div>
+      <div class="sn-seal" id="wCode"></div>
     </div>
     <div class="rsum" id="wMsg" role="status"></div>
     <div class="foot"><button class="btn" id="wClose" type="button">Close</button><span id="wBtns" style="display:contents"></span></div>
@@ -2634,6 +2661,7 @@ const fdots=v=>{ if(!v) return ''; const d=new Date(v); if(isNaN(d)) return ''; 
 const PROC_ICON='<svg width="22" height="18" viewBox="0 0 26 20" fill="none" aria-hidden="true" style="vertical-align:middle;margin-right:4px"><path d="M4 2v10M1 9l3 3 3-3" stroke="#4a7ff0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="6" r="3" stroke="#2f9e44" stroke-width="1.5"/><path d="M8.5 16c.6-3 2.7-4.5 5.5-4.5s4.9 1.5 5.5 4.5" stroke="#2f9e44" stroke-width="1.5" stroke-linecap="round"/><path d="M19 4l1.8 1.8L24 2.5" stroke="#2f9e44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function wfTab(t){ ['b','w','s'].forEach(k=>{ $('wPane'+k.toUpperCase()).hidden=k!==t; }); $('wTabs').querySelectorAll('[data-wt]').forEach(b=>b.classList.toggle('on',b.dataset.wt===t)); }
 $('wTabs').onclick=e=>{ const b=e.target.closest('[data-wt]'); if(b) wfTab(b.dataset.wt); };
+$('wCode').onclick=e=>{ const b=e.target.closest('[data-copy]'); if(!b) return; try{ navigator.clipboard.writeText(b.dataset.copy).then(()=>{ b.textContent='Copied'; setTimeout(()=>{ b.textContent='Copy'; },1500); }); }catch(_){} };
 $('wProcBtn').onclick=()=>{ $('wProc').hidden=!$('wProc').hidden; };
 /* one row for each person the estimate was with: from the history of moves */
 function wfSteps(log){
@@ -2662,7 +2690,12 @@ function wfPanes(m,log){
   $('wProc').innerHTML='<div><b>Creator</b>'+esc((w&&w.created_by_name)||(steps[0]&&steps[0].who)||'-')+'</div><div><b>Technical approvers</b>'+ap('Technical')+'</div><div><b>Administrative approvers</b>'+ap('Administrative')+'</div>';
   const rupee=n=>'Rs. '+rupees(n), kv=(k,v,c)=>'<div'+(c?' class="'+c+'"':'')+'><span>'+k+'</span>'+(esc(v)||'&nbsp;')+'</div>';
   $('wBasic').innerHTML=kv('Estimate',estiLabel(m))+kv('Esti_type',m.type)+kv('Year',m.year)+kv('Scheme',m.scheme)+kv('Chapter',chapName(m.chapter))+kv('Estimate date',m.date)+kv('Sanction date',m.sdate)+kv('Amount',rupee(m.amount))+kv('Circle',m.circle)+kv('Division',m.division)+kv('Range',m.range)+kv('Beat',m.beat)+kv('VSS',m.vss)+kv('Description',m.desc,'wide');
-  $('wSan').innerHTML=sg.map(x=>'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>'+esc(x.level)+'</b> : '+(x.signed?'digitally signed by '+esc(x.name)+(x.designation?', '+esc(x.designation):'')+' on '+esc(fdt(x.at))+' <small style="color:var(--muted)">(Sign ID '+esc(x.id)+')</small>':'<span style="color:var(--muted)">pending</span>')+'</div>').join('');
+  $('wSan').innerHTML=sg.map(x=>{
+    const sig=x.signed?'<div class="sn-sigbox">'+(x.img?'<img src="'+x.img+'" alt="Signature">':'<span class="sn-typed">'+esc(x.name)+'</span>')+'</div>':'<div class="sn-sigbox"><span class="sn-pending">Awaiting sanction</span></div>';
+    return '<div class="sn-card'+(x.signed?' ok':'')+'"><div class="sn-h"><b>'+esc(x.level)+'</b><span class="sn-pill'+(x.signed?' ok':'')+'">'+(x.signed?'\u2714 Signed':'Pending')+'</span></div><div class="sn-body">'+sig+
+      (x.signed?'<div class="sn-name">'+esc(x.name)+'</div>'+(x.designation?'<div class="sn-des">'+esc(x.designation)+'</div>':'')+'<div class="sn-meta">Digitally signed on '+esc(fdt(x.at))+'</div><div class="sn-meta">Sign ID : '+esc(x.id)+'</div>':'<div class="sn-meta">Not yet sanctioned at this level.</div>')+'</div></div>'; }).join('');
+  $('wSanRead').hidden=isAdministrator();
+  $('wSanRead').innerHTML='<div class="sn-t">Sanction details</div><div class="sn-read"><div><span>Sanction date</span>'+(esc(m.sdate)||'-')+'</div><div><span>Chapter</span>'+esc(chapName(m.chapter))+'</div></div>';
 }
 async function openWf(k){
   const m=masters.find(x=>mKey(x)===k); if(!m) return; wfKey=k;
@@ -2681,7 +2714,8 @@ function wfRender(m,log){
   if(mine&&st==='Administrative'){ acts.push(['approve','Approve and send back to creator',null,true]); acts.push(['return','Return to creator',null,false]); }
   const role=(acts.find(a=>a[2])||[])[2];
   $('wActBox').hidden=!acts.length; $('wToBox').hidden=!role;
-  $('wCode').textContent='Verification code (printed on reports) : '+estCode(m,tasks.filter(t=>tKey(t)===mKey(m)).sort((a,b)=>a.slno-b.slno));
+  { const code=estCode(m,tasks.filter(t=>tKey(t)===mKey(m)).sort((a,b)=>a.slno-b.slno));
+    $('wCode').innerHTML='<span class="sn-ico"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span><div class="sn-info"><div class="sn-lbl">Genuineness verification code (printed on reports)</div><div class="sn-code">'+esc(code)+'</div></div><button class="btn small" type="button" data-copy="'+esc(code)+'">Copy</button>'; }
   $('wAdminBox').hidden=!isAdministrator(); $('wSanc2').value=m.sdate||''; $('wChap2').value=m.chapter||'';
   if(role){ const list=wfApp.filter(a=>a.wf_role===role&&a.user_id!==user.id); $('wToLbl').textContent=(role==='Technical'?'Technical approver':'Administrative approver');
     $('wTo').innerHTML=list.map(a=>'<option value="'+esc(a.user_id)+'">'+esc(a.user_name||a.user_id)+'</option>').join('')||'<option value="">- none set -</option>';

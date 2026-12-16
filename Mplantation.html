@@ -122,8 +122,26 @@
 .ent-seg button.on{background:#15803d;color:#fff}
 .ent-sz{display:inline-flex;align-items:center;gap:8px}
 .ent-sz input{width:150px;accent-color:#15803d}
+.dp-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:12px}
+.dp-card.open{border-color:#86efac}
+.dp-head{width:100%;display:flex;align-items:center;gap:14px;padding:12px 16px;background:#fff;text-align:left;transition:background .15s}
+.dp-head:hover{background:#f9fafb} .dp-card.open .dp-head{background:#f0fdf4;border-bottom:1px solid #d1fae5}
+.dp-av{width:40px;height:40px;border-radius:10px;background:#14532d;color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.dp-name{flex:1;min-width:160px;display:flex;flex-direction:column} .dp-name b{color:#14532d;font-size:.95rem;line-height:1.25} .dp-name small{color:#6b7280;font-size:.75rem;margin-top:2px}
+.dp-stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.dp-st{display:flex;flex-direction:column;min-width:96px;padding:5px 10px;border:1px solid #e5e7eb;border-radius:8px;background:#f9fafb;text-align:right;line-height:1.3}
+.dp-st i{font-style:normal;font-size:.62rem;text-transform:uppercase;letter-spacing:.05em;color:#6b7280} .dp-st b{font-size:.85rem;color:#111827} .dp-st em{font-style:normal;font-size:.7rem;color:#6b7280}
+.dp-st.cum{background:#dcfce7;border-color:#86efac} .dp-st.cum b{color:#14532d}
+.dp-chev{color:#9ca3af;font-size:.8rem;flex:none}
+.dp-body{padding:12px 16px 16px}
+.dp-tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.7rem;font-weight:600;white-space:nowrap}
+.dp-tag.in{background:#dbeafe;color:#1e40af} .dp-tag.out{background:#fef3c7;color:#92400e}
+.ent-tbl tbody tr:nth-child(even){background:#fafafa} .ent-tbl tbody tr:hover{background:#f0fdf4}
+.ent-tbl tfoot td{padding:8px;border-top:2px solid #86efac;background:#f0fdf4;font-weight:700;text-align:right;color:#14532d}
+.ent-tbl td button{width:28px;height:28px;border-radius:6px} .ent-tbl td button:hover{background:#f3f4f6}
+@media (max-width:760px){.dp-head{flex-wrap:wrap}.dp-stats{justify-content:flex-start;width:100%}.dp-chev{display:none}}
 .ent-tbl{width:100%;border-collapse:collapse;font-size:.85rem}
-.ent-tbl th{font-size:.7rem;text-transform:uppercase;letter-spacing:.03em;color:#6b7280;text-align:right;padding:4px 8px;border-bottom:1px solid #e5e7eb}
+.ent-tbl th{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:#14532d;background:#f0fdf4;text-align:right;padding:8px;border-bottom:2px solid #bbf7d0;white-space:nowrap}
 .ent-tbl td{padding:7px 8px;border-bottom:1px solid #f3f4f6;text-align:right}
 .ent-tbl .c{text-align:center}.ent-tbl .l{text-align:left}
 .ent-mon{margin-bottom:14px}
@@ -229,61 +247,85 @@
         </header>
 
         <main id="entryView" class="flex-1 flex overflow-hidden">
-            <section class="w-72 lg:w-80 flex-none border-r bg-white p-4 lg:p-6 overflow-y-auto">
-                <!-- Added id="formTitle" here so JS can find it -->
-                <h2 id="formTitle" class="text-lg font-bold text-green-900 mb-4">New Entry</h2>
-                <form id="plantForm" class="space-y-4">
+            <section class="ne-side w-80 lg:w-96 flex-none overflow-y-auto">
+                <div class="ne-card">
+                <div class="ne-head"><span class="ne-ico"><i class="fas fa-seedling"></i></span><div><h2 id="formTitle">New Entry</h2><p>Record plantation work done</p></div></div>
+                <form id="plantForm" class="ne-form">
                     <input type="hidden" id="hiddenId">
-                    <div style="display:flex;gap:8px;align-items:stretch">
-                        <select id="dept" required class="p-2.5 border rounded-lg bg-gray-50 text-sm" style="flex:1;min-width:0"></select>
-                        <button type="button" id="addDeptBtn" onclick="toggleNewDept()" title="Add a new department / agency" class="rounded-lg text-white font-bold" style="background:#15803d;padding:0 14px;font-size:1.1rem;line-height:1">+</button>
+                    <div class="ne-sec">Department and date</div>
+                    <div class="ne-f"><label for="dept">Department / HOD<b>*</b></label>
+                        <div class="ne-row">
+                            <select id="dept" required class="ne-in" style="flex:1;min-width:0"></select>
+                            <button type="button" id="addDeptBtn" onclick="toggleNewDept()" title="Add a new department / agency" class="ne-plus" aria-label="Add a new department"><i class="fas fa-plus"></i></button>
+                        </div>
                     </div>
-                    <div id="newDeptBox" class="hidden" style="border:1px solid #bbf7d0;background:#f0fdf4;border-radius:10px;padding:10px">
-                        <label class="text-xs font-semibold" style="color:#166534">New department / agency</label>
-                        <input id="newDeptName" maxlength="60" autocomplete="off" placeholder="Name, e.g. Tribal Welfare" class="w-full p-2.5 border rounded-lg bg-white text-sm" style="margin-top:4px" onkeydown="if(event.key==='Enter'){event.preventDefault();saveNewDept();}">
-                        <div style="display:flex;gap:8px;margin-top:8px">
-                            <button type="button" id="newDeptSave" onclick="saveNewDept()" class="rounded-lg text-white text-sm font-semibold" style="background:#15803d;padding:7px 14px">Add</button>
-                            <button type="button" onclick="toggleNewDept(false)" class="rounded-lg text-sm font-semibold" style="background:#fff;border:1px solid #d1d5db;padding:7px 14px">Cancel</button>
+                    <div id="newDeptBox" class="ne-new hidden">
+                        <label class="ne-lb" for="newDeptName">New department / agency</label>
+                        <input id="newDeptName" maxlength="60" autocomplete="off" placeholder="Name, e.g. Tribal Welfare" class="ne-in" onkeydown="if(event.key==='Enter'){event.preventDefault();saveNewDept();}">
+                        <div class="ne-row" style="margin-top:8px">
+                            <button type="button" id="newDeptSave" onclick="saveNewDept()" class="ne-btn primary sm">Add</button>
+                            <button type="button" onclick="toggleNewDept(false)" class="ne-btn sm">Cancel</button>
                         </div>
                         <p id="newDeptMsg" class="text-xs" style="margin-top:6px;min-height:1em"></p>
                     </div>
-                     <div>
-                      <p class="text-xs text-green-600 mt-1">Enter planted Date</p>
-                      <input type="date" id="date" required class="w-full p-2.5 border rounded-lg">
-                      </div>
-                      <div>
-                      <p class="text-xs text-green-600 mt-1">Inside or outside Reserve Forest (RF)</p>
-                      <select id="landType" required onchange="calcArea()" class="w-full p-2.5 border rounded-lg bg-gray-50 text-sm">
-                          <option value="">Select</option><option value="Outside RF">Outside RF (625 plants per Ha)</option><option value="Inside RF">Inside RF (1111 plants per Ha)</option>
-                      </select>
-                      </div>
-                      <div>
-                      <p class="text-xs text-green-600 mt-1">Enter no.of Plants</p>
-                      <input type="number" id="plants" placeholder="Plants" required min="1" step="1" oninput="calcArea()" class="w-full p-2.5 border rounded-lg">
-                      </div>
-                      <div>
-                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-                          <label class="text-xs text-green-600 mt-1">Area in Hectares<input type="number" id="area" placeholder="Ha" step="any" min="0.001" required oninput="areaFromHa()" class="w-full p-2.5 border rounded-lg text-sm text-gray-900"></label>
-                          <label class="text-xs text-green-600 mt-1">Area in Acres<input type="number" id="areaAc" placeholder="Acres" step="any" min="0" oninput="areaFromAcres()" class="w-full p-2.5 border rounded-lg text-sm text-gray-900"></label>
-                      </div>
-                      <p class="text-xs text-gray-500" style="margin-top:4px">Filled from the number of plants. You can also type either area.</p>
-                      </div>
-                      <p class="text-xs text-green-600 mt-1">Enter source of Plants</p>
-                    <div style="display:flex;gap:8px;align-items:stretch">
-                        <select id="source" required class="p-2.5 border rounded-lg bg-gray-50 text-sm" style="flex:1;min-width:0"></select>
-                        <button type="button" id="addSourceBtn" onclick="toggleNewSource()" title="Add a new source of plants" class="rounded-lg text-white font-bold" style="background:#15803d;padding:0 14px;font-size:1.1rem;line-height:1">+</button>
+                    <div class="ne-f"><label for="date">Planted date<b>*</b></label><input type="date" id="date" required class="ne-in"></div>
+
+                    <div class="ne-sec">Plantation details</div>
+                    <div class="ne-f"><label for="landType">Inside or outside Reserve Forest (RF)<b>*</b></label>
+                        <select id="landType" required onchange="calcArea()" class="ne-in">
+                            <option value="">Select</option><option value="Outside RF">Outside RF (625 plants per Ha)</option><option value="Inside RF">Inside RF (1111 plants per Ha)</option>
+                        </select></div>
+                    <div class="ne-f"><label for="plants">No. of plants<b>*</b></label><input type="number" id="plants" placeholder="e.g. 6250" required min="1" step="1" oninput="calcArea()" class="ne-in"></div>
+                    <div class="ne-f"><label>Area<b>*</b></label>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                            <div class="ne-unit"><input type="number" id="area" placeholder="0.000" aria-label="Area in hectares" step="any" min="0.001" required oninput="areaFromHa()" class="ne-in"><span>Ha</span></div>
+                            <div class="ne-unit"><input type="number" id="areaAc" placeholder="0.000" aria-label="Area in acres" step="any" min="0" oninput="areaFromAcres()" class="ne-in"><span>Acres</span></div>
+                        </div>
+                        <p class="ne-hint">Worked out from the number of plants. You can also type either area.</p></div>
+
+                    <div class="ne-sec">Source of plants</div>
+                    <div class="ne-f"><label for="source">Nursery / source<b>*</b></label>
+                        <div class="ne-row">
+                            <select id="source" required class="ne-in" style="flex:1;min-width:0"></select>
+                            <button type="button" id="addSourceBtn" onclick="toggleNewSource()" title="Add a new source of plants" class="ne-plus" aria-label="Add a new source"><i class="fas fa-plus"></i></button>
+                        </div>
                     </div>
-                    <div id="newSourceBox" class="hidden" style="border:1px solid #bbf7d0;background:#f0fdf4;border-radius:10px;padding:10px">
-                        <label class="text-xs font-semibold" style="color:#166534">New source of plants</label>
-                        <input id="newSourceName" maxlength="60" autocomplete="off" placeholder="e.g. Self Help Group Nursery" class="w-full p-2.5 border rounded-lg bg-white text-sm" style="margin-top:4px" onkeydown="if(event.key==='Enter'){event.preventDefault();saveNewSource();}">
-                        <div style="display:flex;gap:8px;margin-top:8px">
-                            <button type="button" onclick="saveNewSource()" class="rounded-lg text-white text-sm font-semibold" style="background:#15803d;padding:7px 14px">Add</button>
-                            <button type="button" onclick="toggleNewSource(false)" class="rounded-lg text-sm font-semibold" style="background:#fff;border:1px solid #d1d5db;padding:7px 14px">Cancel</button>
+                    <div id="newSourceBox" class="ne-new hidden">
+                        <label class="ne-lb" for="newSourceName">New source of plants</label>
+                        <input id="newSourceName" maxlength="60" autocomplete="off" placeholder="e.g. Self Help Group Nursery" class="ne-in" onkeydown="if(event.key==='Enter'){event.preventDefault();saveNewSource();}">
+                        <div class="ne-row" style="margin-top:8px">
+                            <button type="button" onclick="saveNewSource()" class="ne-btn primary sm">Add</button>
+                            <button type="button" onclick="toggleNewSource(false)" class="ne-btn sm">Cancel</button>
                         </div>
                         <p id="newSourceMsg" class="text-xs" style="margin-top:6px;min-height:1em"></p>
                     </div>
-                    <button type="submit" id="submitBtn" class="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition text-sm">Save Record</button>
+                    <button type="submit" id="submitBtn" class="ne-btn primary block">Save Record</button>
                 </form>
+                </div>
+                <style>
+                .ne-side{background:#f3f4f6;border-right:1px solid #e5e7eb;padding:16px}
+                .ne-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+                .ne-head{display:flex;gap:12px;align-items:center;padding:14px 16px;background:linear-gradient(135deg,#14532d,#15803d);color:#fff}
+                .ne-head h2{font-size:1.05rem;font-weight:700;line-height:1.2} .ne-head p{font-size:.75rem;opacity:.8}
+                .ne-ico{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;flex:none}
+                .ne-form{padding:6px 16px 16px;display:flex;flex-direction:column;gap:12px}
+                .ne-sec{margin-top:10px;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#15803d;border-bottom:1px solid #e5e7eb;padding-bottom:4px}
+                .ne-f>label,.ne-lb{display:block;font-size:.78rem;font-weight:600;color:#374151;margin-bottom:4px} .ne-f label b{color:#b91c1c;margin-left:2px}
+                .ne-in{display:block;width:100%;padding:9px 11px;border:1px solid #d1d5db;border-radius:8px;background:#fff;font-size:.9rem;color:#111827}
+                .ne-in:focus{outline:2px solid #16a34a;outline-offset:0;border-color:#16a34a}
+                .ne-in:read-only{background:#f9fafb}
+                .ne-row{display:flex;gap:8px;align-items:stretch}
+                .ne-plus{width:40px;flex:none;border-radius:8px;background:#15803d;color:#fff} .ne-plus:hover{background:#166534}
+                .ne-unit{position:relative} .ne-unit .ne-in{padding-right:50px}
+                .ne-unit span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:.72rem;font-weight:600;color:#6b7280;pointer-events:none}
+                .ne-hint{font-size:.72rem;color:#6b7280;margin-top:5px}
+                .ne-new{border:1px solid #bbf7d0;background:#f0fdf4;border-radius:10px;padding:10px}
+                .ne-new.hidden{display:none}
+                .ne-btn{border:1px solid #d1d5db;background:#fff;color:#374151;border-radius:8px;padding:9px 16px;font-size:.875rem;font-weight:600}
+                .ne-btn.sm{padding:7px 14px} .ne-btn.primary{background:#15803d;border-color:#15803d;color:#fff} .ne-btn.primary:hover{background:#166534}
+                .ne-btn.block{width:100%;padding:12px;margin-top:6px;font-size:.95rem}
+                .ne-btn:disabled{opacity:.6}
+                </style>
             </section>
 
             <section class="flex-1 min-w-0 overflow-y-auto p-4 lg:p-6 bg-gray-50">
@@ -365,7 +407,11 @@
                     <section class="bg-white border rounded-xl p-4" style="grid-column:1/-1">
                         <h2 class="text-lg font-bold text-green-900">Nursery mapping by department</h2>
                         <p class="text-sm text-gray-500" style="margin:4px 0 8px">Tick the nurseries that supply each department. In Locations, a department's nursery list shows only these (all nurseries if none are ticked).</p>
-                        <div id="admNmap"></div><p id="admNmapMsg" class="text-sm" style="margin-top:8px"></p>
+                        <div id="admNmap"></div>
+                        <h3 class="font-bold text-green-900" style="margin-top:14px">Species by nursery</h3>
+                        <p class="text-sm text-gray-500" style="margin:4px 0 8px">Species from the nursery stock register appear automatically. Add any others here, separated by commas.</p>
+                        <div id="admNsp"></div><p id="admNspMsg" class="text-sm" style="margin-top:8px"></p>
+                        <p id="admNmapMsg" class="text-sm" style="margin-top:8px"></p>
                     </section>
                 </div>
             </div>
@@ -448,9 +494,10 @@
                         <div><label class="loc-lb">Cumulative (ha.)</label><input id="locCumul" class="loc-in" readonly style="background:#f3f4f6"></div>
                     </div>
                     <label class="loc-lb">Nursery (source of seedlings)</label>
-                    <select id="locNursery" class="loc-in"></select>
+                    <select id="locNursery" class="loc-in" onchange="locSpeciesChips()"></select>
                     <label class="loc-lb">Species planted</label>
-                    <textarea id="locSpecies" rows="2" class="loc-in"></textarea>
+                    <div id="locSpChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px"></div>
+                    <textarea id="locSpecies" rows="2" class="loc-in" oninput="locSpeciesChips()"></textarea>
                     <label class="loc-lb">No. of seedlings planted</label>
                     <input id="locSeed" type="number" min="0" step="1" class="loc-in">
                     <label class="loc-lb">Remarks</label>
@@ -832,6 +879,7 @@ async function sendAction(action, p) {
                 const m = await sb.from('plantation_settings').select('value').eq('key', 'plantDeptNurseries.v1').maybeSingle();
                 if (!m.error && m.data && m.data.value && typeof m.data.value === 'object' && !Array.isArray(m.data.value)) nurseryMap = m.data.value;
             } catch (e) { /* not mapped yet */ }
+            await nspLoad();
             fillSources();
         }
         function toggleNewSource(force) {
@@ -973,8 +1021,10 @@ function entMonths(rows) {              // [{key,label,rows,area,plants}] oldest
 function entDeptBody(rows) {
     const src = r => rptEsc(r.source_of_plants || '-');
     if (entLayout === 'row') {
-        return `<table class="ent-tbl"><thead><tr><th>Plants</th><th>Area (Ha)</th><th class="c">Date</th><th class="l">Source</th><th class="c">Actions</th></tr></thead><tbody>${rows.map(r =>
-            `<tr><td>${r.no_of_plants}</td><td>${r.area_ha}</td><td class="c">${String(r.date).substring(0, 10)}</td><td class="l">${src(r)}</td><td class="c" style="display:flex;gap:6px;justify-content:center">${entActions(r)}</td></tr>`).join('')}</tbody></table>`;
+        const sorted = rows.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))), tA = rows.reduce((t, r) => t + Number(r.area_ha || 0), 0), tP = rows.reduce((t, r) => t + Number(r.no_of_plants || 0), 0);
+        return `<div style="overflow-x:auto"><table class="ent-tbl"><thead><tr><th class="c">Sl.No</th><th class="l">Date</th><th class="l">Land</th><th>Plants</th><th>Area (Ha)</th><th class="l">Source of plants</th><th class="c">Actions</th></tr></thead><tbody>${sorted.map((r, i) =>
+            `<tr><td class="c" style="color:#9ca3af">${i + 1}</td><td class="l" style="white-space:nowrap">${entDMY(r.date)}</td><td class="l">${r.land_type ? `<span class="dp-tag ${r.land_type === 'Inside RF' ? 'in' : 'out'}">${rptEsc(r.land_type)}</span>` : '<span style="color:#d1d5db">-</span>'}</td><td>${Number(r.no_of_plants || 0).toLocaleString('en-IN')}</td><td>${Number(r.area_ha || 0).toFixed(3)}</td><td class="l">${src(r)}</td><td class="c"><div style="display:flex;gap:2px;justify-content:center">${entActions(r)}</div></td></tr>`).join('')}</tbody>
+            <tfoot><tr><td></td><td class="l" colspan="2">Total</td><td>${tP.toLocaleString('en-IN')}</td><td>${tA.toFixed(3)}</td><td colspan="2" class="l" style="color:#166534">${(tP / 100000).toFixed(3)} Lakhs plants</td></tr></tfoot></table></div>`;
     }
     const gA = rows.reduce((t, r) => t + Number(r.area_ha || 0), 0), gP = rows.reduce((t, r) => t + Number(r.no_of_plants || 0), 0);
     const gridTot = `<div class="ent-tot"><b>${entLayout === 'grid' ? 'Grid total' : 'Total'}</b><span>${rows.length} ${rows.length === 1 ? 'entry' : 'entries'} &middot; <b>${gA.toFixed(3)} Ha</b> &middot; ${(gP / 100000).toFixed(3)} Lakhs plants (${gP.toLocaleString('en-IN')})</span></div>`;
@@ -1032,20 +1082,20 @@ function render() {
         const bk = entBucket(d.rows, ys, mStart, mEnd);
         const isOpen = openDepartments.has(dept); // Check if this dept was open
         
+        const L = v => (v / 100000).toFixed(3);
         container.innerHTML += `
-            <div class="bg-white rounded-xl border border-gray-200">
-                <button onclick="toggleDept(decodeURIComponent('${encodeURIComponent(dept).replace(/'/g, '%27')}'))" class="w-full p-4 flex justify-between items-center bg-gray-50 hover:bg-gray-100 transition">
-                    <span class="font-bold text-green-900">${rptEsc(dept)} ${isOpen ? '▲' : '▼'}</span>
-                    <span class="text-xs text-green-700 text-right" style="margin-left:auto;margin-right:18px"> 
-                        ${d.area.toFixed(3)} Ha <br> ${(d.plants/100000).toFixed(3)} Lakhs 
+            <div class="dp-card${isOpen ? ' open' : ''}">
+                <button type="button" onclick="toggleDept(decodeURIComponent('${encodeURIComponent(dept).replace(/'/g, '%27')}'))" class="dp-head" aria-expanded="${isOpen}">
+                    <span class="dp-av">${rptEsc((dept.replace(/^(the|d\.?|o\/o)\s+/i, '').trim()[0] || dept[0] || '?').toUpperCase())}</span>
+                    <span class="dp-name"><b>${rptEsc(dept)}</b><small>${d.rows.length} ${d.rows.length === 1 ? 'entry' : 'entries'} &middot; ${d.area.toFixed(3)} Ha &middot; ${L(d.plants)} Lakhs</small></span>
+                    <span class="dp-stats">
+                        <span class="dp-st"><i>Upto previous</i><b>${bk.upA.toFixed(3)} Ha</b><em>${L(bk.upP)} L</em></span>
+                        <span class="dp-st"><i>During</i><b>${bk.duA.toFixed(3)} Ha</b><em>${L(bk.duP)} L</em></span>
+                        <span class="dp-st cum"><i>Cumulative</i><b>${bk.cuA.toFixed(3)} Ha</b><em>${L(bk.cuP)} L</em></span>
                     </span>
-                    <span class="text-xs text-gray-600 text-right" style="margin-right:16px;line-height:1.5">
-                        Upto: <b>${bk.upA.toFixed(3)}</b> Ha &middot; ${(bk.upP/100000).toFixed(3)} L<br>
-                        During: <b>${bk.duA.toFixed(3)}</b> Ha &middot; ${(bk.duP/100000).toFixed(3)} L<br>
-                        Cumulative: <b>${bk.cuA.toFixed(3)}</b> Ha &middot; ${(bk.cuP/100000).toFixed(3)} L
-                    </span>
+                    <span class="dp-chev"><i class="fas fa-chevron-${isOpen ? 'up' : 'down'}"></i></span>
                 </button>
-                <div class="${isOpen ? '' : 'hidden'} border-t p-4">
+                <div class="${isOpen ? '' : 'hidden'} dp-body">
                     ${entDeptBody(d.rows)}
                 </div>
             </div>`;
@@ -2504,7 +2554,7 @@ function locEdit(id) {
     locSet('locDept', r.department); locSet('locDate', r.report_date); locSet('locCircle', r.circle); locSet('locDivision', r.division); locSet('locDistrict', r.district);
     locSet('locRange', r.range_name); locSet('locAc', r.constituency); locSet('locLocation', r.location); locSet('locLat', r.lat); locSet('locLng', r.lng);
     locSet('locComp', r.component); locSet('locTarget', r.target_ha); locSet('locPrev', r.prev_ha); locSet('locDuring', r.during_ha); locCum();
-    locFillNursery(r.nursery || ''); locSet('locSpecies', r.species); locSet('locSeed', r.seedlings); locSet('locRemarks', r.remarks);
+    locFillNursery(r.nursery || ''); locSet('locSpecies', r.species); locSpeciesChips(); locSet('locSeed', r.seedlings); locSet('locRemarks', r.remarks);
     document.getElementById('locFormTitle').textContent = 'Edit Location Entry';
     document.getElementById('locSaveBtn').textContent = 'Update Location'; document.getElementById('locSaveBtn').disabled = !me.can.E;
     document.getElementById('locCancelBtn').classList.remove('hidden'); locMsg(''); locDrawPhotos();
@@ -2844,7 +2894,7 @@ function admMasters() {
     const picked = admChecked();
     admChecks(picked);
     admEl('admDeptList').innerHTML = admRows(allDepts, 'admDept');
-    admNmapDraw();
+    admNmapDraw(); admNspDraw();
     admEl('admSrcList').innerHTML = SRC_BASE.map(b => `<div class="text-sm" style="padding:7px 0;border-top:1px solid #f3f4f6">${rptEsc(b[1])} <span style="color:#9ca3af">(standard)</span></div>`).join('') + admRows(admSources(), 'admSrc');
 }
 // ----- nursery mapping: which nurseries supply each department -----
@@ -2867,6 +2917,48 @@ async function admNmapSave(i) {
     else admSay('admNmapMsg', 'Saved for ' + d + '.');
     admNmapDraw(); document.querySelector(`#admNmap input[data-d="${i}"]`)?.closest('details')?.setAttribute('open', '');
 }
+// ----- species available at each nursery: from the stock register, plus names the administrator adds -----
+const NSP_KEY = 'plantNurserySpecies.v1';
+let nurserySpecies = {}, dbNurserySpecies = {};      // {nursery: [species]}
+const nspKey = n => String(n || '').replace(/\s+/g, ' ').trim().toLowerCase();
+const nspOf = n => { const seen = new Set(); return [...(dbNurserySpecies[nspKey(n)] || []), ...(nurserySpecies[n] || [])].filter(x => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).sort((a, b) => a.localeCompare(b)); };
+async function nspLoad() {
+    try { const r = await sb.rpc('plantation_nursery_species'); dbNurserySpecies = {};
+        if (!r.error && Array.isArray(r.data)) r.data.forEach(x => { if (x && x.nursery && x.species) (dbNurserySpecies[nspKey(x.nursery)] = dbNurserySpecies[nspKey(x.nursery)] || []).push(x.species); }); } catch (e) { /* not set up yet */ }
+    try { const m = await sb.from('plantation_settings').select('value').eq('key', NSP_KEY).maybeSingle();
+        if (!m.error && m.data && m.data.value && typeof m.data.value === 'object' && !Array.isArray(m.data.value)) nurserySpecies = m.data.value; } catch (e) { /* none yet */ }
+}
+function admNspDraw() {
+    const all = nurseryAll(), el = admEl('admNsp'); if (!el) return;
+    el.innerHTML = all.map((n, i) => { const reg = dbNurserySpecies[nspKey(n)] || [];
+        return `<details style="border-top:1px solid #f3f4f6;padding:6px 0"><summary class="text-sm" style="cursor:pointer;display:flex;justify-content:space-between;gap:10px"><b>${rptEsc(n)}</b><span style="color:#6b7280">${nspOf(n).length} species</span></summary>
+        <div style="padding:8px 4px"><div class="text-sm" style="color:#6b7280;margin-bottom:6px">From the register: ${reg.length ? rptEsc(reg.join(', ')) : 'none'}</div>
+        <textarea id="admNspIn${i}" rows="2" class="w-full p-2.5 border rounded-lg bg-white text-sm" placeholder="Other species, e.g. Teak, Neem, Pongamia">${rptEsc((nurserySpecies[n] || []).join(', '))}</textarea>
+        <button type="button" class="rp-link" style="margin-top:4px" onclick="admNspSave(${i})">Save species</button></div></details>`; }).join('');
+}
+async function admNspSave(i) {
+    const n = nurseryAll()[i], keep = nurserySpecies[n];
+    const v = admEl('admNspIn' + i).value.split(/[,\n]/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    if (v.length) nurserySpecies[n] = [...new Set(v)]; else delete nurserySpecies[n];
+    const r = await sb.from('plantation_settings').upsert({ key: NSP_KEY, value: nurserySpecies, updated_at: new Date().toISOString() });
+    if (r.error) { if (keep) nurserySpecies[n] = keep; else delete nurserySpecies[n]; admSay('admNspMsg', 'Could not save: ' + r.error.message, true); }
+    else admSay('admNspMsg', 'Saved species for ' + n + '.');
+    admNspDraw(); admEl('admNsp').querySelectorAll('details')[i]?.setAttribute('open', ''); locSpeciesChips();
+}
+// species chips under the Species box: click one to add it to the list
+function locSpeciesChips() {
+    const box = document.getElementById('locSpChips'); if (!box) return;
+    const n = locV('locNursery'), list = n ? nspOf(n) : [];
+    const have = new Set(locV('locSpecies').split(/[,\n]/).map(x => x.trim().toLowerCase()).filter(Boolean));
+    box.innerHTML = !n ? '<span class="loc-sub">Select a nursery to see its species.</span>' : !list.length ? '<span class="loc-sub">No species listed for this nursery. Type them below.</span>'
+        : list.map((x, k) => `<button type="button" data-k="${k}" class="loc-chip${have.has(x.toLowerCase()) ? ' on' : ''}" onclick="locAddSpecies(${k})">${have.has(x.toLowerCase()) ? '&#10003; ' : '+ '}${rptEsc(x)}</button>`).join('');
+}
+function locAddSpecies(k) {
+    const x = nspOf(locV('locNursery'))[k]; if (!x) return;
+    const cur = locV('locSpecies').split(/[,\n]/).map(v => v.trim()).filter(Boolean), at = cur.findIndex(v => v.toLowerCase() === x.toLowerCase());
+    if (at >= 0) cur.splice(at, 1); else cur.push(x);
+    locSet('locSpecies', cur.join(', ')); locSpeciesChips();
+}
 // the nurseries a location of this department can use
 function locFillNursery(keep) {
     const sel = document.getElementById('locNursery'); if (!sel) return;
@@ -2874,7 +2966,7 @@ function locFillNursery(keep) {
     const mapped = (nurseryMap[d] || []).slice(), list = mapped.length ? mapped : nurseryAll();
     if (cur && !list.some(n => n.toLowerCase() === cur.toLowerCase())) list.push(cur);   // an older value stays selectable
     sel.innerHTML = '<option value="">' + (mapped.length ? 'Select nursery' : 'Select nursery (all)') + '</option>' + list.map(n => `<option value="${rptEsc(n)}">${rptEsc(n)}</option>`).join('');
-    sel.value = cur || '';
+    sel.value = cur || ''; locSpeciesChips();
 }
 async function admRun(msgId, call, done) {
     const r = await call;
@@ -3316,6 +3408,8 @@ async function clogLoad() {
 }
 </script>
 <style>
+.loc-chip{border:1px solid #d1d5db;background:#fff;color:#374151;border-radius:999px;padding:3px 11px;font-size:.78rem}
+.loc-chip.on{background:#dcfce7;border-color:#16a34a;color:#14532d;font-weight:600}
 .exp-style{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 10px 10px;font-size:.85rem;color:#cfcfcf}
 .exp-style .seg{display:inline-flex;border:1px solid #555;border-radius:8px;overflow:hidden}
 .exp-style button{padding:7px 16px;font-weight:600;background:transparent;color:#cfcfcf}

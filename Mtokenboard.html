@@ -578,18 +578,25 @@
     }
     .scheme-card-header .num { font-weight: 700; color: var(--ink); font-size: 13px; }
     .scheme-col-labels {
-      display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr 1.7fr 1fr 0.9fr 1fr;
+      display: grid; grid-template-columns: 1.2fr 0.85fr 1fr 1.05fr 0.7fr 1fr 1.1fr 0.9fr 1.2fr 1.5fr 0.5fr;
+      min-width: 1010px; white-space: nowrap;
       padding: 6px 16px; gap: 6px;
       font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em;
       border-bottom: 1px solid var(--border);
     }
     .est-row {
-      display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr 1.7fr 1fr 0.9fr 1fr;
+      display: grid; grid-template-columns: 1.2fr 0.85fr 1fr 1.05fr 0.7fr 1fr 1.1fr 0.9fr 1.2fr 1.5fr 0.5fr;
+      min-width: 1010px; white-space: nowrap;
       padding: 9px 16px; gap: 6px;
-      font-size: 12.5px; cursor: pointer;
+      font-size: 12px; cursor: pointer;
       border-bottom: 1px solid #F0F1F4;
       align-items: center;
     }
+    .est-row > span, .scheme-col-labels > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .scheme-band-body { overflow-x: auto; }
+    .est-stage { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+    .est-stage i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+    .est-stage b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
     .strip-metrics { align-items: flex-start; }
     /* all scheme figures (incl. Total Exp) share ONE line and divide the width between them */
     .scheme-strip .strip-metrics { flex: 1 1 100%; width: 100%; margin-left: 0; flex-wrap: nowrap; overflow-x: auto; }
@@ -1938,6 +1945,10 @@
               <option value="Yes">Yes</option>
               <option value="No">No</option>
             </select>
+          </div>
+          <div class="field-row">
+            <label>Amounts</label>
+            <label class="unit-switch" style="margin-left:0; height:38px;" title="Show the figures in rupees or in lakhs"><span id="est_unit_rs" class="on">&#8377; Rupees</span><input type="checkbox" id="est_unit_chk" onchange="setEstUnit_(this.checked)"><span class="unit-slider"></span><span id="est_unit_l">Lakhs</span></label>
           </div>
           <div class="field-row">
             <label>Scheme</label>
@@ -10297,7 +10308,7 @@
     const r = estimateCache.find(e => String(e.Est_id) === String(id));
     if (r) estDetailOpen_(r, tab);
   }
-  function edClose_() { edFormPark_(); esPark_(); const o = document.getElementById('ed_overlay'); if (o) o.remove(); document.removeEventListener('keydown', edKey_); edData_ = null; }
+  function edClose_() { edFormPark_(); esPark_(); const o = document.getElementById('ed_overlay'); if (o) { o.remove(); stageLoaded_ = false; setTimeout(() => { if (document.getElementById('est_cards_container')) applyEstimateFilters(); }, 0); } document.removeEventListener('keydown', edKey_); edData_ = null; }
   /* the Estimate form (a card of the Estimate screen) is parked out of sight and shown inside Estimate Management */
   function edFormInit_() {
     const c = document.getElementById('est_form_card'); if (!c) return;
@@ -11101,6 +11112,7 @@
     // Estimates load first since Advance's Trans_id dropdown is sourced from them.
     gsr().withSuccessHandler(rows => {
       estimateCache = rows;
+      stageLoaded_ = false;                                            // vouchers / withdrawals may have changed
       populateEstimateSchemeFilter(rows);
       applyEstimateFilters();
       edAfterCacheRefresh_();
@@ -12349,7 +12361,7 @@
     faCache.forEach(f => { if (!set.has(String(f.Esti_no))) return; const a = Number(f.Amount) || 0; if (faIsProcessed(f)) p += a; else n += a; });
     return { p: p, n: n };
   }
-  const faHtml = t => '<b style="color:var(--success)">' + inr(t.p) + '</b> | <b style="color:#92600A">' + inr(t.n) + '</b>';
+  const faHtml = t => '<b style="color:var(--success)">' + eInr(t.p) + '</b> | <b style="color:#92600A">' + eInr(t.n) + '</b>';
   function repaintFaCells() {
     document.querySelectorAll('[data-fa-est]').forEach(el => { el.innerHTML = faHtml(faTotals([el.dataset.faEst])); });
     document.querySelectorAll('[data-fa-scheme]').forEach(el => { el.innerHTML = faHtml(faTotals(faBandEstis[el.dataset.faScheme] || [])); });
@@ -12602,6 +12614,7 @@
   function refreshEstimateTable(force) {
     gsr().withSuccessHandler(rows => {
       estimateCache = rows;
+      stageLoaded_ = false;                                            // vouchers / withdrawals may have changed
       populateEstimateSchemeFilter(rows);
       applyEstimateFilters();
       edAfterCacheRefresh_();
@@ -12640,6 +12653,69 @@
     if (schemes.includes(current)) sel.value = current;
   }
 
+  /* ---------- Estimate Records: Rupees / Lakhs switch and the Stage of each estimate ---------- */
+  var estUnit_ = 'rupees';                                           // 'rupees' or 'lakhs' (the slider in the Estimate Records filter line)
+  try { if (localStorage.getItem('td_est_unit') === 'lakhs') estUnit_ = 'lakhs'; } catch (e) { }
+  const eInr = v => estUnit_ === 'lakhs' ? ((Number(v) || 0) / 100000).toLocaleString('en-IN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) : inr(v);
+  function setEstUnit_(lakhs) {
+    estUnit_ = lakhs ? 'lakhs' : 'rupees';
+    try { localStorage.setItem('td_est_unit', estUnit_); } catch (e) { }
+    const a = document.getElementById('est_unit_rs'), b = document.getElementById('est_unit_l');
+    if (a) a.classList.toggle('on', !lakhs); if (b) b.classList.toggle('on', !!lakhs);
+    applyEstimateFilters();
+  }
+  function estUnitInit_() {
+    const c = document.getElementById('est_unit_chk'); if (!c) return;
+    c.checked = estUnit_ === 'lakhs';
+    const a = document.getElementById('est_unit_rs'), b = document.getElementById('est_unit_l');
+    if (a) a.classList.toggle('on', !c.checked); if (b) b.classList.toggle('on', c.checked);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', estUnitInit_); else estUnitInit_();
+  // vouchers and withdrawals per estimate (light queries: only the estimate number), used for the Stage column
+  var stageVch_ = {}, stageWd_ = {}, stageLoaded_ = false, stageLoading_ = false;
+  async function stagePaged_(table) {
+    const out = {}; let from = 0;
+    for (;;) {
+      const r = await db().from(table).select('esti_no').range(from, from + 999);
+      if (r.error) throw r.error;
+      (r.data || []).forEach(x => { const k = String(x.esti_no || ''); if (k) out[k] = (out[k] || 0) + 1; });
+      if (!r.data || r.data.length < 1000) break;
+      from += 1000;
+    }
+    return out;
+  }
+  async function loadStageData_(force) {
+    if (stageLoading_ || (stageLoaded_ && !force)) return;
+    stageLoading_ = true;
+    try {
+      const res = await Promise.all([stagePaged_('voucher_details'), stagePaged_('withdrawn_details')]);
+      stageVch_ = res[0]; stageWd_ = res[1]; stageLoaded_ = true;
+      applyEstimateFilters();
+    } catch (e) { stageLoaded_ = true; }                              // keep going with what is known: the stage then comes from tokens, fund applications and expenditure
+    finally { stageLoading_ = false; }
+  }
+  // how far the estimate has got: the last step reached (same steps as the Workflow tab of Estimate Management)
+  const EST_STAGES = [['Sanctioned', '#6A6D70'], ['Fund appl.', '#1D4ED8'], ['Adv. token', '#0E7490'], ['Adv. credited', '#0F766E'],
+    ['Vouchers', '#7C3AED'], ['Withdrawn', '#B45309'], ['Expenditure', '#15803D'], ['Closed', '#14532D']];
+  function estStage_(r) {
+    const no = String(r.Esti_no), adv = advanceCache.filter(a => String(a.Trans_id) === no);
+    const fa = faCache.filter(f => String(f.Esti_no) === no), faProc = fa.some(f => faIsProcessed(f));
+    const vch = stageVch_[no] || 0, wd = stageWd_[no] || 0, exp = computeEstimateExpenditure(no), cred = computeEstimateAdvCredited(no);
+    let i = 0, why = 'Estimate sanctioned';
+    if (fa.length) { i = 1; why = fa.length + ' fund application line(s)'; }
+    if (adv.length) { i = 2; why = adv.length + ' advance token(s)'; }
+    if (cred > 0) { i = 3; why = 'Advance credited: Rs. ' + cred.toLocaleString('en-IN'); }
+    if (vch > 0 || faProc) { i = 4; why = vch > 0 ? vch + ' voucher(s) prepared' : 'Vouchers generated from the fund application'; }
+    if (wd > 0) { i = 5; why = wd + ' withdrawal(s) recorded'; }
+    if (exp > 0) { i = 6; why = 'Expenditure booked: Rs. ' + exp.toLocaleString('en-IN'); }
+    if (r.Est_closed_status === 'Yes') { i = 7; why = 'Estimate closed'; }
+    return { name: EST_STAGES[i][0], color: EST_STAGES[i][1], why: why };
+  }
+  function estStageHtml_(r) {
+    const s = estStage_(r);
+    return '<span class="est-stage" title="Stage: ' + s.name + ' \u2014 ' + s.why.replace(/"/g, '&quot;') + '"><i style="background:' + s.color + '"></i><b style="color:' + s.color + '">' + s.name + '</b></span>';
+  }
+
   function applyEstimateFilters() {
     const q = document.getElementById('est_search').value.trim().toLowerCase();
     const statusF = document.getElementById('est_filter_status').value;
@@ -12658,6 +12734,7 @@
     });
 
     renderEstimateTable(filtered);
+    loadStageData_(false);
     updateEstimateStats(filtered);
     renderEstNoBreakdown(filtered);
     renderMonthBreakdown(filtered);
@@ -12829,7 +12906,7 @@
         return `<span class="strip-status-chip ${cls}${n ? '' : ' zero'}" title="${n} estimate(s) with status ${label}">${label}: <b>${n}</b></span>`;
       }).join('');
       const stripBalance = sumCredited - sumExp;
-      const nf = n => (Number(n) || 0).toLocaleString('en-IN');
+      const nf = n => eInr(n);
       const estSet = new Set(items.map(r => String(r.Esti_no)));
       const sumAdv = advanceCache.filter(a => estSet.has(String(a.Trans_id))).reduce((s, a) => s + (Number(a.Amount) || 0), 0);
       const apoAmt = apoCache.filter(a => String(a.Scheme || 'Unspecified') === scheme).reduce((s, a) => s + (Number(a.APO_Approved_Amt) || 0), 0);
@@ -12876,7 +12953,7 @@
         </div>
         <div class="scheme-band-body" style="display:${isCollapsed ? 'none' : 'block'};">
           <div class="scheme-col-labels">
-            <span>Esti_no</span><span>Est Cost</span><span>Adv. Credited</span><span>Adv. To Be Credited</span><span>Exp</span><span>Exp To Be Incurred</span><span title="Fund application amount: Processed (voucher generated) | To be processed">Fund Appl. (Proc. | To be proc.)</span><span>Date</span><span>Status</span><span>Estimate Mgmt</span>
+            <span title="Estimate number">Esti No</span><span title="Estimate cost">Est Cost</span><span title="Advance credited">Adv Credited</span><span title="Advance to be credited">Adv To Credit</span><span title="Expenditure">Exp</span><span title="Expenditure to be incurred (Adv. credited minus Exp)">Exp To Incur</span><span title="Fund application amount: Processed (voucher generated) | To be processed">Fund Appl</span><span>Date</span><span title="How far the estimate has got">Stage</span><span>Status</span><span title="Estimate Management">Mgmt</span>
           </div>
         </div>`;
 
@@ -12894,14 +12971,15 @@
         if (String(r.Est_id) === String(expandedEstId)) row.classList.add('expanded');
         row.innerHTML = `
           <span data-est-no="${ntEsc_(r.Esti_no)}">${r.Esti_no}</span>
-          <span>${(Number(r.Est_cost) || 0).toLocaleString('en-IN')}</span>
-          <span>${rowCredited.toLocaleString('en-IN')}</span>
-          <span title="Advances issued minus Adv. Credited">${rowToBeCred.toLocaleString('en-IN')}</span>
-          <span>${rowExp.toLocaleString('en-IN')}</span>
-          <span style="font-weight:700; color:${rowBal < 0 ? 'var(--danger)' : (rowBal > 0 ? 'var(--success)' : 'var(--muted)')};" title="Adv. Credited minus Exp">${rowBal.toLocaleString('en-IN')}</span>
+          <span>${eInr(r.Est_cost)}</span>
+          <span>${eInr(rowCredited)}</span>
+          <span title="Advances issued minus Adv. Credited">${eInr(rowToBeCred)}</span>
+          <span>${eInr(rowExp)}</span>
+          <span style="font-weight:700; color:${rowBal < 0 ? 'var(--danger)' : (rowBal > 0 ? 'var(--success)' : 'var(--muted)')};" title="Adv. Credited minus Exp">${eInr(rowBal)}</span>
           <span class="fa-cell" data-est="${ntEsc_(r.Esti_no)}" data-fa-est="${ntEsc_(r.Esti_no)}" title="Processed | To be processed fund application. Click to manage" onclick="event.stopPropagation(); openFaManager(this.dataset.est)">${faHtml(faTotals([r.Esti_no]))}</span>
           <span>${r.Est_date}</span>
-          <span>${r.status}</span>
+          ${estStageHtml_(r)}
+          <span title="${ntEsc_(r.status)}">${r.status}</span>
           <span><button type="button" class="action primary" style="width:auto; padding:4px 9px; font-size:11px; line-height:1.25; text-align:left;" title="Tasks, vouchers, fund application and all details of this estimate" onclick="event.stopPropagation(); estDetailOpenById_('${r.Est_id}');">Open</button></span>`;
         row.onclick = () => toggleEstimateLinkedTokens(r);
 

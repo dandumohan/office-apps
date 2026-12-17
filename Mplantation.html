@@ -122,6 +122,15 @@
 .ent-seg button.on{background:#15803d;color:#fff}
 .ent-sz{display:inline-flex;align-items:center;gap:8px}
 .ent-sz input{width:150px;accent-color:#15803d}
+.hdr-rf{margin-top:4px;font-size:.72rem;opacity:.9;line-height:1.45}
+.hdr-rf span{opacity:.7;margin-right:4px} .hdr-rf em{opacity:.6}
+.hdr-rf-edit{margin-top:3px;font-size:.68rem;border:1px solid rgba(255,255,255,.45);border-radius:6px;padding:1px 8px;color:#fff}
+.hdr-rf-edit:hover{background:rgba(255,255,255,.15)}
+#rfModal.hidden{display:none}
+.rf-box{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:460px;display:flex;flex-direction:column;gap:10px;color:#111827}
+.rf-box h3{font-weight:700;color:#14532d;font-size:1.05rem} .rf-box>p{font-size:.85rem;color:#4b5563}
+.rf-grid{display:grid;grid-template-columns:90px 1fr 1fr;gap:8px;align-items:center;font-size:.85rem} .rf-grid b{font-size:.75rem;color:#14532d}
+.rf-grid input{padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;width:100%;text-align:right}
 .dp-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:12px}
 .dp-card.open{border-color:#86efac}
 .dp-head{width:100%;display:flex;align-items:center;gap:14px;padding:12px 16px;background:#fff;text-align:left;transition:background .15s}
@@ -134,6 +143,8 @@
 .dp-st.cum{background:#dcfce7;border-color:#86efac} .dp-st.cum b{color:#14532d}
 .dp-chev{color:#9ca3af;font-size:.8rem;flex:none}
 .dp-body{padding:12px 16px 16px}
+.dp-land,.dp-bulk select{border:1px solid #fbbf24;background:#fffbeb;color:#92400e;border-radius:6px;padding:2px 6px;font-size:.75rem;font-weight:600}
+.dp-bulk{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px;padding:8px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:.8rem;color:#92400e}
 .dp-tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.7rem;font-weight:600;white-space:nowrap}
 .dp-tag.in{background:#dbeafe;color:#1e40af} .dp-tag.out{background:#fef3c7;color:#92400e}
 .ent-tbl tbody tr:nth-child(even){background:#fafafa} .ent-tbl tbody tr:hover{background:#f0fdf4}
@@ -240,12 +251,23 @@
                 <button id="tabAdmin" onclick="showView('admin')" class="hidden px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-user-shield mr-1"></i>Admin</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-6 text-center text-xs sm:text-sm border-t border-green-700 pt-2">
-                <div><div class="font-bold">Target</div><div class="opacity-80">3443.000 Ha <br> 105.700 Lakhs</div></div>
-                <div><div class="font-bold">Achievement</div><div id="achieveStats" class="opacity-80">...</div></div>
-                <div><div class="font-bold">Balance</div><div id="balanceStats" class="opacity-80">...</div></div>
+                <div><div class="font-bold">Target</div><div class="opacity-80">3443.000 Ha <br> 105.700 Lakhs</div><div id="targetRf" class="hdr-rf"></div></div>
+                <div><div class="font-bold">Achievement</div><div id="achieveStats" class="opacity-80">...</div><div id="achieveRf" class="hdr-rf"></div></div>
+                <div><div class="font-bold">Balance</div><div id="balanceStats" class="opacity-80">...</div><div id="balanceRf" class="hdr-rf"></div></div>
             </div>
         </header>
 
+        <div id="rfModal" class="tm-back hidden" style="position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px">
+            <form class="rf-box" onsubmit="rfSave(event)">
+                <h3>Target - Outside RF and Inside RF</h3>
+                <p>Split the district target between plantations outside and inside Reserve Forest.</p>
+                <div class="rf-grid"><span></span><b>Area (Ha)</b><b>Seedlings (Lakhs)</b>
+                    <span>Outside RF</span><input id="rfOH" type="number" min="0" step="any" oninput="rfSum()"><input id="rfOL" type="number" min="0" step="any" oninput="rfSum()">
+                    <span>Inside RF</span><input id="rfIH" type="number" min="0" step="any" oninput="rfSum()"><input id="rfIL" type="number" min="0" step="any" oninput="rfSum()"></div>
+                <p id="rfSum" style="font-size:.78rem"></p><p id="rfMsg" role="alert" style="color:#b91c1c;font-size:.85rem"></p>
+                <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="ne-btn" onclick="document.getElementById('rfModal').classList.add('hidden')">Cancel</button><button type="submit" class="ne-btn primary">Save</button></div>
+            </form>
+        </div>
         <main id="entryView" class="flex-1 flex overflow-hidden">
             <section class="ne-side w-80 lg:w-96 flex-none overflow-y-auto">
                 <div class="ne-card">
@@ -879,7 +901,7 @@ async function sendAction(action, p) {
                 const m = await sb.from('plantation_settings').select('value').eq('key', 'plantDeptNurseries.v1').maybeSingle();
                 if (!m.error && m.data && m.data.value && typeof m.data.value === 'object' && !Array.isArray(m.data.value)) nurseryMap = m.data.value;
             } catch (e) { /* not mapped yet */ }
-            await nspLoad();
+            await nspLoad(); await rfLoad();
             fillSources();
         }
         function toggleNewSource(force) {
@@ -957,6 +979,48 @@ async function sendAction(action, p) {
       // Add a global variable to track open departments
 let openDepartments = new Set();
 
+// ----- Outside RF / Inside RF split of Target, Achievement and Balance -----
+// the achievement comes from the entries; the target split is set by the administrator (kept in plantation_settings)
+const RF_KEY = 'plantRfTargets.v1';
+let rfTarget = null;      // { out: { ha, lk }, inn: { ha, lk } }
+async function rfLoad() {
+    try { const m = await sb.from('plantation_settings').select('value').eq('key', RF_KEY).maybeSingle();
+        const v = m.data && m.data.value;
+        if (!m.error && v && typeof v === 'object' && !Array.isArray(v) && v.out && v.inn) rfTarget = v; } catch (e) { /* not set yet */ }
+}
+function rfStats(totalA, totalP) {
+    const sum = t => allData.filter(r => r.land_type === t).reduce((a, r) => ({ ha: a.ha + Number(r.area_ha || 0), lk: a.lk + Number(r.no_of_plants || 0) / 100000 }), { ha: 0, lk: 0 });
+    const out = sum('Outside RF'), inn = sum('Inside RF');
+    const none = { ha: totalA - out.ha - inn.ha, lk: (totalP - 0) / 100000 - out.lk - inn.lk };
+    const f = v => v.ha.toFixed(3) + ' Ha &middot; ' + v.lk.toFixed(3) + ' L';
+    const line = (name, v) => `<div><span>${name}</span> ${v}</div>`;
+    const el = id => document.getElementById(id);
+    const T = rfTarget, pend = '<em>not set</em>';
+    el('targetRf').innerHTML = (T ? line('Outside RF', f(T.out)) + line('Inside RF', f(T.inn)) : line('Outside RF', pend) + line('Inside RF', pend))
+        + (me.admin ? '<button type="button" class="hdr-rf-edit" onclick="rfOpen()"><i class="fas fa-pen"></i> Set split</button>' : '');
+    el('achieveRf').innerHTML = line('Outside RF', f(out)) + line('Inside RF', f(inn)) + (none.ha > 0.0005 || none.lk > 0.0005 ? line('Not specified', f(none)) : '');
+    const bal = (t, a) => ({ ha: t.ha - a.ha, lk: t.lk - a.lk });
+    el('balanceRf').innerHTML = T ? line('Outside RF', f(bal(T.out, out))) + line('Inside RF', f(bal(T.inn, inn))) : line('Outside RF', pend) + line('Inside RF', pend);
+}
+function rfOpen() {
+    if (!me.admin) return;
+    const T = rfTarget || { out: {}, inn: {} };
+    [['rfOH', T.out.ha], ['rfOL', T.out.lk], ['rfIH', T.inn.ha], ['rfIL', T.inn.lk]].forEach(([id, v]) => (document.getElementById(id).value = v || ''));
+    document.getElementById('rfMsg').textContent = ''; rfSum();
+    document.getElementById('rfModal').classList.remove('hidden');
+}
+function rfSum() {
+    const n = id => Number(document.getElementById(id).value || 0);
+    document.getElementById('rfSum').textContent = 'Total: ' + (n('rfOH') + n('rfIH')).toFixed(3) + ' Ha, ' + (n('rfOL') + n('rfIL')).toFixed(3) + ' Lakhs (district target 3443.000 Ha, 105.700 Lakhs)';
+}
+async function rfSave(e) {
+    e.preventDefault();
+    const n = id => Math.max(0, Number(document.getElementById(id).value || 0));
+    const v = { out: { ha: n('rfOH'), lk: n('rfOL') }, inn: { ha: n('rfIH'), lk: n('rfIL') } };
+    const r = await sb.from('plantation_settings').upsert({ key: RF_KEY, value: v, updated_at: new Date().toISOString() });
+    if (r.error) { document.getElementById('rfMsg').textContent = 'Could not save: ' + r.error.message; return; }
+    rfTarget = v; document.getElementById('rfModal').classList.add('hidden'); render();
+}
 // ----- Entries screen: upto previous month / during the month / cumulative -----
 let entYsTouched = false;
 function entInitPeriod() {
@@ -1018,12 +1082,41 @@ function entMonths(rows) {              // [{key,label,rows,area,plants}] oldest
     });
     return Object.values(m).map(x => Object.assign(x, { label: new Date(Number(x.key.slice(0, 4)), Number(x.key.slice(5, 7)) - 1, 1).toLocaleString('en-GB', { month: 'long', year: 'numeric' }) }));
 }
+// ----- land type for entries saved before the Inside / Outside RF choice existed -----
+const entLocked = r => r.cdt === true || String(r.cdt).trim().toUpperCase() === 'TRUE';
+const entCanLand = r => (me.can.E || me.admin) && !entLocked(r);
+const entLandCell = r => (r.land_type ? `<span class="dp-tag ${r.land_type === 'Inside RF' ? 'in' : 'out'}">${rptEsc(r.land_type)}</span>` : entCanLand(r) ? entLandPick(r.id) : '<span style="color:#9ca3af">Not set</span>');
+const entLandPick = id => `<select class="dp-land" onchange="entSetLand('${id}', this)" aria-label="Set land type"><option value="">Set...</option><option>Outside RF</option><option>Inside RF</option></select>`;
+async function entSaveLand(ids, v) {
+    const r = await sb.from('plantation_data').update({ land_type: v }).in('id', ids).select('id');
+    if (r.error) return /land_type/.test(r.error.message || '') ? 'Run plantation_land_type.sql once to add the Land column, then try again.' : r.error.message;
+    if (!r.data || r.data.length !== ids.length) return 'Some entries could not be changed (not allowed, locked, or removed).';
+    const ok = new Set(r.data.map(x => String(x.id)));
+    fetchRecords(allData.map(x => (ok.has(String(x.id)) ? Object.assign({}, x, { land_type: v }) : x)));
+    return '';
+}
+async function entSetLand(id, sel) {
+    const v = sel.value; if (!v) return;
+    sel.disabled = true;
+    const err = await entSaveLand([id], v);
+    if (err) { alert(err); sel.disabled = false; sel.value = ''; }
+}
+async function entSetLandAll(dept, sel) {
+    const v = sel.value; if (!v) return;
+    const ids = entRows().filter(r => r.department === dept && !r.land_type && entCanLand(r)).map(r => r.id);
+    if (!ids.length) return;
+    if (!confirm(`Set ${v} for all ${ids.length} entries of ${dept} that have no land type?`)) { sel.value = ''; return; }
+    const err = await entSaveLand(ids, v);
+    if (err) { alert(err); sel.value = ''; }
+}
 function entDeptBody(rows) {
     const src = r => rptEsc(r.source_of_plants || '-');
     if (entLayout === 'row') {
         const sorted = rows.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))), tA = rows.reduce((t, r) => t + Number(r.area_ha || 0), 0), tP = rows.reduce((t, r) => t + Number(r.no_of_plants || 0), 0);
-        return `<div style="overflow-x:auto"><table class="ent-tbl"><thead><tr><th class="c">Sl.No</th><th class="l">Date</th><th class="l">Land</th><th>Plants</th><th>Area (Ha)</th><th class="l">Source of plants</th><th class="c">Actions</th></tr></thead><tbody>${sorted.map((r, i) =>
-            `<tr><td class="c" style="color:#9ca3af">${i + 1}</td><td class="l" style="white-space:nowrap">${entDMY(r.date)}</td><td class="l">${r.land_type ? `<span class="dp-tag ${r.land_type === 'Inside RF' ? 'in' : 'out'}">${rptEsc(r.land_type)}</span>` : '<span style="color:#d1d5db">-</span>'}</td><td>${Number(r.no_of_plants || 0).toLocaleString('en-IN')}</td><td>${Number(r.area_ha || 0).toFixed(3)}</td><td class="l">${src(r)}</td><td class="c"><div style="display:flex;gap:2px;justify-content:center">${entActions(r)}</div></td></tr>`).join('')}</tbody>
+        const blank = rows.filter(r => !r.land_type && entCanLand(r));
+        const bulk = blank.length > 1 ? `<div class="dp-bulk"><span>${blank.length} entries have no land type.</span><select onchange="entSetLandAll(decodeURIComponent('${encodeURIComponent(rows[0].department).replace(/'/g, '%27')}'), this)" aria-label="Set land type for all"><option value="">Set all to...</option><option>Outside RF</option><option>Inside RF</option></select></div>` : '';
+        return bulk + `<div style="overflow-x:auto"><table class="ent-tbl"><thead><tr><th class="c">Sl.No</th><th class="l">Date</th><th class="l">Land</th><th>Plants</th><th>Area (Ha)</th><th class="l">Source of plants</th><th class="c">Actions</th></tr></thead><tbody>${sorted.map((r, i) =>
+            `<tr><td class="c" style="color:#9ca3af">${i + 1}</td><td class="l" style="white-space:nowrap">${entDMY(r.date)}</td><td class="l">${!r.land_type && entCanLand(r) ? entLandPick(r.id) : r.land_type ? `<span class="dp-tag ${r.land_type === 'Inside RF' ? 'in' : 'out'}">${rptEsc(r.land_type)}</span>` : '<span style="color:#d1d5db">-</span>'}</td><td>${Number(r.no_of_plants || 0).toLocaleString('en-IN')}</td><td>${Number(r.area_ha || 0).toFixed(3)}</td><td class="l">${src(r)}</td><td class="c"><div style="display:flex;gap:2px;justify-content:center">${entActions(r)}</div></td></tr>`).join('')}</tbody>
             <tfoot><tr><td></td><td class="l" colspan="2">Total</td><td>${tP.toLocaleString('en-IN')}</td><td>${tA.toFixed(3)}</td><td colspan="2" class="l" style="color:#166534">${(tP / 100000).toFixed(3)} Lakhs plants</td></tr></tfoot></table></div>`;
     }
     const gA = rows.reduce((t, r) => t + Number(r.area_ha || 0), 0), gP = rows.reduce((t, r) => t + Number(r.no_of_plants || 0), 0);
@@ -1031,8 +1124,8 @@ function entDeptBody(rows) {
     return entMonths(rows).map(m => `<div class="ent-mon">
         <div class="ent-monh"><b>${m.label}</b><span>${m.rows.length} ${m.rows.length === 1 ? 'entry' : 'entries'} &middot; <b>${m.area.toFixed(3)} Ha</b> &middot; ${(m.plants / 100000).toFixed(3)} Lakhs plants (${m.plants.toLocaleString('en-IN')})</span></div>
         ${entLayout === 'grid'
-            ? `<div class="ent-grid">${m.rows.map(r => `<div class="ent-card"><div class="h"><span>${entDMY(r.date)}</span><span class="x">${entActions(r)}</span></div><div class="r big"><span>Area</span><span>${Number(r.area_ha || 0).toFixed(3)} Ha</span></div><div class="r"><span>Plants</span><span>${Number(r.no_of_plants || 0).toLocaleString('en-IN')}</span></div><div class="r"><span>Source</span><span>${src(r)}</span></div></div>`).join('')}</div>`
-            : m.rows.map(r => `<div class="ent-txt"><div>On <b>${entDMY(r.date)}</b>, <b>${Number(r.area_ha || 0).toFixed(3)} Ha</b> was planted with <b>${Number(r.no_of_plants || 0).toLocaleString('en-IN')}</b> plants (${(Number(r.no_of_plants || 0) / 100000).toFixed(4)} Lakhs), source: ${src(r)}.</div><div style="display:flex;gap:4px;flex:none">${entActions(r)}</div></div>`).join('')}
+            ? `<div class="ent-grid">${m.rows.map(r => `<div class="ent-card"><div class="h"><span>${entDMY(r.date)}</span><span class="x">${entActions(r)}</span></div><div class="r big"><span>Area</span><span>${Number(r.area_ha || 0).toFixed(3)} Ha</span></div><div class="r"><span>Plants</span><span>${Number(r.no_of_plants || 0).toLocaleString('en-IN')}</span></div><div class="r"><span>Source</span><span>${src(r)}</span></div><div class="r"><span>Land</span><span>${entLandCell(r)}</span></div></div>`).join('')}</div>`
+            : m.rows.map(r => `<div class="ent-txt"><div>On <b>${entDMY(r.date)}</b>, <b>${Number(r.area_ha || 0).toFixed(3)} Ha</b> was planted with <b>${Number(r.no_of_plants || 0).toLocaleString('en-IN')}</b> plants (${(Number(r.no_of_plants || 0) / 100000).toFixed(4)} Lakhs), source: ${src(r)}. Land: ${entLandCell(r)}.</div><div style="display:flex;gap:4px;flex:none">${entActions(r)}</div></div>`).join('')}
     </div>`).join('') + gridTot;
 }
 
@@ -1061,6 +1154,7 @@ function render() {
         : 'No entries could be read for this login.'}</div>`;
 
     document.getElementById('achieveStats').innerHTML = `Area: ${totalA.toFixed(3)} Ha<br>Plants: ${(totalP/100000).toFixed(3)} Lakhs`;
+    rfStats(totalA, totalP);
     document.getElementById('balanceStats').innerHTML = `Area: ${(3443-totalA).toFixed(3)} Ha<br>Plants: ${((10570000-totalP)/100000).toFixed(3)} Lakhs`;
 
     // upto / during / cumulative for the chosen month

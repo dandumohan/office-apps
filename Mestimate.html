@@ -286,6 +286,14 @@ button.stat{font-family:inherit;cursor:pointer}
 button.stat:hover{border-color:var(--accent)}
 .sgrp .elist{margin-top:2px;padding-top:5px;border-top:1px dashed var(--line);width:100%}
 .bandbody{padding:0 0 4px 22px;background:var(--surface)}
+.bandact{display:flex;gap:6px;flex:none;align-self:center;margin-left:10px}
+.sband{margin:6px 0 10px;border-left:2px solid var(--line)}
+.sbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;margin-left:8px;border-radius:8px;background:var(--surface2);cursor:pointer}
+.sbar:hover{filter:brightness(1.07)}
+.sbar b{font-size:14px;font-weight:600}
+.sbar small{color:var(--muted)}
+.sbar .stats{margin-left:auto}
+.sbody{padding-left:8px}
 .erow{border-top:1px solid var(--line)}
 .ebar{display:flex;gap:10px;align-items:center;padding:8px 14px 8px 8px;cursor:pointer}
 .ebar:hover{background:var(--accent-soft)}
@@ -1565,7 +1573,28 @@ const shortYear=y=>{const a=String(y||'').split('-');return a.length==2&&a[1].le
 const estiLabel=m=>m.type+' '+String(m.no).padStart(2,'0')+'/'+shortYear(m.year);
 const mKey=m=>keyOf(m.type,m.no,m.year), tKey=t=>keyOf(t.type,t.no,t.year);
 /* estimates grouped by Chapter: one collapsible band per chapter, the estimates (with Open / Delete) listed inside it */
-const openChaps=new Set(), openEsts=new Set();
+const openChaps=new Set(), openEsts=new Set(), closedSchemes=new Set();
+/* the estimates of one chapter, in a collapsible band for each scheme */
+function schemeBands(c,g){
+  const by=new Map(); g.forEach(m=>{ const k=m.scheme||'(no scheme)'; if(!by.has(k)) by.set(k,[]); by.get(k).push(m); });
+  return [...by.keys()].sort((a,b)=>a.localeCompare(b)).map(k=>{
+    const l=by.get(k), key=(c||'-')+'|'+k, open=!closedSchemes.has(key), sum=l.reduce((s,m)=>s+m.amount,0);
+    const ty=t=>{ const x=l.filter(m=>m.type===t); return x.length?'<span class="stat '+t.toLowerCase()+'"><b>'+t+'</b> '+x.length+' <em>\u00b7</em> Rs. '+fmt0(x.reduce((s,m)=>s+m.amount,0))+'</span>':''; };
+    return '<div class="sband"><div class="sbar" data-stog="'+esc(key)+'" role="button" tabindex="0" aria-expanded="'+open+'"><span class="caret" aria-hidden="true">'+(open?'\u25be':'\u25b8')+'</span><b>'+esc(k)+'</b><small>'+l.length+' estimate'+(l.length===1?'':'s')+' \u00b7 Rs. '+fmt0(sum)+'</small><span class="stats">'+ty('DSO')+ty('RSO')+ty('CSO')+'</span></div><div class="sbody"'+(open?'':' hidden')+'>'+l.map(estRow).join('')+'</div></div>';
+  }).join('');
+}
+/* expand or collapse everything inside one chapter: its scheme bands and the task tables of its estimates */
+function chapterAll(c,expand){
+  const list=estSel().filter(m=>(m.chapter||'')===c);
+  if(expand) openChaps.add(c);
+  list.forEach(m=>{ const k=(c||'-')+'|'+(m.scheme||'(no scheme)'); if(expand){ openEsts.add(mKey(m)); closedSchemes.delete(k); } else { openEsts.delete(mKey(m)); closedSchemes.add(k); } });
+  renderList();
+}
+function toggleScheme(bar){
+  const key=bar.dataset.stog, body=bar.nextElementSibling, open=body.hidden;
+  if(open) closedSchemes.delete(key); else closedSchemes.add(key);
+  body.hidden=!open; bar.setAttribute('aria-expanded',open); bar.querySelector('.caret').textContent=open?'\u25be':'\u25b8';
+}
 function taskTable(k,full){
   const rows=tasks.filter(t=>tKey(t)===k).sort((a,b)=>a.slno-b.slno);
   if(!rows.length) return '<div class="empty">No tasks saved for this estimate.</div>';
@@ -1615,8 +1644,8 @@ function renderList(){
   $('estList').innerHTML=[...groups.keys()].sort((a,b)=>(a||'~').localeCompare(b||'~')).map(c=>{
     const g=groups.get(c), sum=g.reduce((s,m)=>s+m.amount,0), isOpen=openChaps.has(c), act=cur.mode==='edit'&&g.some(m=>mKey(m)===cur.key);
     return '<div class="band'+(act?' active':'')+'"><div class="bandbar" data-tog="'+esc(c||'-')+'" role="button" tabindex="0" aria-expanded="'+isOpen+'"><span class="caret" aria-hidden="true">'+(isOpen?'▾':'▸')+'</span>'+
-      '<div class="bandtxt"><b>'+esc(chapName(c))+'</b><small>'+g.length+' estimate'+(g.length===1?'':'s')+' · Rs. '+fmt0(sum)+'</small>'+bandChips(g,isOpen)+'</div></div>'+
-      '<div class="bandbody"'+(isOpen?'':' hidden')+'>'+(isOpen?g.map(estRow).join(''):'')+'</div></div>';
+      '<div class="bandtxt"><b>'+esc(chapName(c))+'</b><small>'+g.length+' estimate'+(g.length===1?'':'s')+' · Rs. '+fmt0(sum)+'</small>'+bandChips(g,isOpen)+'</div><span class="bandact"><button class="btn small" type="button" data-cexp="'+esc(c||'-')+'">Expand all</button><button class="btn small" type="button" data-ccol="'+esc(c||'-')+'">Collapse all</button></span></div>'+
+      '<div class="bandbody"'+(isOpen?'':' hidden')+'>'+(isOpen?schemeBands(c,g):'')+'</div></div>';
   }).join('');
 }
 /* the estimates of one scheme: estimate number and amount, each a chip that opens the estimate */
@@ -1638,7 +1667,7 @@ function bandChips(g,isOpen){
 function toggleChap(bar){
   const c=bar.dataset.tog==='-'?'':bar.dataset.tog, body=bar.nextElementSibling, open=body.hidden;
   { const ch=bar.querySelector('.bandchips'); if(ch) ch.hidden=open; }
-  if(open){ openChaps.add(c); body.innerHTML=estSel().filter(m=>(m.chapter||'')===c).map(estRow).join(''); } else openChaps.delete(c);
+  if(open){ openChaps.add(c); body.innerHTML=schemeBands(c,estSel().filter(m=>(m.chapter||'')===c)); } else openChaps.delete(c);
   body.hidden=!open; bar.setAttribute('aria-expanded',open); bar.querySelector('.caret').textContent=open?'▾':'▸';
 }
 function toggleEst(bar){
@@ -1648,15 +1677,17 @@ function toggleEst(bar){
 }
 $('estList').onclick=e=>{
   const o=e.target.closest('[data-open]'), a=e.target.closest('[data-ask]'), y=e.target.closest('[data-yes]'), dt=e.target.closest('[data-det]');
+  { const ce=e.target.closest('[data-cexp]'), cc=e.target.closest('[data-ccol]'); if(ce||cc){ chapterAll((ce||cc).dataset[ce?'cexp':'ccol']==='-'?'':(ce||cc).dataset[ce?'cexp':'ccol'],!!ce); return; } }
   { const wb=e.target.closest('[data-wf]'); if(wb){ openWf(wb.dataset.wf); return; } }
   if(dt){ openDet(dt.dataset.det); return; }
   if(o){ openEstimate(o.dataset.open); return; }
   if(a){ if(!can('delete')){ deny('delete'); return; } a.outerHTML='<button class="btn small danger" data-yes="'+a.dataset.ask+'" type="button">Confirm delete</button>'; return; }
   if(y){ deleteEstimate(y.dataset.yes); return; }
   const eb=e.target.closest('[data-etog]'); if(eb){ toggleEst(eb); return; }
+  const sb=e.target.closest('[data-stog]'); if(sb){ toggleScheme(sb); return; }
   const cb=e.target.closest('[data-tog]'); if(cb) toggleChap(cb);
 };
-$('estList').onkeydown=e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const t=e.target; if(t.matches('[data-etog]')){ e.preventDefault(); toggleEst(t); } else if(t.matches('[data-tog]')){ e.preventDefault(); toggleChap(t); } };
+$('estList').onkeydown=e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const t=e.target; if(t.matches('[data-etog]')){ e.preventDefault(); toggleEst(t); } else if(t.matches('[data-stog]')){ e.preventDefault(); toggleScheme(t); } else if(t.matches('[data-tog]')){ e.preventDefault(); toggleChap(t); } };
 $('expAll').onclick=()=>{ masters.forEach(m=>{ openChaps.add(m.chapter||''); openEsts.add(mKey(m)); }); renderList(); };
 $('colAll').onclick=()=>{ openChaps.clear(); openEsts.clear(); renderList(); };
 LV.forEach((id,l)=>{ if(l<4) $(id).onchange=()=>cascade(l+1); });

@@ -578,22 +578,23 @@
     }
     .scheme-card-header .num { font-weight: 700; color: var(--ink); font-size: 13px; }
     .scheme-col-labels {
-      display: grid; grid-template-columns: 1.15fr 0.8fr 1fr 1.05fr 0.7fr 1fr 1.1fr 0.95fr 1fr 1.55fr 0.75fr;
-      min-width: 990px; white-space: nowrap;
-      padding: 6px 16px; gap: 6px;
-      font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em;
+      display: grid; grid-template-columns: 1.2fr 0.75fr 0.8fr 0.9fr 0.6fr 0.85fr 0.95fr 0.9fr 1.1fr 1.5fr 1.1fr 0.6fr;
+      min-width: 960px; white-space: nowrap;
+      padding: 6px 12px; gap: 4px;
+      font-size: 9.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em;
       border-bottom: 1px solid var(--border);
     }
     .est-row {
-      display: grid; grid-template-columns: 1.15fr 0.8fr 1fr 1.05fr 0.7fr 1fr 1.1fr 0.95fr 1fr 1.55fr 0.75fr;
-      min-width: 990px; white-space: nowrap;
-      padding: 9px 16px; gap: 6px;
+      display: grid; grid-template-columns: 1.2fr 0.75fr 0.8fr 0.9fr 0.6fr 0.85fr 0.95fr 0.9fr 1.1fr 1.5fr 1.1fr 0.6fr;
+      min-width: 960px; white-space: nowrap;
+      padding: 9px 12px; gap: 4px;
       font-size: 12px; cursor: pointer;
       border-bottom: 1px solid #F0F1F4;
       align-items: center;
     }
     .est-row > span, .scheme-col-labels > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .scheme-band-body { overflow-x: auto; }
+    .est-wf { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
     .est-stage { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
     .est-stage i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
     .est-stage b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
@@ -1885,6 +1886,13 @@
             </div>
           </div>
           <div class="field-row">
+            <label>Workflow Activity</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <select id="est_workflow" title="Where the estimate is in its approval workflow, e.g. Submission, Technical Approval"><option value=""></option></select>
+              <button type="button" class="icon-btn" title="Add / remove / reorder Workflow Activity values" onclick="openEstWorkflowManager()">&#9881;</button>
+            </div>
+          </div>
+          <div class="field-row">
             <label class="blue-label">Total Est_exp</label>
             <input type="text" id="est_exp_total" readonly value="0">
           </div>
@@ -1945,6 +1953,10 @@
               <option value="Yes">Yes</option>
               <option value="No">No</option>
             </select>
+          </div>
+          <div class="field-row">
+            <label>Workflow</label>
+            <select id="est_filter_workflow" onchange="applyEstimateFilters()"><option value="">All</option></select>
           </div>
           <div class="field-row">
             <label>Amounts</label>
@@ -4560,7 +4572,7 @@
     advance: { table: 'advance', pk: 'tid', cols: [['Tid', 'tid', 'id'], ['Trans_id', 'trans_id', 's'], ['Token_No', 'token_no', 's'], ['Amount', 'amount', 'n'], ['Dt', 'dt', 'd'], ['Credited', 'credited', 's'], ['Credited_Date', 'credited_date', 'd'], ['Credited_Amt', 'credited_amt', 'n'], ['Scheme', 'scheme', 's'], ['Hoa', 'hoa', 's'], ['Credited_Account_No', 'credited_account_no', 's'], ['Batch_No', 'batch_no', 's']] },
     expenditure: { table: 'expenditure', pk: 'eid', cols: [['Eid', 'eid', 'id'], ['Adv_Token_No', 'adv_token_no', 's'], ['Amount', 'amount', 'n'], ['Dt', 'dt', 'd'], ['Scheme', 'scheme', 's'], ['Hoa', 'hoa', 's'], ['Task_esti_no', 'task_esti_no', 's'], ['Est_slno', 'est_slno', 'p']] },
     adjustment: { table: 'adjustment', pk: 'aid', cols: [['Aid', 'aid', 'id'], ['Adv_Token_No', 'adv_token_no', 's'], ['Adj_Token_No', 'adj_token_no', 's'], ['Adj_Amt', 'adj_amt', 'n'], ['Adj_Date', 'adj_date', 'd'], ['Scheme', 'scheme', 's'], ['Hoa', 'hoa', 's']] },
-    estimate: { table: 'estimate', pk: 'est_id', cols: [['Est_id', 'est_id', 'id'], ['Esti_no', 'esti_no', 's'], ['Scheme', 'scheme', 's'], ['Esti_Description', 'esti_description', 's'], ['Est_cost', 'est_cost', 'n'], ['Est_date', 'est_date', 'd'], ['status', 'status', 's'], ['Est_exp', 'est_exp', 'n'], ['Est_exp_dt', 'est_exp_dt', 'd'], ['Est_closed_status', 'est_closed_status', 's'], ['remarks', 'remarks', 's'], ['VSS', 'vss', 's']] },
+    estimate: { table: 'estimate', pk: 'est_id', cols: [['Est_id', 'est_id', 'id'], ['Esti_no', 'esti_no', 's'], ['Scheme', 'scheme', 's'], ['Esti_Description', 'esti_description', 's'], ['Est_cost', 'est_cost', 'n'], ['Est_date', 'est_date', 'd'], ['status', 'status', 's'], ['Est_exp', 'est_exp', 'n'], ['Est_exp_dt', 'est_exp_dt', 'd'], ['Est_closed_status', 'est_closed_status', 's'], ['remarks', 'remarks', 's'], ['VSS', 'vss', 's'], ['Workflow_Activity', 'workflow_activity', 's']] },
     apos: { table: 'apos', pk: 'apo_id', cols: [['APO_id', 'apo_id', 'id'], ['Year', 'year', 's'], ['Scheme', 'scheme', 's'], ['APO_Approved_Amt', 'apo_approved_amt', 'n'], ['Budget_Released_So_Far', 'budget_released_so_far', 'n'], ['Balance_Budget_To_Be_Received', 'balance_budget_to_be_received', 'n'], ['Approved_Dt', 'approved_dt', 'd'], ['Approval_Reference', 'approval_reference', 's']] },
     budget: { table: 'budget', pk: 'budget_id', cols: [['Budget_id', 'budget_id', 'id'], ['Year', 'year', 's'], ['Scheme', 'scheme', 's'], ['Hoa', 'hoa', 's'], ['Qtr', 'qtr', 's'], ['Amt', 'amt', 'n'], ['Dt', 'dt', 'd']] },
     personnel: { table: 'personnel', pk: 'personnel_id', cols: [['Personnel_id', 'personnel_id', 'id'], ['Employee_Name', 'employee_name', 's'], ['HRMS_ID', 'hrms_id', 's'], ['CFMS_ID', 'cfms_id', 's'], ['Gender', 'gender', 's'], ['Date_Of_Birth', 'date_of_birth', 's'], ['Joining_Service_Date', 'joining_service_date', 's'], ['Joining_Service_Cadre', 'joining_service_cadre', 's'], ['Caste', 'caste', 's'], ['Marital_Status', 'marital_status', 's'], ['Permanent_Address', 'permanent_address', 's'], ['Communication_Address', 'communication_address', 's'], ['Native_State', 'native_state', 's'], ['Native_District', 'native_district', 's'], ['Joining_Station_Name', 'joining_station_name', 's'], ['Joining_Station_Cadre', 'joining_station_cadre', 's'], ['Joining_Station_Date', 'joining_station_date', 's'], ['Relieving_Station_Name', 'relieving_station_name', 's'], ['Relieving_Station_Cadre', 'relieving_station_cadre', 's'], ['Relieving_Station_Date', 'relieving_station_date', 's']] },
@@ -4605,7 +4617,7 @@
     advance: d => ({ trans_id: S_(d.trans_id), token_no: S_(d.token_no), amount: N_(d.amount), dt: D_(d.dt), credited: d.credited ? 'Yes' : 'No', credited_date: D_(d.credited_date), credited_amt: N_(d.credited_amt), scheme: S_(d.scheme), hoa: S_(d.hoa), credited_account_no: T_(d.credited_account_no) }),
     expenditure: d => { const o = { adv_token_no: S_(d.adv_token_no), amount: N_(d.amount), dt: D_(d.dt), scheme: S_(d.scheme), hoa: S_(d.hoa) }; if (d.task_esti_no) o.task_esti_no = S_(d.task_esti_no); if (I_(d.est_slno) !== null) o.est_slno = I_(d.est_slno); return o; },
     adjustment: d => ({ adv_token_no: S_(d.adv_token_no), adj_token_no: S_(d.adj_token_no), adj_amt: N_(d.adj_amt), adj_date: D_(d.adj_date), scheme: S_(d.scheme), hoa: S_(d.hoa) }),
-    estimate: d => ({ esti_no: S_(d.esti_no), scheme: S_(d.scheme), esti_description: S_(d.description), est_cost: N_(d.est_cost), est_date: D_(d.est_date), status: S_(d.status), est_closed_status: d.closed_status ? 'Yes' : 'No', remarks: S_(d.remarks), vss: S_(d.vss) }),
+    estimate: d => ({ esti_no: S_(d.esti_no), scheme: S_(d.scheme), esti_description: S_(d.description), est_cost: N_(d.est_cost), est_date: D_(d.est_date), status: S_(d.status), est_closed_status: d.closed_status ? 'Yes' : 'No', remarks: S_(d.remarks), vss: S_(d.vss), workflow_activity: S_(d.workflow_activity) }),
     apo: d => { const a = N_(d.apo_approved_amt), r = N_(d.budget_released_so_far); return { year: I_(d.year), scheme: S_(d.scheme), apo_approved_amt: a, budget_released_so_far: r, approved_dt: D_(d.approved_dt), approval_reference: S_(d.approval_reference) }; },
     budget: d => ({ year: I_(d.year), scheme: S_(d.scheme), hoa: S_(d.hoa), qtr: S_(d.qtr), amt: N_(d.amt), dt: D_(d.dt) }),
     personnel: d => ({ employee_name: T_(d.employee_name), hrms_id: T_(d.hrms_id), cfms_id: T_(d.cfms_id), gender: S_(d.gender), date_of_birth: T_(d.date_of_birth), joining_service_date: T_(d.joining_service_date), joining_service_cadre: S_(d.joining_service_cadre), caste: S_(d.caste), marital_status: S_(d.marital_status), permanent_address: S_(d.permanent_address), communication_address: S_(d.communication_address), native_state: S_(d.native_state), native_district: S_(d.native_district), joining_station_name: S_(d.joining_station_name), joining_station_cadre: S_(d.joining_station_cadre), joining_station_date: T_(d.joining_station_date), relieving_station_name: S_(d.relieving_station_name), relieving_station_cadre: S_(d.relieving_station_cadre), relieving_station_date: T_(d.relieving_station_date) }),
@@ -5115,6 +5127,20 @@
     const a = Array.from(new Set((list || []).map(x => T_(x)).filter(Boolean)));
     if (!a.length) return { success: false, message: 'Keep at least one Status value.' };
     await setSetting_('estimate_status_list', JSON.stringify(a));
+    return { success: true, list: a };
+  };
+
+  /* ---------- Estimate Workflow Activity list (Submission, Technical Approval ...) ---------- */
+  const DEFAULT_EST_WORKFLOW_ = ['Draft', 'Submission', 'Technical Approval', 'Administrative Approval', 'Sanctioned', 'Returned for Correction', 'Rejected'];
+  API_.getEstimateWorkflowOptions = async () => {
+    let a = await getSetting_('estimate_workflow_list');
+    if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = null; } }
+    return Array.isArray(a) && a.length ? a.map(String) : DEFAULT_EST_WORKFLOW_.slice();
+  };
+  API_.saveEstimateWorkflowOptions = async list => {
+    const a = Array.from(new Set((list || []).map(x => T_(x)).filter(Boolean)));
+    if (!a.length) return { success: false, message: 'Keep at least one Workflow Activity value.' };
+    await setSetting_('estimate_workflow_list', JSON.stringify(a));
     return { success: true, list: a };
   };
 
@@ -6655,7 +6681,7 @@
   const secW_ = (m, op, fns) => fns.forEach(f => { SEC_[f] = { module: m, op: op, kind: 'write' }; });
   const secG_ = (m, fns) => fns.forEach(f => { SEC_[f] = { module: m, op: 'V', kind: 'gen' }; });
   secR_(null, ['getDashboardData', 'getTokenNumbers', 'getVoucherSettings', 'getMbookPageInfo', 'hasVouchersForBatch', 'getAdvanceTokenForBatch', 'getAdvanceForEstimate', 'getFundApplicationStatusReport']);
-  secR_('Estimate', ['getEstimateData']); secW_('Estimate', 'A', ['addEstimate']); secW_('Estimate', 'E', ['updateEstimate', 'batchSyncEstimateExpenditures', 'saveEstimateStatusOptions']); secW_('Estimate', 'D', ['deleteEstimate']);
+  secR_('Estimate', ['getEstimateData']); secW_('Estimate', 'A', ['addEstimate']); secW_('Estimate', 'E', ['updateEstimate', 'batchSyncEstimateExpenditures', 'saveEstimateStatusOptions', 'saveEstimateWorkflowOptions']); secW_('Estimate', 'D', ['deleteEstimate']);
   secR_('Expenditure', ['getExpenditureData']); secW_('Expenditure', 'A', ['addExpenditure']);
   secR_('APOs', ['getApoData']); secW_('APOs', 'A', ['addApo']); secW_('APOs', 'E', ['updateApo']); secW_('APOs', 'D', ['deleteApo']);
   secR_('Personnel', ['getPersonnelData']); secW_('Personnel', 'A', ['addPersonnel']); secW_('Personnel', 'E', ['updatePersonnel']); secW_('Personnel', 'D', ['deletePersonnel']);
@@ -6664,7 +6690,7 @@
   secR_('Vehicle Events', ['getVehicleEventsData']); secW_('Vehicle Events', 'A', ['addVehicleEvent']); secW_('Vehicle Events', 'E', ['updateVehicleEvent']); secW_('Vehicle Events', 'D', ['deleteVehicleEvent']);
   secR_('Procurement', ['getProcurementData']); secW_('Procurement', 'A', ['addProcurement']); secW_('Procurement', 'E', ['updateProcurement']); secW_('Procurement', 'D', ['deleteProcurement']);
   secR_('Services', ['getServicesData']); secW_('Services', 'A', ['addService']); secW_('Services', 'E', ['updateService']); secW_('Services', 'D', ['deleteService']);
-  secR_('Budget', ['getBudgetData']); secR_(null, ['getQtrOptions', 'getEstimateStatusOptions']); secW_('Budget', 'A', ['addBudget']); secW_('Budget', 'E', ['updateBudget', 'saveQtrOptions']); secW_('Budget', 'D', ['deleteBudget']);
+  secR_('Budget', ['getBudgetData']); secR_(null, ['getQtrOptions', 'getEstimateStatusOptions', 'getEstimateWorkflowOptions']); secW_('Budget', 'A', ['addBudget']); secW_('Budget', 'E', ['updateBudget', 'saveQtrOptions']); secW_('Budget', 'D', ['deleteBudget']);
   secR_('Tokens (Advance)', ['getAdvanceData', 'getAdjustmentData', 'countAdvanceTokenUsage']); secW_('Tokens (Advance)', 'A', ['addAdvance', 'addAdjustment']); secW_('Tokens (Advance)', 'E', ['updateAdvance', 'updateExpenditure', 'updateAdjustment']); secW_('Tokens (Advance)', 'D', ['deleteAdvance']);
   secR_('Estimate Tasks', ['getEstiTaskData', 'getEstiTaskDataForFundApplication']); secW_('Estimate Tasks', 'A', ['addEstiTask']); secW_('Estimate Tasks', 'E', ['updateEstiTask']); secW_('Estimate Tasks', 'D', ['deleteEstiTask']);
   secR_('Vouchers', ['getVoucherData']); secW_('Vouchers', 'A', ['addVoucherDetail', 'saveVoucherPlan']); secW_('Vouchers', 'E', ['updateVoucherDetail', 'saveVoucherSettings']); secW_('Vouchers', 'D', ['deleteVoucherDetail']);
@@ -10526,7 +10552,7 @@
     const left = edField_('DDO Code', o.ddo_code || '', true, o.ddo_name || '') + edField_('District', o.district || '', true) + edField_('Treasury Office', o.treasury_office || '', true) +
       edField_('Circle', cir ? cir.name : '', false) + edField_('Division', div ? div.name : '', false) + edField_('Range', rng ? rng.name : '', false) + edField_('VSS', r.VSS || '', false) + edField_('Scheme', r.Scheme || '', true);
     const right = edField_('Created By', e.created_by_name || '', true) + edField_('Created On', e.created_at ? edDate_(String(e.created_at).slice(0, 10)) + ' ' + new Date(e.created_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false }) : '', true) +
-      edField_('Estimate Date', edDate_(r.Est_date), true) + edField_('Estimate Cost', edNum_(d.cost), true) + edField_('Advance Credited', edNum_(d.credited), false) + edField_('Expenditure', edNum_(d.exp), false) +
+      edField_('Estimate Date', edDate_(r.Est_date), true) + edField_('Workflow Activity', r.Workflow_Activity || '', false) + edField_('Estimate Cost', edNum_(d.cost), true) + edField_('Advance Credited', edNum_(d.credited), false) + edField_('Expenditure', edNum_(d.exp), false) +
       edField_('Balance (Credited - Exp)', edNum_(d.credited - d.exp), false) + edField_('Balance (Cost - Exp)', edNum_(d.cost - d.exp), false);
     return edSec_h_('overview', 'Overview', '<div class="ed-grid"><div>' + left + '</div><div>' + right + '</div></div>') +
       edSec_h_('desc', 'Estimate Description / Remarks', '<div style="padding:4px 4px 22px;font-size:13px;white-space:pre-wrap">' + umEsc(r.Esti_Description || '\u2014') + '<div style="margin-top:12px;color:#6A6D70">Remarks</div>' + umEsc(r.remarks || '\u2014') + '</div>');
@@ -10574,7 +10600,11 @@
       [d.wd.length > 0, 'Payment withdrawn', edDate_(mx(d.wd, 'withdrawn_date')), 'Rs. ' + edNum_(d.wdTotal)],
       [d.exp > 0, 'Expenditure booked', edDate_(mx(d.expRows, 'Dt')), 'Rs. ' + edNum_(d.exp)],
       [r.Est_closed_status === 'Yes', 'Estimate closed', edDate_(r.Est_exp_dt), r.status || '']];
-    let h = '<div class="ed-wf">' + steps.map(s => '<div class="s' + (s[0] ? ' done' : '') + '"><b>' + umEsc(s[1]) + '</b><small>' + (s[0] ? umEsc(s[2] + (s[3] ? ' \u00b7 ' + s[3] : '')) : 'Pending') + '</small></div>').join('') + '</div>';
+    const wfRows = (d.hist || []).filter(x => x.field === 'workflow_activity').slice().reverse();
+    let h0 = '<h4>Approval workflow</h4><div style="font-size:13px;margin:4px 0 8px">Current activity: ' + estWfPill_(r.Workflow_Activity) + (r.Workflow_Activity ? '' : ' <span style="color:#6A6D70">not set (choose it in the \u270E Estimate tab)</span>') + '</div>' +
+      (wfRows.length ? '<table><thead><tr><th>When</th><th>By</th><th>Activity</th><th>Earlier activity</th></tr></thead><tbody>' + wfRows.map(x => '<tr><td style="white-space:nowrap">' + edDate_(String(x.changed_at).slice(0, 10)) + ' ' + new Date(x.changed_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false }) + '</td><td>' + umEsc(x.changed_by_name || '') + '</td><td><b>' + umEsc(x.new_value || '\u2014') + '</b></td><td>' + umEsc(x.old_value || '\u2014') + '</td></tr>').join('') + '</tbody></table>' : '<div class="ed-empty">No changes recorded yet. Each change of the activity is listed here with who made it and when.</div>') +
+      '<h4>Progress of the work</h4>';
+    let h = h0 + '<div class="ed-wf">' + steps.map(s => '<div class="s' + (s[0] ? ' done' : '') + '"><b>' + umEsc(s[1]) + '</b><small>' + (s[0] ? umEsc(s[2] + (s[3] ? ' \u00b7 ' + s[3] : '')) : 'Pending') + '</small></div>').join('') + '</div>';
     return h;
   }
   /* ---------- Estimate Management > Notes & Documents: formatted notes and uploaded documents ---------- */
@@ -11121,6 +11151,7 @@
       loadFaStatus(applyEstimateFilters);
       loadQtrOptions();
       loadEstimateStatusOptions();
+      loadEstimateWorkflowOptions();
       clearEstimateForm();
       refreshAdvanceTable();
     }).getEstimateData();
@@ -12527,7 +12558,7 @@
       est_date: document.getElementById('est_date').value,
       status: document.getElementById('est_status').value,
       closed_status: document.getElementById('est_closed').checked,
-      remarks: document.getElementById('est_remarks').value, vss: document.getElementById('est_vss').value
+      remarks: document.getElementById('est_remarks').value, vss: document.getElementById('est_vss').value, workflow_activity: document.getElementById('est_workflow').value
     };
     if (!data.esti_no) { setStatus('est_status_msg', 'Esti_no is required', true); return; }
     if (!data.est_date) { setStatus('est_status_msg', 'Est_date is required', true); return; }
@@ -12557,7 +12588,7 @@
       est_date: document.getElementById('est_date').value,
       status: document.getElementById('est_status').value,
       closed_status: document.getElementById('est_closed').checked,
-      remarks: document.getElementById('est_remarks').value, vss: document.getElementById('est_vss').value
+      remarks: document.getElementById('est_remarks').value, vss: document.getElementById('est_vss').value, workflow_activity: document.getElementById('est_workflow').value
     };
     gsr().withSuccessHandler(res => {
       setStatus('est_status_msg', 'Updated.');
@@ -12589,6 +12620,7 @@
     document.getElementById('est_closed').checked = false;
     document.getElementById('est_remarks').value = '';
     setEstVss_('');
+    setEstWorkflow_('');
     document.getElementById('est_exp_total').value = 0;
     document.getElementById('est_exp_balance').value = 0;
     disableEstExpPanel();
@@ -12607,6 +12639,7 @@
     document.getElementById('est_closed').checked = r.Est_closed_status === 'Yes';
     document.getElementById('est_remarks').value = r.remarks;
     setEstVss_(r.VSS);
+    setEstWorkflow_(r.Workflow_Activity);
     enableEstExpPanel(r.Est_id, Number(r.Est_cost) || 0, r.status, r.Est_closed_status, r.Esti_no);
     refreshAutosize();
   }
@@ -12721,8 +12754,10 @@
     const statusF = document.getElementById('est_filter_status').value;
     const closedF = document.getElementById('est_filter_closed').value;
     const schemeF = document.getElementById('est_filter_scheme').value;
+    const wfF = (document.getElementById('est_filter_workflow') || {}).value || '';
 
     const filtered = estimateCache.filter(r => {
+      if (wfF && (r.Workflow_Activity || '') !== wfF) return false;
       if (statusF && r.status !== statusF) return false;
       if (closedF && r.Est_closed_status !== closedF) return false;
       if (schemeF && String(r.Scheme) !== schemeF) return false;
@@ -12953,7 +12988,7 @@
         </div>
         <div class="scheme-band-body" style="display:${isCollapsed ? 'none' : 'block'};">
           <div class="scheme-col-labels">
-            <span title="Estimate number">Esti No</span><span title="Estimate cost">Est Cost</span><span title="Advance credited">Adv Credited</span><span title="Advance to be credited">Adv To Credit</span><span title="Expenditure">Exp</span><span title="Expenditure to be incurred (Adv. credited minus Exp)">Exp To Incur</span><span title="Fund application amount: Processed (voucher generated) | To be processed">Fund Appl</span><span>Date</span><span title="How far the estimate has got">Stage</span><span>Status</span><span title="Estimate Management">Mgmt</span>
+            <span title="Estimate number">Esti No</span><span title="Estimate cost">Est Cost</span><span title="Advance credited">Adv Cred</span><span title="Advance to be credited">Adv To Cred</span><span title="Expenditure">Exp</span><span title="Expenditure to be incurred (Adv. credited minus Exp)">Exp To Incur</span><span title="Fund application amount: Processed (voucher generated) | To be processed">Fund Appl</span><span>Date</span><span title="How far the estimate has got">Stage</span><span title="Approval workflow activity: Submission, Technical Approval ...">Workflow</span><span>Status</span><span title="Estimate Management"></span>
           </div>
         </div>`;
 
@@ -12979,6 +13014,7 @@
           <span class="fa-cell" data-est="${ntEsc_(r.Esti_no)}" data-fa-est="${ntEsc_(r.Esti_no)}" title="Processed | To be processed fund application. Click to manage" onclick="event.stopPropagation(); openFaManager(this.dataset.est)">${faHtml(faTotals([r.Esti_no]))}</span>
           <span>${r.Est_date}</span>
           ${estStageHtml_(r)}
+          <span title="Workflow activity: ${ntEsc_(r.Workflow_Activity || 'not set')}">${estWfPill_(r.Workflow_Activity)}</span>
           <span title="${ntEsc_(r.status)}">${r.status}</span>
           <span><button type="button" class="action primary" style="width:auto; padding:4px 9px; font-size:11px; line-height:1.25; text-align:left;" title="Tasks, vouchers, fund application and all details of this estimate" onclick="event.stopPropagation(); estDetailOpenById_('${r.Est_id}');">Open</button></span>`;
         row.onclick = () => toggleEstimateLinkedTokens(r);
@@ -15687,7 +15723,7 @@
       est_date: document.getElementById('est_date').value,
       status: 'Completed',
       closed_status: true,
-      remarks: document.getElementById('est_remarks').value, vss: document.getElementById('est_vss').value
+      remarks: document.getElementById('est_remarks').value, vss: document.getElementById('est_vss').value, workflow_activity: document.getElementById('est_workflow').value
     };
     gsr().withSuccessHandler(res => {
       setStatus('est_status_msg', 'Balance reached 0 — Estimate automatically marked Completed & Closed. Ready for a new one.');
@@ -17962,6 +17998,73 @@
         estimateStatusList = res.list; applyEstimateStatusOptions();
         document.getElementById('est_status_mgr_modal').remove();
         setStatus('est_status_msg', 'Status list saved.');
+        if (typeof applyEstimateFilters === 'function') applyEstimateFilters();
+      } catch (err) { msg(err.message || String(err)); }
+    }
+  }
+
+  /* ---------- Estimate workflow activity (Submission, Technical Approval ...): a list kept with the gear, like Status ---------- */
+  let estimateWorkflowList = DEFAULT_EST_WORKFLOW_.slice(), estWfEdit = [];
+  async function loadEstimateWorkflowOptions() {
+    try { const l = await gsrCall('getEstimateWorkflowOptions'); if (Array.isArray(l) && l.length) estimateWorkflowList = l; } catch (e) { }
+    applyEstimateWorkflowOptions();
+  }
+  function applyEstimateWorkflowOptions() {
+    const opts = list => list.map(v => '<option value="' + ntEsc_(v) + '">' + ntEsc_(v) + '</option>').join('');
+    const f = document.getElementById('est_workflow');
+    if (f) { const cur = f.value; f.innerHTML = '<option value=""></option>' + opts(estimateWorkflowList); setEstWorkflow_(cur); }
+    const q = document.getElementById('est_filter_workflow');
+    if (q) { const cur = q.value; q.innerHTML = '<option value="">All</option>' + opts(estimateWorkflowList); q.value = cur; }
+  }
+  // a value that is no longer in the list (older record) stays visible instead of being blanked
+  function setEstWorkflow_(v) {
+    const s = document.getElementById('est_workflow'); if (!s) return; v = v || '';
+    if (v && !Array.from(s.options).some(o => o.value === v)) s.insertAdjacentHTML('beforeend', '<option value="' + ntEsc_(v) + '">' + ntEsc_(v) + '</option>');
+    s.value = v;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyEstimateWorkflowOptions); else applyEstimateWorkflowOptions();
+  function estWfPill_(v) {
+    if (!v) return '<span style="color:var(--muted)">-</span>';
+    const c = /reject|return|cancel/i.test(v) ? ['#FEE2E2', '#991B1B'] : /approv|sanction/i.test(v) ? ['#DCFCE7', '#166534'] : /submi/i.test(v) ? ['#DBEAFE', '#1E40AF'] : /draft/i.test(v) ? ['#E5E7EB', '#374151'] : ['#EDE9FE', '#5B21B6'];
+    return '<span class="est-wf" style="background:' + c[0] + ';color:' + c[1] + '">' + ntEsc_(v) + '</span>';
+  }
+  function openEstWorkflowManager() {
+    estWfEdit = estimateWorkflowList.slice();
+    const old = document.getElementById('est_wf_mgr_modal'); if (old) old.remove();
+    const m = document.createElement('div'); m.id = 'est_wf_mgr_modal'; m.className = 'fa-mgr-overlay';
+    m.innerHTML = '<div class="fa-mgr" style="width:440px;"><div class="scheme-card-title" style="margin-bottom:4px;">Workflow Activity values</div><div style="font-size:12px;color:var(--muted);margin-bottom:10px;">These values appear in the Estimate form and the Workflow filter, for example Submission or Technical Approval. Removing a value does not change estimates that already use it.</div><div id="est_wf_mgr_body"></div></div>';
+    m.addEventListener('mousedown', e => { if (e.target === m) m.remove(); });
+    m.addEventListener('click', estWfMgrClick);
+    document.body.appendChild(m);
+    estWfMgrRender();
+  }
+  function estWfMgrRender() {
+    const b = document.getElementById('est_wf_mgr_body'); if (!b) return;
+    b.innerHTML = '<table class="grid"><tbody>' + estWfEdit.map((q, i) => '<tr><td>' + ntEsc_(q) + '</td><td style="text-align:right;white-space:nowrap;"><button class="icon-btn" data-ew="up" data-i="' + i + '" title="Move up">&#9650;</button><button class="icon-btn" data-ew="down" data-i="' + i + '" title="Move down">&#9660;</button><button class="icon-btn" data-ew="del" data-i="' + i + '" title="Remove">&#10005;</button></td></tr>').join('') + '</tbody></table>' +
+      '<div class="btn-row" style="margin-top:8px;"><input type="text" id="est_wf_new" placeholder="New activity, e.g. Forwarded to Circle" style="flex:1;"><button class="action" data-ew="add">Add</button></div>' +
+      '<div class="status" id="est_wf_mgr_msg"></div><div class="btn-row"><button class="action primary" data-ew="save">Save</button><button class="action" data-ew="close">Cancel</button></div>';
+  }
+  async function estWfMgrClick(e) {
+    const b = e.target.closest('[data-ew]'); if (!b) return;
+    const a = b.dataset.ew, i = Number(b.dataset.i), msg = t => { const el = document.getElementById('est_wf_mgr_msg'); if (el) { el.className = 'status err'; el.textContent = t; } };
+    if (a === 'close') { document.getElementById('est_wf_mgr_modal').remove(); return; }
+    if (a === 'up' && i > 0) { estWfEdit.splice(i - 1, 0, estWfEdit.splice(i, 1)[0]); estWfMgrRender(); return; }
+    if (a === 'down' && i < estWfEdit.length - 1) { estWfEdit.splice(i + 1, 0, estWfEdit.splice(i, 1)[0]); estWfMgrRender(); return; }
+    if (a === 'del') { estWfEdit.splice(i, 1); estWfMgrRender(); return; }
+    if (a === 'add') {
+      const v = (document.getElementById('est_wf_new').value || '').trim();
+      if (!v) return;
+      if (estWfEdit.some(q => q.toLowerCase() === v.toLowerCase())) { msg('"' + v + '" is already in the list.'); return; }
+      estWfEdit.push(v); estWfMgrRender(); return;
+    }
+    if (a === 'save') {
+      try {
+        const res = await gsrCall('saveEstimateWorkflowOptions', estWfEdit);
+        if (res && res.__denied) { msg(res.message); return; }
+        if (!res || res.success === false) { msg((res && res.message) || 'Unable to save.'); return; }
+        estimateWorkflowList = res.list; applyEstimateWorkflowOptions();
+        document.getElementById('est_wf_mgr_modal').remove();
+        setStatus('est_status_msg', 'Workflow activity list saved.');
         if (typeof applyEstimateFilters === 'function') applyEstimateFilters();
       } catch (err) { msg(err.message || String(err)); }
     }

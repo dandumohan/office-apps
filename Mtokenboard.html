@@ -578,14 +578,14 @@
     }
     .scheme-card-header .num { font-weight: 700; color: var(--ink); font-size: 13px; }
     .scheme-col-labels {
-      display: grid; grid-template-columns: 1.2fr 0.75fr 0.8fr 0.9fr 0.6fr 0.85fr 0.95fr 0.9fr 1.1fr 1.5fr 1.1fr 0.6fr;
+      display: grid; grid-template-columns: 1.2fr 0.75fr 0.85fr 1.5fr 1.1fr 1.1fr 0.95fr 0.8fr 0.9fr 0.6fr 0.95fr 0.6fr;
       min-width: 960px; white-space: nowrap;
       padding: 6px 12px; gap: 4px;
       font-size: 9.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em;
       border-bottom: 1px solid var(--border);
     }
     .est-row {
-      display: grid; grid-template-columns: 1.2fr 0.75fr 0.8fr 0.9fr 0.6fr 0.85fr 0.95fr 0.9fr 1.1fr 1.5fr 1.1fr 0.6fr;
+      display: grid; grid-template-columns: 1.2fr 0.75fr 0.85fr 1.5fr 1.1fr 1.1fr 0.95fr 0.8fr 0.9fr 0.6fr 0.95fr 0.6fr;
       min-width: 960px; white-space: nowrap;
       padding: 9px 12px; gap: 4px;
       font-size: 12px; cursor: pointer;
@@ -6870,8 +6870,12 @@
   function applyPermissionsToUI() {
     const accMap = { apo: 'APOs', budget: 'Budget', estimate: 'Estimate', fsrest: 'FSR', mbook: 'Mbook', tokens: 'Tokens (Advance)', bank: 'Withdrawal Accounts' };
     const accBtns = Array.from(document.querySelectorAll('#acctNav .tab-btn'));
-    document.querySelectorAll('[data-go-acc]').forEach(b => { const m = accMap[b.dataset.goAcc]; b.style.display = (!m || permCan(m, 'V')) ? '' : 'none'; });
-    accBtns.forEach(b => { const m = accMap[b.dataset.acc]; b.style.display = (!m || permCan(m, 'V') || (b.dataset.acc === 'bank' && permCan('Cheque Books', 'V'))) ? '' : 'none'; });
+    // Tokens (Advance / Expenditure / Adjustment) is open to anyone who may view Tokens (Advance) OR Expenditure
+    const accOk_ = k => { const m = accMap[k]; return !m || permCan(m, 'V') || (k === 'bank' && permCan('Cheque Books', 'V')) || (k === 'tokens' && (permCan('Expenditure', 'V') || permCan('Tokens (Advance)', 'A') || permCan('Tokens (Advance)', 'E'))); };
+    document.querySelectorAll('[data-go-acc]').forEach(b => { b.style.display = accOk_(b.dataset.goAcc) ? '' : 'none'; });
+    accBtns.forEach(b => { b.style.display = accOk_(b.dataset.acc) ? '' : 'none'; });
+    // the Advance / Expenditure / Adjustment sub-menu items are never hidden once Tokens is reachable
+    document.querySelectorAll('#tokNav .tab-btn').forEach(b => { b.style.display = ''; b.hidden = false; });
     const repBtn = document.querySelector('#topNav .tab-btn[data-top="reports"]');
     const canReports = permCan('Reports', 'V');
     if (repBtn) repBtn.style.display = canReports ? '' : 'none';
@@ -10552,7 +10556,7 @@
     const left = edField_('DDO Code', o.ddo_code || '', true, o.ddo_name || '') + edField_('District', o.district || '', true) + edField_('Treasury Office', o.treasury_office || '', true) +
       edField_('Circle', cir ? cir.name : '', false) + edField_('Division', div ? div.name : '', false) + edField_('Range', rng ? rng.name : '', false) + edField_('VSS', r.VSS || '', false) + edField_('Scheme', r.Scheme || '', true);
     const right = edField_('Created By', e.created_by_name || '', true) + edField_('Created On', e.created_at ? edDate_(String(e.created_at).slice(0, 10)) + ' ' + new Date(e.created_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false }) : '', true) +
-      edField_('Estimate Date', edDate_(r.Est_date), true) + edField_('Workflow Activity', r.Workflow_Activity || '', false) + edField_('Estimate Cost', edNum_(d.cost), true) + edField_('Advance Credited', edNum_(d.credited), false) + edField_('Expenditure', edNum_(d.exp), false) +
+      edField_('Estimate Date', edDate_(r.Est_date), true) + edField_('Workflow', estWfValue_(r), false) + edField_('Estimate Cost', edNum_(d.cost), true) + edField_('Advance Credited', edNum_(d.credited), false) + edField_('Expenditure', edNum_(d.exp), false) +
       edField_('Balance (Credited - Exp)', edNum_(d.credited - d.exp), false) + edField_('Balance (Cost - Exp)', edNum_(d.cost - d.exp), false);
     return edSec_h_('overview', 'Overview', '<div class="ed-grid"><div>' + left + '</div><div>' + right + '</div></div>') +
       edSec_h_('desc', 'Estimate Description / Remarks', '<div style="padding:4px 4px 22px;font-size:13px;white-space:pre-wrap">' + umEsc(r.Esti_Description || '\u2014') + '<div style="margin-top:12px;color:#6A6D70">Remarks</div>' + umEsc(r.remarks || '\u2014') + '</div>');
@@ -10601,8 +10605,10 @@
       [d.exp > 0, 'Expenditure booked', edDate_(mx(d.expRows, 'Dt')), 'Rs. ' + edNum_(d.exp)],
       [r.Est_closed_status === 'Yes', 'Estimate closed', edDate_(r.Est_exp_dt), r.status || '']];
     const wfRows = (d.hist || []).filter(x => x.field === 'workflow_activity').slice().reverse();
-    let h0 = '<h4>Approval workflow</h4><div style="font-size:13px;margin:4px 0 8px">Current activity: ' + estWfPill_(r.Workflow_Activity) + (r.Workflow_Activity ? '' : ' <span style="color:#6A6D70">not set (choose it in the \u270E Estimate tab)</span>') + '</div>' +
-      (wfRows.length ? '<table><thead><tr><th>When</th><th>By</th><th>Activity</th><th>Earlier activity</th></tr></thead><tbody>' + wfRows.map(x => '<tr><td style="white-space:nowrap">' + edDate_(String(x.changed_at).slice(0, 10)) + ' ' + new Date(x.changed_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false }) + '</td><td>' + umEsc(x.changed_by_name || '') + '</td><td><b>' + umEsc(x.new_value || '\u2014') + '</b></td><td>' + umEsc(x.old_value || '\u2014') + '</td></tr>').join('') + '</tbody></table>' : '<div class="ed-empty">No changes recorded yet. Each change of the activity is listed here with who made it and when.</div>') +
+    const tblRows = (estWfRows_[estWfKeyFor_(r)] || []).slice().reverse(), wc = estWfCols_;
+    const wdate = v => { const t = String(v == null ? '' : v); return /^\d{4}-\d{2}-\d{2}/.test(t) ? edDate_(t.slice(0, 10)) + (t.length > 10 ? ' ' + new Date(t).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false }) : '') : t; };
+    let h0 = '<h4>Approval workflow</h4><div style="font-size:13px;margin:4px 0 8px">Current stage: ' + estWfPill_(estWfValue_(r)) + (estWfValue_(r) ? '' : ' <span style="color:#6A6D70">not set</span>') + '</div>' +
+      (tblRows.length ? '<table><thead><tr><th>When</th><th>Stage</th>' + (wc.by ? '<th>By</th>' : '') + (wc.note ? '<th>Remarks</th>' : '') + '</tr></thead><tbody>' + tblRows.map(x => '<tr><td style="white-space:nowrap">' + umEsc(wc.order ? wdate(x[wc.order]) : '') + '</td><td><b>' + umEsc(x[wc.stage] == null ? '' : x[wc.stage]) + '</b></td>' + (wc.by ? '<td>' + umEsc(x[wc.by] == null ? '' : x[wc.by]) + '</td>' : '') + (wc.note ? '<td>' + umEsc(x[wc.note] == null ? '' : x[wc.note]) + '</td>' : '') + '</tr>').join('') + '</tbody></table>' : wfRows.length ? '<table><thead><tr><th>When</th><th>By</th><th>Activity</th><th>Earlier activity</th></tr></thead><tbody>' + wfRows.map(x => '<tr><td style="white-space:nowrap">' + edDate_(String(x.changed_at).slice(0, 10)) + ' ' + new Date(x.changed_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false }) + '</td><td>' + umEsc(x.changed_by_name || '') + '</td><td><b>' + umEsc(x.new_value || '\u2014') + '</b></td><td>' + umEsc(x.old_value || '\u2014') + '</td></tr>').join('') + '</tbody></table>' : '<div class="ed-empty">No changes recorded yet. Each change of the activity is listed here with who made it and when.</div>') +
       '<h4>Progress of the work</h4>';
     let h = h0 + '<div class="ed-wf">' + steps.map(s => '<div class="s' + (s[0] ? ' done' : '') + '"><b>' + umEsc(s[1]) + '</b><small>' + (s[0] ? umEsc(s[2] + (s[3] ? ' \u00b7 ' + s[3] : '')) : 'Pending') + '</small></div>').join('') + '</div>';
     return h;
@@ -12705,6 +12711,43 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', estUnitInit_); else estUnitInit_();
   // vouchers and withdrawals per estimate (light queries: only the estimate number), used for the Stage column
+  /* ---------- Workflow column: the latest stage of each estimate from the table estimate_workflow ---------- */
+  // The table is read as it is. The estimate is matched by Esti_no (esti_no / estimate_no / est_no) or by the estimate id (est_id / estimate_id);
+  // the value is its stage column; if an estimate has several rows, the latest one counts (by updated_at / created_at / date / id).
+  var estWfRows_ = {}, estWfLatest_ = {}, estWfCols_ = { key: '', stage: '', order: '', by: '', note: '' };
+  const EWF_KEYS = ['esti_no', 'estimate_no', 'est_no', 'estimate_number', 'est_id', 'estimate_id'];
+  const EWF_STAGE = ['stage', 'workflow_stage', 'stage_name'];
+  const EWF_ORDER = ['updated_at', 'created_at', 'changed_at', 'stage_date', 'activity_date', 'action_date', 'date', 'id'];
+  const EWF_BY = ['updated_by_name', 'created_by_name', 'changed_by_name', 'user_name', 'by', 'updated_by', 'created_by'];
+  const EWF_NOTE = ['remarks', 'note', 'notes', 'comment', 'comments', 'description'];
+  async function loadEstimateWorkflowTable_() {
+    const rows = []; let from = 0;
+    for (;;) {
+      const r = await db().from('estimate_workflow').select('*').range(from, from + 999);
+      if (r.error) throw r.error;
+      (r.data || []).forEach(x => rows.push(x));
+      if (!r.data || r.data.length < 1000) break;
+      from += 1000;
+    }
+    estWfRows_ = {}; estWfLatest_ = {};
+    if (!rows.length) { estWfCols_ = { key: '', stage: '', order: '', by: '', note: '' }; return; }
+    const keys = Object.keys(rows[0]), pick = list => list.find(c => keys.includes(c)) || '';
+    const c = estWfCols_ = { key: pick(EWF_KEYS), stage: pick(EWF_STAGE), order: pick(EWF_ORDER), by: pick(EWF_BY), note: pick(EWF_NOTE) };
+    if (!c.key || !c.stage) return;
+    const ord = x => { const v = x[c.order]; if (v == null) return 0; const n = typeof v === 'number' ? v : Date.parse(v); return isNaN(n) ? 0 : n; };
+    rows.forEach(x => { const k = String(x[c.key] == null ? '' : x[c.key]).trim().toLowerCase(); if (k) (estWfRows_[k] = estWfRows_[k] || []).push(x); });
+    Object.keys(estWfRows_).forEach(k => { estWfRows_[k].sort((a, b) => ord(a) - ord(b)); const last = estWfRows_[k][estWfRows_[k].length - 1]; estWfLatest_[k] = last[c.stage]; });
+  }
+  function estWfKeyFor_(r) {
+    const k = estWfCols_.key;
+    return String(k === 'est_id' || k === 'estimate_id' ? r.Est_id : r.Esti_no).trim().toLowerCase();
+  }
+  // what the Workflow column shows: the stage from the table, else the Workflow Activity chosen in the form
+  function estWfValue_(r) {
+    const v = estWfLatest_[estWfKeyFor_(r)];
+    return v != null && String(v).trim() !== '' ? String(v).trim() : (r.Workflow_Activity || '');
+  }
+
   var stageVch_ = {}, stageWd_ = {}, stageLoaded_ = false, stageLoading_ = false;
   async function stagePaged_(table) {
     const out = {}; let from = 0;
@@ -12722,9 +12765,12 @@
     stageLoading_ = true;
     try {
       const res = await Promise.all([stagePaged_('voucher_details'), stagePaged_('withdrawn_details')]);
-      stageVch_ = res[0]; stageWd_ = res[1]; stageLoaded_ = true;
+      stageVch_ = res[0]; stageWd_ = res[1];
+      try { await loadEstimateWorkflowTable_(); } catch (e) { estWfRows_ = {}; estWfLatest_ = {}; }
+      stageLoaded_ = true;
+      applyEstimateWorkflowOptions();
       applyEstimateFilters();
-    } catch (e) { stageLoaded_ = true; }                              // keep going with what is known: the stage then comes from tokens, fund applications and expenditure
+    } catch (e) { try { await loadEstimateWorkflowTable_(); applyEstimateWorkflowOptions(); } catch (e2) { } stageLoaded_ = true; }                              // keep going with what is known: the stage then comes from tokens, fund applications and expenditure
     finally { stageLoading_ = false; }
   }
   // how far the estimate has got: the last step reached (same steps as the Workflow tab of Estimate Management)
@@ -12757,7 +12803,7 @@
     const wfF = (document.getElementById('est_filter_workflow') || {}).value || '';
 
     const filtered = estimateCache.filter(r => {
-      if (wfF && (r.Workflow_Activity || '') !== wfF) return false;
+      if (wfF && estWfValue_(r) !== wfF) return false;
       if (statusF && r.status !== statusF) return false;
       if (closedF && r.Est_closed_status !== closedF) return false;
       if (schemeF && String(r.Scheme) !== schemeF) return false;
@@ -12979,16 +13025,17 @@
             <div class="strip-metric" title="Total APO approved amount for this scheme"><span class="strip-label">APO Amount</span><span class="strip-value">${nf(apoAmt)}</span></div>
             <div class="strip-metric" title="Budget released for this scheme, quarter-wise. To be released = APO Amount minus Total Released"><span class="strip-label">Total Released Amount</span><span class="strip-value">${nf(totRel)}</span>${subs(relRows)}<div class="strip-subs">To be released | <b>${nf(toRel)}</b></div></div>
             <div class="strip-metric" title="Sum of the estimate costs in this scheme: estimate type | number of estimates | amount"><span class="strip-label">Est Cost</span><span class="strip-value">${nf(sumCost)}</span>${subs(typeRows)}</div>
-            <div class="strip-metric fa-metric" data-scheme="${ntEsc_(scheme)}" title="Fund applications: Processed (voucher generated) | To be processed. Click to view, edit or delete previous applications batch-wise and date-wise" onclick="event.stopPropagation(); openFaManager('', this.dataset.scheme)"><span class="strip-label">Fund Application</span><span class="strip-value" data-fa-scheme="${ntEsc_(scheme)}">${faHtml(faT)}</span><span class="fa-sub">Processed | To be processed</span></div>
+            <div class="strip-metric fa-metric" data-scheme="${ntEsc_(scheme)}" title="Fund applications: Processed (voucher generated) | To be processed. Click to view, edit or delete previous applications batch-wise and date-wise" onclick="event.stopPropagation(); openFaManager('', this.dataset.scheme)"><span class="strip-label">Fund Appl</span><span class="strip-value" data-fa-scheme="${ntEsc_(scheme)}">${faHtml(faT)}</span><span class="fa-sub">Processed | To be processed</span></div>
             <div class="strip-metric" title="Advances issued against these estimates, month-wise"><span class="strip-label">Adv. Amount</span><span class="strip-value">${nf(sumAdv)}</span>${subs(advRows)}</div>
-            <div class="strip-metric" title="Advance tokens already credited, month-wise (by credited date)"><span class="strip-label">Adv. Credited</span><span class="strip-value">${nf(sumCredited)}</span>${subs(credRows)}</div>
-            <div class="strip-metric" title="Advances issued but not yet credited against these estimates"><span class="strip-label">Adv. To Be Credited</span><span class="strip-value">${nf(sumToBeCred)}</span></div>
-            <div class="strip-metric" title="Expenditure booked against these estimates, month-wise"><span class="strip-label">Total Exp</span><span class="strip-value">${nf(sumExp)}</span>${subs(expRows)}<div class="strip-subs" title="Adv. Credited minus Total Exp" style="color:${stripBalance < 0 ? 'var(--danger)' : (stripBalance > 0 ? 'var(--success)' : 'var(--muted)')};">Exp to be incurred | <b style="color:inherit;">${nf(stripBalance)}</b></div></div>
+            <div class="strip-metric" title="Advance tokens already credited, month-wise (by credited date)"><span class="strip-label">Adv Cred</span><span class="strip-value">${nf(sumCredited)}</span>${subs(credRows)}</div>
+            <div class="strip-metric" title="Advances issued but not yet credited against these estimates"><span class="strip-label">Adv To Cred</span><span class="strip-value">${nf(sumToBeCred)}</span></div>
+            <div class="strip-metric" title="Expenditure booked against these estimates, month-wise"><span class="strip-label">Exp</span><span class="strip-value">${nf(sumExp)}</span>${subs(expRows)}</div>
+            <div class="strip-metric" title="Adv. Credited minus Exp"><span class="strip-label">Exp To Incur</span><span class="strip-value" style="color:${stripBalance < 0 ? 'var(--danger)' : (stripBalance > 0 ? 'var(--success)' : 'var(--muted)')};">${nf(stripBalance)}</span></div>
           </div>
         </div>
         <div class="scheme-band-body" style="display:${isCollapsed ? 'none' : 'block'};">
           <div class="scheme-col-labels">
-            <span title="Estimate number">Esti No</span><span title="Estimate cost">Est Cost</span><span title="Advance credited">Adv Cred</span><span title="Advance to be credited">Adv To Cred</span><span title="Expenditure">Exp</span><span title="Expenditure to be incurred (Adv. credited minus Exp)">Exp To Incur</span><span title="Fund application amount: Processed (voucher generated) | To be processed">Fund Appl</span><span>Date</span><span title="How far the estimate has got">Stage</span><span title="Approval workflow activity: Submission, Technical Approval ...">Workflow</span><span>Status</span><span title="Estimate Management"></span>
+            <span title="Estimate number">Esti No</span><span title="Estimate cost">Est Cost</span><span>Date</span><span title="Approval workflow activity: Submission, Technical Approval ...">Workflow</span><span>Status</span><span title="How far the estimate has got">Stage</span><span title="Fund application amount: Processed (voucher generated) | To be processed">Fund Appl</span><span title="Advance credited">Adv Cred</span><span title="Advance to be credited">Adv To Cred</span><span title="Expenditure">Exp</span><span title="Expenditure to be incurred (Adv. credited minus Exp)">Exp To Incur</span><span title="Estimate Management"></span>
           </div>
         </div>`;
 
@@ -13007,15 +13054,15 @@
         row.innerHTML = `
           <span data-est-no="${ntEsc_(r.Esti_no)}">${r.Esti_no}</span>
           <span>${eInr(r.Est_cost)}</span>
+          <span>${r.Est_date}</span>
+          <span title="Workflow stage: ${ntEsc_(estWfValue_(r) || 'not set')}">${estWfPill_(estWfValue_(r))}</span>
+          <span title="${ntEsc_(r.status)}">${r.status}</span>
+          ${estStageHtml_(r)}
+          <span class="fa-cell" data-est="${ntEsc_(r.Esti_no)}" data-fa-est="${ntEsc_(r.Esti_no)}" title="Processed | To be processed fund application. Click to manage" onclick="event.stopPropagation(); openFaManager(this.dataset.est)">${faHtml(faTotals([r.Esti_no]))}</span>
           <span>${eInr(rowCredited)}</span>
           <span title="Advances issued minus Adv. Credited">${eInr(rowToBeCred)}</span>
           <span>${eInr(rowExp)}</span>
           <span style="font-weight:700; color:${rowBal < 0 ? 'var(--danger)' : (rowBal > 0 ? 'var(--success)' : 'var(--muted)')};" title="Adv. Credited minus Exp">${eInr(rowBal)}</span>
-          <span class="fa-cell" data-est="${ntEsc_(r.Esti_no)}" data-fa-est="${ntEsc_(r.Esti_no)}" title="Processed | To be processed fund application. Click to manage" onclick="event.stopPropagation(); openFaManager(this.dataset.est)">${faHtml(faTotals([r.Esti_no]))}</span>
-          <span>${r.Est_date}</span>
-          ${estStageHtml_(r)}
-          <span title="Workflow activity: ${ntEsc_(r.Workflow_Activity || 'not set')}">${estWfPill_(r.Workflow_Activity)}</span>
-          <span title="${ntEsc_(r.status)}">${r.status}</span>
           <span><button type="button" class="action primary" style="width:auto; padding:4px 9px; font-size:11px; line-height:1.25; text-align:left;" title="Tasks, vouchers, fund application and all details of this estimate" onclick="event.stopPropagation(); estDetailOpenById_('${r.Est_id}');">Open</button></span>`;
         row.onclick = () => toggleEstimateLinkedTokens(r);
 
@@ -18011,10 +18058,11 @@
   }
   function applyEstimateWorkflowOptions() {
     const opts = list => list.map(v => '<option value="' + ntEsc_(v) + '">' + ntEsc_(v) + '</option>').join('');
+    const seen = Array.from(new Set(Object.values(estWfLatest_).map(v => String(v == null ? '' : v).trim()).filter(Boolean)));     // stages found in the estimate_workflow table
     const f = document.getElementById('est_workflow');
     if (f) { const cur = f.value; f.innerHTML = '<option value=""></option>' + opts(estimateWorkflowList); setEstWorkflow_(cur); }
     const q = document.getElementById('est_filter_workflow');
-    if (q) { const cur = q.value; q.innerHTML = '<option value="">All</option>' + opts(estimateWorkflowList); q.value = cur; }
+    if (q) { const cur = q.value; q.innerHTML = '<option value="">All</option>' + opts(estimateWorkflowList.concat(seen.filter(v => !estimateWorkflowList.includes(v)))); q.value = cur; }
   }
   // a value that is no longer in the list (older record) stays visible instead of being blanked
   function setEstWorkflow_(v) {

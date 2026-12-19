@@ -1184,7 +1184,7 @@ function togglePw(){const inp=document.getElementById('inp-pass');inp.type=inp.t
 /* ── PHONE APPROVES COMPUTER: the computer shows a QR code; a phone that is already signed in scans it and hands its sign-in over.
    The hand-over is encrypted for the computer alone (ECDH P-256 + AES-GCM, keys made in the browser), passes once through the
    database functions in nursery_qr_login.sql and is deleted when the computer picks it up. The phone is signed out afterwards (the sign-in moves). ── */
-const QR_BUILD='qr-4';   // shown on both screens so you can see that the phone and the computer run the same file
+const QR_BUILD='qr-5';   // shown on both screens so you can see that the phone and the computer run the same file
 const QRA_TAG='NQAPPROVE1';   // QR text:  NQAPPROVE1|request id|computer public key
 const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64=t=>Uint8Array.from(atob(String(t).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -1230,7 +1230,10 @@ async function qrpPoll(){
     closeModal();
     if(!s||!s.a||!s.r)return qrLoginErr('The phone sent an incomplete sign-in. Please try again (build '+QR_BUILD+').');
     const r=await sb.auth.setSession({access_token:s.a,refresh_token:s.r});
-    if(r.error||!r.data||!r.data.user)return qrLoginErr('The approval was not accepted'+(r.error&&r.error.message?' ('+r.error.message+')':'')+'. If the phone shows a different build number, reload it first. (build '+QR_BUILD+')');
+    if(r.error||!r.data||!r.data.user){
+      const old=!s.v;   // phones running an older file do not send a build number, and they end the shared sign-in on the server
+      return qrLoginErr('The approval was not accepted'+(r.error&&r.error.message?' ('+r.error.message+')':'')+'. Computer build '+QR_BUILD+', phone build '+(s.v||'older than qr-5')+'.'+(old?' The phone is still running an older copy of the portal: reload it (clear the site data or use a private tab) and try again.':''));
+    }
     const ok=await enterAsStaff(r.data.user);
     if(!ok){await sb.auth.signOut();qrLoginErr('This account does not have portal access. Contact the administrator.');}
   }catch(x){}finally{qrpBusy=false;}
@@ -1264,7 +1267,7 @@ async function qrApproveGo(){
     const kp=await crypto.subtle.generateKey(qrpAlg,false,['deriveKey']);
     const epk=b64(new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey)));
     const k=await qrpDerive(kp.privateKey,unb64(q.pub),'encrypt'),iv=crypto.getRandomValues(new Uint8Array(12));
-    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(q.id)},k,new TextEncoder().encode(JSON.stringify({a:ss.access_token,r:ss.refresh_token})));
+    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(q.id)},k,new TextEncoder().encode(JSON.stringify({a:ss.access_token,r:ss.refresh_token,v:QR_BUILD})));
     const {data:ok,error}=await sb.rpc('nursery_qr_approve',{p_id:q.id,p_payload:JSON.stringify({epk,iv:b64(iv),ct:b64(new Uint8Array(ct))})});
     if(error)return qrNote('Could not approve',esc(qrpSetupErr(error)));
     if(!ok)return qrNote('Code expired','This QR code has expired or was already used. Tap “Sign in by approving on my phone” on the computer again to get a new one.');

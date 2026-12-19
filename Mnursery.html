@@ -1233,25 +1233,41 @@ async function qrpPoll(){
     if(!ok){await sb.auth.signOut();qrLoginErr('This account does not have portal access. Contact the administrator.');}
   }catch(x){}finally{qrpBusy=false;}
 }
-function qrApproveScan(){
-  if(!currentUser)return;
-  qrCamOpen(qrApproveHandle,{title:'📲 Approve a computer',hint:'Scan the QR code on the computer’s sign-in screen.',noCam:'The camera cannot be used here (it needs a secure https page and a camera).',onErr:t=>alert(t)});
+/* messages and the confirmation are shown inside the page (alert / confirm are blocked or silent in many phone browsers) */
+function qrNote(title,msg,ok){
+  byId('modal-body').style.maxWidth='420px';
+  byId('modal-body').innerHTML='<h3 style="color:'+(ok?'#2d6a2d':'#c62828')+';margin-bottom:8px">'+title+'</h3><p class="note" style="margin-bottom:12px;line-height:1.5">'+msg+'</p><div class="btn-row"><button type="button" class="abtn agr" onclick="closeModal()">OK</button></div>';
+  byId('modal').style.display='flex';
 }
-async function qrApproveHandle(txt){
+let qraPending=null;
+function qrApproveScan(){
+  if(!currentUser)return qrNote('Sign in first','Sign in on this phone, then tap <b>Approve computer</b>.');
+  qrCamOpen(qrApproveHandle,{title:'📲 Approve a computer',hint:'Scan the QR code on the computer’s sign-in screen.',noCam:'The camera cannot be used in this browser. Open the portal in Chrome or Safari on the phone (https address) and allow the camera.',onErr:t=>qrNote('Camera not available',esc(t))});
+}
+function qrApproveHandle(txt){
   const p=String(txt||'').trim().split('|');
-  if(p.length!==3||p[0]!==QRA_TAG||!p[1]||!p[2])return alert('This is not a computer sign-in QR code.');
-  if(!currentUser||!(await hasSession()))return;
-  if(!confirm('Sign in the computer that shows this QR code as '+(currentUser.email||'you')+'?\n\nOnly do this for a screen you are looking at yourself.\nYour sign-in moves to that computer and you will be signed out on this phone.'))return;
+  if(p.length!==3||p[0]!==QRA_TAG||!p[1]||!p[2])return qrNote('Not a sign-in code','This QR code is not a computer sign-in code from this portal. Scan the code shown after tapping “Sign in by approving on my phone”.');
+  qraPending={id:p[1],pub:p[2]};
+  byId('modal-body').style.maxWidth='420px';
+  byId('modal-body').innerHTML='<h3 style="color:#2d6a2d;margin-bottom:8px">📲 Approve this computer?</h3><p class="note" style="margin-bottom:12px;line-height:1.5">The computer showing this QR code will be signed in as <b>'+esc((currentUser&&currentUser.email)||'you')+'</b>.<br><br>Only approve a screen you are looking at yourself. Your sign-in moves to that computer and you will be signed out on this phone.</p><div class="btn-row"><button type="button" class="abtn agr" onclick="qrApproveGo()">✅ Approve</button><button type="button" class="abtn ao" onclick="closeModal()">Cancel</button></div>';
+  byId('modal').style.display='flex';
+}
+async function qrApproveGo(){
+  const q=qraPending;qraPending=null;if(!q)return;
+  byId('modal-body').innerHTML='<h3 style="color:#2d6a2d">Approving…</h3>';
   try{
-    const {data}=await sb.auth.getSession();const ss=data&&data.session;if(!ss)return;
+    if(!(await hasSession()))return closeModal();
+    const {data}=await sb.auth.getSession();const ss=data&&data.session;
+    if(!ss)return qrNote('Sign in again','Your session has ended. Sign in on this phone and try again.');
     const kp=await crypto.subtle.generateKey(qrpAlg,false,['deriveKey']);
     const epk=b64(new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey)));
-    const k=await qrpDerive(kp.privateKey,unb64(p[2]),'encrypt'),iv=crypto.getRandomValues(new Uint8Array(12));
-    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(p[1])},k,new TextEncoder().encode(JSON.stringify({a:ss.access_token,r:ss.refresh_token})));
-    const {data:ok,error}=await sb.rpc('nursery_qr_approve',{p_id:p[1],p_payload:JSON.stringify({epk,iv:b64(iv),ct:b64(new Uint8Array(ct))})});
-    if(error)return alert(qrpSetupErr(error));
-    if(!ok)return alert('This QR code has expired or was already used. Ask for a new one on the computer.');
-  }catch(x){return alert('The computer could not be approved: '+((x&&x.message)||x));}
+    const k=await qrpDerive(kp.privateKey,unb64(q.pub),'encrypt'),iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(q.id)},k,new TextEncoder().encode(JSON.stringify({a:ss.access_token,r:ss.refresh_token})));
+    const {data:ok,error}=await sb.rpc('nursery_qr_approve',{p_id:q.id,p_payload:JSON.stringify({epk,iv:b64(iv),ct:b64(new Uint8Array(ct))})});
+    if(error)return qrNote('Could not approve',esc(qrpSetupErr(error)));
+    if(!ok)return qrNote('Code expired','This QR code has expired or was already used. Tap “Sign in by approving on my phone” on the computer again to get a new one.');
+  }catch(x){return qrNote('Could not approve',esc((x&&x.message)||String(x)));}
+  closeModal();
   await logout();
   qrLoginErr('✅ The computer is signed in. You have been signed out on this phone.');
 }

@@ -126,6 +126,7 @@
 .hdr-rf span{opacity:.7;margin-right:4px} .hdr-rf em{opacity:.6}
 .hdr-rf-edit{margin-top:3px;font-size:.68rem;border:1px solid rgba(255,255,255,.45);border-radius:6px;padding:1px 8px;color:#fff}
 .hdr-rf-edit:hover{background:rgba(255,255,255,.15)}
+.al-tbl td.n,.al-tbl th.n{text-align:right} .al-tbl tfoot td{font-weight:700;border-top:2px solid #86efac}
 #rfModal.hidden{display:none}
 .rf-box{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:460px;display:flex;flex-direction:column;gap:10px;color:#111827}
 .rf-box h3{font-weight:700;color:#14532d;font-size:1.05rem} .rf-box>p{font-size:.85rem;color:#4b5563}
@@ -257,6 +258,21 @@
             </div>
         </header>
 
+        <div id="alModal" class="tm-back hidden">
+            <form class="tm-box" style="max-width:520px" onsubmit="alSave(event)">
+                <div class="tm-head"><span class="tm-ico"><i class="fas fa-truck-ramp-box"></i></span><div style="flex:1;min-width:0"><h3>Allot seedlings</h3><p id="alNursery"></p></div><button type="button" class="tm-x" onclick="alClose()" aria-label="Close"><i class="fas fa-times"></i></button></div>
+                <div class="tm-body">
+                    <label>Department<b>*</b><select id="alDept" onchange="alDeptPick()" required></select></label>
+                    <label>Location<b>*</b><select id="alLoc" required></select></label>
+                    <label>Species<b>*</b><select id="alSp" onchange="alHint()" required></select></label>
+                    <label>Number of seedlings<b>*</b><input id="alQty" type="number" min="1" step="1" required></label>
+                    <p id="alBal" style="font-size:.8rem;color:#166534"></p>
+                    <label>Note<input id="alNote" maxlength="200" autocomplete="off"></label>
+                </div>
+                <p id="alMsg" role="alert" style="color:#b91c1c;font-size:.85rem;padding:0 20px 8px"></p>
+                <div class="tm-foot"><span style="flex:1"></span><button type="button" class="tm-btn" onclick="alClose()">Cancel</button><button type="submit" id="alSaveBtn" class="tm-btn primary">Allot</button></div>
+            </form>
+        </div>
         <div id="rfModal" class="tm-back hidden" style="position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px">
             <form class="rf-box" onsubmit="rfSave(event)">
                 <h3>Target - Outside RF and Inside RF</h3>
@@ -269,9 +285,20 @@
             </form>
         </div>
         <main id="entryView" class="flex-1 flex overflow-hidden">
-            <section class="ne-side w-80 lg:w-96 flex-none overflow-y-auto">
+            <section id="neSide" class="ne-side w-80 lg:w-96 flex-none overflow-y-auto">
+                <div class="ne-rail" aria-label="New entry (collapsed)">
+                    <button type="button" class="ne-rbtn" onclick="neCollapse(false)" title="Expand New Entry" aria-label="Expand New Entry"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h12"/><path d="m10 7 5 5-5 5"/><path d="M20 5v14"/></svg></button>
+                    <span class="ne-rsep"></span>
+                    <button type="button" class="ne-rbtn" onclick="neCollapse(false)" title="New Entry" aria-label="New Entry"><i class="fas fa-seedling"></i></button>
+                    <span class="ne-rbtn" title="Department"><i class="fas fa-building"></i></span>
+                    <span class="ne-rbtn" title="Planted date"><i class="fas fa-calendar-day"></i></span>
+                    <span class="ne-rbtn" title="Inside / outside RF"><i class="fas fa-tree"></i></span>
+                    <span class="ne-rbtn" title="Plants and area"><i class="fas fa-ruler-combined"></i></span>
+                    <span class="ne-rbtn" title="Source of plants"><i class="fas fa-warehouse"></i></span>
+                </div>
                 <div class="ne-card">
-                <div class="ne-head"><span class="ne-ico"><i class="fas fa-seedling"></i></span><div><h2 id="formTitle">New Entry</h2><p>Record plantation work done</p></div></div>
+                <div class="ne-head"><span class="ne-ico"><i class="fas fa-seedling"></i></span><div style="flex:1;min-width:0"><h2 id="formTitle">New Entry</h2><p>Record plantation work done</p></div>
+                    <button type="button" id="neToggle" class="ne-collapse" onclick="neToggle('neSide')" title="Collapse (hover the strip to peek)" aria-label="Collapse or pin open New Entry"><span class="ne-i-out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H9"/><path d="m14 7-5 5 5 5"/><path d="M4 5v14"/></svg></span><span class="ne-i-in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h12"/><path d="m10 7 5 5-5 5"/><path d="M20 5v14"/></svg></span></button></div>
                 <form id="plantForm" class="ne-form">
                     <input type="hidden" id="hiddenId">
                     <div class="ne-sec">Department and date</div>
@@ -325,7 +352,31 @@
                 </form>
                 </div>
                 <style>
-                .ne-side{background:#f3f4f6;border-right:1px solid #e5e7eb;padding:16px}
+                .ne-side{background:#f3f4f6;border-right:1px solid #e5e7eb;padding:16px;position:relative;transition:width .2s ease,padding .2s ease}
+.ne-rail{display:none}
+.nav-side{width:15rem;padding:0;background:#14532d;border-right:0;color:#fff}
+.nav-side .ne-card{background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.nav-side .ne-head{background:transparent;border-bottom:1px solid rgba(255,255,255,.18)}
+.nav-side.collapsed{width:64px}
+.nav-side.collapsed:hover .ne-card,.nav-side.collapsed:focus-within .ne-card{width:15rem;background:#14532d;border-radius:0 0 12px 0;max-height:calc(100vh - 160px)}
+.nav-side .ne-collapse{display:none}      /* Admin and Report menus: open while the pointer is over them, otherwise a slim strip */
+.nav-side.collapsed:hover .ne-rail,.nav-side.collapsed:focus-within .ne-rail{visibility:hidden}
+.nv-list{display:flex;flex-direction:column;gap:2px;padding:10px 8px}
+.nv-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;color:#e5f5ea;font-size:.9rem;font-weight:500}
+.nv-item i{width:20px;text-align:center;flex:none} .nv-item:hover{background:rgba(255,255,255,.14)}
+.nv-item.on{background:#fff;color:#14532d;font-weight:700}
+.ne-rbtn.on{background:#fff;color:#14532d}
+.ne-i-in{display:none} .ne-side.collapsed .ne-i-in{display:inline-flex} .ne-side.collapsed .ne-i-out{display:none}
+.ne-collapse{color:#fff;padding:7px;border-radius:8px;flex:none;display:inline-flex} .ne-collapse:hover{background:rgba(255,255,255,.18)}
+/* collapsed: a slim icon strip; hovering (or keyboard focus) opens the form over the page without moving it */
+.ne-side.collapsed{width:64px;padding:0;overflow:visible;background:#14532d;border-right:0}
+.ne-side.collapsed .ne-rail{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0}
+.ne-rbtn{width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:1rem}
+button.ne-rbtn:hover{background:rgba(255,255,255,.18)}
+.ne-rsep{width:28px;height:1px;background:rgba(255,255,255,.25);margin:2px 0 6px}
+.ne-side.collapsed .ne-card{display:none}
+.ne-side.collapsed:hover .ne-card,.ne-side.collapsed:focus-within .ne-card{display:block;position:absolute;top:0;left:0;width:24rem;max-width:90vw;max-height:calc(100vh - 160px);overflow-y:auto;z-index:40;box-shadow:0 18px 48px rgba(0,0,0,.35)}
+.ne-side.collapsed:hover .ne-rail,.ne-side.collapsed:focus-within .ne-rail{visibility:hidden}
                 .ne-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
                 .ne-head{display:flex;gap:12px;align-items:center;padding:14px 16px;background:linear-gradient(135deg,#14532d,#15803d);color:#fff}
                 .ne-head h2{font-size:1.05rem;font-weight:700;line-height:1.2} .ne-head p{font-size:.75rem;opacity:.8}
@@ -371,7 +422,16 @@
                 <div id="accordionContainer" class="space-y-4"></div>
             </section>
         </main>
-        <main id="admView" class="hidden flex-1 overflow-y-auto p-4 lg:p-6 bg-gray-50">
+        <main id="admView" class="hidden flex-1 flex overflow-hidden">
+            <aside id="admSide" class="ne-side nav-side collapsed flex-none overflow-y-auto" aria-label="Admin sections">
+                <div class="ne-rail" id="admSideRail"></div>
+                <div class="ne-card">
+                    <div class="ne-head"><span class="ne-ico"><i class="fas fa-user-shield"></i></span><div style="flex:1;min-width:0"><h2>Admin</h2><p>Users, masters and logs</p></div>
+                        <button type="button" class="ne-collapse" onclick="neToggle('admSide')" title="Collapse (hover the strip to peek)" aria-label="Collapse or pin open Admin menu"><span class="ne-i-out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H9"/><path d="m14 7-5 5 5 5"/><path d="M4 5v14"/></svg></span><span class="ne-i-in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h12"/><path d="m10 7 5 5-5 5"/><path d="M20 5v14"/></svg></span></button></div>
+                    <nav class="nv-list" id="admSideList"></nav>
+                </div>
+            </aside>
+            <div id="admScroll" class="flex-1 min-w-0 overflow-y-auto p-4 lg:p-6 bg-gray-50">
             <div style="max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
                 <div><button type="button" class="rm-btn" onclick="arOpen()"><i class="fas fa-share-square"></i>Admin reports / Export</button></div>
                 <section class="bg-white border rounded-xl p-4">
@@ -437,6 +497,7 @@
                     </section>
                 </div>
             </div>
+            </div>
         </main>
         <main id="tktView" class="hidden flex-1 overflow-y-auto p-4 lg:p-6 bg-gray-50">
             <div style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
@@ -481,8 +542,21 @@
             </div>
         </main>
         <main id="locView" class="hidden flex-1 flex overflow-hidden">
-            <section class="w-80 lg:w-96 flex-none border-r bg-white p-4 lg:p-6 overflow-y-auto">
-                <h2 id="locFormTitle" class="text-lg font-bold text-green-900 mb-2">New Location Entry</h2>
+            <section id="locSide" class="ne-side w-80 lg:w-96 flex-none overflow-y-auto">
+                <div class="ne-rail" aria-label="New location entry (collapsed)">
+                    <button type="button" class="ne-rbtn" onclick="neCollapse(false,'locSide')" title="Expand New Location Entry" aria-label="Expand New Location Entry"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h12"/><path d="m10 7 5 5-5 5"/><path d="M20 5v14"/></svg></button>
+                    <span class="ne-rsep"></span>
+                    <button type="button" class="ne-rbtn" onclick="neCollapse(false,'locSide')" title="New Location Entry" aria-label="New Location Entry"><i class="fas fa-location-dot"></i></button>
+                    <span class="ne-rbtn" title="Department"><i class="fas fa-building"></i></span>
+                    <span class="ne-rbtn" title="Report date"><i class="fas fa-calendar-day"></i></span>
+                    <span class="ne-rbtn" title="Location and area"><i class="fas fa-map"></i></span>
+                    <span class="ne-rbtn" title="Nursery and species"><i class="fas fa-seedling"></i></span>
+                    <span class="ne-rbtn" title="Photos"><i class="fas fa-camera"></i></span>
+                </div>
+                <div class="ne-card">
+                    <div class="ne-head"><span class="ne-ico"><i class="fas fa-location-dot"></i></span><div style="flex:1;min-width:0"><h2 id="locFormTitle">New Location Entry</h2><p>Record a plantation location</p></div>
+                        <button type="button" class="ne-collapse" onclick="neToggle('locSide')" title="Collapse (hover the strip to peek)" aria-label="Collapse or pin open New Location Entry"><span class="ne-i-out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H9"/><path d="m14 7-5 5 5 5"/><path d="M4 5v14"/></svg></span><span class="ne-i-in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h12"/><path d="m10 7 5 5-5 5"/><path d="M20 5v14"/></svg></span></button></div>
+                    <div style="padding:6px 16px 16px">
                 <form id="locForm" onsubmit="locSave(event)">
                     <label class="loc-lb">Department / Agency</label>
                     <select id="locDept" required class="loc-in" onchange="locFillNursery()"></select>
@@ -534,6 +608,8 @@
                         <button type="button" id="locCancelBtn" class="loc-btn ghost hidden" onclick="locReset()">Cancel</button>
                     </div>
                 </form>
+                    </div>
+                </div>
             </section>
             <section class="flex-1 min-w-0 overflow-y-auto p-4 lg:p-6 bg-gray-50">
                 <div class="loc-box">
@@ -576,7 +652,16 @@
                 <div id="locList"></div>
             </section>
         </main>
-        <main id="reportView" class="hidden flex-1 overflow-y-auto p-4 lg:p-6 bg-gray-50">
+        <main id="reportView" class="hidden flex-1 flex overflow-hidden">
+            <aside id="rptSide" class="ne-side nav-side collapsed flex-none overflow-y-auto" aria-label="Report sections">
+                <div class="ne-rail" id="rptSideRail"></div>
+                <div class="ne-card">
+                    <div class="ne-head"><span class="ne-ico"><i class="fas fa-chart-column"></i></span><div style="flex:1;min-width:0"><h2>Report</h2><p>Period, reports and exports</p></div>
+                        <button type="button" class="ne-collapse" onclick="neToggle('rptSide')" title="Collapse (hover the strip to peek)" aria-label="Collapse or pin open Report menu"><span class="ne-i-out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H9"/><path d="m14 7-5 5 5 5"/><path d="M4 5v14"/></svg></span><span class="ne-i-in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h12"/><path d="m10 7 5 5-5 5"/><path d="M20 5v14"/></svg></span></button></div>
+                    <nav class="nv-list" id="rptSideList"></nav>
+                </div>
+            </aside>
+            <div id="rptScroll" class="flex-1 min-w-0 overflow-y-auto p-4 lg:p-6 bg-gray-50">
             <div class="max-w-6xl mx-auto" style="display:flex;flex-direction:column;gap:20px">
                 <div id="rptSyncMsg" class="rp-note" style="margin:0 0 -8px"></div>
 
@@ -771,6 +856,7 @@
                     </div>
                 </details>
 
+            </div>
             </div>
         </main>
     </div>
@@ -1305,7 +1391,53 @@ function areaFromAcres() {
 }
 document.getElementById('plantForm').addEventListener('reset', () => { areaTyped = false; });
 
+        // New Entry panel: expanded, or collapsed to an icon strip that opens while the pointer is over it
+        function neCollapse(on, id) {
+            id = id || 'neSide';
+            const side = document.getElementById(id); if (!side) return;
+            side.classList.toggle('collapsed', on);
+            if (on && document.activeElement && document.activeElement.blur) document.activeElement.blur();
+            const t = side.querySelector('.ne-collapse'); if (t) t.title = on ? 'Pin open' : 'Collapse (hover the strip to peek)';
+            try { localStorage.setItem(id + 'Collapsed', on ? '1' : '0'); } catch (e) { /* storage unavailable */ }
+        }
+        // left menus for the Admin and Report screens: a labelled list, collapsible to an icon strip (same behaviour as New Entry)
+        function navBuild(id, items) {
+            const rail = document.getElementById(id + 'Rail'), list = document.getElementById(id + 'List'); if (!rail || !list) return;
+            const IN = document.querySelector('#neSide .ne-i-in').innerHTML;
+            window['nav_' + id] = items;
+            rail.innerHTML = `<span class="ne-rbtn" aria-hidden="true"><i class="fas fa-bars"></i></span><span class="ne-rsep"></span>`
+                + items.map((it, k) => `<button type="button" class="ne-rbtn" data-k="${k}" onclick="navGo('${id}', ${k})" title="${rptEsc(it.label)}" aria-label="${rptEsc(it.label)}"><i class="fas ${it.icon}"></i></button>`).join('');
+            list.innerHTML = items.map((it, k) => `<button type="button" class="nv-item" data-k="${k}" onclick="navGo('${id}', ${k})"><i class="fas ${it.icon}"></i><span>${rptEsc(it.label)}</span></button>`).join('');
+        }
+        function navGo(id, k) {
+            const it = window['nav_' + id][k]; if (!it) return;
+            if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // lets the menu close again once the pointer leaves
+            it.go();
+            document.querySelectorAll(`#${id} [data-k]`).forEach(b => b.classList.toggle('on', Number(b.dataset.k) === k));
+        }
+        const navScroll = (box, el) => { if (el) { if (el.tagName === 'DETAILS') el.open = true; document.getElementById(box).scrollTo({ top: Math.max(0, el.offsetTop - document.getElementById(box).offsetTop - 8), behavior: 'smooth' }); } };
+        function navBuildAdmin() {
+            const icon = t => /user/i.test(t) ? 'fa-users' : /nodal/i.test(t) ? 'fa-address-book' : /login/i.test(t) ? 'fa-chart-column' : /log/i.test(t) ? 'fa-clock-rotate-left' : /mapping/i.test(t) ? 'fa-diagram-project' : /nurser/i.test(t) ? 'fa-seedling' : /depart/i.test(t) ? 'fa-building' : 'fa-folder';
+            const secs = [...document.querySelectorAll('#admScroll section')].filter(x => x.querySelector('h2'));
+            const items = [{ label: 'Reports / Export', icon: 'fa-share-square', go: () => arOpen() }].concat(secs.map(sec => {
+                const t = sec.querySelector('h2').textContent.trim();
+                return { label: /^(add|edit) user$/i.test(t) ? 'Users' : t, icon: icon(t), go: () => navScroll('admScroll', sec) };
+            }));
+            navBuild('admSide', items);
+        }
+        function navBuildReport() {
+            const box = document.getElementById('rptScroll'), items = [
+                { label: 'Reporting period', icon: 'fa-calendar-alt', go: () => navScroll('rptScroll', box.querySelector('.rp-card')) },
+                { label: 'Achievement vs target', icon: 'fa-bullseye', go: () => { rptShowPanel('ach'); navScroll('rptScroll', document.getElementById('rptPanelAch')); } },
+                { label: 'Annexure-II (MPR / WPR)', icon: 'fa-file-excel', go: () => { rptShowPanel('anx'); navScroll('rptScroll', document.getElementById('rptPanelAnx')); } }];
+            if (me.admin) items.push({ label: 'Report customisation', icon: 'fa-sliders', go: () => { rptShowPanel('ach'); navScroll('rptScroll', box.querySelector('.rp-details')); } });
+            items.push({ label: 'Share / Export', icon: 'fa-share-square', go: () => expOpen() });
+            navBuild('rptSide', items);
+        }
+        const neToggle = id => neCollapse(!document.getElementById(id).classList.contains('collapsed'), id);
+        document.addEventListener('DOMContentLoaded', () => ['neSide', 'locSide'].forEach(id => { try { if (localStorage.getItem(id + 'Collapsed') === '1' || (id === 'neSide' && localStorage.getItem('neCollapsed') === '1')) neCollapse(true, id); else if (id.endsWith('Side') && id !== 'neSide' && id !== 'locSide' && localStorage.getItem(id + 'Collapsed') === null && innerWidth < 900) neCollapse(true, id); } catch (e) { /* ignore */ } }));
         function editRecord(id) {
+            neCollapse(false);
     const rec = allData.find(r => r.id == id);
     
     // Safety check in case the record doesn't exist
@@ -1583,8 +1715,8 @@ function showView(v) {
         document.getElementById(views[k]).classList.toggle('hidden', k !== v);
         document.getElementById(tabs[k]).className = (k === 'admin' && !me.admin ? 'hidden ' : '') + 'px-4 py-1.5 rounded-lg text-sm font-semibold ' + (k === v ? 'bg-white text-green-900' : 'bg-green-800 text-green-100 hover:bg-green-700');
     });
-    if (v === 'report') rptInit();
-    if (v === 'admin') admInit();
+    if (v === 'report') { rptInit(); navBuildReport(); }
+    if (v === 'admin') { admInit(); navBuildAdmin(); }
     if (v === 'tickets') tktInit();
     if (v === 'targets') tgtInit();
     if (v === 'locations') locInit();
@@ -2644,6 +2776,7 @@ function locReset() {
 }
 function locEdit(id) {
     const r = locData.find(x => x.id === id); if (!r) return;
+    neCollapse(false, 'locSide');
     locEditing = id; locForm = (r.photos || []).map(p => ({ path: p, url: locUrls[p] || '' })); locRemoved = [];
     locSet('locDept', r.department); locSet('locDate', r.report_date); locSet('locCircle', r.circle); locSet('locDivision', r.division); locSet('locDistrict', r.district);
     locSet('locRange', r.range_name); locSet('locAc', r.constituency); locSet('locLocation', r.location); locSet('locLat', r.lat); locSet('locLng', r.lng);
@@ -2770,7 +2903,7 @@ function locGridHtml(rs) {
         <div class="r"><span>Upto previous / During</span><span>${f2(r.prev_ha)} / ${f2(r.during_ha)} ha</span></div>
         <div class="r"><span>Cumulative</span><span style="color:#14532d">${f2(c)} ha (${locPct(c, Number(r.target_ha || 0))})</span></div>
         <div class="r"><span>Seedlings</span><span>${Number(r.seedlings || 0).toLocaleString('en-IN')}</span></div>
-        <div class="r"><span>Species</span><span style="font-weight:500">${rptEsc(r.species || '-')}</span></div>
+        <div class="r"><span>Species</span><span style="font-weight:500">${rptEsc(r.species || '-')}</span></div>${allotText(r.id) ? `<div class="r"><span>Allotted</span><span style="font-weight:500">${rptEsc(allotText(r.id))}</span></div>` : ''}
         <div class="r"><span>Geo-tag</span><span>${locGeoLink(r)}</span></div>
         ${r.remarks ? `<div class="r"><span>Remarks</span><span style="font-weight:500">${rptEsc(r.remarks)}</span></div>` : ''}
         <div class="f"><div style="display:flex;gap:4px;flex-wrap:wrap">${th || '<span class="loc-sub">No photos</span>'}</div><div style="flex:none">${locActions(r)}</div></div></div>`; }).join('')}</div>`;
@@ -2877,7 +3010,7 @@ function locRender() {
             return `<tr><td>${i + 1}</td><td style="white-space:nowrap">${locDMY(r.report_date)}</td>
             <td style="min-width:200px"><b>${rptEsc(r.location)}</b><div class="loc-sub">${[r.range_name, r.constituency, r.division].filter(Boolean).map(rptEsc).join(' &middot; ')}</div></td>
             <td>${rptEsc(r.component || '')}</td><td class="n">${f2(Number(r.target_ha || 0))}</td><td class="n">${f2(Number(r.prev_ha || 0))}</td><td class="n">${f2(Number(r.during_ha || 0))}</td><td class="n"><b>${f2(Number(r.prev_ha || 0) + Number(r.during_ha || 0))}</b></td>
-            <td style="min-width:130px">${rptEsc(r.nursery || '')}</td><td style="min-width:160px">${rptEsc(r.species || '')}</td><td class="n">${Number(r.seedlings || 0).toLocaleString('en-IN')}</td>
+            <td style="min-width:130px">${rptEsc(r.nursery || '')}</td><td style="min-width:160px">${rptEsc(r.species || '')}${allotText(r.id) ? `<div style="font-size:.72rem;color:#166534">Allotted: ${rptEsc(allotText(r.id))}</div>` : ''}</td><td class="n">${Number(r.seedlings || 0).toLocaleString('en-IN')}</td>
             <td style="white-space:nowrap">${has ? `<a href="https://www.google.com/maps?q=${r.lat},${r.lng}" target="_blank" rel="noopener" style="color:#15803d;text-decoration:underline">${Number(r.lat).toFixed(5)}<br>${Number(r.lng).toFixed(5)}</a>` : '<span class="loc-sub">-</span>'}</td>
             <td><div style="display:flex;gap:4px;flex-wrap:wrap;max-width:150px">${(r.photos || []).map((p, k) => locUrls[p] ? `<div class="loc-th sm" onclick="locOpen('${r.id}|${k}')"><img src="${locUrls[p]}" alt="" loading="lazy"></div>` : '').join('') || '<span class="loc-sub">-</span>'}</div></td>
             <td style="min-width:110px">${rptEsc(r.remarks || '')}</td>
@@ -3013,23 +3146,98 @@ async function admNmapSave(i) {
 }
 // ----- species available at each nursery: from the stock register, plus names the administrator adds -----
 const NSP_KEY = 'plantNurserySpecies.v1';
-let nurserySpecies = {}, dbNurserySpecies = {};      // {nursery: [species]}
+let nurserySpecies = {}, dbNurserySpecies = {}, dbStock = {}, allotments = [];      // {nursery: [species]}; dbStock {nursery: {species: qty}}
 const nspKey = n => String(n || '').replace(/\s+/g, ' ').trim().toLowerCase();
-const nspOf = n => { const seen = new Set(); return [...(dbNurserySpecies[nspKey(n)] || []), ...(nurserySpecies[n] || [])].filter(x => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).sort((a, b) => a.localeCompare(b)); };
+// a manual entry may carry its stock: "Teak=5000"
+const nspParse = x => { const m = String(x).match(/^(.*?)\s*[=:]\s*([\d,]+(?:\.\d+)?)\s*$/); return m ? { name: m[1].trim(), qty: Number(m[2].replace(/,/g, '')) } : { name: String(x).trim(), qty: null }; };
+const nspOf = n => { const seen = new Set(), reg = dbNurserySpecies[nspKey(n)] || [], man = (nurserySpecies[n] || []).map(x => nspParse(x).name);
+    return [...reg, ...Object.keys(dbStock[nspKey(n)] || {}).map(k => dbStock[nspKey(n)][k].name), ...man].filter(x => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).sort((a, b) => a.localeCompare(b)); };
+// seedlings in stock: the register's figure, else the figure typed by the administrator, else unknown (null)
+function stockOf(n, sp) {
+    const r = (dbStock[nspKey(n)] || {})[sp.toLowerCase()]; if (r) return r.qty;
+    const m = (nurserySpecies[n] || []).map(nspParse).find(x => x.name.toLowerCase() === sp.toLowerCase() && x.qty !== null);
+    return m ? m.qty : null;
+}
+const allottedOf = (n, sp) => allotments.filter(a => nspKey(a.nursery) === nspKey(n) && a.species.toLowerCase() === sp.toLowerCase()).reduce((t, a) => t + Number(a.qty || 0), 0);
+const balanceOf = (n, sp) => { const st = stockOf(n, sp); return st === null ? null : st - allottedOf(n, sp); };
+const nf = v => Number(v).toLocaleString('en-IN');
+async function allotLoad() {
+    try { const r = await sb.from('plantation_allotments').select('*').order('created_at', { ascending: false }); allotments = !r.error && Array.isArray(r.data) ? r.data : []; } catch (e) { allotments = []; }
+}
 async function nspLoad() {
     try { const r = await sb.rpc('plantation_nursery_species'); dbNurserySpecies = {};
         if (!r.error && Array.isArray(r.data)) r.data.forEach(x => { if (x && x.nursery && x.species) (dbNurserySpecies[nspKey(x.nursery)] = dbNurserySpecies[nspKey(x.nursery)] || []).push(x.species); }); } catch (e) { /* not set up yet */ }
+    try { const r = await sb.rpc('plantation_nursery_stock'); dbStock = {};
+        if (!r.error && Array.isArray(r.data)) r.data.forEach(x => { if (x && x.nursery && x.species) (dbStock[nspKey(x.nursery)] = dbStock[nspKey(x.nursery)] || {})[x.species.toLowerCase()] = { name: x.species, qty: Number(x.qty || 0) }; }); } catch (e) { /* not set up yet */ }
     try { const m = await sb.from('plantation_settings').select('value').eq('key', NSP_KEY).maybeSingle();
         if (!m.error && m.data && m.data.value && typeof m.data.value === 'object' && !Array.isArray(m.data.value)) nurserySpecies = m.data.value; } catch (e) { /* none yet */ }
+    await allotLoad();
 }
 function admNspDraw() {
     const all = nurseryAll(), el = admEl('admNsp'); if (!el) return;
-    el.innerHTML = all.map((n, i) => { const reg = dbNurserySpecies[nspKey(n)] || [];
-        return `<details style="border-top:1px solid #f3f4f6;padding:6px 0"><summary class="text-sm" style="cursor:pointer;display:flex;justify-content:space-between;gap:10px"><b>${rptEsc(n)}</b><span style="color:#6b7280">${nspOf(n).length} species</span></summary>
-        <div style="padding:8px 4px"><div class="text-sm" style="color:#6b7280;margin-bottom:6px">From the register: ${reg.length ? rptEsc(reg.join(', ')) : 'none'}</div>
-        <textarea id="admNspIn${i}" rows="2" class="w-full p-2.5 border rounded-lg bg-white text-sm" placeholder="Other species, e.g. Teak, Neem, Pongamia">${rptEsc((nurserySpecies[n] || []).join(', '))}</textarea>
+    el.innerHTML = all.map((n, i) => {
+        const sps = nspOf(n), mine = allotments.filter(a => nspKey(a.nursery) === nspKey(n));
+        let tS = 0, tA = 0, tB = 0, known = false;
+        const rows = sps.map((x, k) => { const st = stockOf(n, x), al = allottedOf(n, x), bal = st === null ? null : st - al;
+            if (st !== null) { known = true; tS += st; tB += bal; } tA += al;
+            return `<tr><td>${rptEsc(x)}</td><td class="n">${st === null ? '-' : nf(st)}</td><td class="n">${al ? nf(al) : '-'}</td><td class="n" style="font-weight:700;${bal !== null && bal < 0 ? 'color:#b91c1c' : ''}">${bal === null ? '-' : nf(bal)}</td>
+                <td class="n"><button type="button" class="rp-link" onclick="alOpen(${i}, ${k})">Allot</button></td></tr>`; }).join('');
+        return `<details style="border-top:1px solid #f3f4f6;padding:6px 0"><summary class="text-sm" style="cursor:pointer;display:flex;justify-content:space-between;gap:10px"><b>${rptEsc(n)}</b><span style="color:#6b7280">${sps.length} species${known ? ' &middot; balance ' + nf(tB) : ''}${tA ? ' &middot; allotted ' + nf(tA) : ''}</span></summary>
+        <div style="padding:8px 4px">
+        ${sps.length ? `<div style="overflow-x:auto"><table class="rp-plain al-tbl" style="width:100%"><thead><tr><th>Species</th><th class="n">Seedlings in stock</th><th class="n">Allotted</th><th class="n">Balance</th><th></th></tr></thead><tbody>${rows}</tbody>
+            <tfoot><tr><td>Total</td><td class="n">${known ? nf(tS) : '-'}</td><td class="n">${tA ? nf(tA) : '-'}</td><td class="n">${known ? nf(tB) : '-'}</td><td></td></tr></tfoot></table></div>` : '<p class="text-sm" style="color:#6b7280">No species yet. Add them below.</p>'}
+        ${mine.length ? `<div class="text-sm" style="font-weight:700;color:#14532d;margin:12px 0 4px">Allotted to locations</div><div style="overflow-x:auto"><table class="rp-plain al-tbl" style="width:100%"><thead><tr><th>Department</th><th>Location</th><th>Species</th><th class="n">Seedlings</th><th>Date</th><th></th></tr></thead><tbody>${mine.map(a => `<tr><td>${rptEsc(a.department)}</td><td>${rptEsc(a.location_name || a.location_id)}</td><td>${rptEsc(a.species)}</td><td class="n">${nf(a.qty)}</td><td>${rptEsc(String(a.created_at || '').slice(0, 10))}</td><td class="n"><button type="button" class="rp-link" style="color:#b91c1c" onclick="alDelete('${a.id}')">Remove</button></td></tr>`).join('')}</tbody></table></div>` : ''}
+        <div class="text-sm" style="color:#6b7280;margin:12px 0 4px">Other species, or stock not in the register. Write the number after = , for example Teak=5000, Neem=2500</div>
+        <textarea id="admNspIn${i}" rows="2" class="w-full p-2.5 border rounded-lg bg-white text-sm" placeholder="Teak=5000, Neem, Pongamia=1200">${rptEsc((nurserySpecies[n] || []).join(', '))}</textarea>
         <button type="button" class="rp-link" style="margin-top:4px" onclick="admNspSave(${i})">Save species</button></div></details>`; }).join('');
 }
+// ----- allot seedlings of a species to a location of a department -----
+let alNursery = '', alLocs = [];
+function alOpen(i, k) {
+    if (!me.admin) return;
+    alNursery = nurseryAll()[i]; const sps = nspOf(alNursery);
+    admEl('alNursery').textContent = alNursery;
+    admEl('alDept').innerHTML = '<option value="">Select department</option>' + allDepts.map(d => `<option value="${rptEsc(d)}">${rptEsc(d)}</option>`).join('');
+    admEl('alLoc').innerHTML = '<option value="">Select department first</option>';
+    admEl('alSp').innerHTML = sps.map(x => `<option value="${rptEsc(x)}">${rptEsc(x)}</option>`).join('');
+    if (k !== undefined && sps[k]) admEl('alSp').value = sps[k];
+    admEl('alQty').value = ''; admEl('alNote').value = ''; admEl('alMsg').textContent = ''; alHint();
+    admEl('alModal').classList.remove('hidden');
+}
+function alClose() { admEl('alModal').classList.add('hidden'); }
+function alHint() {
+    const sp = admEl('alSp').value, b = sp ? balanceOf(alNursery, sp) : null;
+    admEl('alBal').textContent = !sp ? '' : b === null ? 'Stock of this species is not known, so the number is not checked.' : 'Balance available: ' + nf(b);
+}
+async function alDeptPick() {
+    const d = admEl('alDept').value, sel = admEl('alLoc');
+    if (!d) { sel.innerHTML = '<option value="">Select department first</option>'; return; }
+    sel.innerHTML = '<option value="">Loading...</option>';
+    const r = await sb.from('plantation_locations').select('id,location,range_name,report_date').eq('department', d).order('report_date', { ascending: false });
+    alLocs = !r.error && Array.isArray(r.data) ? r.data : [];
+    sel.innerHTML = alLocs.length ? '<option value="">Select location</option>' + alLocs.map(l => `<option value="${rptEsc(l.id)}">${rptEsc([l.location, l.range_name, l.report_date].filter(Boolean).join(' - '))}</option>`).join('') : '<option value="">No locations entered for this department</option>';
+}
+async function alSave(e) {
+    e.preventDefault();
+    const d = admEl('alDept').value, id = admEl('alLoc').value, sp = admEl('alSp').value, q = Math.round(Number(admEl('alQty').value || 0)), msg = admEl('alMsg');
+    if (!d || !id || !sp || q < 1) { msg.textContent = 'Select the department, location and species, and enter the number.'; return; }
+    const bal = balanceOf(alNursery, sp);
+    if (bal !== null && q > bal) { msg.textContent = 'Only ' + nf(bal) + ' seedlings are left for ' + sp + '.'; return; }
+    const loc = alLocs.find(l => l.id === id), btn = admEl('alSaveBtn'); btn.disabled = true;
+    const r = await sb.from('plantation_allotments').insert({ location_id: id, location_name: loc ? [loc.location, loc.range_name].filter(Boolean).join(' - ') : '', department: d, nursery: alNursery, species: sp, qty: q, note: admEl('alNote').value.trim() || null }).select('id');
+    btn.disabled = false;
+    if (r.error) { msg.textContent = /plantation_allotments/.test(r.error.message) ? 'Run plantation_nursery_balance.sql once, then try again.' : 'Could not save: ' + r.error.message; return; }
+    alClose(); await allotLoad(); admNspDraw(); admSay('admNspMsg', 'Allotted ' + nf(q) + ' ' + sp + ' to the location.');
+    admEl('admNsp').querySelectorAll('details').forEach(x => { if (x.querySelector('summary b')?.textContent === alNursery) x.open = true; });
+    if (typeof locRender === 'function' && locLoaded) locRender();
+}
+async function alDelete(id) {
+    if (!me.admin || !confirm('Remove this allotment? The seedlings go back to the balance.')) return;
+    const r = await sb.from('plantation_allotments').delete().eq('id', id).select('id');
+    if (r.error || !r.data || !r.data.length) { admSay('admNspMsg', 'Could not remove: ' + (r.error ? r.error.message : 'not allowed.'), true); return; }
+    await allotLoad(); admNspDraw(); if (typeof locRender === 'function' && locLoaded) locRender();
+}
+const allotText = id => allotments.filter(a => a.location_id === id).map(a => `${a.species} ${nf(a.qty)}`).join(', ');
 async function admNspSave(i) {
     const n = nurseryAll()[i], keep = nurserySpecies[n];
     const v = admEl('admNspIn' + i).value.split(/[,\n]/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
@@ -3045,7 +3253,7 @@ function locSpeciesChips() {
     const n = locV('locNursery'), list = n ? nspOf(n) : [];
     const have = new Set(locV('locSpecies').split(/[,\n]/).map(x => x.trim().toLowerCase()).filter(Boolean));
     box.innerHTML = !n ? '<span class="loc-sub">Select a nursery to see its species.</span>' : !list.length ? '<span class="loc-sub">No species listed for this nursery. Type them below.</span>'
-        : list.map((x, k) => `<button type="button" data-k="${k}" class="loc-chip${have.has(x.toLowerCase()) ? ' on' : ''}" onclick="locAddSpecies(${k})">${have.has(x.toLowerCase()) ? '&#10003; ' : '+ '}${rptEsc(x)}</button>`).join('');
+        : list.map((x, k) => `<button type="button" data-k="${k}" class="loc-chip${have.has(x.toLowerCase()) ? ' on' : ''}" onclick="locAddSpecies(${k})">${have.has(x.toLowerCase()) ? '&#10003; ' : '+ '}${rptEsc(x)}${balanceOf(n, x) === null ? '' : ' <small style="opacity:.7">(' + nf(balanceOf(n, x)) + ')</small>'}</button>`).join('');
 }
 function locAddSpecies(k) {
     const x = nspOf(locV('locNursery'))[k]; if (!x) return;
@@ -3813,7 +4021,8 @@ async function arDo(kind) {
         <label class="wide hidden" id="tgtNewBox">New HOD / Department name<b>*</b><input id="tgtNewName" maxlength="150" autocomplete="off"></label>
         <label>Sl.No<b>*</b><input type="number" id="tgtSl" min="1" step="1" required></label>
         <label>Group<select id="tgtLine"><option value="1">Line department / agency</option><option value="0">Forest Department</option></select></label>
-        <label class="wide">Type of plantation<input id="tgtType" list="tgtTypes" maxlength="150" autocomplete="off" placeholder="e.g. Block Plantation"><datalist id="tgtTypes"></datalist></label>
+        <label class="wide">Type of plantation<select id="tgtType" onchange="tgtTypePick()"></select></label>
+        <label class="wide hidden" id="tgtNewTypeBox">New type of plantation<b>*</b><input id="tgtNewType" maxlength="150" autocomplete="off" placeholder="e.g. Avenue Plantation"></label>
       </div>
       <div class="tm-sec">Year-wise targets</div>
       <div style="overflow-x:auto"><table class="tm-years"><thead><tr><th>Year</th><th>Area (in Ha./Kms)</th><th>No.of Seedlings (Nos)</th><th>In Lakhs</th></tr></thead>
@@ -3940,11 +4149,11 @@ function tgtSetUnit(u) {
 function tgtRender() {
     if (tgtFailed) return;
     const cols = tgtHead(), t = tgtEl('tgtTable');
-    t.tHead.innerHTML = `<tr><th rowspan="2">Sl.No</th><th rowspan="2">HOD / Department</th><th rowspan="2">Type of plantation</th>${cols.map(c => `<th colspan="2">${c}</th>`).join('')}<th rowspan="2">Remarks</th>${me.admin ? '<th rowspan="2">Action</th>' : ''}</tr><tr>${cols.map(() => `<th>${TGT_AREA}</th><th>${tgtSeedName()}</th>`).join('')}</tr>`;
+    t.tHead.innerHTML = `<tr>${me.admin ? '<th rowspan="2">Action</th>' : ''}<th rowspan="2">Sl.No</th><th rowspan="2">HOD / Department</th><th rowspan="2">Type of plantation</th>${cols.map(c => `<th colspan="2">${c}</th>`).join('')}<th rowspan="2">Remarks</th></tr><tr>${cols.map(() => `<th>${TGT_AREA}</th><th>${tgtSeedName()}</th>`).join('')}</tr>`;
     const cells = r => r.nums.map((v, i) => `<td class="n">${tgtFmt(v, i)}</td>`).join('');
     t.tBodies[0].innerHTML = tgtRows().map(r => r.kind === 'row'
-        ? `<tr><td>${r.sl}</td><td>${rptEsc(r.dep)}</td><td>${rptEsc(r.type || '-')}</td>${cells(r)}<td>${rptEsc(r.rem)}</td>${me.admin ? `<td style="white-space:nowrap"><button type="button" class="tgt-act" onclick="tgtForm(${r.x.id})" title="Edit" aria-label="Edit"><i class="fas fa-pen"></i></button> <button type="button" class="tgt-act del" onclick="tgtDelete(${r.x.id})" title="Delete" aria-label="Delete"><i class="fas fa-trash"></i></button></td>` : ''}</tr>`
-        : `<tr class="${r.kind}"><td></td><td colspan="2">${rptEsc(r.label)}</td>${cells(r)}<td></td>${me.admin ? '<td></td>' : ''}</tr>`).join('') || '<tr><td>No targets yet.</td></tr>';
+        ? `<tr>${me.admin ? `<td style="white-space:nowrap"><button type="button" class="tgt-act" onclick="tgtForm(${r.x.id})" title="Edit" aria-label="Edit"><i class="fas fa-pen"></i></button> <button type="button" class="tgt-act del" onclick="tgtDelete(${r.x.id})" title="Delete" aria-label="Delete"><i class="fas fa-trash"></i></button></td>` : ''}<td>${r.sl}</td><td>${rptEsc(r.dep)}</td><td>${rptEsc(r.type || '-')}</td>${cells(r)}<td>${rptEsc(r.rem)}</td></tr>`
+        : `<tr class="${r.kind}">${me.admin ? '<td></td>' : ''}<td></td><td colspan="2">${rptEsc(r.label)}</td>${cells(r)}<td></td></tr>`).join('') || '<tr><td>No targets yet.</td></tr>';
 }
 const TGT_NEW = '__new__';
 function tgtForm(id, keep) {
@@ -3955,10 +4164,9 @@ function tgtForm(id, keep) {
     tgtEl('tgtFormSub').textContent = x ? x.department + (x.plant_type ? ' - ' + x.plant_type : '') : 'New planting target, 2025-26 to 2029-30';
     const names = [...new Set([...tgtData.map(r => r.department), ...allDepts])];
     tgtEl('tgtName').innerHTML = '<option value="">Select HOD / Department</option>' + names.map(n => `<option value="${rptEsc(n)}">${rptEsc(n)}</option>`).join('') + `<option value="${TGT_NEW}">+ New HOD / Department...</option>`;
-    tgtEl('tgtTypes').innerHTML = [...new Set(tgtData.map(r => r.plant_type).filter(Boolean))].map(t => `<option value="${rptEsc(t)}"></option>`).join('');
     tgtEl('tgtName').value = x ? x.department : keep ? keep.department : ''; tgtEl('tgtNewName').value = ''; tgtNamePick();
     tgtEl('tgtSl').value = x ? x.sl_no : keep ? keep.sl_no : Math.max(0, ...tgtData.map(r => r.sl_no)) + 1;
-    tgtEl('tgtType').value = x ? x.plant_type : ''; tgtEl('tgtRem').value = x ? x.remarks : '';
+    tgtTypeFill(x ? x.plant_type : ''); tgtEl('tgtRem').value = x ? x.remarks : '';
     tgtEl('tgtLine').value = (x || keep) && !(x || keep).is_line ? '0' : '1';
     for (let i = 0; i < 5; i++) { tgtEl('tgtA' + i).value = x && Number(x.area[i]) ? x.area[i] : ''; tgtEl('tgtS' + i).value = x && Number(x.seedlings[i]) ? x.seedlings[i] : ''; }
     tgtEl('tgtMsg').textContent = '';
@@ -3968,9 +4176,25 @@ function tgtForm(id, keep) {
     tgtEl(x || keep ? 'tgtType' : 'tgtName').focus();
 }
 // a department already in the table keeps its number and group
+// types of plantation: this department's own types first, then the others, then "+ New type"
+const tgtTypeList = () => [...new Set(tgtData.map(r => r.plant_type).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+function tgtTypeFill(keep) {
+    const sel = tgtEl('tgtType'), dep = tgtEl('tgtName').value, all = tgtTypeList(), own = new Set(tgtData.filter(r => r.department === dep).map(r => r.plant_type));
+    const opt = t => `<option value="${rptEsc(t)}">${rptEsc(t)}</option>`, mine = all.filter(t => own.has(t)), rest = all.filter(t => !own.has(t));
+    if (keep === undefined) keep = sel.value;
+    sel.innerHTML = '<option value="">(none)</option>' + (mine.length ? `<optgroup label="Used by this department">${mine.map(opt).join('')}</optgroup>` : '') + (rest.length ? `<optgroup label="${mine.length ? 'Other types' : 'Types'}">${rest.map(opt).join('')}</optgroup>` : '') + `<option value="${TGT_NEW}">+ New type of plantation...</option>`;
+    sel.value = keep && [...sel.options].some(o => o.value === keep) ? keep : keep && keep !== TGT_NEW ? (sel.insertAdjacentHTML('beforeend', opt(keep)), keep) : keep === TGT_NEW ? TGT_NEW : '';
+    tgtTypePick(true);
+}
+function tgtTypePick(quiet) {
+    const fresh = tgtEl('tgtType').value === TGT_NEW;
+    tgtEl('tgtNewTypeBox').classList.toggle('hidden', !fresh); tgtEl('tgtNewType').required = fresh;
+    if (fresh && !quiet) tgtEl('tgtNewType').focus(); if (!fresh) tgtEl('tgtNewType').value = '';
+}
 function tgtNamePick() {
     const v = tgtEl('tgtName').value, fresh = v === TGT_NEW;
     tgtEl('tgtNewBox').classList.toggle('hidden', !fresh); tgtEl('tgtNewName').required = fresh;
+    tgtTypeFill();                  // this department's own types come first
     const x = tgtData.find(r => r.department === v);
     if (x && !tgtEditId) { tgtEl('tgtSl').value = x.sl_no; tgtEl('tgtLine').value = x.is_line ? '1' : '0'; }
     else if (!tgtEditId && v) tgtEl('tgtSl').value = Math.max(0, ...tgtData.map(r => r.sl_no)) + 1;
@@ -3995,11 +4219,16 @@ async function tgtSave(e) {
     const more = !!(e.submitter && e.submitter.dataset.more);
     const five = p => [0, 1, 2, 3, 4].map(i => Number(tgtEl(p + i).value || 0));
     const picked = tgtEl('tgtName').value;
-    const row = { sl_no: Number(tgtEl('tgtSl').value), department: (picked === TGT_NEW ? tgtEl('tgtNewName').value : picked).replace(/\s+/g, ' ').trim(), plant_type: tgtEl('tgtType').value.trim(),
+    const row = { sl_no: Number(tgtEl('tgtSl').value), department: (picked === TGT_NEW ? tgtEl('tgtNewName').value : picked).replace(/\s+/g, ' ').trim(), plant_type: (tgtEl('tgtType').value === TGT_NEW ? tgtEl('tgtNewType').value : tgtEl('tgtType').value).replace(/\s+/g, ' ').trim(),
         is_line: tgtEl('tgtLine').value === '1', area: five('tgtA'), seedlings: five('tgtS').map(Math.round), remarks: tgtEl('tgtRem').value.trim() };
     // a picked name is stored exactly as it is listed, so it stays one department in the table
     if (picked && picked !== TGT_NEW) row.department = picked;
     if (!row.department) { tgtEl('tgtMsg').textContent = 'Select the department.'; return; }
+    if (tgtEl('tgtType').value === TGT_NEW) {
+        if (!row.plant_type) { tgtEl('tgtMsg').textContent = 'Enter the new type of plantation.'; return; }
+        // a new name that only differs in capitals or spaces is the existing type
+        const same = tgtTypeList().find(t => t.toLowerCase() === row.plant_type.toLowerCase()); if (same) row.plant_type = same;
+    }
     const btns = [tgtEl('tgtSaveBtn'), tgtEl('tgtMoreBtn')]; btns.forEach(b => (b.disabled = true));
     try {
         const T = sb.from('plantation_targets');

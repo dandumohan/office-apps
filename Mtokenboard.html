@@ -1049,6 +1049,57 @@
       #appScreen.side-collapsed[style*="block"] { grid-template-columns: minmax(0, 1fr); }
       #appScreen.side-collapsed > .side-nav { display: flex; }
     }
+    /* ===== Blue side navigation: every main menu listed with its icon, groups open with a chevron and an indented, ruled sub-list ===== */
+    #appScreen > .side-nav { --side-bg: var(--accent); --side-ink: #ffffff; --side-soft: rgba(255,255,255,.78); --side-hover: rgba(255,255,255,.13); --side-on: rgba(255,255,255,.2); --side-rule: rgba(255,255,255,.45);
+      background: linear-gradient(180deg, var(--brand), var(--accent)); color: var(--side-ink); border-right: 0; padding: 12px 12px 0 12px; gap: 4px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.35) transparent; }
+    /* top row: only the collapse button (the old Menu 1/6 pager is not needed, all menus are listed) */
+    #appScreen > .side-nav .side-label { justify-content: flex-end; padding: 2px 4px 16px; }
+    #appScreen > .side-nav .side-label > :not(#sideCollapseBtn) { display: none !important; }
+    #sideCollapseBtn { display: inline-flex !important; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; background: none; border-radius: 8px; cursor: pointer; color: var(--side-ink); padding: 0; }
+    #sideCollapseBtn:hover { background: var(--side-hover); color: #fff; }
+    #sideCollapseBtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    /* main menus: always listed */
+    #appScreen > .side-nav .tab-nav.level-1 .tab-btn,
+    #appScreen > .side-nav .tab-nav.level-1 .tab-btn:not(.active) { display: flex !important; align-items: center; gap: 16px; position: relative; color: var(--side-ink); background: none; box-shadow: none; padding: 11px 14px; font-size: 15px; font-weight: 500; border-radius: 10px; }
+    #appScreen > .side-nav .tab-nav.level-1 .tab-btn svg { width: 22px; height: 22px; stroke-width: 1.6; }
+    #appScreen > .side-nav .tab-nav.level-1 .tab-btn:hover { background: var(--side-hover); color: #fff; }
+    #appScreen > .side-nav .tab-nav.level-1 .tab-btn.active { background: var(--side-on); color: #fff; box-shadow: none; font-weight: 600; }
+    /* chevron on the menus that open a sub-list (up when open, down when closed) */
+    #appScreen > .side-nav [data-top="accounts"]::after, #appScreen > .side-nav [data-top="nursery"]::after, #appScreen > .side-nav [data-top="reports"]::after {
+      content: ''; margin-left: auto; width: 7px; height: 7px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); opacity: .85; flex: none; }
+    #appScreen > .side-nav [data-top].active::after { transform: rotate(-135deg) translate(-2px, -2px); }
+    /* sub-menus: plain text with a thin vertical rule on the left */
+    #appScreen > .side-nav .tab-nav.level-2 .tab-btn, #appScreen > .side-nav .tab-nav.level-3 .tab-btn { position: relative; color: var(--side-soft); background: none; border: 0; border-radius: 8px; font-size: 14px; line-height: 1.4; font-weight: 400; padding: 8px 12px 8px 16px; }
+    #appScreen > .side-nav .tab-nav.level-2 .tab-btn { margin-left: 25px; width: calc(100% - 25px); }
+    #appScreen > .side-nav .tab-nav.level-3 .tab-btn { margin-left: 45px; width: calc(100% - 45px); }
+    #appScreen > .side-nav .tab-nav.level-2 .tab-btn::before, #appScreen > .side-nav .tab-nav.level-3 .tab-btn::before { content: ''; position: absolute; left: 0; top: -2px; bottom: -2px; width: 1px; background: var(--side-rule); border-radius: 0; }
+    #appScreen > .side-nav .tab-nav.level-3 .tab-btn::after { content: ''; position: absolute; left: -20px; top: -2px; bottom: -2px; width: 1px; background: var(--side-rule); }   /* keeps the parent's rule running beside the deeper list */
+    #appScreen > .side-nav .tab-nav.level-2 .tab-btn:hover, #appScreen > .side-nav .tab-nav.level-3 .tab-btn:hover { background: var(--side-hover); color: #fff; }
+    #appScreen > .side-nav .tab-nav.level-2 .tab-btn.active, #appScreen > .side-nav .tab-nav.level-3 .tab-btn.active { background: var(--side-on); color: #fff; font-weight: 600; border-color: transparent; }
+    /* signed-in row at the bottom */
+    #appScreen > .side-nav .side-user { background: var(--side-bg); border-top: 1px solid rgba(255,255,255,.22); margin-left: -2px; margin-right: -2px; }
+    #appScreen > .side-nav .side-user button { color: #fff; }
+    #appScreen > .side-nav .side-user button:hover { background: var(--side-hover); }
+    #appScreen > .side-nav .side-user .nm small, #appScreen > .side-nav .side-user .chev { color: var(--side-soft); }
+    #appScreen > .side-nav .side-user .av { background: #fff; color: var(--accent); }
+
+    /* ===== Collapsed navigation (desktop): a slim icon-only rail instead of hiding the sidebar ===== */
+    @media (min-width: 901px) {
+      #appScreen.side-collapsed[style*="block"] { grid-template-columns: 76px minmax(0, 1fr); }
+      #appScreen.side-collapsed > .side-nav { display: flex; }
+      #appScreen.side-collapsed > .side-nav:not(:hover) { padding: 12px 8px 0; }
+      /* pointer over the rail: it opens over the page (the content does not move) and closes again when the pointer leaves */
+      #appScreen.side-collapsed > .side-nav { transition: width .18s ease; }
+      #appScreen.side-collapsed > .side-nav:hover { width: 272px; min-width: 272px; position: sticky; z-index: 60; box-shadow: 8px 0 24px rgba(20, 24, 50, .28); }
+      #appScreen.side-collapsed > .side-nav:not(:hover) .side-label { justify-content: center; padding: 2px 0 24px; }
+      #appScreen.side-collapsed > .side-nav:not(:hover) .tab-nav.level-2 .tab-btn, #appScreen.side-collapsed > .side-nav:not(:hover) .tab-nav.level-3 .tab-btn { display: none !important; }
+      #appScreen.side-collapsed > .side-nav:not(:hover) .tab-nav.level-1 .tab-btn,
+      #appScreen.side-collapsed > .side-nav:not(:hover) .tab-nav.level-1 .tab-btn:not(.active) { justify-content: center; gap: 0; padding: 12px 0; font-size: 0; }
+      #appScreen.side-collapsed > .side-nav:not(:hover) .tab-nav.level-1 .tab-btn svg { width: 24px; height: 24px; }
+      #appScreen.side-collapsed > .side-nav:not(:hover) .tab-nav.level-1 .tab-btn::after { display: none !important; }
+      #appScreen.side-collapsed > .side-nav:not(:hover) .side-user .nm, #appScreen.side-collapsed > .side-nav:not(:hover) .side-user .chev { display: none; }
+      #appScreen.side-collapsed > .side-nav:not(:hover) .side-user button { justify-content: center; padding: 8px 0; }
+    }
   </style>
 </head>
 <body>
@@ -10467,12 +10518,16 @@
       edQ_('esti_task', 'task_esti_no', no, 'est_slno'), edQ_('voucher_details', 'esti_no', no, 'voucher_date'), edQ_('fund_application', 'esti_no', no, 'application_date'),
       edQ_('withdrawn_details', 'esti_no', no, 'withdrawn_date'), edQ_('estimate_history', 'est_id', r.Est_id, 'changed_at'), edQ_('estimate', 'est_id', r.Est_id), edQ_('offices', 'id', ACTIVE_OFFICE_),
       edQ_('estimate_notes', 'est_id', r.Est_id, 'created_at'), edQ_('estimate_documents', 'est_id', r.Est_id, 'created_at')]);
+    let wdb = [], accts = [];                                       // withdrawals as bank transactions (they carry the account no) + the registered withdrawal accounts
+    try { wdb = (await gsrCall('getWithdrawnDetailsData', no)) || []; } catch (e) { }
+    try { accts = (withdrawalAccountsCache && withdrawalAccountsCache.length) ? withdrawalAccountsCache : ((await gsrCall('getWithdrawalAccountsData')) || []); } catch (e) { }
     const adv = advanceCache.filter(a => String(a.Trans_id) === String(no));
     const tokens = adv.map(a => String(a.Token_No));
     const expRows = expenditureCache.filter(e => tokens.includes(String(e.Adv_Token_No)));
     const sum = (a, f) => (a || []).reduce((s, x) => s + (Number(x[f]) || 0), 0);
-    const d = { r: r, tasks: tasks || [], vouchers: vouchers || [], fa: fa || [], wd: wd || [], hist: hist, est: (est && est[0]) || {}, off: (off && off[0]) || {}, adv: adv, expRows: expRows, notes: notes, docs: docs };
+    const d = { r: r, tasks: tasks || [], vouchers: vouchers || [], fa: fa || [], wd: wd || [], wdb: wdb, accts: accts, hist: hist, est: (est && est[0]) || {}, off: (off && off[0]) || {}, adv: adv, expRows: expRows, notes: notes, docs: docs };
     d.cost = Number(r.Est_cost) || 0; d.exp = sum(expRows, 'Amount'); d.credited = computeEstimateAdvCredited(no); d.issued = sum(adv, 'Amount');
+    if (!d.wd.length && d.wdb.length) d.wd = d.wdb.map(x => ({ advance_token_no: x.Advance_Token_No, withdrawn_date: x.Withdrawn_Date, withdrawn_amount: x.Withdrawn_Amount, withdrawn_cheque_no: x.Withdrawn_Cheque_No, credited_status: x.Credited_Status, withdrawn_account_no: x.Withdrawn_Account_No }));   // withdrawals kept as bank transactions only
     d.taskTotal = sum(d.tasks, 'amount'); d.vchTotal = sum(d.vouchers, 'voucher_amount'); d.wdTotal = sum(d.wd, 'withdrawn_amount');
     d.checks = edChecks_(d); d.errors = edErrors_(d);
     edData_ = d;
@@ -10489,12 +10544,12 @@
     add(d.fa.length > 0, 'Fund application filed', d.fa.length + ' line(s)');
     add(d.adv.length > 0, 'Advance token raised', d.adv.length + ' token(s), Rs. ' + edNum_(d.issued));
     add(d.issued > 0 && d.credited >= d.issued, 'Advance credited', 'Credited Rs. ' + edNum_(d.credited) + ' of Rs. ' + edNum_(d.issued));
+    add(d.wd.length > 0, 'Payment withdrawn', d.wd.length + ' withdrawal(s), Rs. ' + edNum_(d.wdTotal));
     add(v.length > 0, 'Vouchers prepared', v.length + ' voucher(s), Rs. ' + edNum_(d.vchTotal));
     add(all('measured_by') && all('measurement_date'), 'Measurement recorded on every voucher');
     add(all('check_measured_by') && all('check_measurement_date'), 'Check measurement recorded on every voucher');
     add(all('test_checked_by') && all('test_check_date'), 'Test check recorded on every voucher');
     add(all('payee_name') && all('mbook_no') && all('page_from'), 'Payee and M-Book pages entered on every voucher');
-    add(d.wd.length > 0, 'Payment withdrawn', d.wd.length + ' withdrawal(s), Rs. ' + edNum_(d.wdTotal));
     add(d.exp > 0, 'Expenditure recorded', 'Rs. ' + edNum_(d.exp));
     add(!(d.cost > 0 && d.exp >= d.cost) || r.Est_closed_status === 'Yes', 'Estimate closed once fully spent', r.Est_closed_status === 'Yes' ? 'Closed' : 'Open');
     return items;
@@ -10585,8 +10640,24 @@
     const keys = Object.keys(by).sort();
     let h = '<h4>Payees (from vouchers)</h4>' + (keys.length ? '<table><thead><tr><th>Payee</th><th class="n">Vouchers</th><th class="n">Amount</th></tr></thead><tbody>' + keys.map(k => '<tr><td>' + umEsc(k) + '</td><td class="n">' + by[k].n + '</td><td class="n">' + edNum_(by[k].amt) + '</td></tr>').join('') + '<tr class="tot"><td>Total</td><td class="n">' + d.vouchers.length + '</td><td class="n">' + edNum_(d.vchTotal) + '</td></tr></tbody></table>' : '<div class="ed-empty">No payees yet.</div>');
     h += '<h4>Advance tokens</h4>' + (d.adv.length ? '<table><thead><tr><th>Token</th><th>Date</th><th class="n">Amount</th><th>Credited</th><th>Credited on</th><th class="n">Credited amount</th></tr></thead><tbody>' + d.adv.map(a => '<tr><td>' + umEsc(a.Token_No) + '</td><td>' + edDate_(a.Dt) + '</td><td class="n">' + edNum_(a.Amount) + '</td><td>' + umEsc(a.Credited || '') + '</td><td>' + edDate_(a.Credited_Date) + '</td><td class="n">' + edNum_(a.Credited_Amt) + '</td></tr>').join('') + '</tbody></table>' : '<div class="ed-empty">No advance tokens.</div>');
+    h += edWdBank_(d);
     h += '<h4>Expenditure</h4>' + (d.expRows.length ? '<table><thead><tr><th>Token</th><th>Date</th><th class="n">Amount</th></tr></thead><tbody>' + d.expRows.map(x => '<tr><td>' + umEsc(x.Adv_Token_No) + '</td><td>' + edDate_(x.Dt) + '</td><td class="n">' + edNum_(x.Amount) + '</td></tr>').join('') + '<tr class="tot"><td colspan="2" class="n">Total</td><td class="n">' + edNum_(d.exp) + '</td></tr></tbody></table>' : '<div class="ed-empty">No expenditure recorded.</div>');
     return h;
+  }
+  // Withdrawal bank details: the bank account each withdrawal was drawn from (Withdrawal Accounts & Cheque Books)
+  function edWdBank_(d) {
+    const acct = {}; (d.accts || []).forEach(a => { const k = String(a.Account_No == null ? '' : a.Account_No).trim(); if (k) acct[k] = a; });
+    let rows = (d.wdb && d.wdb.length) ? d.wdb.map(x => ({ tok: x.Advance_Token_No, dt: x.Withdrawn_Date, chq: x.Withdrawn_Cheque_No, amt: x.Withdrawn_Amount, no: String(x.Withdrawn_Account_No || '').trim() }))
+      : d.wd.map(x => ({ tok: x.advance_token_no, dt: x.withdrawn_date, chq: x.withdrawn_cheque_no, amt: x.withdrawn_amount, no: String(x.withdrawn_account_no || '').trim() }));
+    if (!rows.length) rows = d.adv.filter(a => acct[String(a.Hoa == null ? '' : a.Hoa).trim()]).map(a => ({ tok: a.Token_No, dt: '', chq: '', amt: '', no: String(a.Hoa).trim() }));   // nothing drawn yet: the account the advance token points to
+    const head = '<h4>Withdrawal bank details</h4>';
+    if (!rows.length) return head + '<div class="ed-empty">No withdrawal bank details yet.</div>';
+    const td = v => '<td>' + umEsc(v == null ? '' : v) + '</td>';
+    let tot = 0;
+    const body = rows.map(x => { const a = acct[x.no] || {}; tot += Number(x.amt) || 0;
+      return '<tr>' + td(x.tok) + '<td>' + (x.dt ? edDate_(x.dt) : '') + '</td>' + td(a.Bank) + td(a.Branch) + td(a.Place) + td(x.no) + td(a.IFSC_Code) + td(a.Name_of_Account) + td(a.Operating_by) + td(x.chq) + '<td class="n">' + (x.amt === '' ? '' : edNum_(x.amt)) + '</td></tr>'; }).join('');
+    return head + '<table><thead><tr><th>Token</th><th>Date</th><th>Bank</th><th>Branch</th><th>Place</th><th>Account No</th><th>IFSC</th><th>Account name</th><th>Operating by</th><th>Cheque No</th><th class="n">Amount</th></tr></thead><tbody>' + body +
+      (tot ? '<tr class="tot"><td colspan="10" class="n">Total</td><td class="n">' + edNum_(tot) + '</td></tr>' : '') + '</tbody></table>';
   }
   function edChecklist_(d) {
     const done = d.checks.filter(c => c.ok).length;
@@ -10600,8 +10671,8 @@
       [d.fa.length > 0, 'Fund application filed', edDate_(mn(d.fa, 'application_date')), d.fa.length + ' line(s)'],
       [d.adv.length > 0, 'Advance token raised', edDate_(mn(d.adv, 'Dt')), d.adv.length + ' token(s), Rs. ' + edNum_(d.issued)],
       [d.issued > 0 && d.credited > 0, 'Advance credited', edDate_(mx(d.adv.filter(a => String(a.Credited || '').toLowerCase() === 'yes'), 'Credited_Date')), 'Rs. ' + edNum_(d.credited)],
-      [d.vouchers.length > 0, 'Vouchers prepared', edDate_(mn(d.vouchers, 'voucher_date')), d.vouchers.length + ' voucher(s), Rs. ' + edNum_(d.vchTotal)],
       [d.wd.length > 0, 'Payment withdrawn', edDate_(mx(d.wd, 'withdrawn_date')), 'Rs. ' + edNum_(d.wdTotal)],
+      [d.vouchers.length > 0, 'Vouchers prepared', edDate_(mn(d.vouchers, 'voucher_date')), d.vouchers.length + ' voucher(s), Rs. ' + edNum_(d.vchTotal)],
       [d.exp > 0, 'Expenditure booked', edDate_(mx(d.expRows, 'Dt')), 'Rs. ' + edNum_(d.exp)],
       [r.Est_closed_status === 'Yes', 'Estimate closed', edDate_(r.Est_exp_dt), r.status || '']];
     const wfRows = (d.hist || []).filter(x => x.field === 'workflow_activity').slice().reverse();
@@ -18741,9 +18812,13 @@ __copyGuard();
     const ic = ICONS[b.dataset.top]; if (!ic || b.querySelector('svg')) return;
     b.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg>');
   });
+  document.querySelectorAll('#topNav .tab-btn[data-top]').forEach(b => { if (!b.title) b.title = b.textContent.trim(); });   // names show on hover when the rail is icon-only
   const lab = document.createElement('div'); lab.className = 'side-label'; lab.style.order = '0';
-  lab.innerHTML = '<span>Menu</span><span class="sp"></span><span class="cnt" id="menuCnt"></span><button type="button" id="menuPrev" title="Previous main menu" aria-label="Previous main menu">&lsaquo;</button><button type="button" id="menuNext" title="Next main menu" aria-label="Next main menu">&rsaquo;</button>';
+  lab.innerHTML = '<span>Menu</span><span class="sp"></span><span class="cnt" id="menuCnt"></span><button type="button" id="menuPrev" title="Previous main menu" aria-label="Previous main menu">&lsaquo;</button><button type="button" id="menuNext" title="Next main menu" aria-label="Next main menu">&rsaquo;</button><button type="button" id="sideCollapseBtn" title="Hide the navigation" aria-label="Hide the navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h11M11 7l5 5-5 5M20 5v14"/></svg></button>';
   aside.appendChild(lab);
+  lab.querySelector('#sideCollapseBtn').onclick = () => {
+    const t = document.getElementById('sideToggle'); if (t) t.click();
+  };
   const mains = () => Array.from(document.querySelectorAll('#topNav .tab-btn[data-top]')).filter(b => b.style.display !== 'none' && !b.hidden);
   const stepMain = d => { const l = mains(); if (!l.length) return; let i = l.findIndex(b => b.classList.contains('active')); if (i < 0) i = 0; l[(i + d + l.length) % l.length].click(); };
   document.getElementById('menuPrev').onclick = () => stepMain(-1); document.getElementById('menuNext').onclick = () => stepMain(1);
@@ -18786,12 +18861,16 @@ __copyGuard();
   const narrow = () => window.matchMedia('(max-width: 900px)').matches;
   const setH = () => { const h = header.offsetHeight; if (h) app.style.setProperty('--hdr-h', h + 'px'); };        // the sidebar starts right under the (sticky) header, whatever its height
   setH(); window.addEventListener('resize', setH); if (window.ResizeObserver) new ResizeObserver(setH).observe(header);
-  let saved = ''; try { saved = localStorage.getItem('tbSideCollapsed') || ''; } catch (e) { }
-  if (saved === '1' && !narrow()) app.classList.add('side-collapsed');
+  // The navigation starts as a slim icon rail on desktop and opens while the pointer is over it; the arrow button pins it open (or back to the rail)
+  let saved = ''; try { saved = localStorage.getItem('tbSideMode') || ''; } catch (e) { }
+  if (saved !== 'open' && !narrow()) app.classList.add('side-collapsed');
+  const syncCb = () => { const cb = document.getElementById('sideCollapseBtn'); if (!cb) return; const rail = app.classList.contains('side-collapsed') && !narrow(); cb.title = rail ? 'Keep the navigation open' : 'Collapse to icons (opens when you hover)'; cb.setAttribute('aria-label', cb.title); };
+  syncCb();
   btn.onclick = () => {
     if (app.classList.contains('expanded')) { setExpanded(false); return; }              // the sidebar button also leaves the expanded view
     if (narrow()) { app.classList.toggle('side-open'); return; }
-    const c = app.classList.toggle('side-collapsed'); try { localStorage.setItem('tbSideCollapsed', c ? '1' : '0'); } catch (e) { }
+    const c = app.classList.toggle('side-collapsed'); try { localStorage.setItem('tbSideMode', c ? 'rail' : 'open'); } catch (e) { }
+    syncCb();
   };
   back.onclick = () => app.classList.remove('side-open');
   // Expand: the content takes the full width (the sidebar is hidden); the top header stays where it is, so nothing goes above the top frame

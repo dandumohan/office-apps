@@ -1100,6 +1100,84 @@
       #appScreen.side-collapsed > .side-nav:not(:hover) .side-user .nm, #appScreen.side-collapsed > .side-nav:not(:hover) .side-user .chev { display: none; }
       #appScreen.side-collapsed > .side-nav:not(:hover) .side-user button { justify-content: center; padding: 8px 0; }
     }
+  
+    /* ===== Countdown banner (text and date are editable with the pencil) ===== */
+    #appScreen[style*="block"] { grid-template-rows: auto auto 1fr; }
+    #appScreen[style*="block"] > .screen { grid-row: 3; }
+    #appScreen[style*="block"] > .side-nav { grid-row: 2 / span 2; }
+    #appScreen[style*="block"] > .cd-banner, #appScreen[style*="block"] > .cd-add { grid-column: 2; grid-row: 2; }
+    @media (max-width: 900px) { #appScreen[style*="block"] > .cd-banner, #appScreen[style*="block"] > .cd-add { grid-column: 1; } }
+    .cd-banner { position: relative; box-sizing: border-box; width: calc(100% - 48px); max-width: 1352px; margin: 18px 24px 0; background: #673598; color: #fff; border-radius: 22px; padding: 18px 40px;
+      display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; box-shadow: 0 6px 18px rgba(103, 53, 152, .22); }
+    .cd-banner[hidden], .cd-add[hidden] { display: none !important; }
+    .cd-icon { flex: none; width: 118px; height: 104px; }
+    .cd-mid { flex: 1 1 320px; min-width: 240px; }
+    .cd-today { display: inline-block; background: rgba(255, 255, 255, .16); color: #fff; font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 3px 12px; margin-bottom: 10px; }
+    .cd-l1 { font-size: 14.5px; font-weight: 600; color: rgba(255, 255, 255, .82); margin-bottom: 8px; }
+    .cd-date { font-size: 25px; font-weight: 700; line-height: 1.25; margin-bottom: 8px; }
+    .cd-l3 { font-size: 14.5px; font-weight: 700; color: rgba(255, 255, 255, .95); }
+    .cd-right { flex: none; text-align: center; }
+    .cd-head { color: #FFC20E; font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+    .cd-boxes { display: flex; gap: 12px; justify-content: center; }
+    .cd-box { width: 60px; text-align: center; }
+    .cd-box b { display: flex; align-items: center; justify-content: center; height: 60px; border-radius: 14px; background: #F5F4FA; color: #1d2a38; font-size: 25px; font-weight: 700; font-variant-numeric: tabular-nums; margin-bottom: 7px; }
+    .cd-box span { font-size: 14px; color: #CDBFE6; }
+    .cd-edit { position: absolute; top: 10px; right: 12px; width: 30px; height: 30px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, .14); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; opacity: .7; }
+    .cd-edit:hover { opacity: 1; background: rgba(255, 255, 255, .26); }
+    .cd-edit svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .cd-add { margin: 14px 24px 0; justify-self: start; border: 1px dashed var(--border); background: none; color: var(--muted); font: inherit; font-size: 12.5px; border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+    .cd-add:hover { color: #673598; border-color: #673598; }
+    @media (max-width: 760px) { .cd-banner { padding: 18px 20px; gap: 18px; justify-content: center; text-align: center; } .cd-icon { display: none; } .cd-date { font-size: 21px; } .cd-box { width: 54px; } .cd-box b { height: 54px; font-size: 22px; } }
+    .cd-ov { position: fixed; inset: 0; z-index: 10050; background: rgba(20, 16, 40, .5); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .cd-ov[hidden] { display: none; }
+    .cd-dlg { width: 100%; max-width: 480px; background: #fff; color: #1F2430; border-radius: 16px; padding: 20px 22px; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); max-height: 92vh; overflow: auto; }
+    .cd-dlg h3 { margin: 0 0 4px; font-size: 17px; }
+    .cd-dlg p { margin: 0 0 14px; color: #6B7280; font-size: 12.5px; }
+    .cd-dlg label { display: block; font-size: 12px; font-weight: 600; margin: 10px 0 4px; }
+    .cd-dlg input[type=text], .cd-dlg input[type=datetime-local] { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid #D5D9E0; border-radius: 10px; font: inherit; font-size: 14px; }
+    .cd-dlg input:focus { outline: 2px solid #673598; outline-offset: 0; border-color: transparent; }
+    .cd-chk { display: flex !important; align-items: center; gap: 8px; font-weight: 500 !important; margin-top: 14px !important; }
+    .cd-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+    .cd-btns button { font: inherit; font-size: 13.5px; font-weight: 600; padding: 8px 16px; border-radius: 10px; border: 1px solid #D5D9E0; background: #fff; cursor: pointer; }
+    .cd-btns button.pri { background: #673598; border-color: #673598; color: #fff; }
+    .cd-btns .lft { margin-right: auto; color: #B42318; }
+
+    /* ===== Calendar grid (rows x days of a month, ticks on the selected days): Voucher Dates and Monthly Muster Roll ===== */
+    .cg-card { background: #fff; border: 1px solid #DDE0E6; border-radius: 14px; overflow: hidden; margin: 8px 0 14px; }
+    .cg-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 20px; }
+    .cg-title { font-size: 16px; font-weight: 700; color: #1F2937; }
+    .cg-nav { display: flex; align-items: center; gap: 22px; font-size: 15px; color: #1F2937; }
+    .cg-nav b { font-weight: 700; margin-right: 10px; }
+    .cg-nav button { border: 0; background: none; font-size: 22px; line-height: 1; color: #8A909B; cursor: pointer; padding: 2px 9px; border-radius: 8px; width: auto; }
+    .cg-nav button:hover { background: #F0F1F5; color: #1F2937; }
+    .cg-legend { display: flex; align-items: center; gap: 18px; font-size: 13.5px; color: #1F2937; flex-wrap: wrap; }
+    .cg-legend span { display: inline-flex; align-items: center; gap: 8px; }
+    .cg-wrap { overflow-x: auto; border-top: 1px solid #C9CCD3; }
+    table.cg { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+    table.cg th, table.cg td { border-right: 1px solid #C9CCD3; border-bottom: 1px solid #C9CCD3; text-align: center; padding: 0; background: #fff; }
+    table.cg th { background: #F2F1F7; color: #4B5563; font-weight: 500; padding: 7px 2px; line-height: 1.25; min-width: 28px; white-space: nowrap; }
+    table.cg th small { display: block; font-size: 11.5px; color: #6B7280; font-weight: 500; }
+    table.cg th.hd { text-align: left; padding: 8px 12px; min-width: 170px; position: sticky; left: 0; z-index: 3; color: #4B5563; }
+    table.cg th.we { background: #E7E8F1; }
+    table.cg th::after, table.cg th::before { content: none !important; display: none !important; }
+    table.cg td.we { background: #FAFAFD; }
+    table.cg th.tl { min-width: 54px; padding: 7px 6px; }
+    table.cg td.tl { padding: 0 8px; font-variant-numeric: tabular-nums; }
+    table.cg td.nm { text-align: left; padding: 9px 12px; font-weight: 700; color: #1F2937; position: sticky; left: 0; z-index: 2; background: #fff; min-width: 170px; }
+    table.cg td.nm small { display: block; font-weight: 400; font-size: 11.5px; color: #6B7280; margin-top: 2px; }
+    table.cg td { height: 48px; position: relative; }
+    table.cg td.vd { background: #EFE7FA; }
+    table.cg td.on::after, .cg-mk.on::after { content: ''; display: block; width: 7px; height: 13px; border: solid #4FA25B; border-width: 0 2.4px 2.4px 0; transform: rotate(40deg) translate(-1px, -2px); margin: 0 auto; }
+    table.cg td.ab::after, .cg-mk.ab::after { content: '\2715'; color: #D1433A; font-weight: 700; font-size: 13px; }
+    table.cg td.no::after, .cg-mk.no::after { content: '\00b7'; color: #9AA0AA; }
+    table.cg td.vd:not(.on)::after { content: ''; display: block; width: 10px; height: 10px; border-radius: 50%; background: #7B4BC2; margin: 0 auto; }
+    .cg-mk { display: inline-flex; width: 16px; height: 16px; align-items: center; justify-content: center; }
+    .cg-mk.on::after { transform: rotate(40deg) translate(-1px, -1px); width: 6px; height: 11px; }
+    .cg-mk.vd { background: #EFE7FA; border: 1px solid #B79BE0; border-radius: 4px; }
+    .cg-mk.vd::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #7B4BC2; }
+    .cg-empty { padding: 22px 20px; color: #6B7280; font-size: 13.5px; border-top: 1px solid #C9CCD3; }
+    .cg-more { padding: 10px 20px 14px; color: #6B7280; font-size: 12.5px; }
+    #mu_roll_wrap { max-height: none !important; overflow: visible !important; }
   </style>
 </head>
 <body>
@@ -1180,6 +1258,31 @@
       </div>
     </div>
 
+    <div class="cd-banner" id="cdBanner" hidden>
+      <button type="button" class="cd-edit" id="cdEditBtn" title="Edit the text and the date" aria-label="Edit the countdown banner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+      <svg class="cd-icon" viewBox="0 0 120 106" aria-hidden="true">
+        <g stroke="#FFC20E" stroke-width="1.5" stroke-linecap="round" id="cdRays"></g>
+        <circle cx="60" cy="38" r="23" fill="#FFC20E"/>
+        <circle cx="60" cy="38" r="17.5" fill="none" stroke="#F29A00" stroke-width="2"/>
+        <path d="M51 29.5h18M51 35.5h18M52.5 29.5h5.5a7 7 0 0 1 0 14h-5.5l15 12" fill="none" stroke="#673598" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4 86l36-14c9-3 17 0 26 3l24 2c6 1 6 9 0 10l-22 3m-34 6 28-5m-8 11 26-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="cd-mid"><div class="cd-today" id="cdToday"></div><div class="cd-l1" id="cdL1"></div><div class="cd-date" id="cdDate"></div><div class="cd-l3" id="cdL3"></div></div>
+      <div class="cd-right"><div class="cd-head" id="cdHead"></div>
+        <div class="cd-boxes"><div class="cd-box"><b id="cdD">0</b><span>Days</span></div><div class="cd-box"><b id="cdH">00</b><span>Hours</span></div><div class="cd-box"><b id="cdM">00</b><span>Min</span></div><div class="cd-box"><b id="cdS">00</b><span>Sec</span></div></div></div>
+    </div>
+    <button type="button" class="cd-add" id="cdAddBtn" hidden>+ Show countdown banner</button>
+    <div class="cd-ov" id="cdOv" hidden><div class="cd-dlg" role="dialog" aria-modal="true" aria-label="Edit countdown banner">
+      <h3>Edit countdown banner</h3><p>Change the text and the date; the countdown follows the date and time you set (saved in this browser).</p>
+      <label for="cdFL1">Line above the date</label><input type="text" id="cdFL1" maxlength="140">
+      <label for="cdFDt">Date and time</label><input type="datetime-local" id="cdFDt">
+      <label for="cdFL3">Line below the date (reference / registration no.)</label><input type="text" id="cdFL3" maxlength="140">
+      <label for="cdFHead">Heading above the countdown</label><input type="text" id="cdFHead" maxlength="60">
+      <label for="cdFEnd">Message when the time is up</label><input type="text" id="cdFEnd" maxlength="60">
+      <label class="cd-chk"><input type="checkbox" id="cdFToday"> Show today's date</label>
+      <label class="cd-chk" style="margin-top:6px !important"><input type="checkbox" id="cdFShow"> Show this banner</label>
+      <div class="cd-btns"><button type="button" class="lft" id="cdReset">Reset</button><button type="button" id="cdCancel">Cancel</button><button type="button" class="pri" id="cdSave">Save</button></div>
+    </div></div>
     <div class="tab-nav level-1" id="topNav">
       <button class="tab-btn active" data-top="accounts" onclick="showTopTab('accounts')">Accounts</button>
       <button class="tab-btn" data-top="nursery" onclick="showTopTab('nursery')">Progress</button>
@@ -10266,7 +10369,7 @@
 
   /* ---------- Estimate Details: CFMS "Bill Details" style view of one estimate ---------- */
   var edTab_ = 'basic', edData_ = null, edSec_ = { overview: true, desc: true };
-  const ED_TABS = [['edit', '\u270E Estimate'], ['basic', 'Basic Information'], ['component', 'Component'], ['invoice', 'Invoice/Order Details'], ['fund', 'Fund & Withdrawal'], ['benef', 'Beneficiary Details'],
+  const ED_TABS = [['edit', '\u270E Estimate'], ['basic', 'Basic Information'], ['component', 'Component'], ['invoice', 'Invoice/Order Details'], ['vdates', 'Voucher Dates'], ['fund', 'Fund & Withdrawal'], ['benef', 'Beneficiary Details'],
     ['checklist', 'Checklist'], ['workflow', 'Workflow'], ['notes', 'Notes & Documents'], ['errors', 'Errors'], ['history', 'Attribute History']];
   const ED_CSS = `<style>
     #ed_overlay{position:fixed;inset:0;z-index:9998;background:#fff;display:flex;flex-direction:column;font-family:"72","72full",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#32363A}
@@ -10421,7 +10524,7 @@
   }
   // after Estimate Records is reloaded (for example after Save / Update) bring the open details up to date
   function edAfterCacheRefresh_() {
-    if (document.getElementById('ed_overlay') && edData_ && ['basic', 'checklist', 'workflow', 'errors', 'history', 'benef', 'notes'].includes(edTab_)) edRefresh_();
+    if (document.getElementById('ed_overlay') && edData_ && ['basic', 'checklist', 'workflow', 'errors', 'history', 'benef', 'notes', 'vdates'].includes(edTab_)) edRefresh_();
   }
   function edKey_(e) {
     if (e.key !== 'Escape' || document.getElementById('tk_modal')) return;
@@ -10584,7 +10687,7 @@
     edFormPark_();                      // keep the form safe while the page area is redrawn
     const r = d.r, nErr = d.errors.filter(e => e.lvl === 'err').length;
     edTabsSet_(ED_TABS.map(t => [t[0], t[1], t[0] === 'errors' ? d.errors.length : 0]), edTab_, 'edTabSet_');
-    const body = ({ basic: edBasic_, component: edComponent_, invoice: edInvoice_, edit: edEditTab_, fund: edFund_, benef: edBenef_, checklist: edChecklist_, workflow: edWorkflow_, notes: edNotes_, errors: edErrorsTab_, history: edHistory_ }[edTab_] || edBasic_)(d);
+    const body = ({ basic: edBasic_, component: edComponent_, invoice: edInvoice_, vdates: edVDates_, edit: edEditTab_, fund: edFund_, benef: edBenef_, checklist: edChecklist_, workflow: edWorkflow_, notes: edNotes_, errors: edErrorsTab_, history: edHistory_ }[edTab_] || edBasic_)(d);
     sc.innerHTML = '<div class="ed-head"><div><div class="ed-no">' + umEsc(r.Esti_no) + '</div><div class="ed-schm">' + umEsc(r.Scheme || '') + (r.VSS ? ' \u00b7 ' + umEsc(r.VSS) + ' VSS' : '') + '</div>' +
       '<div class="ed-schm" style="margin-top:4px">' + umEsc(String(r.Esti_Description || '').slice(0, 140)) + (String(r.Esti_Description || '').length > 140 ? '\u2026' : '') + '</div></div>' +
       '<div><div class="ed-cost">Estimate cost Rs. ' + edNum_(d.cost) + '</div><div class="ed-st" style="color:' + edStatusColor_(r.status) + '">' + umEsc(r.status || 'Pending') + '</div>' +
@@ -10618,6 +10721,33 @@
   }
   // Component and Invoice/Order Details are the working tasks / vouchers panels (the same ones that used to sit in the estimate row)
   function edComponent_(d) { return '<div id="est_tasks_section_' + d.r.Est_id + '"><div class="linked-empty">Loading tasks...</div></div>'; }
+  /* ---------- Estimate Management > Voucher Dates: a month grid, one row per voucher, ticks on the days worked, the voucher date marked ---------- */
+  let edVdMonth_ = '', edVdFor_ = '';
+  function edVdStep_(delta) {
+    let y = +edVdMonth_.slice(0, 4), m = +edVdMonth_.slice(5) + delta; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
+    edVdMonth_ = y + '-' + (m < 10 ? '0' : '') + m; edRender_();
+  }
+  function edVDates_(d) {
+    const day = x => String(x == null ? '' : x).slice(0, 10), p2 = n => (n < 10 ? '0' : '') + n, vs = d.vouchers || [];
+    if (edVdFor_ !== String(d.r.Est_id) || !/^\d{4}-\d{2}$/.test(edVdMonth_)) {
+      const ds = vs.map(v => day(v.voucher_date) || day(v.work_to_date) || day(v.work_from_date)).filter(Boolean).sort();
+      edVdMonth_ = (ds.length ? ds[ds.length - 1] : new Date().toISOString().slice(0, 10)).slice(0, 7); edVdFor_ = String(d.r.Est_id);
+    }
+    const y = +edVdMonth_.slice(0, 4), m = +edVdMonth_.slice(5), n = new Date(y, m, 0).getDate(), first = edVdMonth_ + '-01', last = edVdMonth_ + '-' + p2(n);
+    const rows = [];
+    vs.slice().sort((a, b) => (day(a.voucher_date) + String(a.voucher_no)).localeCompare(day(b.voucher_date) + String(b.voucher_no))).forEach(v => {
+      let a = day(v.work_from_date), b = day(v.work_to_date), vd = day(v.voucher_date); if (a && !b) b = a; if (b && !a) a = b;
+      if (!((a && a <= last && b >= first) || (vd && vd >= first && vd <= last))) return;
+      const cells = []; for (let i = 1; i <= n; i++) { const key = edVdMonth_ + '-' + p2(i), on = !!a && key >= a && key <= b, isV = vd === key;
+        cells.push({ k: (on ? 'on ' : '') + (isV ? 'vd' : ''), tip: (on || isV) ? 'Voucher ' + (v.voucher_no || '') + (isV ? ' dated ' + edDate_(vd) : '') + (on ? ' \u00b7 work done ' + edDate_(a) + (b !== a ? ' to ' + edDate_(b) : '') : '') : '' }); }
+      rows.push({ head: '<b>Voucher ' + umEsc(v.voucher_no || '') + '</b><small>' + umEsc(String(v.payee_name || '').trim() || '(no payee)') + (Number(v.voucher_amount) ? ' \u00b7 Rs. ' + edNum_(v.voucher_amount) : '') + (v.task_no ? ' \u00b7 Task ' + umEsc(v.task_no) : '') + '</small>', cells: cells });
+    });
+    const other = vs.length - rows.length;
+    return window.cgGrid_({ title: 'Voucher dates', y: y, m: m, prev: 'edVdStep_(-1)', next: 'edVdStep_(1)', firstHead: 'Voucher & Day',
+      legend: [{ k: 'on', t: 'Work done' }, { k: 'vd', t: 'Voucher date' }], rows: rows,
+      empty: vs.length ? 'No voucher has work days or a voucher date in this month.' : 'No vouchers yet for this estimate.',
+      more: other > 0 ? other + ' other voucher' + (other > 1 ? 's' : '') + ' of this estimate ' + (other > 1 ? 'fall' : 'falls') + ' in other months. Use the arrows to move between months.' : '' });
+  }
   function edInvoice_(d) { return '<div id="est_vouchers_wrap_' + d.r.Est_id + '"><div class="linked-empty">Loading vouchers...</div></div>'; }
   // the fund application and withdrawal work: buttons first, then what has been recorded
   function edFund_(d) {
@@ -20049,12 +20179,17 @@ __copyGuard();
       return { id, l, mb: mbUniq, work: Array.from(new Set(ms.map(x => x.esti_no))).join(', '), tasks: Array.from(new Set(ms.flatMap(tasksOf))).join(', '), cells, p, a, h: Math.round(h * 100) / 100 }; });
     return { mo, n, rows, work: work ? (maps[0] ? maps[0].esti_no + ' \u2013 ' + maps[0].work_desc : '') : 'All works' };
   }
+  window.muMonthStep_ = function (dlt) {
+    const mo = $('mu_month').value || today().slice(0, 7); let y = +mo.slice(0, 4), m = +mo.slice(5) + dlt; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
+    $('mu_month').value = y + '-' + pad(m); muLoadMonth_();
+  };
   window.muRenderMonth_ = function () {
     const R = buildRoll(); monthRows = R;
-    if (!R.rows.length) { $('mu_roll_wrap').innerHTML = '<div class="mb-note" style="padding:12px;">No labour was on the roll in this month.</div>'; return; }
-    let h = '<table class="grid mu-roll"><thead><tr><th>Code</th><th>Labour</th><th>Work</th><th>Mbook / Pages</th>'; for (let d = 1; d <= R.n; d++) h += '<th class="d">' + d + '</th>'; h += '<th>Present</th><th>Absent</th><th>Hours</th></tr></thead><tbody>';
-    R.rows.forEach(r => { h += '<tr><td>' + code(r.id) + '</td><td>' + esc(r.l.labour_name) + '</td><td title="' + esc(r.tasks) + '">' + esc(r.work) + '</td><td>' + mbCell(r.mb) + '</td>' + r.cells.map(c => '<td class="d ' + (c.t === 'P' ? 'p' : c.t === 'A' ? 'a' : '') + '" title="' + esc(c.tip) + '">' + c.t + '</td>').join('') + '<td style="text-align:right;">' + r.p + '</td><td style="text-align:right;">' + r.a + '</td><td style="text-align:right;">' + r.h.toFixed(2) + '</td></tr>'; });
-    $('mu_roll_wrap').innerHTML = h + '</tbody></table>';
+    const rows = R.rows.map(r => ({
+      head: '<b>' + esc(r.l.labour_name) + '</b><small>' + code(r.id) + (r.work ? ' \u00b7 ' + esc(r.work) : '') + '</small>' + (r.mb.length ? '<small>' + r.mb.map(mbLine).join('; ') + '</small>' : ''),
+      cells: r.cells.map(c => ({ k: c.t === 'P' ? 'on' : c.t === 'A' ? 'ab' : (c.t ? 'no' : ''), tip: c.tip })), tail: [r.p, r.a, r.h.toFixed(2)] }));
+    $('mu_roll_wrap').innerHTML = window.cgGrid_({ title: 'Attendance for the month', y: +R.mo.slice(0, 4), m: +R.mo.slice(5), prev: 'muMonthStep_(-1)', next: 'muMonthStep_(1)', firstHead: 'Labour',
+      legend: [{ k: 'on', t: 'Present' }, { k: 'ab', t: 'Absent' }, { k: 'no', t: 'Not on roll' }], tail: ['Present', 'Absent', 'Hours'], rows: rows, empty: 'No labour was on the roll in this month.' });
   };
   window.muRollXlsx_ = function () {
     const R = buildRoll(); if (!R.rows.length || !window.XLSX) return;
@@ -21102,6 +21237,68 @@ __copyGuard();
   };
   new MutationObserver(() => { const s = $('screen-report-acc'); if (s && s.classList.contains('active') && !s.dataset.blsInit) { s.dataset.blsInit = '1'; blsInit_(); } }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
   if ($('screen-report-acc') && $('screen-report-acc').classList.contains('active')) blsInit_();
+})();
+</script>
+<script>
+/* Calendar grid shared by Estimate Management > Voucher Dates and the Monthly Muster Roll */
+window.cgGrid_ = function (o) {
+  var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var y = o.y, m = o.m, n = new Date(y, m, 0).getDate(), we = [];
+  for (var d = 1; d <= n; d++) { var w = new Date(y, m - 1, d).getDay(); we[d] = (w === 0 || w === 6); }
+  var h = '<div class="cg-card"><div class="cg-top"><div class="cg-title">' + esc(o.title) + '</div>' +
+    '<div class="cg-nav"><button type="button" title="Previous month" aria-label="Previous month" onclick="' + o.prev + '">&#8249;</button><span><b>' + MON[m - 1] + '</b>' + y + '</span><button type="button" title="Next month" aria-label="Next month" onclick="' + o.next + '">&#8250;</button></div>' +
+    '<div class="cg-legend">' + (o.legend || []).map(function (l) { return '<span><i class="cg-mk ' + l.k + '"></i>' + esc(l.t) + '</span>'; }).join('') + '</div></div>';
+  if (!o.rows.length) return h + '<div class="cg-empty">' + esc(o.empty || 'Nothing in this month.') + '</div>' + (o.more ? '<div class="cg-more">' + esc(o.more) + '</div>' : '') + '</div>';
+  h += '<div class="cg-wrap"><table class="cg"><thead><tr><th class="hd">' + esc(o.firstHead || 'Date & Day') + '</th>';
+  for (d = 1; d <= n; d++) h += '<th class="' + (we[d] ? 'we' : '') + '">' + (d < 10 ? '0' : '') + d + '<small>' + WD[new Date(y, m - 1, d).getDay()] + '</small></th>';
+  (o.tail || []).forEach(function (t) { h += '<th class="tl">' + esc(t) + '</th>'; });
+  h += '</tr></thead><tbody>';
+  o.rows.forEach(function (r) {
+    h += '<tr><td class="nm">' + r.head + '</td>';
+    for (d = 1; d <= n; d++) { var c = r.cells[d - 1] || {}; h += '<td class="' + (we[d] ? 'we ' : '') + (c.k || '') + '"' + (c.tip ? ' title="' + esc(c.tip) + '"' : '') + '></td>'; }
+    (r.tail || []).forEach(function (t) { h += '<td class="tl">' + esc(t) + '</td>'; });
+    h += '</tr>';
+  });
+  return h + '</tbody></table></div>' + (o.more ? '<div class="cg-more">' + esc(o.more) + '</div>' : '') + '</div>';
+};
+</script>
+<script>
+/* Countdown banner: editable text + date, kept in this browser */
+(function () {
+  var KEY = 'tbCountdownBanner';
+  var DEF = { l1: 'Seva Electronic DIP results will be announced on', dt: '2026-12-21T12:00', l3: 'Registration No.: ED19122624818553', head: 'Time left for Draw', end: 'The wait is over', today: true, show: true };
+  var $ = function (id) { return document.getElementById(id); };
+  var cfg = load();
+  function load() { var c = {}; try { c = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { } var o = {}; for (var k in DEF) o[k] = (c[k] === undefined || c[k] === null) ? DEF[k] : c[k]; return o; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { } }
+  function target() { var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(cfg.dt || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null; }
+  var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function dayOnly(d) { return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + ', ' + DAY[d.getDay()]; }
+  function nice(d) { if (!d) return ''; var h = d.getHours(), mi = d.getMinutes(); return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + ', ' + DAY[d.getDay()] + ', ' + (h % 12 || 12) + ':' + (mi < 10 ? '0' : '') + mi + ' ' + (h >= 12 ? 'PM' : 'AM'); }
+  var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  function rays() { var g = $('cdRays'); if (!g || g.firstChild) return; var h = ''; for (var a = -165; a <= -15; a += 15) { var r = a * Math.PI / 180; h += '<line x1="' + (60 + 29 * Math.cos(r)).toFixed(1) + '" y1="' + (38 + 29 * Math.sin(r)).toFixed(1) + '" x2="' + (60 + 36 * Math.cos(r)).toFixed(1) + '" y2="' + (38 + 36 * Math.sin(r)).toFixed(1) + '"/>'; } g.innerHTML = h; }
+  function paint() {
+    $('cdL1').textContent = cfg.l1; $('cdL3').textContent = cfg.l3; $('cdL3').style.display = cfg.l3 ? '' : 'none'; $('cdL1').style.display = cfg.l1 ? '' : 'none';
+    $('cdToday').textContent = 'Today: ' + dayOnly(new Date()); $('cdToday').style.display = cfg.today ? '' : 'none';
+    var t = target(); $('cdDate').textContent = nice(t);
+    var left = t ? Math.max(0, Math.floor((t.getTime() - Date.now()) / 1000)) : 0;
+    $('cdD').textContent = Math.floor(left / 86400); $('cdH').textContent = p2(Math.floor(left % 86400 / 3600)); $('cdM').textContent = p2(Math.floor(left % 3600 / 60)); $('cdS').textContent = p2(left % 60);
+    $('cdHead').textContent = (t && left === 0) ? cfg.end : cfg.head;
+  }
+  function apply() { $('cdBanner').hidden = !cfg.show; $('cdAddBtn').hidden = !!cfg.show; paint(); }
+  function openDlg() { $('cdFL1').value = cfg.l1; $('cdFDt').value = cfg.dt; $('cdFL3').value = cfg.l3; $('cdFHead').value = cfg.head; $('cdFEnd').value = cfg.end; $('cdFToday').checked = !!cfg.today; $('cdFShow').checked = !!cfg.show; $('cdOv').hidden = false; $('cdFL1').focus(); }
+  function closeDlg() { $('cdOv').hidden = true; }
+  function init() {
+    if (!$('cdBanner')) return;
+    rays(); apply(); setInterval(paint, 1000);
+    $('cdEditBtn').onclick = openDlg; $('cdAddBtn').onclick = function () { cfg.show = true; save(); apply(); };
+    $('cdCancel').onclick = closeDlg; $('cdOv').onclick = function (e) { if (e.target === $('cdOv')) closeDlg(); };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('cdOv').hidden) closeDlg(); });
+    $('cdSave').onclick = function () { cfg = { l1: $('cdFL1').value.trim(), dt: $('cdFDt').value || DEF.dt, l3: $('cdFL3').value.trim(), head: $('cdFHead').value.trim(), end: $('cdFEnd').value.trim(), today: $('cdFToday').checked, show: $('cdFShow').checked }; save(); apply(); closeDlg(); };
+    $('cdReset').onclick = function () { cfg = load.call(null) && JSON.parse(JSON.stringify(DEF)); save(); apply(); openDlg(); };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
 </body>

@@ -312,6 +312,8 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
         <div class="show-pw"><input id="inp-pass" type="password" placeholder="Enter password" autocomplete="current-password"><span onclick="togglePw()">👁</span></div>
       </div>
       <button class="btn-login" id="btn-signin" onclick="submitCredentials()">Sign in →</button>
+      <button type="button" class="btn-login" id="btn-qrlogin" style="background:#fff;color:#2d6a2d;border:1.5px solid #2d6a2d;margin-top:10px" onclick="qrLoginScan()">📷 Scan QR card to sign in</button>
+      <button type="button" class="btn-login" id="btn-qrphone" style="background:#fff;color:#2d6a2d;border:1.5px solid #2d6a2d;margin-top:10px" onclick="qrpStart()">📲 Sign in by approving on my phone</button>
       <div style="text-align:center;margin:14px 0 4px;color:#888;font-size:12px">— or —</div>
       <button class="btn-login" style="background:#fff;color:#2d6a2d;border:1.5px solid #2d6a2d" onclick="continuePublic()">Continue as public</button>
     </div>
@@ -328,6 +330,7 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
     </div>
     <div class="header-right">
       <div class="user-chip">👤 <span id="user-label">—</span></div>
+      <button class="hbtn" id="btn-approve" style="display:none" onclick="qrApproveScan()" title="Sign in a computer by scanning the QR code on its sign-in screen">📲 Approve computer</button>
       <button class="hbtn" onclick="toggleLang()" id="lang-btn">తెలుగు</button>
       <button class="hbtn" onclick="logout()">Logout</button>
     </div>
@@ -774,7 +777,7 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
       </div>
       <div class="section" id="mst-users-box" style="display:none">
         <h3>👤 User Logins</h3>
-        <p style="font-size:13px;color:#555;margin-bottom:10px">Create a login (email and password) for a staff member, another administrator or a nursery assistant. Give the user their email and password; they sign in on the first screen.</p>
+        <p style="font-size:13px;color:#555;margin-bottom:10px">Create a login (email and password) for a staff member, another administrator or a nursery assistant. Give the user their email and password; they sign in on the first screen. Or click 🔳 QR card against a user to print a login card: the user then signs in just by scanning it (Scan QR card to sign in).</p>
         <div class="form-grid">
           <div class="fg"><label>Login email *</label><input id="usr-email" type="email" maxlength="200" placeholder="user@example.com" autocomplete="off"></div>
           <div class="fg"><label>Password * (at least 6 characters)</label><div class="show-pw"><input id="usr-pass" type="password" maxlength="72" placeholder="Set a password" autocomplete="new-password"><span onclick="usrTogglePw()" title="Show / hide password">👁</span></div></div>
@@ -1140,6 +1143,7 @@ function showApp(label){
   document.getElementById('login-screen').style.display='none';
   document.getElementById('app-screen').style.display='block';
   document.getElementById('user-label').textContent=label;
+  byId('btn-approve').style.display=currentUser?'':'none';
   const staff=(currentRole==='admin'||currentRole==='staff');
   document.querySelectorAll('.admin-only').forEach(el=>el.style.display=staff?'block':'none');
   document.querySelectorAll('.asst-ok').forEach(el=>el.style.display=(staff||currentRole==='assistant')?'block':'none');   // the nursery assistant gets the Issue Seedlings page
@@ -1176,6 +1180,98 @@ async function logout(){
   document.getElementById('cred-err').style.display='none';
 }
 function togglePw(){const inp=document.getElementById('inp-pass');inp.type=inp.type==='password'?'text':'password';}
+
+/* ── PHONE APPROVES COMPUTER: the computer shows a QR code; a phone that is already signed in scans it and hands its sign-in over.
+   The hand-over is encrypted for the computer alone (ECDH P-256 + AES-GCM, keys made in the browser), passes once through the
+   database functions in nursery_qr_login.sql and is deleted when the computer picks it up. The phone is signed out afterwards (the sign-in moves). ── */
+const QRA_TAG='NQAPPROVE1';   // QR text:  NQAPPROVE1|request id|computer public key
+const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=t=>Uint8Array.from(atob(String(t).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const qrpAlg={name:'ECDH',namedCurve:'P-256'};
+async function qrpDerive(priv,pubRaw,use){const pub=await crypto.subtle.importKey('raw',pubRaw,qrpAlg,false,[]);return crypto.subtle.deriveKey({name:'ECDH',public:pub},priv,{name:'AES-GCM',length:256},false,[use]);}
+let qrpTimer=null,qrpKey=null,qrpId='',qrpT0=0,qrpBusy=false;
+function qrpStop(){clearInterval(qrpTimer);qrpTimer=null;qrpKey=null;qrpId='';}
+const qrpStatus=(t,bad)=>{const m=byId('qrp-msg');if(m){m.style.color=bad?'#c62828':'#2d6a2d';m.textContent=t;}};
+const qrpSetupErr=e=>(e&&(e.code==='PGRST202'||e.code==='42883'))?'Not set up yet: the administrator must run nursery_qr_login.sql in the Supabase SQL editor.':((e&&e.message)||String(e));
+async function qrpStart(){
+  byId('cred-err').style.display='none';
+  if(!window.crypto||!crypto.subtle)return qrLoginErr('This needs a secure https page. Sign in with your email and password.');
+  const svgOf=eqQrSvg;
+  try{
+    const kp=await crypto.subtle.generateKey(qrpAlg,false,['deriveKey']);
+    const pub=b64(new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey)));
+    const id=b64(crypto.getRandomValues(new Uint8Array(16)));
+    const {error}=await sb.rpc('nursery_qr_create',{p_id:id,p_pub:pub});
+    if(error)return qrLoginErr(qrpSetupErr(error));
+    const svg=svgOf(QRA_TAG+'|'+id+'|'+pub);
+    if(!svg)return qrLoginErr('The QR code could not be drawn.');
+    qrpKey=kp.privateKey;qrpId=id;qrpT0=Date.now();
+    byId('modal-body').style.maxWidth='420px';
+    byId('modal-body').innerHTML='<h3 style="color:#2d6a2d;margin-bottom:6px">📲 Sign in with your phone</h3><ol class="note" style="margin:0 0 10px 18px;line-height:1.6"><li>On your phone, open this portal and sign in.</li><li>Tap <b>📲 Approve computer</b> at the top.</li><li>Scan this QR code. Only do this for a screen you are looking at yourself.</li></ol><div style="width:240px;max-width:100%;margin:0 auto;border:1px solid #ccc;border-radius:8px;overflow:hidden">'+svg.replace('<svg ','<svg style="width:100%;display:block" ')+'</div><div id="qrp-msg" class="note" style="text-align:center;margin-top:8px">Waiting for your phone…</div><div class="btn-row"><button type="button" class="abtn ao" onclick="closeModal()">Cancel</button></div>';
+    byId('modal').style.display='flex';
+    qrpTimer=setInterval(qrpPoll,2000);
+  }catch(x){qrLoginErr('Could not start: '+((x&&x.message)||x));}
+}
+async function qrpPoll(){
+  if(qrpBusy||!qrpKey)return;
+  if(Date.now()-qrpT0>110000){qrpStop();qrpStatus('This QR code has expired. Close this window and try again.',true);return;}
+  qrpBusy=true;
+  try{
+    const {data,error}=await sb.rpc('nursery_qr_poll',{p_id:qrpId});
+    if(error||!data)return;
+    const key=qrpKey,id=qrpId;qrpStop();
+    let s;
+    try{
+      const o=JSON.parse(data),k=await qrpDerive(key,unb64(o.epk),'decrypt');
+      const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv),additionalData:new TextEncoder().encode(id)},k,unb64(o.ct));
+      s=JSON.parse(new TextDecoder().decode(pt));
+    }catch(x){closeModal();return qrLoginErr('The approval could not be read. Please try again.');}
+    closeModal();
+    const r=await sb.auth.setSession({access_token:s.a,refresh_token:s.r});
+    if(r.error||!r.data||!r.data.user)return qrLoginErr('The approval was not accepted. Please try again.');
+    const ok=await enterAsStaff(r.data.user);
+    if(!ok){await sb.auth.signOut();qrLoginErr('This account does not have portal access. Contact the administrator.');}
+  }catch(x){}finally{qrpBusy=false;}
+}
+function qrApproveScan(){
+  if(!currentUser)return;
+  qrCamOpen(qrApproveHandle,{title:'📲 Approve a computer',hint:'Scan the QR code on the computer’s sign-in screen.',noCam:'The camera cannot be used here (it needs a secure https page and a camera).',onErr:t=>alert(t)});
+}
+async function qrApproveHandle(txt){
+  const p=String(txt||'').trim().split('|');
+  if(p.length!==3||p[0]!==QRA_TAG||!p[1]||!p[2])return alert('This is not a computer sign-in QR code.');
+  if(!currentUser||!(await hasSession()))return;
+  if(!confirm('Sign in the computer that shows this QR code as '+(currentUser.email||'you')+'?\n\nOnly do this for a screen you are looking at yourself.\nYour sign-in moves to that computer and you will be signed out on this phone.'))return;
+  try{
+    const {data}=await sb.auth.getSession();const ss=data&&data.session;if(!ss)return;
+    const kp=await crypto.subtle.generateKey(qrpAlg,false,['deriveKey']);
+    const epk=b64(new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey)));
+    const k=await qrpDerive(kp.privateKey,unb64(p[2]),'encrypt'),iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(p[1])},k,new TextEncoder().encode(JSON.stringify({a:ss.access_token,r:ss.refresh_token})));
+    const {data:ok,error}=await sb.rpc('nursery_qr_approve',{p_id:p[1],p_payload:JSON.stringify({epk,iv:b64(iv),ct:b64(new Uint8Array(ct))})});
+    if(error)return alert(qrpSetupErr(error));
+    if(!ok)return alert('This QR code has expired or was already used. Ask for a new one on the computer.');
+  }catch(x){return alert('The computer could not be approved: '+((x&&x.message)||x));}
+  await logout();
+  qrLoginErr('✅ The computer is signed in. You have been signed out on this phone.');
+}
+/* ── QR CARD SIGN-IN: the administrator prints a login card (Masters › User Logins › 🔳 QR card); scanning it signs the user in with the same email / password check as the form ── */
+const QRL_TAG='NQLOGIN1';   // QR text:  NQLOGIN1|email|password
+function qrLoginErr(t){const e=byId('cred-err');e.textContent=t;e.style.display='block';}
+function qrLoginScan(){
+  byId('cred-err').style.display='none';
+  qrCamOpen(qrLoginHandle,{title:'📷 Scan your login QR card',hint:'Hold the QR code of your login card in front of the camera.',noCam:'The camera cannot be used here (it needs a secure https page and a camera). Sign in with your email and password.',onErr:qrLoginErr});
+}
+async function qrLoginHandle(txt){
+  const p=String(txt||'').trim().split('|');
+  if(p.length!==3||p[0]!==QRL_TAG||!p[1]||!p[2])return qrLoginErr('This is not a Seedling Portal login QR card.');
+  const btn=byId('btn-qrlogin');btn.disabled=true;btn.textContent='Signing in…';
+  const {data,error}=await sb.auth.signInWithPassword({email:p[1].trim(),password:p[2]});
+  btn.disabled=false;btn.textContent='📷 Scan QR card to sign in';
+  if(error)return qrLoginErr('This login card is not valid any more. Ask the administrator for a new one.');
+  const ok=await enterAsStaff(data.user);
+  if(!ok){await sb.auth.signOut();qrLoginErr('This account does not have portal access. Contact the administrator.');}
+}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login-screen').style.display!=='none'&&(document.activeElement.id==='inp-user'||document.activeElement.id==='inp-pass'))submitCredentials();});
 // Restore an existing staff session on page load
 (async()=>{
@@ -2660,7 +2756,8 @@ async function usrLoad(){
     const seen=u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'Never';
     return '<tr><td>'+esc(u.email)+(self?' <span class="role-badge">you</span>':'')+'</td><td>'+roleSel+'</td><td>'+esc(u.nursery||'—')+'</td><td style="white-space:nowrap">'+esc(seen)+'</td><td style="white-space:nowrap">'
       +(self?'':'<button type="button" class="abtn ag" style="padding:6px 12px" onclick="usrSetRole('+i+')">Save role</button> ')
-      +'<button type="button" class="abtn ao" style="padding:6px 12px" onclick="usrResetPw('+i+')">🔑 Reset password</button>'
+      +'<button type="button" class="abtn ao" style="padding:6px 12px" onclick="usrResetPw('+i+')">🔑 Reset password</button> '
+      +'<button type="button" class="abtn ab" style="padding:6px 12px" onclick="usrQrCard('+i+')" title="Print a QR card the user can scan to sign in">🔳 QR card</button>'
       +(self?'':' <button type="button" class="abtn ar" style="padding:6px 12px" onclick="usrDelete('+i+')">Delete</button>')+'</td></tr>';
   }).join(''):'<tr><td colspan="5" class="empty">No users yet.</td></tr>';
 }
@@ -2703,6 +2800,33 @@ async function usrResetPw(i){
   const {error}=await sb.rpc('nursery_admin_set_password',{p_email:u.email,p_password:pw});
   if(error)return usrMsg(usrErr(error),true);
   usrMsg('✅ Password changed for '+u.email+'.');
+}
+const USR_CARD_CSS='.ucard{font-family:Arial,Helvetica,sans-serif;color:#111;border:2px solid #2d6a2d;border-radius:12px;padding:16px 18px;width:86mm;max-width:100%;margin:0 auto;text-align:center;background:#fff}.ucard h3{margin:0;color:#1b5e20;font-size:16px}.ucard .s{font-size:11px;color:#555;margin:2px 0 10px}.ucard .q svg{width:46mm;height:46mm;display:block;margin:0 auto}.ucard .w{font-size:13px;margin-top:8px;word-break:break-all}.ucard .w b{font-size:14px}.ucard .pw{font-family:Consolas,Menlo,monospace;letter-spacing:1px}.ucard .n{font-size:10.5px;color:#b71c1c;margin-top:8px;line-height:1.4;text-align:left}';
+async function usrQrCard(i){
+  const u=usrList[i];if(!u)return;
+  if(!u.role)return usrMsg(u.email+' has no portal access yet: give a role first.',true);
+  if(!confirm('Make a login QR card for '+u.email+'?\n\nThis sets a NEW random password for this user. Their old password and any earlier QR card stop working.\nAnyone holding the card can sign in, so give it only to that person.'))return;
+  if(!(await hasSession()))return;
+  const cs='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',a=new Uint32Array(12);crypto.getRandomValues(a);
+  const pw=[...a].map(n=>cs[n%cs.length]).join('');
+  const svg=eqQrSvg(QRL_TAG+'|'+u.email+'|'+pw);
+  if(!svg)return usrMsg('The QR code could not be drawn, so the password was not changed.',true);
+  const {error}=await sb.rpc('nursery_admin_set_password',{p_email:u.email,p_password:pw});
+  if(error)return usrMsg(usrErr(error),true);
+  usrMsg('✅ New password set and QR card made for '+u.email+'. Print it now: the password is not stored anywhere else.');
+  byId('modal-body').style.maxWidth='420px';
+  byId('modal-body').innerHTML='<style>'+USR_CARD_CSS+'</style><div class="btn-row" style="margin-bottom:10px"><button type="button" class="abtn agr" onclick="usrCardPrint()">🖨️ Print</button><button type="button" class="abtn ao" onclick="closeModal()">✖ Close</button></div>'
+    +'<div class="ucard" id="usr-card"><h3>🌱 Seedling Portal · Login card</h3><div class="s">Department of Forests, Govt. of Andhra Pradesh</div><div class="q">'+svg+'</div>'
+    +'<div class="w"><b>'+esc(u.email)+'</b><br>'+esc(USR_ROLES[u.role]||u.role)+(u.nursery?' · '+esc(u.nursery):'')+'</div>'
+    +'<div class="w">Password: <span class="pw">'+esc(pw)+'</span></div>'
+    +'<div class="n">To sign in: open the portal, tap “Scan QR card to sign in” and show this card to the camera. Keep the card safe: anyone who has it can sign in. If it is lost, ask the administrator to make a new one.</div></div>';
+  byId('modal').style.display='flex';
+}
+function usrCardPrint(){
+  const c=byId('usr-card');if(!c)return;
+  const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+  const d=f.contentWindow.document;d.open();d.write('<!doctype html><html><head><meta charset="utf-8"><title>Login card</title><style>body{margin:12mm}'+USR_CARD_CSS+'</style></head><body>'+c.outerHTML+'</body></html>');d.close();
+  setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(x){}setTimeout(()=>f.remove(),3000);},300);
 }
 async function usrDelete(i){
   const u=usrList[i];if(!u)return;
@@ -3092,7 +3216,7 @@ function deToggleMs(i,k,oi,on){
 }
 let deMonth='',deBatches=[],dePlant=[],deScr=1,deForm=null,deSel={},deOrig={},deBatchId='',dpEdit=null;
 
-function closeModal(){if(typeof qrCamStop==='function')qrCamStop();byId('modal').style.display='none';byId('modal-body').style.maxWidth='760px';}
+function closeModal(){if(typeof qrCamStop==='function')qrCamStop();if(typeof qrpStop==='function')qrpStop();byId('modal').style.display='none';byId('modal-body').style.maxWidth='760px';}
 const deIso=v=>v?String(v).slice(0,10):'';
 const deBal=r=>r.available-r.distributed+(deOrig[r.id]||0);
 function deSecOpen(k){const e=byId('db-sec-'+k);if(e)e.open=true;}
@@ -3628,11 +3752,11 @@ let qrStream=null,qrRun=false;
 function qrLoadLib(){return window.jsQR?Promise.resolve():Promise.reject(new Error('The QR reader is not available.'));}   // jsQR is built into this file
 function qrCamStop(){qrRun=false;if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null;}}
 let qrCb=null;
-async function qrCamOpen(cb){
-  qrCb=typeof cb==='function'?cb:qrScanHandle;
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return qrMsg('The camera cannot be used here (it needs a secure https page and a camera). Use a scanner or type the Enquiry ID.',true);
+async function qrCamOpen(cb,o){
+  o=o||{};qrCb=typeof cb==='function'?cb:qrScanHandle;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return (o.onErr||qrMsg)(o.noCam||'The camera cannot be used here (it needs a secure https page and a camera). Use a scanner or type the Enquiry ID.',true);
   byId('modal-body').style.maxWidth='480px';
-  byId('modal-body').innerHTML='<h3 style="color:#2d6a2d;margin-bottom:6px">📷 Scan the enquiry slip</h3><p class="note" style="margin-bottom:8px">Hold the QR code of the slip in front of the camera.</p><video id="qr-video" playsinline muted style="width:100%;border-radius:12px;background:#000"></video><canvas id="qr-canvas" style="display:none"></canvas><div class="btn-row"><button type="button" class="abtn ao" onclick="closeModal()">Cancel</button></div><div id="qr-cam-msg" class="note" style="color:#c62828"></div>';
+  byId('modal-body').innerHTML='<h3 style="color:#2d6a2d;margin-bottom:6px">'+(o.title||'📷 Scan the enquiry slip')+'</h3><p class="note" style="margin-bottom:8px">'+(o.hint||'Hold the QR code of the slip in front of the camera.')+'</p><video id="qr-video" playsinline muted style="width:100%;border-radius:12px;background:#000"></video><canvas id="qr-canvas" style="display:none"></canvas><div class="btn-row"><button type="button" class="abtn ao" onclick="closeModal()">Cancel</button></div><div id="qr-cam-msg" class="note" style="color:#c62828"></div>';
   byId('modal').style.display='flex';
   const err=t=>{const m=byId('qr-cam-msg');if(m)m.textContent=t;};
   try{

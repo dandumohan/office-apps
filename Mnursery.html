@@ -1228,7 +1228,7 @@ async function qrpPoll(){
     }catch(x){closeModal();return qrLoginErr('The approval could not be read. Please try again.');}
     closeModal();
     const r=await sb.auth.setSession({access_token:s.a,refresh_token:s.r});
-    if(r.error||!r.data||!r.data.user)return qrLoginErr('The approval was not accepted. Please try again.');
+    if(r.error||!r.data||!r.data.user)return qrLoginErr('The approval was not accepted'+(r.error&&r.error.message?' ('+r.error.message+')':'')+'. Please try again.');
     const ok=await enterAsStaff(r.data.user);
     if(!ok){await sb.auth.signOut();qrLoginErr('This account does not have portal access. Contact the administrator.');}
   }catch(x){}finally{qrpBusy=false;}
@@ -1268,9 +1268,19 @@ async function qrApproveGo(){
     if(!ok)return qrNote('Code expired','This QR code has expired or was already used. Tap “Sign in by approving on my phone” on the computer again to get a new one.');
   }catch(x){return qrNote('Could not approve',esc((x&&x.message)||String(x)));}
   closeModal();
-  await logout();
-  qrLoginErr('✅ The computer is signed in. You have been signed out on this phone.');
+  qrDropLocalSession();
 }
+/* The phone must leave the shared sign-in WITHOUT telling the server: signOut() (even scope 'local') deletes the session on the server,
+   and the computer is now using that same session. So the phone only forgets it locally and reloads (which also stops its token refresh). */
+function qrDropLocalSession(){
+  loggingOut=true;
+  try{sb.auth.stopAutoRefresh();}catch(x){}
+  try{Object.keys(localStorage).filter(k=>/^sb-.+-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k));}catch(x){}
+  try{Object.keys(memStore).forEach(k=>delete memStore[k]);}catch(x){}
+  try{sessionStorage.setItem('nq_moved','1');}catch(x){}
+  location.reload();
+}
+setTimeout(()=>{try{if(sessionStorage.getItem('nq_moved')){sessionStorage.removeItem('nq_moved');qrLoginErr('✅ The computer is signed in. You have been signed out on this phone.');}}catch(x){}},500);
 /* ── QR CARD SIGN-IN: the administrator prints a login card (Masters › User Logins › 🔳 QR card); scanning it signs the user in with the same email / password check as the form ── */
 const QRL_TAG='NQLOGIN1';   // QR text:  NQLOGIN1|email|password
 function qrLoginErr(t){const e=byId('cred-err');e.textContent=t;e.style.display='block';}

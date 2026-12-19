@@ -1287,7 +1287,9 @@ function qrDropLocalSession(){
 }
 setTimeout(()=>{try{if(sessionStorage.getItem('nq_moved')){sessionStorage.removeItem('nq_moved');qrLoginErr('✅ The computer is signed in. You have been signed out on this phone.');}}catch(x){}},500);
 /* ── QR CARD SIGN-IN: the administrator prints a login card (Masters › User Logins › 🔳 QR card); scanning it signs the user in with the same email / password check as the form ── */
-const QRL_TAG='NQLOGIN1';   // QR text:  NQLOGIN1|email|password
+const QRL_TAG='NQLOGIN1';   // old cards:  NQLOGIN1|email|password
+const QRL_TAG2='NQLOGIN2';  // cards:      NQLOGIN2|email|password|valid-from (unix seconds, 0 = none)|valid-until (unix seconds, 0 = none)
+const qrFmtDt=d=>new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
 function qrLoginErr(t){const e=byId('cred-err');e.textContent=t;e.style.display='block';}
 function qrLoginScan(){
   byId('cred-err').style.display='none';
@@ -1295,11 +1297,17 @@ function qrLoginScan(){
 }
 async function qrLoginHandle(txt){
   const p=String(txt||'').trim().split('|');
-  if(p.length!==3||p[0]!==QRL_TAG||!p[1]||!p[2])return qrLoginErr('This is not a Seedling Portal login QR card.');
+  const v2=p[0]===QRL_TAG2&&p.length===5,v1=p[0]===QRL_TAG&&p.length===3;
+  if(!(v1||v2)||!p[1]||!p[2])return qrLoginErr('This is not a Seedling Portal login QR card.');
+  if(v2){   // friendly check on this device's clock; the real limit is enforced by the server (nursery_card_validity.sql)
+    const f=Number(p[3])*1000,t=Number(p[4])*1000,now=Date.now();
+    if(f&&now<f)return qrLoginErr('This login card is not valid yet. It starts on '+qrFmtDt(f)+'.');
+    if(t&&now>t)return qrLoginErr('This login card expired on '+qrFmtDt(t)+'. Ask the administrator for a new one.');
+  }
   const btn=byId('btn-qrlogin');btn.disabled=true;btn.textContent='Signing in…';
   const {data,error}=await sb.auth.signInWithPassword({email:p[1].trim(),password:p[2]});
   btn.disabled=false;btn.textContent='📷 Scan QR card to sign in';
-  if(error)return qrLoginErr('This login card is not valid any more. Ask the administrator for a new one.');
+  if(error)return qrLoginErr(/ban/i.test(error.message||'')?'This login card is not active yet. Try again when its validity starts.':'This login card is not valid any more (it may have expired). Ask the administrator for a new one.');
   const ok=await enterAsStaff(data.user);
   if(!ok){await sb.auth.signOut();qrLoginErr('This account does not have portal access. Contact the administrator.');}
 }
@@ -2780,12 +2788,21 @@ async function usrLoad(){
   const {data,error}=await sb.rpc('nursery_admin_list_users');
   if(error){byId('usr-tbody').innerHTML='<tr><td colspan="5" class="empty">'+esc(usrErr(error))+'</td></tr>';return;}
   usrList=data||[];
+  const cmap={};
+  try{const cr=await sb.rpc('nursery_admin_card_list');(cr.data||[]).forEach(c=>{cmap[String(c.email||'').toLowerCase()]=c;});}catch(x){}   // empty until nursery_card_validity.sql is run
+  const cardNote=c=>{
+    if(!c)return '';
+    if(c.expired)return '<div class="note" style="color:#c62828;font-size:11px">🔳 Card expired '+esc(qrFmtDt(c.valid_to))+'</div>';
+    const f=c.valid_from&&new Date(c.valid_from)>new Date()?c.valid_from:null;
+    if(!c.valid_to&&!f)return '';
+    return '<div class="note" style="font-size:11px">🔳 Card '+(f?'from '+esc(qrFmtDt(f))+' ':'')+(c.valid_to?'until '+esc(qrFmtDt(c.valid_to)):'')+'</div>';
+  };
   const me=String((currentUser&&currentUser.email)||'').toLowerCase();
   byId('usr-tbody').innerHTML=usrList.length?usrList.map((u,i)=>{
     const self=String(u.email||'').toLowerCase()===me;
     const roleSel='<select id="usr-r'+i+'" style="padding:6px 8px;border:1px solid #b5d4b5;border-radius:8px" aria-label="Role of '+esc(u.email)+'"'+(self?' disabled title="You cannot change your own role"':'')+'>'+(u.role?'':'<option value="">No portal access</option>')+Object.entries(USR_ROLES).map(([k,v])=>'<option value="'+k+'"'+(u.role===k?' selected':'')+'>'+v+'</option>').join('')+'</select>';
     const seen=u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'Never';
-    return '<tr><td>'+esc(u.email)+(self?' <span class="role-badge">you</span>':'')+'</td><td>'+roleSel+'</td><td>'+esc(u.nursery||'—')+'</td><td style="white-space:nowrap">'+esc(seen)+'</td><td style="white-space:nowrap">'
+    return '<tr><td>'+esc(u.email)+(self?' <span class="role-badge">you</span>':'')+cardNote(cmap[String(u.email||'').toLowerCase()])+'</td><td>'+roleSel+'</td><td>'+esc(u.nursery||'—')+'</td><td style="white-space:nowrap">'+esc(seen)+'</td><td style="white-space:nowrap">'
       +(self?'':'<button type="button" class="abtn ag" style="padding:6px 12px" onclick="usrSetRole('+i+')">Save role</button> ')
       +'<button type="button" class="abtn ao" style="padding:6px 12px" onclick="usrResetPw('+i+')">🔑 Reset password</button> '
       +'<button type="button" class="abtn ab" style="padding:6px 12px" onclick="usrQrCard('+i+')" title="Print a QR card the user can scan to sign in">🔳 QR card</button>'
@@ -2832,26 +2849,62 @@ async function usrResetPw(i){
   if(error)return usrMsg(usrErr(error),true);
   usrMsg('✅ Password changed for '+u.email+'.');
 }
-const USR_CARD_CSS='.ucard{font-family:Arial,Helvetica,sans-serif;color:#111;border:2px solid #2d6a2d;border-radius:12px;padding:16px 18px;width:86mm;max-width:100%;margin:0 auto;text-align:center;background:#fff}.ucard h3{margin:0;color:#1b5e20;font-size:16px}.ucard .s{font-size:11px;color:#555;margin:2px 0 10px}.ucard .q svg{width:46mm;height:46mm;display:block;margin:0 auto}.ucard .w{font-size:13px;margin-top:8px;word-break:break-all}.ucard .w b{font-size:14px}.ucard .pw{font-family:Consolas,Menlo,monospace;letter-spacing:1px}.ucard .n{font-size:10.5px;color:#b71c1c;margin-top:8px;line-height:1.4;text-align:left}';
-async function usrQrCard(i){
+const USR_CARD_CSS='.ucard{font-family:Arial,Helvetica,sans-serif;color:#111;border:2px solid #2d6a2d;border-radius:12px;padding:16px 18px;width:86mm;max-width:100%;margin:0 auto;text-align:center;background:#fff}.ucard h3{margin:0;color:#1b5e20;font-size:16px}.ucard .s{font-size:11px;color:#555;margin:2px 0 10px}.ucard .q svg{width:46mm;height:46mm;display:block;margin:0 auto}.ucard .w{font-size:13px;margin-top:8px;word-break:break-all}.ucard .w b{font-size:14px}.ucard .pw{font-family:Consolas,Menlo,monospace;letter-spacing:1px}.ucard .v{font-size:12px;font-weight:700;color:#1b5e20;background:#e8f5e9;border-radius:8px;padding:5px 8px}.ucard .n{font-size:10.5px;color:#b71c1c;margin-top:8px;line-height:1.4;text-align:left}';
+let usrQvI=-1;
+const qvFmt=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes());};
+function usrQrCard(i){
   const u=usrList[i];if(!u)return;
   if(!u.role)return usrMsg(u.email+' has no portal access yet: give a role first.',true);
-  if(!confirm('Make a login QR card for '+u.email+'?\n\nThis sets a NEW random password for this user. Their old password and any earlier QR card stop working.\nAnyone holding the card can sign in, so give it only to that person.'))return;
+  usrQvI=i;
+  const inp='padding:9px 10px;border:1px solid #b5d4b5;border-radius:10px;font-size:14px;max-width:100%';
+  byId('modal-body').style.maxWidth='440px';
+  byId('modal-body').innerHTML='<h3 style="color:#2d6a2d;margin-bottom:6px">🔳 Login card for '+esc(u.email)+'</h3>'
+    +'<p class="note" style="margin-bottom:10px;line-height:1.5">Choose when the card works. Outside this time nobody can sign in with it. Making a card sets a <b>new random password</b>: the old password and any earlier card stop working.</p>'
+    +'<div class="btn-row" style="margin-bottom:10px"><button type="button" class="abtn ao" onclick="usrQvPreset(0)">No limit</button><button type="button" class="abtn ao" onclick="usrQvPreset(8)">8 hours</button><button type="button" class="abtn ao" onclick="usrQvPreset(24)">1 day</button><button type="button" class="abtn ao" onclick="usrQvPreset(168)">7 days</button><button type="button" class="abtn ao" onclick="usrQvPreset(720)">30 days</button></div>'
+    +'<label class="note" style="display:block;margin-bottom:2px">Valid from <span style="color:#888">(empty = now)</span></label><input type="datetime-local" id="qv-from" style="'+inp+';width:100%;margin-bottom:10px">'
+    +'<label class="note" style="display:block;margin-bottom:2px">Valid until <span style="color:#888">(empty = no end)</span></label><input type="datetime-local" id="qv-to" style="'+inp+';width:100%;margin-bottom:10px">'
+    +'<div class="note" style="margin-bottom:10px">Or valid for <input type="number" id="qv-n" min="1" value="8" style="'+inp+';width:80px"> <select id="qv-u" style="'+inp+'"><option value="1">hours</option><option value="24">days</option></select> <button type="button" class="abtn ao" style="padding:8px 12px" onclick="usrQvPreset(Number(byId(\'qv-n\').value)*Number(byId(\'qv-u\').value))">Set until</button></div>'
+    +'<div id="qv-msg" class="note" style="min-height:16px;margin-bottom:6px"></div>'
+    +'<div class="btn-row"><button type="button" class="abtn agr" onclick="usrQrMake()">🔳 Make card</button><button type="button" class="abtn ao" onclick="closeModal()">Cancel</button></div>';
+  byId('modal').style.display='flex';
+}
+function usrQvPreset(h){
+  const fv=byId('qv-from').value,f=fv?new Date(fv):new Date();
+  if(isNaN(f))return;
+  byId('qv-to').value=h>0?qvFmt(new Date(f.getTime()+h*3600000)):'';
+}
+async function usrQrMake(){
+  const u=usrList[usrQvI];if(!u)return;
+  const msg=(t,bad)=>{const m=byId('qv-msg');if(m){m.style.color=bad?'#c62828':'#2d6a2d';m.textContent=t;}};
+  const fv=byId('qv-from').value,tv=byId('qv-to').value;
+  const from=fv?new Date(fv):null,to=tv?new Date(tv):null,now=Date.now();
+  if((from&&isNaN(from))||(to&&isNaN(to)))return msg('Enter valid dates.',true);
+  if(to&&to.getTime()<=now)return msg('“Valid until” is already in the past.',true);
+  if(to&&from&&to<=from)return msg('“Valid until” must be after “Valid from”.',true);
   if(!(await hasSession()))return;
   const cs='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',a=new Uint32Array(12);crypto.getRandomValues(a);
   const pw=[...a].map(n=>cs[n%cs.length]).join('');
-  const svg=eqQrSvg(QRL_TAG+'|'+u.email+'|'+pw);
-  if(!svg)return usrMsg('The QR code could not be drawn, so the password was not changed.',true);
-  const {error}=await sb.rpc('nursery_admin_set_password',{p_email:u.email,p_password:pw});
-  if(error)return usrMsg(usrErr(error),true);
+  const f=from?Math.floor(from.getTime()/1000):0,t=to?Math.floor(to.getTime()/1000):0;
+  const svg=eqQrSvg(QRL_TAG2+'|'+u.email+'|'+pw+'|'+f+'|'+t);
+  if(!svg)return msg('The QR code could not be drawn, so nothing was changed.',true);
+  msg('Making the card…');
+  let r=await sb.rpc('nursery_admin_issue_card',{p_email:u.email,p_password:pw,p_from:from?from.toISOString():null,p_to:to?to.toISOString():null});
+  if(r.error&&(r.error.code==='PGRST202'||r.error.code==='42883')){
+    if(f||t)return msg('Time limits are not set up yet: the administrator must run nursery_card_validity.sql in the Supabase SQL editor. Choose “No limit” to make a card without it.',true);
+    r=await sb.rpc('nursery_admin_set_password',{p_email:u.email,p_password:pw});   // older database: card without limits
+  }
+  if(r.error)return msg(usrErr(r.error),true);
   usrMsg('✅ New password set and QR card made for '+u.email+'. Print it now: the password is not stored anywhere else.');
+  const when=(f&&t)?'Valid '+esc(qrFmtDt(f*1000))+' → '+esc(qrFmtDt(t*1000)):f?'Valid from '+esc(qrFmtDt(f*1000)):t?'Valid until '+esc(qrFmtDt(t*1000)):'No time limit';
   byId('modal-body').style.maxWidth='420px';
   byId('modal-body').innerHTML='<style>'+USR_CARD_CSS+'</style><div class="btn-row" style="margin-bottom:10px"><button type="button" class="abtn agr" onclick="usrCardPrint()">🖨️ Print</button><button type="button" class="abtn ao" onclick="closeModal()">✖ Close</button></div>'
     +'<div class="ucard" id="usr-card"><h3>🌱 Seedling Portal · Login card</h3><div class="s">Department of Forests, Govt. of Andhra Pradesh</div><div class="q">'+svg+'</div>'
     +'<div class="w"><b>'+esc(u.email)+'</b><br>'+esc(USR_ROLES[u.role]||u.role)+(u.nursery?' · '+esc(u.nursery):'')+'</div>'
+    +'<div class="w v">'+when+'</div>'
     +'<div class="w">Password: <span class="pw">'+esc(pw)+'</span></div>'
-    +'<div class="n">To sign in: open the portal, tap “Scan QR card to sign in” and show this card to the camera. Keep the card safe: anyone who has it can sign in. If it is lost, ask the administrator to make a new one.</div></div>';
+    +'<div class="n">To sign in: open the portal, tap “Scan QR card to sign in” and show this card to the camera. Keep the card safe: anyone who has it can sign in'+((f||t)?' during the validity time above':'')+'. If it is lost, ask the administrator to make a new one.</div></div>';
   byId('modal').style.display='flex';
+  usrLoad();
 }
 function usrCardPrint(){
   const c=byId('usr-card');if(!c)return;

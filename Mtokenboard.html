@@ -21406,7 +21406,8 @@ __copyGuard();
     if (res.error && !res.data) {
       var msg = res.error.message || String(res.error);
       try { if (res.error.context && res.error.context.json) { var j = await res.error.context.json(); if (j && j.message) msg = j.message; } } catch (e) { }
-      if (/failed to send|not found|fetch/i.test(msg)) msg = 'QR sign-in is not set up yet (the "' + (SUPABASE_CONFIG.qrFunction || 'qr-login') + '" Edge Function could not be reached).';
+      var http = ''; try { if (res.error.context && res.error.context.status) http = ' HTTP ' + res.error.context.status + '.'; } catch (e) { }
+      if (/failed to send|not found|fetch/i.test(msg)) msg = 'QR sign-in is not set up yet (the "' + (SUPABASE_CONFIG.qrFunction || 'qr-login') + '" Edge Function could not be reached.' + http + ' Detail: ' + msg + ').';
       return { success: false, message: msg };
     }
     return res.data || { success: false, message: 'No response from the server.' };

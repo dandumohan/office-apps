@@ -1178,6 +1178,43 @@
     .cg-empty { padding: 22px 20px; color: #6B7280; font-size: 13.5px; border-top: 1px solid #C9CCD3; }
     .cg-more { padding: 10px 20px 14px; color: #6B7280; font-size: 12.5px; }
     #mu_roll_wrap { max-height: none !important; overflow: visible !important; }
+
+    /* ===== QR sign-in ===== */
+    #loginTabs button { font-size: 12.5px; padding-left: 6px; padding-right: 6px; }
+    .qr-stage { position: relative; width: 100%; height: 215px; border-radius: 14px; overflow: hidden; background: #14161c; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .qr-stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+    .qr-stage.live video { display: block; }
+    .qr-frame { position: absolute; inset: 17%; border: 2px solid rgba(255, 255, 255, .9); border-radius: 14px; box-shadow: 0 0 0 999px rgba(0, 0, 0, .35); display: none; }
+    .qr-stage.live .qr-frame { display: block; }
+    .qr-idle { color: #cfd3dc; text-align: center; font-size: 13px; padding: 0 24px; }
+    .qr-stage.live .qr-idle { display: none; }
+    .qr-idle svg { width: 56px; height: 56px; stroke: #cfd3dc; fill: none; stroke-width: 1.5; stroke-linejoin: round; margin-bottom: 8px; }
+    .qr-or { text-align: center; color: var(--muted); font-size: 12px; margin: 10px 0; }
+    .qr-alt { display: flex; gap: 8px; }
+    .qr-btn { flex: 1; text-align: center; border: 1px solid var(--border); background: #fff; color: var(--ink); border-radius: 10px; padding: 10px 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .qr-btn:hover { border-color: #C8189A; color: #C8189A; }
+    .qr-note { margin-top: 12px; font-size: 11.5px; color: var(--muted); text-align: center; }
+    .qrm-ov { position: fixed; inset: 0; z-index: 10070; background: rgba(20, 16, 40, .55); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .qrm-dlg { width: 100%; max-width: 460px; max-height: 94vh; overflow: auto; background: #fff; color: #1F2430; border-radius: 16px; padding: 18px 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, .35); font-size: 13.5px; }
+    .qrm-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    .qrm-h b { font-size: 16px; }
+    .qrm-h button { border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: #6B7280; width: auto; padding: 2px 8px; }
+    .qrm-sub { color: #6B7280; font-size: 12.5px; margin-bottom: 12px; }
+    .qrm-dlg label { display: block; font-size: 12px; font-weight: 600; margin: 10px 0 4px; }
+    .qrm-dlg select { width: 100%; padding: 8px 10px; border: 1px solid #D5D9E0; border-radius: 10px; font: inherit; }
+    .qrm-chk { display: flex !important; align-items: center; gap: 8px; font-weight: 500 !important; }
+    .qrm-chk input { width: auto; }
+    .qrm-info { background: #F4F5F9; border-radius: 10px; padding: 9px 12px; margin: 8px 0; font-size: 12.5px; color: #374151; }
+    .qrm-warn { background: #FFF6E5; border: 1px solid #F5D48F; border-radius: 10px; padding: 9px 12px; margin: 10px 0 0; font-size: 12px; color: #7A4B00; }
+    .qrm-err { background: #FDECEC; border: 1px solid #F3B4B4; color: #9B1C1C; border-radius: 10px; padding: 9px 12px; margin: 8px 0; font-size: 12.5px; }
+    .qrm-img { display: block; margin: 8px auto 6px; width: 230px; height: 230px; image-rendering: pixelated; border: 1px solid #E3E5EA; border-radius: 12px; }
+    .qrm-nm { text-align: center; font-weight: 700; font-size: 15px; }
+    .qrm-ex { text-align: center; color: #6B7280; font-size: 12px; margin-bottom: 4px; }
+    .qrm-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; justify-content: flex-end; }
+    .qrm-btns button { width: auto; font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 10px; border: 1px solid #D5D9E0; background: #fff; cursor: pointer; }
+    .qrm-btns button.pri { background: linear-gradient(135deg, #E07A1F, #C8189A); border-color: transparent; color: #fff; }
+    .qrm-btns button.dng { color: #B42318; margin-right: auto; }
+    .qrm-btns button:disabled { opacity: .55; cursor: default; }
   </style>
 </head>
 <body>
@@ -1191,8 +1228,9 @@
       <div class="visitor-counter" data-visitors title="Total visits to this site"></div>
 
       <div class="login-tabs" id="loginTabs">
-        <button type="button" id="tabPwd" class="active" onclick="setLoginMode('password')">Email &amp; Password</button>
+        <button type="button" id="tabPwd" class="active" onclick="setLoginMode('password')">Password</button>
         <button type="button" id="tabOtp" onclick="setLoginMode('otp')">Mobile OTP</button>
+        <button type="button" id="tabQr" onclick="setLoginMode('qr')">QR Code</button>
       </div>
 
       <div class="login-error" id="loginError"></div>
@@ -1209,6 +1247,25 @@
           <input type="password" id="login_password" placeholder="********" autocomplete="current-password">
         </div>
         <button class="btn-primary" id="loginBtn" onclick="doPasswordLogin()">Sign In</button>
+      </div>
+
+      <!-- Option 3: personal QR code (camera, picture or typed code) -->
+      <div id="loginModeQr" style="display:none;">
+        <div class="qr-stage" id="qrStage">
+          <video id="qrVideo" playsinline muted></video><div class="qr-frame"></div>
+          <div class="qr-idle" id="qrIdle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg><div>Scan your personal QR code to sign in</div></div>
+        </div>
+        <button class="btn-primary" id="qrScanBtn" type="button" onclick="qrToggleScan_()">Scan with camera</button>
+        <div class="qr-or">or</div>
+        <div class="qr-alt">
+          <label class="qr-btn" for="qrFile">Upload a picture</label><input type="file" id="qrFile" accept="image/*" hidden>
+          <button type="button" class="qr-btn" onclick="qrShowTyped_()">Type the code</button>
+        </div>
+        <div id="qrTyped" style="display:none; margin-top:10px;">
+          <div class="login-field"><label for="qr_code_in">QR code or login link</label><input type="text" id="qr_code_in" placeholder="Paste the code here" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+          <button class="btn-primary" type="button" onclick="qrSignInTyped_()">Sign In</button>
+        </div>
+        <div class="qr-note">Your administrator gives you a personal QR code. Keep it private, like a password.</div>
       </div>
 
       <!-- Option 2: mobile number + OTP -->
@@ -4321,6 +4378,8 @@
           </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -4579,7 +4638,8 @@
     url: (window.APP_CONFIG || {}).supabaseUrl || 'https://ewnrcnfyiulrjritaeam.supabase.co',
     anonKey: (window.APP_CONFIG || {}).anonKey || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3bnJjbmZ5aXVscmpyaXRhZWFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxOTEwMDYsImV4cCI6MjEwNzc2NzAwNn0.rbJNPpBgS4k2uKxM9Igk6S7rN_FL3gZcoJu-8jkgeD8',
     timezone: 'Asia/Kolkata',          // used for the login time / day rules
-    adminFunction: 'admin-users'       // Edge Function that creates / deletes login users
+    adminFunction: 'admin-users',      // Edge Function that creates / deletes login users
+    qrFunction: 'qr-login'             // Edge Function that issues / checks QR sign-in codes
   };
 
   /* last few script errors, attached to Technical tickets */
@@ -6543,7 +6603,7 @@
   function accessProblem_(u, method, cfg) {
     if (u.isAdmin) return '';
     if (!u.active) return 'Your account is currently deactivated. Please contact your administrator.';
-    const label = method === 'password' ? 'Email & password' : 'Mobile OTP';
+    const label = method === 'password' ? 'Email & password' : (method === 'qr' ? 'QR code' : 'Mobile OTP');
     if (cfg && cfg[method] === false) return label + ' sign-in is currently unavailable. Please use the other sign-in option or contact your administrator.';
     const now = nowParts_();
     if (u.validFrom && now.date < u.validFrom) return 'Your access begins on ' + fmtDMY_(u.validFrom) + '.';
@@ -6575,8 +6635,8 @@
     try {
       const res = await db().from('app_settings').select('value').eq('key', 'login_config').maybeSingle();
       const v = res.data && res.data.value;
-      return { password: !v || v.password !== false, otp: !v || v.otp !== false };
-    } catch (e) { return { password: true, otp: true }; }
+      return { password: !v || v.password !== false, otp: !v || v.otp !== false, qr: !v || v.qr !== false };
+    } catch (e) { return { password: true, otp: true, qr: true }; }
   };
 
   let _who = { identity: '', name: '' };
@@ -6590,7 +6650,7 @@
     const problem = accessProblem_(u, method, await API_.getLoginConfig());
     if (problem) { await db().auth.signOut(); return { success: false, message: problem }; }
     const identity = (u.email || u.mobile || fallbackIdentity || '').toLowerCase();
-    _who = { identity: identity, name: u.name || identity };
+    _who = { identity: identity, name: u.name || identity, method: method === 'password' ? 'Email & Password' : (method === 'qr' ? 'QR Code' : 'Mobile OTP') };
     return { success: true, token: 'sb:' + u.id, name: u.name || identity, isAdmin: u.isAdmin, identity: identity, permissions: userPerms_(u) };
   }
 
@@ -6644,7 +6704,7 @@
   API_.logLogout = async (token, device) => {
     const who = _who;                                   // captured before the screen clears its own state
     const isMobile = /^\d{10}$/.test(who.identity);
-    if (who.identity) logLoginEvent_(who.identity, who.name, isMobile ? 'Mobile OTP' : 'Email & Password', 'Logout', 'Success', '', device);
+    if (who.identity) logLoginEvent_(who.identity, who.name, who.method || (isMobile ? 'Mobile OTP' : 'Email & Password'), 'Logout', 'Success', '', device);
     _who = { identity: '', name: '' };
     try { await db().auth.signOut(); } catch (e) { /* ignore */ }
     return { success: true };
@@ -6771,14 +6831,14 @@
     ck_(await db().from('app_settings').upsert({ office_id: office, key: key, value: value }, { onConflict: 'office_id,key' }));
   }
 
-  API_.adminGetLoginSettings = async () => { requireAdmin_(); const c = await API_.getLoginConfig(); return { password: c.password, otp: c.otp, timezone: SUPABASE_CONFIG.timezone }; };
+  API_.adminGetLoginSettings = async () => { requireAdmin_(); const c = await API_.getLoginConfig(); return { password: c.password, otp: c.otp, qr: c.qr, timezone: SUPABASE_CONFIG.timezone }; };
   API_.adminSetLoginConfig = async (token, cfg) => {
     requireAdmin_();
     cfg = cfg || {};
-    const pwd = cfg.password !== false, otp = cfg.otp !== false;
+    const pwd = cfg.password !== false, otp = cfg.otp !== false, qr = cfg.qr !== false;
     if (!pwd && !otp) return { success: false, message: 'At least one login method must stay enabled.' };
-    await setSetting_('login_config', { password: pwd, otp: otp });
-    logActivityRow_(_who.identity, _who.name, 'Users', 'Changed login screens', 'Email & Password: ' + (pwd ? 'on' : 'off') + ', Mobile OTP: ' + (otp ? 'on' : 'off'), 'Success');
+    await setSetting_('login_config', { password: pwd, otp: otp, qr: qr });
+    logActivityRow_(_who.identity, _who.name, 'Users', 'Changed login screens', 'Email & Password: ' + (pwd ? 'on' : 'off') + ', Mobile OTP: ' + (otp ? 'on' : 'off') + ', QR code: ' + (qr ? 'on' : 'off'), 'Success');
     return { success: true };
   };
 
@@ -7111,12 +7171,14 @@
             <option value="inactive">Inactive only</option>
           </select>
           <button class="action primary" style="width:auto; flex:0 0 auto;" onclick="umShowForm('')">+ Add User</button>
+          <button class="action" style="width:auto; flex:0 0 auto;" onclick="qrBulkOpen_()" title="Generate a personal QR login code for every active user and print the cards">QR cards for all users</button>
         </div>
         <div style="border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px; margin-bottom:10px; background:#FAFAFC;">
           <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:center;">
             <div style="font-size:12px; font-weight:700;">Login screens for everyone (except administrators):</div>
             <label style="display:flex; align-items:center; gap:6px; font-size:12px;"><input type="checkbox" id="um_g_pwd" style="width:auto;"> Email &amp; Password</label>
             <label style="display:flex; align-items:center; gap:6px; font-size:12px;"><input type="checkbox" id="um_g_otp" style="width:auto;"> Mobile OTP</label>
+            <label style="display:flex; align-items:center; gap:6px; font-size:12px;"><input type="checkbox" id="um_g_qr" style="width:auto;"> QR Code</label>
             <button class="action" style="width:auto;" onclick="umSaveLoginConfig()">Save</button>
           </div>
           <div style="font-size:11px; color:var(--muted); margin-top:4px;">Switching a screen off hides it on the login page and blocks that method for all non-administrators. Dates and times below are in <b id="um_tz">the script time zone</b>.</div>
@@ -7147,14 +7209,14 @@
         umTimezone = s.timezone || '';
         document.getElementById('um_tz').textContent = umTimezone || 'the script time zone';
         document.getElementById('um_g_pwd').checked = s.password !== false;
-        document.getElementById('um_g_otp').checked = s.otp !== false;
+        document.getElementById('um_g_otp').checked = s.otp !== false; document.getElementById('um_g_qr').checked = s.qr !== false;
       })
       .withFailureHandler(err => umMsg(err && err.message ? err.message : String(err), true))
       .adminGetLoginSettings(authToken);
   }
 
   function umSaveLoginConfig() {
-    const cfg = { password: document.getElementById('um_g_pwd').checked, otp: document.getElementById('um_g_otp').checked };
+    const cfg = { password: document.getElementById('um_g_pwd').checked, otp: document.getElementById('um_g_otp').checked, qr: document.getElementById('um_g_qr').checked };
     if (!cfg.password && !cfg.otp) { umMsg('At least one sign-in option must remain enabled.', true); return; }
     umMsg('Saving...');
     gsr()
@@ -7169,7 +7231,7 @@
   function umReloadLoginSettings() {
     gsr().withSuccessHandler(s => {
       document.getElementById('um_g_pwd').checked = s.password !== false;
-      document.getElementById('um_g_otp').checked = s.otp !== false;
+      document.getElementById('um_g_otp').checked = s.otp !== false; document.getElementById('um_g_qr').checked = s.qr !== false;
     }).adminGetLoginSettings(authToken);
   }
 
@@ -7186,7 +7248,7 @@
 
   function umLoad() {
     gsr()
-      .withSuccessHandler(rows => { umUsers = rows || []; umRender(); })
+      .withSuccessHandler(rows => { umUsers = rows || []; umRender(); if (window.qrLoadStatus_) qrLoadStatus_(); })
       .withFailureHandler(err => {
         umMsg(err && err.message ? err.message : String(err), true);
         const tb = document.getElementById('um_tbody');
@@ -7212,7 +7274,8 @@
 
     tbody.innerHTML = rows.map(u => {
       const login = (u.Has_Password && u.Allow_Password ? '<span class="um-badge um-login">Password</span>' : '') +
-                    (u.Mobile && u.Allow_OTP ? '<span class="um-badge um-login">OTP</span>' : '');
+                    (u.Mobile && u.Allow_OTP ? '<span class="um-badge um-login">OTP</span>' : '') +
+                    ((window.QR_STATUS_ || {})[u.User_id] ? '<span class="um-badge um-login" title="Holds a live QR login code">QR</span>' : '');
       let status = u.Active ? '<span class="um-badge um-on">Active</span>' : '<span class="um-badge um-off">Inactive</span>';
       if (u.Active && u.Period_State === 'expired') status = '<span class="um-badge um-off">Expired</span>';
       else if (u.Active && u.Period_State === 'pending') status = '<span class="um-badge um-warn">Not started</span>';
@@ -7221,6 +7284,7 @@
         '<button onclick="umShowForm(\'' + id + '\')">Edit</button>' +
         (u.Is_Admin ? '' :
           '<button onclick="umToggle(\'' + id + '\',' + (u.Active ? 'false' : 'true') + ')">' + (u.Active ? 'Deactivate' : 'Activate') + '</button>') +
+        (u.Is_Admin || !u.Email ? '' : '<button onclick="qrAdminOpen_(\'' + id + '\')" title="Create, print or revoke this user\'s QR login code">QR</button>') +
         '<button onclick="umUnlock(\'' + id + '\')" title="Clear the login lock / OTP limits for this user">Unlock</button>' +
         (u.Is_Admin ? '' : '<button class="danger" onclick="umDelete(\'' + id + '\')">Delete</button>');
       return '<tr class="' + (u.Active ? '' : 'um-inactive') + '">' +
@@ -8013,12 +8077,13 @@
 
   // Shows only the login options that are switched on (a single option shows no tab bar).
   function applyLoginConfig() {
-    const pwdOn = loginCfg.password !== false, otpOn = loginCfg.otp !== false;
-    document.getElementById('tabPwd').style.display = pwdOn ? '' : 'none';
-    document.getElementById('tabOtp').style.display = otpOn ? '' : 'none';
-    document.getElementById('loginTabs').style.display = (pwdOn && otpOn) ? 'flex' : 'none';
-    if (loginMode === 'password' && !pwdOn && otpOn) setLoginMode('otp');
-    else if (loginMode === 'otp' && !otpOn && pwdOn) setLoginMode('password');
+    const on = { password: loginCfg.password !== false, otp: loginCfg.otp !== false, qr: loginCfg.qr !== false };
+    document.getElementById('tabPwd').style.display = on.password ? '' : 'none';
+    document.getElementById('tabOtp').style.display = on.otp ? '' : 'none';
+    document.getElementById('tabQr').style.display = on.qr ? '' : 'none';
+    const n = (on.password ? 1 : 0) + (on.otp ? 1 : 0) + (on.qr ? 1 : 0);
+    document.getElementById('loginTabs').style.display = n > 1 ? 'flex' : 'none';
+    if (!on[loginMode]) { const next = ['password', 'otp', 'qr'].find(m => on[m]); if (next) setLoginMode(next); }
   }
 
   function loadLoginConfig() {
@@ -8030,6 +8095,7 @@
 
   function updateLoginSubtitle() {
     const el = document.getElementById('loginSubtitle');
+    if (loginMode === 'qr') { el.textContent = 'Scan your personal QR code to sign in'; return; }
     if (loginMode === 'password') {
       el.textContent = 'Sign in to manage advance & expenditure tokens';
     } else if (document.getElementById('loginStepOtp').style.display !== 'none') {
@@ -8046,11 +8112,14 @@
     document.getElementById('tabOtp').classList.toggle('active', mode === 'otp');
     document.getElementById('loginModePassword').style.display = mode === 'password' ? 'block' : 'none';
     document.getElementById('loginModeOtp').style.display = mode === 'otp' ? 'block' : 'none';
+    document.getElementById('tabQr').classList.toggle('active', mode === 'qr');
+    document.getElementById('loginModeQr').style.display = mode === 'qr' ? 'block' : 'none';
+    if (mode !== 'qr' && window.qrStopScan_) qrStopScan_();
     updateLoginSubtitle();
     const focusEl = mode === 'password'
       ? document.getElementById('login_email')
       : (document.getElementById('loginStepOtp').style.display !== 'none' ? document.getElementById('login_otp') : document.getElementById('login_mobile'));
-    if (focusEl) focusEl.focus();
+    if (focusEl && mode !== 'qr') focusEl.focus();
   }
 
   function doPasswordLogin() {
@@ -21237,6 +21306,273 @@ __copyGuard();
   };
   new MutationObserver(() => { const s = $('screen-report-acc'); if (s && s.classList.contains('active') && !s.dataset.blsInit) { s.dataset.blsInit = '1'; blsInit_(); } }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
   if ($('screen-report-acc') && $('screen-report-acc').classList.contains('active')) blsInit_();
+})();
+</script>
+<script>
+/* ===== QR sign-in: login-screen scanner + administrator tools (create / print / revoke) ===== */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var QS = { stream: null, raf: 0, live: false, busy: false, det: null, errAt: 0 };
+  var ST = {};                                   // user id -> live QR code record (administrators)
+  window.QR_STATUS_ = ST;
+
+  /* ---------- reading a code ---------- */
+  function parseCode_(t) {
+    t = String(t || '').trim();
+    var m = /[#?&]qr=(tdq_[A-Za-z0-9_\-]{20,})/.exec(t);
+    if (m) return m[1];
+    return /^tdq_[A-Za-z0-9_\-]{20,}$/.test(t) ? t : '';
+  }
+  function finish_(res) {
+    authToken = res.token; authIdentity = res.identity || ''; authIsAdmin = !!res.isAdmin; authPerms = res.permissions || null;
+    applyPermissionsToUI();
+    $('userMgmtBtn').style.display = res.isAdmin ? '' : 'none';
+    $('userChip').textContent = res.name || res.identity || '';
+    $('loginScreen').style.display = 'none'; $('appScreen').style.display = 'block';
+    loginShowInfo(''); bootApp();
+  }
+  function signIn_(code) {
+    if (QS.busy) return; QS.busy = true; loginShowError(''); loginShowInfo('QR code read. Signing in...');
+    gsr().withSuccessHandler(function (res) {
+      QS.busy = false; loginShowInfo('');
+      if (res && res.success) finish_(res); else loginShowError((res && res.message) || 'This QR code could not be used.');
+    }).withFailureHandler(function (err) {
+      QS.busy = false; loginShowInfo(''); loginShowError('Sign-in could not be completed. ' + ((err && err.message) || ''));
+    }).loginWithQr(code, deviceInfo());
+  }
+  function got_(text) {
+    var code = parseCode_(text);
+    if (code) { stopScan_(); signIn_(code); return; }
+    if (Date.now() - QS.errAt > 3000) { QS.errAt = Date.now(); loginShowError('That QR code is not a Token Dashboard sign-in code.'); }
+  }
+
+  /* ---------- camera ---------- */
+  function stopScan_() {
+    QS.live = false; cancelAnimationFrame(QS.raf);
+    if (QS.stream) { QS.stream.getTracks().forEach(function (t) { t.stop(); }); QS.stream = null; }
+    var v = $('qrVideo'); if (v) v.srcObject = null;
+    var st = $('qrStage'); if (st) st.classList.remove('live');
+    var b = $('qrScanBtn'); if (b) b.textContent = 'Scan with camera';
+  }
+  window.qrStopScan_ = stopScan_;
+  window.qrToggleScan_ = async function () {
+    loginShowError('');
+    if (QS.live) { stopScan_(); return; }
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      loginShowError('The camera needs a secure (https) page. Please upload a picture of the QR code instead.'); return;
+    }
+    try { QS.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }); }
+    catch (e) {
+      loginShowError(/denied|permission|notallowed/i.test(String(e && (e.name + ' ' + e.message))) ? 'Camera permission was denied. Allow the camera in your browser, or upload a picture of the QR code.' : 'The camera could not be started. You can upload a picture of the QR code instead.');
+      return;
+    }
+    var v = $('qrVideo'); v.srcObject = QS.stream; try { await v.play(); } catch (e) { }
+    $('qrStage').classList.add('live'); QS.live = true; $('qrScanBtn').textContent = 'Stop camera';
+    var cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }), n = 0;
+    QS.det = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+    (function loop() {
+      if (!QS.live) return; QS.raf = requestAnimationFrame(loop);
+      if (++n % 4 || v.readyState < 2 || !v.videoWidth) return;
+      if (QS.det) { QS.det.detect(v).then(function (r) { if (r && r[0] && QS.live) got_(r[0].rawValue); }).catch(function () { }); return; }
+      var w = Math.min(640, v.videoWidth), h = Math.round(w * v.videoHeight / v.videoWidth); cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h);
+      if (window.jsQR) { var r = jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' }); if (r && r.data) got_(r.data); }
+    })();
+  };
+
+  /* ---------- picture / typed code ---------- */
+  function decodeFile_(file) {
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      var k = Math.min(1, 1400 / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k);
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, w, h);
+      var r = window.jsQR && jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' });
+      if (r && r.data) got_(r.data); else loginShowError('No QR code could be read from that picture. Try a sharper, well-lit picture of the whole code.');
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); loginShowError('That file could not be opened as a picture.'); };
+    img.src = url;
+  }
+  window.qrShowTyped_ = function () { var t = $('qrTyped'); t.style.display = t.style.display === 'none' ? 'block' : 'none'; if (t.style.display === 'block') $('qr_code_in').focus(); };
+  window.qrSignInTyped_ = function () {
+    var c = parseCode_($('qr_code_in').value);
+    if (!c) { loginShowError('Please paste the full QR code or login link you were given.'); return; }
+    signIn_(c);
+  };
+
+  /* ---------- API: sign in with a code ---------- */
+  async function qrFn_(body) {
+    var res = await db().functions.invoke(SUPABASE_CONFIG.qrFunction || 'qr-login', { body: body });
+    if (res.error && !res.data) {
+      var msg = res.error.message || String(res.error);
+      try { if (res.error.context && res.error.context.json) { var j = await res.error.context.json(); if (j && j.message) msg = j.message; } } catch (e) { }
+      if (/failed to send|not found|fetch/i.test(msg)) msg = 'QR sign-in is not set up yet (the "' + (SUPABASE_CONFIG.qrFunction || 'qr-login') + '" Edge Function could not be reached).';
+      return { success: false, message: msg };
+    }
+    return res.data || { success: false, message: 'No response from the server.' };
+  }
+  API_.loginWithQr = async function (code, device) {
+    var out, ident = '';
+    try {
+      var d = await qrFn_({ action: 'login', token: code });
+      if (!d.success) out = { success: false, message: d.message || 'This QR code could not be used.' };
+      else {
+        ident = d.email || '';
+        var v = await db().auth.verifyOtp({ token_hash: d.token_hash, type: 'magiclink' });
+        if (v.error || !v.data || !v.data.user) v = await db().auth.verifyOtp({ token_hash: d.token_hash, type: 'email' });
+        if (v.error || !v.data || !v.data.user) out = { success: false, message: 'Sign-in could not be completed. Please try again.' };
+        else out = await completeLogin_(v.data.user, 'qr', d.email);
+      }
+    } catch (e) { out = { success: false, message: 'QR sign-in could not be completed. ' + ((e && e.message) || '') }; }
+    logLoginEvent_(ident || 'QR code', out.success ? out.name : '', 'QR Code', 'Login', out.success ? 'Success' : loginFailResult_(out.message), out.success ? '' : out.message, device);
+    return out;
+  };
+
+  /* ---------- API: administrators ---------- */
+  API_.adminQrCreate = async function (t, o) {
+    requireAdmin_(); o = o || {};
+    var r = await qrFn_({ action: 'create', user_ids: o.user_ids || [], days_valid: o.days_valid || null, single_use: !!o.single_use });
+    if (r.success) logActivityRow_(_who.identity, _who.name, 'Users', 'QR login code issued', (r.results || []).filter(function (x) { return x.ok; }).length + ' user(s)', 'Success');
+    return r;
+  };
+  API_.adminQrRevoke = async function (t, o) {
+    requireAdmin_(); var r = await qrFn_({ action: 'revoke', user_ids: (o && o.user_ids) || [] });
+    if (r.success) logActivityRow_(_who.identity, _who.name, 'Users', 'QR login code revoked', ((o && o.user_ids) || []).length + ' user(s)', 'Success');
+    return r;
+  };
+  API_.adminQrStatus = async function () { requireAdmin_(); return qrFn_({ action: 'status' }); };
+  window.qrLoadStatus_ = function () {
+    gsr().withSuccessHandler(function (r) {
+      Object.keys(ST).forEach(function (k) { delete ST[k]; });
+      ((r && r.tokens) || []).forEach(function (t) { ST[t.user_id] = t; });
+      if ($('um_tbody') && typeof umRender === 'function') umRender();
+    }).withFailureHandler(function () { }).adminQrStatus(authToken);
+  };
+
+  /* ---------- drawing / printing ---------- */
+  function link_(token) { return location.href.split('#')[0].split('?')[0] + '#qr=' + token; }
+  window.qrCanvas_ = function (text, px) {
+    var q = qrcode(0, 'M'); q.addData(text); q.make();
+    var n = q.getModuleCount(), quiet = 4, cell = Math.max(2, Math.floor(px / (n + quiet * 2))), size = cell * (n + quiet * 2);
+    var c = document.createElement('canvas'); c.width = c.height = size; var x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, size, size); x.fillStyle = '#000';
+    for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + quiet) * cell, (r + quiet) * cell, cell, cell);
+    return c;
+  };
+  function ddmmyyyy_(iso) { var d = new Date(iso); return isNaN(d) ? '' : (d.getDate() < 10 ? '0' : '') + d.getDate() + '.' + (d.getMonth() < 9 ? '0' : '') + (d.getMonth() + 1) + '.' + d.getFullYear(); }
+  function cardHtml_(c) {
+    return '<div class="card"><div class="hd"><b>Token Dashboard</b><span>QR sign-in</span></div><img src="' + c.img + '"><div class="nm">' + umEsc(c.name) + '</div>' +
+      (c.office ? '<div class="of">' + umEsc(c.office) + '</div>' : '') +
+      '<div class="ft">Open the dashboard &gt; QR Code &gt; scan this code.<br>' + (c.single ? 'One-time code. ' : '') + (c.exp ? 'Valid till ' + ddmmyyyy_(c.exp) + '. ' : 'No expiry. ') + 'Keep it private, like a password.</div></div>';
+  }
+  function printCards_(cards, title) {
+    var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+    var d = f.contentWindow.document; d.open();
+    d.write('<!doctype html><html><head><meta charset="utf-8"><title>' + umEsc(title) + '</title><style>' +
+      '@page{size:A4;margin:10mm}body{font-family:Arial,Helvetica,sans-serif;margin:0}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8mm}' +
+      '.card{border:1.2px solid #444;border-radius:4mm;padding:5mm;text-align:center;break-inside:avoid;page-break-inside:avoid}' +
+      '.hd{display:flex;justify-content:space-between;align-items:baseline;font-size:11pt;border-bottom:1px solid #bbb;padding-bottom:2mm;margin-bottom:3mm}.hd span{font-size:9pt;color:#555}' +
+      'img{width:52mm;height:52mm}.nm{font-weight:700;font-size:14pt;margin-top:2mm}.of{font-size:10pt;color:#444}.ft{font-size:8pt;color:#555;margin-top:2mm;line-height:1.4}' +
+      '</style></head><body><div class="grid">' + cards.map(cardHtml_).join('') + '</div></body></html>');
+    d.close();
+    setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { } setTimeout(function () { f.remove(); }, 60000); }, 450);
+  }
+  function download_(c, name) {
+    var pad = 70, out = document.createElement('canvas'); out.width = c.width; out.height = c.height + pad; var x = out.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, out.width, out.height); x.drawImage(c, 0, 0);
+    x.fillStyle = '#111'; x.textAlign = 'center'; x.font = 'bold 26px Arial'; x.fillText(name, out.width / 2, c.height + 30); x.font = '16px Arial'; x.fillStyle = '#555'; x.fillText('Token Dashboard - QR sign-in', out.width / 2, c.height + 56);
+    var a = document.createElement('a'); a.href = out.toDataURL('image/png'); a.download = 'qr-login-' + String(name).replace(/[^\w]+/g, '_') + '.png'; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function copy_(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+    return Promise.resolve(false);
+  }
+
+  /* ---------- administrator dialog ---------- */
+  var M = { mode: '', uid: '', last: [] };
+  function close_() { var m = $('qrm'); if (m) m.remove(); }
+  window.qrClose_ = close_;
+  function open_(title, sub) {
+    close_(); var m = document.createElement('div'); m.className = 'qrm-ov'; m.id = 'qrm';
+    m.innerHTML = '<div class="qrm-dlg" role="dialog" aria-modal="true"><div class="qrm-h"><b>' + umEsc(title) + '</b><button type="button" onclick="qrClose_()" aria-label="Close">&times;</button></div><div class="qrm-sub">' + sub + '</div><div id="qrmBody"></div></div>';
+    m.addEventListener('click', function (e) { if (e.target === m) close_(); });
+    document.body.appendChild(m);
+  }
+  var OPT = '<label for="qrmDays">Valid for</label><select id="qrmDays"><option value="30">30 days</option><option value="90" selected>90 days</option><option value="365">1 year</option><option value="0">No expiry</option></select>' +
+    '<label class="qrm-chk"><input type="checkbox" id="qrmOnce"> One-time code (works for a single sign-in)</label>';
+  var FILEWARN = location.protocol === 'file:' ? '<div class="qrm-err">The dashboard is open from a file on this computer. Open it from its web (https) address before creating codes, otherwise phones cannot open the login link inside the QR.</div>' : '';
+  function opts_() { var d = Number($('qrmDays').value); return { days_valid: d > 0 ? d : null, single_use: $('qrmOnce').checked }; }
+  function userById_(id) { return (umUsers || []).filter(function (u) { return String(u.User_id) === String(id); })[0]; }
+  function officeOf_(u) { try { return (typeof officeName_ === 'function' && officeName_(u.Office_Id)) || ''; } catch (e) { return ''; } }
+
+  window.qrAdminOpen_ = function (id) {
+    var u = userById_(id); if (!u) return; M.mode = 'one'; M.uid = id;
+    open_('QR login - ' + u.Name, umEsc(u.Email || ''));
+    var st = ST[id], info = st ? '<div class="qrm-info">A QR code is active (created ' + ddmmyyyy_(st.created_at) + (st.expires_at ? ', valid till ' + ddmmyyyy_(st.expires_at) : ', no expiry') + (st.single_use ? ', one-time' : '') +
+      '). Signed in with it ' + (st.use_count || 0) + ' time(s)' + (st.last_used_at ? ', last on ' + ddmmyyyy_(st.last_used_at) : '') + '.<br>Creating a new code replaces it.</div>' : '<div class="qrm-info">This user has no QR code yet.</div>';
+    $('qrmBody').innerHTML = FILEWARN + info + OPT + '<div id="qrmMsg"></div><div class="qrm-btns">' + (st ? '<button type="button" class="dng" onclick="qrRevokeOne_()">Revoke code</button>' : '') +
+      '<button type="button" onclick="qrClose_()">Close</button><button type="button" class="pri" id="qrmGo" onclick="qrCreateOne_()">Create QR code</button></div>';
+  };
+  window.qrCreateOne_ = function () {
+    var u = userById_(M.uid), o = opts_(); o.user_ids = [M.uid]; $('qrmGo').disabled = true; $('qrmGo').textContent = 'Creating...'; $('qrmMsg').innerHTML = '';
+    gsr().withSuccessHandler(function (r) {
+      var x = r && r.success && r.results && r.results[0];
+      if (!x || !x.ok) { $('qrmGo').disabled = false; $('qrmGo').textContent = 'Create QR code'; $('qrmMsg').innerHTML = '<div class="qrm-err">' + umEsc((x && x.reason) || (r && r.message) || 'The code could not be created.') + '</div>'; return; }
+      var c = qrCanvas_(link_(x.token), 420); ST[M.uid] = { user_id: M.uid, created_at: new Date().toISOString(), expires_at: x.expires_at, single_use: x.single_use, use_count: 0 };
+      M.last = [{ name: u.Name, office: officeOf_(u), img: c.toDataURL('image/png'), exp: x.expires_at, single: x.single_use, link: link_(x.token), canvas: c }];
+      if ($('um_tbody')) umRender();
+      $('qrmBody').innerHTML = '<img class="qrm-img" alt="QR code" src="' + M.last[0].img + '"><div class="qrm-nm">' + umEsc(u.Name) + '</div><div class="qrm-ex">' + (x.expires_at ? 'Valid till ' + ddmmyyyy_(x.expires_at) : 'No expiry') + (x.single_use ? ' \u00b7 one-time' : '') + '</div>' +
+        '<div class="qrm-warn">This code is shown only now. Share it privately (print it or send the picture). Anyone who holds it can sign in as this user until it expires or is revoked.</div><div id="qrmMsg"></div>' +
+        '<div class="qrm-btns"><button type="button" onclick="qrCopy_()">Copy login link</button><button type="button" onclick="qrDownload_()">Download PNG</button><button type="button" class="pri" onclick="qrPrint_()">Print card</button></div>';
+    }).withFailureHandler(function (e) { $('qrmGo').disabled = false; $('qrmGo').textContent = 'Create QR code'; $('qrmMsg').innerHTML = '<div class="qrm-err">' + umEsc((e && e.message) || String(e)) + '</div>'; }).adminQrCreate(authToken, o);
+  };
+  window.qrRevokeOne_ = function () {
+    if (!confirm('Revoke this user\'s QR code? It will stop working immediately.')) return;
+    gsr().withSuccessHandler(function (r) {
+      if (r && r.success) { delete ST[M.uid]; if ($('um_tbody')) umRender(); close_(); } else $('qrmMsg').innerHTML = '<div class="qrm-err">' + umEsc((r && r.message) || 'Could not revoke.') + '</div>';
+    }).withFailureHandler(function (e) { $('qrmMsg').innerHTML = '<div class="qrm-err">' + umEsc((e && e.message) || String(e)) + '</div>'; }).adminQrRevoke(authToken, { user_ids: [M.uid] });
+  };
+  window.qrPrint_ = function () { printCards_(M.last, 'QR login cards'); };
+  window.qrDownload_ = function () { if (M.last[0]) download_(M.last[0].canvas, M.last[0].name); };
+  window.qrCopy_ = function () { if (!M.last[0]) return; copy_(M.last[0].link).then(function (ok) { $('qrmMsg').innerHTML = ok ? '<div class="qrm-info">Login link copied.</div>' : '<div class="qrm-err">Copy is not available in this browser.</div>'; }); };
+
+  /* bulk: one card for every active user who has an email */
+  window.qrBulkOpen_ = function () {
+    var list = (umUsers || []).filter(function (u) { return !u.Is_Admin && u.Active && u.Email; }); M.mode = 'bulk';
+    open_('QR cards for all users', 'Creates a personal QR code for every active user and prints the cards.');
+    var skipped = (umUsers || []).filter(function (u) { return !u.Is_Admin && u.Active && !u.Email; }).length;
+    $('qrmBody').innerHTML = FILEWARN + '<div class="qrm-info"><b>' + list.length + '</b> active user' + (list.length === 1 ? '' : 's') + ' with an email will get a card.' + (skipped ? ' ' + skipped + ' active user(s) have no email and are skipped (they can keep using Mobile OTP).' : '') +
+      '<br>Any QR code those users already hold is replaced.</div>' + OPT + '<div id="qrmMsg"></div><div class="qrm-btns"><button type="button" onclick="qrClose_()">Cancel</button><button type="button" class="pri" id="qrmGo"' + (list.length ? '' : ' disabled') + ' onclick="qrCreateBulk_()">Create &amp; print cards</button></div>';
+  };
+  window.qrCreateBulk_ = function () {
+    var list = (umUsers || []).filter(function (u) { return !u.Is_Admin && u.Active && u.Email; }), o = opts_();
+    if (!confirm('Create new QR codes for ' + list.length + ' user(s)? Their existing QR codes will stop working.')) return;
+    o.user_ids = list.map(function (u) { return u.User_id; }); $('qrmGo').disabled = true; $('qrmGo').textContent = 'Creating...';
+    gsr().withSuccessHandler(function (r) {
+      if (!r || !r.success) { $('qrmGo').disabled = false; $('qrmGo').textContent = 'Create & print cards'; $('qrmMsg').innerHTML = '<div class="qrm-err">' + umEsc((r && r.message) || 'The codes could not be created.') + '</div>'; return; }
+      var ok = [], bad = [];
+      (r.results || []).forEach(function (x) {
+        var u = userById_(x.user_id); if (!u) return;
+        if (!x.ok) { bad.push(u.Name + ': ' + x.reason); return; }
+        var c = qrCanvas_(link_(x.token), 420); ST[x.user_id] = { user_id: x.user_id, created_at: new Date().toISOString(), expires_at: x.expires_at, single_use: x.single_use, use_count: 0 };
+        ok.push({ name: u.Name, office: officeOf_(u), img: c.toDataURL('image/png'), exp: x.expires_at, single: x.single_use });
+      });
+      M.last = ok; if ($('um_tbody')) umRender();
+      $('qrmBody').innerHTML = '<div class="qrm-info"><b>' + ok.length + '</b> QR code(s) created.' + (bad.length ? ' ' + bad.length + ' skipped.' : '') + '</div>' +
+        (bad.length ? '<div class="qrm-err">' + bad.map(umEsc).join('<br>') + '</div>' : '') +
+        '<div class="qrm-warn">The codes are shown only now. Print the cards (or save as PDF) before closing this window.</div><div class="qrm-btns"><button type="button" onclick="qrClose_()">Close</button><button type="button" class="pri" onclick="qrPrint_()">Print ' + ok.length + ' card(s)</button></div>';
+      if (ok.length) printCards_(ok, 'QR login cards');
+    }).withFailureHandler(function (e) { $('qrmGo').disabled = false; $('qrmGo').textContent = 'Create & print cards'; $('qrmMsg').innerHTML = '<div class="qrm-err">' + umEsc((e && e.message) || String(e)) + '</div>'; }).adminQrCreate(authToken, o);
+  };
+
+  /* ---------- wiring ---------- */
+  document.addEventListener('DOMContentLoaded', function () {
+    var f = $('qrFile'); if (f) f.addEventListener('change', function () { if (f.files && f.files[0]) decodeFile_(f.files[0]); f.value = ''; });
+    var t = $('qr_code_in'); if (t) t.addEventListener('keydown', function (e) { if (e.key === 'Enter') qrSignInTyped_(); });
+    // a phone camera that opened  https://.../#qr=CODE  signs in straight away
+    var m = /[#&]qr=(tdq_[A-Za-z0-9_\-]{20,})/.exec(location.hash);
+    if (m) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } setTimeout(function () { setLoginMode('qr'); signIn_(m[1]); }, 400); }
+  });
 })();
 </script>
 <script>

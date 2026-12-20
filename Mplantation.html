@@ -25,6 +25,104 @@
     <style>
         /* ===== Report tab (professional layout) ===== */
         .hidden { display: none !important; }
+        .cal-wrap { overflow-x: auto; padding: 0 0 4px }
+        table.cal { border-collapse: collapse; width: 100%; font-size: .78rem; color: #1f2937 }
+        table.cal th, table.cal td { border: 1px solid #e5e7eb; text-align: center; padding: 6px 4px; min-width: 34px }
+        table.cal th { background: #f3f4f6; font-weight: 600; line-height: 1.15 }
+        table.cal th small { display: block; font-weight: 400; color: #6b7280; font-size: .66rem }
+        table.cal th.nm, table.cal td.nm { text-align: left; min-width: 190px; position: sticky; left: 0; background: #fff; font-weight: 600; z-index: 1; padding: 6px 10px }
+        table.cal th.nm { background: #f3f4f6 }
+        table.cal .we { background: #eef2ff } table.cal th.we { background: #e0e7ff }
+        table.cal td.tk { color: #16a34a; font-size: .95rem; font-weight: 700; cursor: default }
+        table.cal td.tot, table.cal th.tot { min-width: 52px; font-weight: 700; background: #f0fdf4 }
+        table.cal td .v { display: block; font-size: .66rem; font-weight: 500; color: #374151; line-height: 1.2; white-space: nowrap }
+        table.cal td.tk { padding: 3px 4px }
+        table.cal .z { color: #dc2626; font-weight: 600 }
+        .cal-nav { display: flex; align-items: center; gap: 10px }
+        .cal-nav button { border: 1px solid #d1d5db; background: #fff; border-radius: 8px; width: 32px; height: 32px; cursor: pointer; color: #374151 }
+        .cal-nav button:hover { background: #f3f4f6 }
+        .cal-nav b { min-width: 130px; text-align: center; color: #14532d }
+        .cal-leg { display: flex; gap: 14px; align-items: center; padding: 10px 20px; font-size: .78rem; color: #4b5563 }
+        .cal-leg .tk { color: #16a34a; font-weight: 700 }
+        .cal-leg .we { display: inline-block; width: 14px; height: 14px; background: #e0e7ff; border: 1px solid #c7d2fe; vertical-align: middle }
+        .app-ver { font-size: .68rem; font-weight: 600; background: rgba(255,255,255,.16); color: #d1fae5; border-radius: 999px; padding: 2px 9px; margin-left: 8px; vertical-align: middle; cursor: pointer }
+        .app-ver:hover { background: rgba(255,255,255,.3) }
+        .ops-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0 }
+        .ops-k { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; background: #f9fafb }
+        .ops-k b { display: block; font-size: 1.35rem; color: #14532d; line-height: 1.2 } .ops-k span { font-size: .72rem; color: #6b7280 }
+        .ops-k.bad b { color: #b91c1c }
+        .ops-clock { background: #14532d; color: #fff; border-radius: 10px; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline }
+        .ops-clock b { font-size: 1.25rem; font-variant-numeric: tabular-nums } .ops-clock small { opacity: .75 }
+        .ops-t { width: 100%; border-collapse: collapse; font-size: .8rem } .ops-t th { background: #f3f4f6; text-align: left; padding: 6px 8px; white-space: nowrap }
+        .ops-t td { border-top: 1px solid #f3f4f6; padding: 5px 8px; vertical-align: top } .ops-t td.n, .ops-t th.n { text-align: right; font-variant-numeric: tabular-nums }
+        .ops-bar { height: 8px; border-radius: 4px; background: #e5e7eb; min-width: 70px } .ops-bar i { display: block; height: 100%; border-radius: 4px; background: #16a34a }
+        .ops-h { font-weight: 700; color: #14532d; margin: 14px 0 4px; font-size: .9rem }
+        .ops-live { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #16a34a; margin-right: 6px; animation: opsPulse 1.6s infinite }
+        @keyframes opsPulse { 50% { opacity: .25 } }
+        /* dd/mm/yyyy date boxes */
+        .dmy-wrap { position: relative }
+        .dmy-wrap > input { padding-right: 34px }
+        .dmy-cal { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: #166534; cursor: pointer; padding: 4px 6px; border-radius: 6px }
+        .dmy-cal:hover { background: #dcfce7 }
+        .dmy-pick { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none }
+        /* Admin: one look for every section */
+        #admScroll section.bg-white { border-radius: 14px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(20,83,45,.07); border-color: #e5e7eb }
+        #admScroll section h2 { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; line-height: 1.3 }
+        .adm-ico { width: 32px; height: 32px; border-radius: 10px; background: #dcfce7; color: #166534; display: inline-flex; align-items: center; justify-content: center; font-size: .9rem; flex: none }
+        .adm-sub { font-size: .76rem; color: #6b7280; font-weight: 400; display: block; margin-top: 1px }
+        .adm-hd { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f0f2f1 }
+        #admScroll .rp-plain th { background: #f3f7f4; color: #14532d; font-size: .72rem; text-transform: uppercase; letter-spacing: .02em; text-align: left; padding: 8px 10px; white-space: nowrap }
+        #admScroll .rp-plain td { padding: 8px 10px; vertical-align: top; border-top: 1px solid #f3f4f6 }
+        #admScroll .rp-plain tbody tr:hover td { background: #f9fdf9 }
+        .adm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); column-gap: 28px }
+        .adm-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid #f3f4f6; min-width: 0 }
+        .adm-rn { min-width: 0; overflow-wrap: anywhere }
+        .adm-ra { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: flex-end; flex: none; max-width: 60% }
+        .adm-wide { grid-column: 1 / -1; min-width: 0 }
+        .adm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px }
+        .adm-card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 14px; background: #fff; display: flex; flex-direction: column; gap: 6px }
+        .adm-card:hover { border-color: #86efac; box-shadow: 0 2px 8px rgba(22,101,52,.08) }
+        .adm-card .t { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #14532d }
+        .adm-av { width: 34px; height: 34px; border-radius: 50%; background: #15803d; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex: none }
+        .adm-card .kv { font-size: .8rem; color: #374151; display: flex; gap: 6px } .adm-card .kv i { width: 16px; color: #6b7280; text-align: center; margin-top: 2px }
+        .adm-card .ft { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px }
+        .adm-badge { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: .7rem; font-weight: 600; background: #ecfdf5; color: #166534 }
+        .adm-badge.bad { background: #fef2f2; color: #b91c1c } .adm-badge.warn { background: #fffbeb; color: #b45309 }
+        .adm-text { display: flex; flex-direction: column } .adm-text > div { padding: 8px 2px; border-top: 1px solid #f3f4f6; font-size: .86rem; line-height: 1.5; color: #1f2937; display: flex; justify-content: space-between; gap: 12px }
+        .adm-seg { display: inline-flex; border: 1px solid #86efac; border-radius: 8px; overflow: hidden; background: #fff; font-size: 0 }
+        .adm-seg button { padding: 4px 12px; font-size: .78rem; font-weight: 600; color: #166534; background: #fff; border: 0; cursor: pointer }
+        .adm-seg button + button { border-left: 1px solid #86efac } .adm-seg button.on { background: #15803d; color: #fff }
+        /* login screen: one plantation picture, title and highlights on a green fade at the left, sign-in card on the right */
+        .lg-wrap { display: flex; background: #14532d url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%201200%20800%22%20preserveAspectRatio=%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22sk%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%239ad7f0%22/%3E%3Cstop%20offset=%22.55%22%20stop-color=%22%23e6f5d8%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23fdf3c8%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22g1%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%237cc36a%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%233f8f3f%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22g2%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%234f9d4a%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%232a6b32%22/%3E%3C/linearGradient%3E%3CradialGradient%20id=%22sun%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%23fff7c2%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23fff7c2%22%20stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect%20width=%221200%22%20height=%22800%22%20fill=%22url(%23sk)%22/%3E%3Ccircle%20cx=%22930%22%20cy=%22170%22%20r=%22150%22%20fill=%22url(%23sun)%22/%3E%3Ccircle%20cx=%22930%22%20cy=%22170%22%20r=%2248%22%20fill=%22%23fff4b0%22/%3E%3Cg%20fill=%22%23fff%22%20opacity=%22.85%22%3E%3Cellipse%20cx=%22150%22%20cy=%22130%22%20rx=%2280.0%22%20ry=%2217.77777777777778%22/%3E%3Cellipse%20cx=%22182.0%22%20cy=%22116.66666666666667%22%20rx=%2250.0%22%20ry=%2217.77777777777778%22/%3E%3C/g%3E%3Cg%20fill=%22%23fff%22%20opacity=%22.85%22%3E%3Cellipse%20cx=%22420%22%20cy=%2290%22%20rx=%22100.0%22%20ry=%2222.22222222222222%22/%3E%3Cellipse%20cx=%22460.0%22%20cy=%2273.33333333333333%22%20rx=%2262.5%22%20ry=%2222.22222222222222%22/%3E%3C/g%3E%3Cg%20fill=%22%23fff%22%20opacity=%22.85%22%3E%3Cellipse%20cx=%22700%22%20cy=%22150%22%20rx=%2270.0%22%20ry=%2215.555555555555555%22/%3E%3Cellipse%20cx=%22728.0%22%20cy=%22138.33333333333334%22%20rx=%2243.75%22%20ry=%2215.555555555555555%22/%3E%3C/g%3E%3Cg%20fill=%22%23fff%22%20opacity=%22.85%22%3E%3Cellipse%20cx=%221020%22%20cy=%2290%22%20rx=%2285.0%22%20ry=%2218.88888888888889%22/%3E%3Cellipse%20cx=%221054.0%22%20cy=%2275.83333333333333%22%20rx=%2253.125%22%20ry=%2218.88888888888889%22/%3E%3C/g%3E%3Cpath%20d=%22M0%20420%20Q200%20330%20420%20400%20T820%20380%20T1200%20410%20V800%20H0Z%22%20fill=%22%238fbf86%22/%3E%3Cpath%20d=%22M0%20470%20Q260%20390%20520%20450%20T1200%20440%20V800%20H0Z%22%20fill=%22url(%23g1)%22/%3E%3Cpath%20d=%22M0%20520%20Q300%20480%20600%20510%20T1200%20500%20V800%20H0Z%22%20fill=%22url(%23g2)%22%20opacity=%22.9%22/%3E%3Cg%3E%3Crect%20x=%2219.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%2220.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%2218.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%2256.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%2257.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%2255.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%2293.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%2294.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%2292.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22130.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22131.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22129.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22167.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22168.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22166.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22204.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22205.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22203.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22241.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22242.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22240.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22278.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22279.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22277.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22315.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22316.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22314.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22352.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22353.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22351.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22389.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22390.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22388.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22426.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22427.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22425.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22463.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22464.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22462.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22500.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22501.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22499.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22537.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22538.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22536.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22574.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22575.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22573.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22611.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22612.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22610.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22648.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22649.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22647.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22685.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22686.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22684.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22722.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22723.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22721.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22759.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22760.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22758.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22796.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22797.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22795.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22833.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22834.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22832.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22870.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22871.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22869.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22907.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22908.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22906.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22944.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22945.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22943.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22981.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22982.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22980.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221018.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221019.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221017.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221055.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221056.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221054.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221092.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221093.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221091.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221129.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221130.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221128.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221166.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221167.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221165.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221203.2%22%20y=%22496.0%22%20width=%221.5%22%20height=%224.0%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221204.0%22%20cy=%22491.5%22%20rx=%225.0%22%20ry=%226.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221202.5%22%20cy=%22490.5%22%20rx=%223.0%22%20ry=%224.0%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%228.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%229.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%227.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%2252.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%2253.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%2251.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%2296.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%2297.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%2295.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22140.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22141.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22139.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22184.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22185.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22183.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22228.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22229.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22227.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22272.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22273.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22271.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22316.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22317.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22315.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22360.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22361.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22359.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22404.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22405.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22403.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22448.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22449.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22447.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22492.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22493.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22491.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22536.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22537.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22535.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22580.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22581.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22579.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22624.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22625.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22623.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22668.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22669.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22667.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22712.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22713.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22711.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22756.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22757.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22755.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22800.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22801.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22799.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22844.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22845.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22843.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22888.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22889.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22887.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22932.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22933.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22931.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22976.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22977.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22975.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221020.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221021.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221019.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221064.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221065.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221063.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221108.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221109.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221107.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221152.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221153.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221151.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221196.1%22%20y=%22532.3%22%20width=%221.8%22%20height=%224.7%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221197.0%22%20cy=%22527.0%22%20rx=%225.9%22%20ry=%227.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221195.2%22%20cy=%22525.8%22%20rx=%223.5%22%20ry=%224.7%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%2224.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%2225.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%2222.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%2276.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%2277.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%2274.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22128.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22129.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22126.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22180.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22181.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22178.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22232.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22233.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22230.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22284.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22285.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22282.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22336.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22337.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22334.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22388.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22389.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22386.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22440.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22441.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22438.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22492.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22493.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22490.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22544.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22545.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22542.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22596.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22597.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22594.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22648.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22649.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22646.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22700.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22701.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22698.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22752.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22753.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22750.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22804.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22805.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22802.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22856.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22857.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22854.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22908.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22909.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22906.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22960.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22961.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22958.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221012.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221013.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221010.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221064.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221065.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221062.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221116.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221117.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221114.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221168.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221169.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221166.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221220.0%22%20y=%22571.4%22%20width=%222.1%22%20height=%225.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221221.0%22%20cy=%22565.2%22%20rx=%227.0%22%20ry=%229.1%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221218.9%22%20cy=%22563.8%22%20rx=%224.2%22%20ry=%225.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%2239.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%2241.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%2238.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22100.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22102.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%2299.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22161.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22163.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22160.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22222.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22224.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22221.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22283.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22285.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22282.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22344.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22346.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22343.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22405.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22407.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22404.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22466.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22468.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22465.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22527.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22529.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22526.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22588.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22590.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22587.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22649.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22651.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22648.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22710.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22712.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22709.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22771.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22773.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22770.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22832.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22834.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22831.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22893.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22895.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22892.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22954.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22956.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22953.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221015.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221017.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221014.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221076.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221078.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221075.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221137.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221139.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221136.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221198.8%22%20y=%22613.4%22%20width=%222.5%22%20height=%226.6%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221200.0%22%20cy=%22606.0%22%20rx=%228.2%22%20ry=%2210.7%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221197.5%22%20cy=%22604.4%22%20rx=%224.9%22%20ry=%226.6%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%224.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%226.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%223.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%2276.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%2278.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%2275.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22148.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22150.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22147.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22220.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22222.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22219.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22292.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22294.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22291.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22364.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22366.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22363.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22436.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22438.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22435.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22508.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22510.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22507.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22580.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22582.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22579.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22652.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22654.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22651.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22724.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22726.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22723.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22796.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22798.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22795.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22868.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22870.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22867.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22940.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22942.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22939.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221012.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221014.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221011.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221084.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221086.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221083.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221156.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221158.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221155.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221228.5%22%20y=%22659.2%22%20width=%222.9%22%20height=%227.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221230.0%22%20cy=%22650.5%22%20rx=%229.7%22%20ry=%2212.6%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221227.1%22%20cy=%22648.6%22%20rx=%225.8%22%20ry=%227.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%227.3%22%20y=%22709.8%22%20width=%223.4%22%20height=%229.2%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%229.0%22%20cy=%22699.6%22%20rx=%2211.4%22%20ry=%2214.9%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%225.6%22%20cy=%22697.3%22%20rx=%226.9%22%20ry=%229.2%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%2292.3%22%20y=%22709.8%22%20width=%223.4%22%20height=%229.2%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%2294.0%22%20cy=%22699.6%22%20rx=%2211.4%22%20ry=%2214.9%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%2290.6%22%20cy=%22697.3%22%20rx=%226.9%22%20ry=%229.2%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22177.3%22%20y=%22709.8%22%20width=%223.4%22%20height=%229.2%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22179.0%22%20cy=%22699.6%22%20rx=%2211.4%22%20ry=%2214.9%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22175.6%22%20cy=%22697.3%22%20rx=%226.9%22%20ry=%229.2%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22262.3%22%20y=%22709.8%22%20width=%223.4%22%20height=%229.2%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22264.0%22%20cy=%22699.6%22%20rx=%2211.4%22%20ry=%2214.9%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22260.6%22%20cy=%22697.3%22%20rx=%226.9%22%20ry=%229.2%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22347.3%22%20y=%22709.8%22%20width=%223.4%22%20height=%229.2%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22349.0%22%20cy=%22699.6%22%20rx=%2211.4%22%20ry=%2214.9%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22345.6%22%20cy=%22697.3%22%20rx=%226.9%22%20ry=%229.2%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22432.3%22%20y=%22709.8%22%20width=%223.4%22%20height=%229.2%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22434.0%22%20cy=%22699.6%22%20rx=%2211.4%22%20ry=%2214.9%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22430.6%22%20cy=%22697.3%22%20rx=%226.9%22%20ry=%229.2%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22517.3%22%20y=%22709.8%22%20width=%223.4%22%20height=%229.2%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22519.0%22%20cy=%22699.6%22%20rx=%2211.4%22%20ry=%2214.9%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22515.6%22%20cy=%22697.3%22%20rx=%226.9%22%20ry=%229.2%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22602.3%22%20y=%22709.8%22%20width=%223.4%22%20height=%229.2%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22604.0%22%20cy=%22699.6%22%20rx=%2211.4%22%20ry=%2214.9%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22600.6%22%20cy=%22697.3%22%20rx=%226.9%22%20ry=%229.2%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22687.3%22%20y=%22709.8%22%20width=%223.4%22%20height=%229.2%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22689.0%22%20cy=%22699.6%22%20rx=%2211.4%22%20ry=%2214.9%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22685.6%22%20cy=%22697.3%22%20rx=%226.9%22%20ry=%229.2%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22772.3%22%20y=%22709.8%22%20width=%223.4%22%20height=%229.2%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22774.0%22%20cy=%22699.6%22%20rx=%2211.4%22%20ry=%2214.9%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22770.6%22%20cy=%22697.3%22%20rx=%226.9%22%20ry=%229.2%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22857.3%22%20y=%22709.8%22%20width=%223.4%22%20height=%229.2%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22859.0%22%20cy=%22699.6%22%20rx=%2211.4%22%20ry=%2214.9%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22855.6%22%20cy=%22697.3%22%20rx=%226.9%22%20ry=%229.2%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22942.3%22%20y=%22709.8%22%20width=%223.4%22%20height=%229.2%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22944.0%22%20cy=%22699.6%22%20rx=%2211.4%22%20ry=%2214.9%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22940.6%22%20cy=%22697.3%22%20rx=%226.9%22%20ry=%229.2%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221027.3%22%20y=%22709.8%22%20width=%223.4%22%20height=%229.2%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221029.0%22%20cy=%22699.6%22%20rx=%2211.4%22%20ry=%2214.9%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221025.6%22%20cy=%22697.3%22%20rx=%226.9%22%20ry=%229.2%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221112.3%22%20y=%22709.8%22%20width=%223.4%22%20height=%229.2%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221114.0%22%20cy=%22699.6%22%20rx=%2211.4%22%20ry=%2214.9%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221110.6%22%20cy=%22697.3%22%20rx=%226.9%22%20ry=%229.2%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221197.3%22%20y=%22709.8%22%20width=%223.4%22%20height=%229.2%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221199.0%22%20cy=%22699.6%22%20rx=%2211.4%22%20ry=%2214.9%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221195.6%22%20cy=%22697.3%22%20rx=%226.9%22%20ry=%229.2%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%2266.0%22%20y=%22766.2%22%20width=%224.0%22%20height=%2210.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%2268.0%22%20cy=%22754.1%22%20rx=%2213.5%22%20ry=%2217.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%2264.0%22%20cy=%22751.4%22%20rx=%228.1%22%20ry=%2210.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22166.0%22%20y=%22766.2%22%20width=%224.0%22%20height=%2210.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22168.0%22%20cy=%22754.1%22%20rx=%2213.5%22%20ry=%2217.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22164.0%22%20cy=%22751.4%22%20rx=%228.1%22%20ry=%2210.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22266.0%22%20y=%22766.2%22%20width=%224.0%22%20height=%2210.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22268.0%22%20cy=%22754.1%22%20rx=%2213.5%22%20ry=%2217.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22264.0%22%20cy=%22751.4%22%20rx=%228.1%22%20ry=%2210.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22366.0%22%20y=%22766.2%22%20width=%224.0%22%20height=%2210.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22368.0%22%20cy=%22754.1%22%20rx=%2213.5%22%20ry=%2217.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22364.0%22%20cy=%22751.4%22%20rx=%228.1%22%20ry=%2210.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22466.0%22%20y=%22766.2%22%20width=%224.0%22%20height=%2210.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22468.0%22%20cy=%22754.1%22%20rx=%2213.5%22%20ry=%2217.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22464.0%22%20cy=%22751.4%22%20rx=%228.1%22%20ry=%2210.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22566.0%22%20y=%22766.2%22%20width=%224.0%22%20height=%2210.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22568.0%22%20cy=%22754.1%22%20rx=%2213.5%22%20ry=%2217.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22564.0%22%20cy=%22751.4%22%20rx=%228.1%22%20ry=%2210.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22666.0%22%20y=%22766.2%22%20width=%224.0%22%20height=%2210.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22668.0%22%20cy=%22754.1%22%20rx=%2213.5%22%20ry=%2217.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22664.0%22%20cy=%22751.4%22%20rx=%228.1%22%20ry=%2210.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22766.0%22%20y=%22766.2%22%20width=%224.0%22%20height=%2210.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22768.0%22%20cy=%22754.1%22%20rx=%2213.5%22%20ry=%2217.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22764.0%22%20cy=%22751.4%22%20rx=%228.1%22%20ry=%2210.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22866.0%22%20y=%22766.2%22%20width=%224.0%22%20height=%2210.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22868.0%22%20cy=%22754.1%22%20rx=%2213.5%22%20ry=%2217.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22864.0%22%20cy=%22751.4%22%20rx=%228.1%22%20ry=%2210.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%22966.0%22%20y=%22766.2%22%20width=%224.0%22%20height=%2210.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%22968.0%22%20cy=%22754.1%22%20rx=%2213.5%22%20ry=%2217.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%22964.0%22%20cy=%22751.4%22%20rx=%228.1%22%20ry=%2210.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221066.0%22%20y=%22766.2%22%20width=%224.0%22%20height=%2210.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221068.0%22%20cy=%22754.1%22%20rx=%2213.5%22%20ry=%2217.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221064.0%22%20cy=%22751.4%22%20rx=%228.1%22%20ry=%2210.8%22%20fill=%22%234aa04a%22/%3E%3Crect%20x=%221166.0%22%20y=%22766.2%22%20width=%224.0%22%20height=%2210.8%22%20fill=%22%236b4a2b%22/%3E%3Cellipse%20cx=%221168.0%22%20cy=%22754.1%22%20rx=%2213.5%22%20ry=%2217.5%22%20fill=%22%232f7a37%22/%3E%3Cellipse%20cx=%221164.0%22%20cy=%22751.4%22%20rx=%228.1%22%20ry=%2210.8%22%20fill=%22%234aa04a%22/%3E%3C/g%3E%3Cpath%20d=%22M520%20800%20Q580%20640%20640%20520%20L680%20520%20Q700%20650%20800%20800Z%22%20fill=%22%23d9b98a%22%20opacity=%22.85%22/%3E%3C/svg%3E") center / cover no-repeat }
+        #loginOverlay.hidden { display: none !important }
+        .lg-left { flex: 0 0 58%; background: linear-gradient(90deg, rgba(10,60,30,.97) 0%, rgba(14,74,38,.93) 55%, rgba(20,83,45,.55) 85%, rgba(20,83,45,0) 100%); color: #fff; padding: 44px 64px 40px 52px; display: flex; flex-direction: column; justify-content: flex-start; position: relative; min-width: 0 }
+        .lg-cap { text-align: left; max-width: 34em; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,.22) }
+        .lg-cap .l1 { font-size: 1.7rem; font-weight: 800; color: #fff; line-height: 1.2; letter-spacing: .005em }
+        .lg-cap .l2 { font-size: 1.2rem; font-weight: 700; color: #86efac; margin-top: 3px }
+        .lg-cap .l3 { font-size: .95rem; color: #d1fae5; margin-top: 3px; line-height: 1.45 }
+        .lg-cap .l4 { font-size: 1.15rem; font-weight: 700; color: #fff; margin-top: 14px; line-height: 1.3 } .lg-cap .l5 { font-size: .88rem; color: #86efac; margin-top: 2px }
+        .lg-feats { list-style: none; margin: auto 0; padding: 28px 0 0; display: flex; flex-direction: column; gap: 18px; max-width: 30em }
+        .lg-feats li { display: flex; gap: 14px; align-items: flex-start }
+        .lg-feats i { flex: none; width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; color: #86efac }
+        .lg-feats b { display: block; font-size: .98rem } .lg-feats span { display: block; font-size: .82rem; color: #d1fae5; opacity: .85; margin-top: 2px }
+        .lg-ver { font-size: .74rem; color: #bbf7d0; opacity: .85; margin: 18px 0 0 }
+        .lg-right { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 24px }
+        .lg-card { width: 100%; max-width: 400px; background: rgba(255,255,255,.97); padding: 32px 30px 24px; border-radius: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.35); border-top: 5px solid #16a34a }
+        .lg-badge { width: 52px; height: 52px; border-radius: 16px; background: linear-gradient(135deg, #15803d, #166534); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 12px; box-shadow: 0 6px 16px rgba(22,101,52,.35) }
+        .lg-card h2 { text-align: center; font-size: 1.55rem; font-weight: 800; color: #14532d; margin: 0 } .lg-sub { text-align: center; font-size: .85rem; color: #6b7280; margin: 4px 0 20px }
+        .lg-fld > span { display: block; font-size: .78rem; font-weight: 700; color: #374151; margin-bottom: 5px }
+        .lg-fld > div { position: relative } .lg-fld > div > i:first-child { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #9ca3af }
+        .lg-fld input { width: 100%; padding: 12px 40px 12px 38px; border: 1px solid #d1d5db; border-radius: 10px; font-size: .95rem; background: #fff; outline: none }
+        .lg-fld input:focus { border-color: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,.18) }
+        .lg-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: #6b7280; cursor: pointer; padding: 8px }
+        .lg-go { width: 100%; border: 0; border-radius: 10px; padding: 13px; font-weight: 700; font-size: 1rem; color: #fff; cursor: pointer; background: linear-gradient(135deg, #16a34a, #15803d); box-shadow: 0 6px 16px rgba(22,163,74,.35); margin-top: 6px }
+        .lg-go:hover { background: linear-gradient(135deg, #15803d, #166534) } .lg-go i { margin-left: 6px; font-size: .85rem }
+        .lg-note { font-size: .72rem; color: #6b7280; text-align: center; margin: 16px 0 0; line-height: 1.45 } .lg-note i { color: #16a34a; margin-right: 4px }
+        @media (max-width: 900px) { .lg-wrap { flex-direction: column; overflow-y: auto } .lg-left { flex: none; background: rgba(14,74,38,.94); padding: 24px 20px } .lg-left .lg-feats { display: none } .lg-cap { padding-bottom: 14px } .lg-cap .l1 { font-size: 1.3rem } .lg-right { flex: 1 0 auto; padding: 20px 14px 28px } }
+        .login-head { text-align: center; border-bottom: 1px solid #e5e7eb; padding-bottom: 14px; margin-bottom: 16px; color: #14532d }
+        .login-head .l1 { font-weight: 800; font-size: 1.1rem; letter-spacing: .01em } .login-head .l2 { font-weight: 700; font-size: 1rem; margin-top: 2px }
+        .login-head .l3 { font-size: .82rem; color: #166534; margin-top: 4px; line-height: 1.35 }
+        .login-ver { text-align: center; font-size: .72rem; color: #6b7280; margin-top: 18px }
         .rp-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
         .rp-card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #f1f5f9; }
         .rp-card-h h2, .rp-card-h h3 { margin: 0; font-weight: 700; color: #14532d; font-size: 1rem; }
@@ -223,22 +321,36 @@
 <body class="bg-gray-100 app-h overflow-hidden flex flex-col">
 
     <!-- Login Overlay -->
-    <div id="loginOverlay" class="fixed inset-0 bg-green-900 flex items-center justify-center z-50">
-        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-sm">
-            <h2 class="text-2xl font-bold text-green-900 mb-6 text-center">Login</h2>
-            <form id="loginForm" class="space-y-4">
-                <input type="email" id="username" autocomplete="username" placeholder="Email" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-green-500">
-                <input type="password" id="password" autocomplete="current-password" placeholder="Password" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-green-500">
-                <button type="submit" class="w-full bg-green-600 text-white p-3 rounded-lg font-bold hover:bg-green-700 transition">Sign In</button>
-            </form>
-        </div>
+    <div id="loginOverlay" class="fixed inset-0 z-50 lg-wrap">
+        <section class="lg-left" aria-label="Title">
+            <div class="lg-cap"><div class="l1">Government of Andhra Pradesh</div><div class="l2">Forest Department</div><div class="l3">Project Director, District Greening Development Agency (DGDA), Chittoor</div><div class="l4">Chittoor District Plantation Progress</div><div class="l5">Social Forestry &middot; 2026</div></div>
+            <ul class="lg-feats" aria-label="What this application does">
+                <li><i class="fas fa-seedling"></i><div><b>Plantation entries and locations</b><span>Department-wise progress, area and plants, with photographs</span></div></li>
+                <li><i class="fas fa-warehouse"></i><div><b>Nurseries and species</b><span>Stock, allotment and sources of plants</span></div></li>
+                <li><i class="fas fa-chart-column"></i><div><b>Targets and reports</b><span>Target, achievement and balance, ready to export</span></div></li>
+            </ul>
+            <p id="loginVer" class="lg-ver"></p>
+        </section>
+        <section class="lg-right" aria-label="Sign in">
+            <div class="lg-card">
+                <div class="lg-badge"><i class="fas fa-tree"></i></div>
+                <h2>Sign in</h2>
+                <p class="lg-sub">Use your registered email and password</p>
+                <form id="loginForm" class="space-y-4">
+                    <label class="lg-fld"><span>Email</span><div><i class="far fa-envelope"></i><input type="email" id="username" autocomplete="username" placeholder="name@example.com" required></div></label>
+                    <label class="lg-fld"><span>Password</span><div><i class="fas fa-lock"></i><input type="password" id="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" class="lg-eye" aria-label="Show password" onclick="const i=document.getElementById('password');i.type=i.type==='password'?'text':'password';this.firstElementChild.className=i.type==='password'?'far fa-eye':'far fa-eye-slash'"><i class="far fa-eye"></i></button></div></label>
+                    <button type="submit" class="lg-go">Sign in <i class="fas fa-arrow-right"></i></button>
+                </form>
+                <p class="lg-note"><i class="fas fa-shield-halved"></i> Access is limited to authorised users. Please contact the administrator if you need an account.</p>
+            </div>
+        </section>
     </div>
 
     <!-- Main Content -->
     <div id="mainContent" class="hidden flex flex-col app-h overflow-hidden">
         <header class="bg-green-900 text-white p-3 shadow-lg flex-none">
             <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
-                <h1 class="text-xl font-bold">Chittoor District Plantation Progress - 2026</h1>
+                <h1 class="text-xl font-bold">Chittoor District Plantation Progress - 2026 <button type="button" class="app-ver" onclick="verOpen()" title="What's new"></button></h1>
                 <span id="userNameDisplay" class="font-semibold italic"></span>
                 <button id="ctcBtn" onclick="ctcMine()" class="hidden bg-green-700 text-white px-3 py-2 rounded-lg text-sm">Contact details</button>
                 <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition text-sm">Logout</button>
@@ -434,6 +546,25 @@ button.ne-rbtn:hover{background:rgba(255,255,255,.18)}
             <div id="admScroll" class="flex-1 min-w-0 overflow-y-auto p-4 lg:p-6 bg-gray-50">
             <div style="max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
                 <div><button type="button" class="rm-btn" onclick="arOpen()"><i class="fas fa-share-square"></i>Admin reports / Export</button></div>
+                <section class="bg-white border rounded-xl p-4" id="opsSec">
+                    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+                        <h2 class="text-lg font-bold text-green-900">Usage &amp; operations</h2>
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.8rem">
+                            <label>From <input type="date" id="opsFrom" class="p-1.5 border rounded-lg" onchange="opsLoad()"></label>
+                            <label>To <input type="date" id="opsTo" class="p-1.5 border rounded-lg" onchange="opsLoad()"></label>
+                            <button type="button" class="rp-btn" onclick="opsReset()">Whole period</button>
+                            <button type="button" class="rp-btn" onclick="opsLoad()"><i class="fas fa-rotate"></i> Refresh</button>
+                            <span style="display:inline-flex;gap:6px;align-items:center;border-left:1px solid #e5e7eb;padding-left:8px">
+                                <select id="opsKeep" class="p-1.5 border rounded-lg" aria-label="Keep records of the last"><option value="30">Keep last 30 days</option><option value="90">Keep last 90 days</option><option value="180" selected>Keep last 180 days</option><option value="365">Keep last 1 year</option></select>
+                                <label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="opsSave" checked> Save a copy first</label>
+                                <button type="button" class="rp-btn" onclick="opsSaveOld()"><i class="fas fa-file-arrow-down"></i> Save copy only</button>
+                                <button type="button" class="rp-btn" style="color:#b91c1c;border-color:#fca5a5" onclick="opsPurge()"><i class="fas fa-broom"></i> Purge old records</button>
+                            </span>
+                        </div>
+                    </div>
+                    <p id="opsMsg" class="text-sm" style="margin-top:6px"></p>
+                    <div id="opsBody"></div>
+                </section>
                 <section class="bg-white border rounded-xl p-4">
                     <h2 id="admFormTitle" class="text-lg font-bold text-green-900">Add user</h2>
                     <form id="admForm" onsubmit="admSaveUser(event)" autocomplete="off" style="margin-top:8px">
@@ -458,11 +589,15 @@ button.ne-rbtn:hover{background:rgba(255,255,255,.18)}
                         </div>
                         <p id="admMsg" class="text-sm" style="margin-top:8px;min-height:1.2em"></p>
                     </form>
-                    <div style="overflow-x:auto"><table class="rp-plain" style="width:100%"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Departments</th><th>Status</th><th></th></tr></thead><tbody id="admUsers"></tbody></table></div>
+                    <div id="admUsersBar"></div>
+                    <div id="admUsersTbl" style="overflow-x:auto"><table class="rp-plain" style="width:100%"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Departments</th><th>Status</th><th></th></tr></thead><tbody id="admUsers"></tbody></table></div>
+                    <div id="admUsersAlt"></div>
                 </section>
                 <section class="bg-white border rounded-xl p-4">
                     <h2 class="text-lg font-bold text-green-900">Department nodal staff</h2>
-                    <div style="overflow-x:auto"><table class="rp-plain" style="width:100%"><thead><tr><th>Department</th><th>Name of nodal staff</th><th>Designation</th><th>Mobile No</th><th>Office No</th><th>OTP verified</th><th></th></tr></thead><tbody id="ctcRows"></tbody></table></div>
+                    <div id="ctcBar"></div>
+                    <div id="ctcTbl" style="overflow-x:auto"><table class="rp-plain" style="width:100%"><thead><tr><th>Department</th><th>Name of nodal staff</th><th>Designation</th><th>Mobile No</th><th>Office No</th><th>OTP verified</th><th></th></tr></thead><tbody id="ctcRows"></tbody></table></div>
+                    <div id="ctcAlt"></div>
                 </section>
                 <section class="bg-white border rounded-xl p-4">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -475,16 +610,17 @@ button.ne-rbtn:hover{background:rgba(255,255,255,.18)}
                     <h2 class="text-lg font-bold text-green-900">Contact change log</h2>
                     <div style="overflow:auto;max-height:360px;margin-top:8px"><table class="rp-plain" style="width:100%"><thead><tr><th>Date and time</th><th>Department</th><th>Action</th><th>Details</th><th>By</th><th>OTP verified</th></tr></thead><tbody id="clogRows"></tbody></table></div>
                 </section>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
-                    <section class="bg-white border rounded-xl p-4">
+                <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:16px">
+                    <section class="bg-white border rounded-xl p-4 adm-wide">
                         <h2 class="text-lg font-bold text-green-900">Departments</h2>
                         <div style="display:flex;gap:8px;margin:8px 0"><input id="admNewDept" maxlength="60" placeholder="New department" class="w-full p-2.5 border rounded-lg bg-white text-sm"><button type="button" onclick="admAddDept()" class="rounded-lg text-white text-sm font-semibold" style="background:#15803d;padding:8px 16px">Add</button></div>
-                        <div id="admDeptList"></div><p id="admDeptMsg" class="text-sm" style="margin-top:8px"></p>
+                        <div id="admDeptList" class="adm-list"></div><p id="admDeptMsg" class="text-sm" style="margin-top:8px"></p>
+                        <div style="margin-top:10px;border-top:1px solid #f3f4f6;padding-top:10px"><button type="button" class="rp-link" onclick="admUnmatched()">Find names not in this list</button><div id="admUnmatched" class="text-sm" style="margin-top:6px"></div></div>
                     </section>
-                    <section class="bg-white border rounded-xl p-4">
+                    <section class="bg-white border rounded-xl p-4 adm-wide">
                         <h2 class="text-lg font-bold text-green-900">Nurseries / sources of plants</h2>
                         <div style="display:flex;gap:8px;margin:8px 0"><input id="admNewSrc" maxlength="60" placeholder="New nursery or source" class="w-full p-2.5 border rounded-lg bg-white text-sm"><button type="button" onclick="admAddSrc()" class="rounded-lg text-white text-sm font-semibold" style="background:#15803d;padding:8px 16px">Add</button></div>
-                        <div id="admSrcList"></div><p id="admSrcMsg" class="text-sm" style="margin-top:8px"></p>
+                        <div id="admSrcList" class="adm-list"></div><p id="admSrcMsg" class="text-sm" style="margin-top:8px"></p>
                     </section>
                     <section class="bg-white border rounded-xl p-4" style="grid-column:1/-1">
                         <h2 class="text-lg font-bold text-green-900">Nursery mapping by department</h2>
@@ -530,14 +666,19 @@ button.ne-rbtn:hover{background:rgba(255,255,255,.18)}
                 <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;justify-content:space-between">
                     <div><h2 class="text-lg font-bold text-green-900">Planting targets, department-wise (2025-26 to 2029-30)</h2><p class="text-xs text-gray-500">Area in Ha / Km and number of seedlings</p></div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+                        <label class="text-xs font-semibold text-green-800">Search<input id="tgtSearch" type="search" oninput="tgtRender()" placeholder="Department, type, remarks" class="w-full p-2 border rounded-lg bg-white text-sm" style="min-width:190px"></label>
+                        <label class="text-xs font-semibold text-green-800">Category<select id="tgtCat" onchange="tgtRender()" class="w-full p-2 border rounded-lg bg-white text-sm"></select></label>
+                        <label class="text-xs font-semibold text-green-800">Type of plantation<select id="tgtTypeF" onchange="tgtRender()" class="w-full p-2 border rounded-lg bg-white text-sm" style="max-width:200px"></select></label>
                         <label class="text-xs font-semibold text-green-800">Department<select id="tgtDept" onchange="tgtRender()" class="w-full p-2 border rounded-lg bg-white text-sm" style="max-width:280px"></select></label>
                         <label class="text-xs font-semibold text-green-800">Year<select id="tgtYear" onchange="tgtRender()" class="w-full p-2 border rounded-lg bg-white text-sm"><option value="">All years</option><option value="0">2025-26</option><option value="1">2026-27</option><option value="2">2027-28</option><option value="3">2028-29</option><option value="4">2029-30</option></select></label>
                         <button type="button" id="tgtAddBtn" onclick="tgtForm()" class="hidden rounded-lg text-white text-sm font-semibold" style="background:#15803d;padding:9px 14px">+ Add target</button>
+                        <button type="button" id="tgtDeptBtn" onclick="tgtDeptOpen()" class="hidden rounded-lg text-sm font-semibold" style="background:#fff;border:1px solid #15803d;color:#15803d;padding:8px 14px"><i class="fas fa-building"></i> Departments</button>
                         <div class="tgt-unit " role="group" aria-label="Seedlings unit" style="display:inline-flex;align-items:center;gap:8px"><span class="tgt-unit-lbl text-xs font-semibold">Seedlings in</span><span style="display:inline-flex;border:1px solid #d1d5db;border-radius:8px;overflow:hidden"><button type="button" data-u="nos" aria-pressed="false" onclick="tgtSetUnit('nos')" class="text-sm font-semibold" style="padding:8px 12px;background:#fff;color:#374151">Nos</button><button type="button" data-u="lakhs" aria-pressed="true" onclick="tgtSetUnit('lakhs')" class="text-sm font-semibold" style="padding:8px 12px;background:#14532d;color:#fff">Lakhs</button></span></div>
                         <button type="button" class="rm-btn" onclick="tgtReports()"><i class="fas fa-share-square"></i>Reports</button>
                         <button type="button" onclick="tgtCsv()" class="rounded-lg text-sm font-semibold" style="background:#fff;border:1px solid #d1d5db;padding:8px 14px">Download CSV</button>
                     </div>
                 </div>
+                <div style="display:flex;gap:12px;align-items:center;font-size:.8rem;color:#4b5563"><span id="tgtCount"></span><button type="button" id="tgtClear" class="rp-link hidden" onclick="tgtClearFilters()">Clear filters</button></div>
                 <div class="bg-white border rounded-xl" style="overflow:auto;max-height:70vh"><table id="tgtTable" class="tgt"><thead></thead><tbody></tbody></table></div>
             </div>
         </main>
@@ -664,6 +805,20 @@ button.ne-rbtn:hover{background:rgba(255,255,255,.18)}
             <div id="rptScroll" class="flex-1 min-w-0 overflow-y-auto p-4 lg:p-6 bg-gray-50">
             <div class="max-w-6xl mx-auto" style="display:flex;flex-direction:column;gap:20px">
                 <div id="rptSyncMsg" class="rp-note" style="margin:0 0 -8px"></div>
+
+                <!-- Department / agency progress dates -->
+                <div class="rp-card" id="calCard">
+                    <div class="rp-card-h">
+                        <div><h2><i class="fas fa-calendar-check" style="margin-right:8px"></i>Department / agency progress dates</h2><small>A tick shows the days on which the department entered plantation progress</small></div>
+                        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                            <div class="cal-nav"><button type="button" onclick="calStep(-1)" aria-label="Previous month"><i class="fas fa-chevron-left"></i></button><b id="calTitle"></b><button type="button" onclick="calStep(1)" aria-label="Next month"><i class="fas fa-chevron-right"></i></button></div>
+                            <select id="calShow" class="rp-input" style="width:auto;padding:6px 10px" onchange="calDraw()" aria-label="Show in cells"><option value="tick">Tick only</option><option value="area">Tick + Area (Ha)</option><option value="plants">Tick + No. of plants</option><option value="both" selected>Tick + Area + Plants</option></select>
+                            <button type="button" class="rp-btn" onclick="calExport()"><i class="fas fa-share-square"></i> Share / Export</button>
+                        </div>
+                    </div>
+                    <div class="cal-wrap" id="calBox"></div>
+                    <div class="cal-leg"><span><span class="tk">&#10003;</span> Progress entered</span><span><span class="we"></span> Saturday / Sunday</span></div>
+                </div>
 
                 <!-- Reporting period (shared by every report) -->
                 <div class="rp-card">
@@ -865,6 +1020,60 @@ button.ne-rbtn:hover{background:rgba(255,255,255,.18)}
         const SUPABASE_URL = 'https://ewnrcnfyiulrjritaeam.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3bnJjbmZ5aXVscmpyaXRhZWFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxOTEwMDYsImV4cCI6MjEwNzc2NzAwNn0.rbJNPpBgS4k2uKxM9Igk6S7rN_FL3gZcoJu-8jkgeD8';   // public anon key; access is controlled by the database's security rules
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+        // ===== Usage & operations: every database call and error is counted per module (see plantation_usage.sql) =====
+        const USG = { sid: 'S' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), buf: [], module: 'Login', on: false, failed: 0, from: sb.from.bind(sb), rpc: sb.rpc.bind(sb) };
+        const USG_MOD = [[/^plantation_data$|^plantation_nurser|nursery_stock/, 'Entries'], [/^plantation_locations/, 'Locations'], [/^plantation_targets/, 'Planting targets'],
+            [/ticket/, 'Tickets'], [/contact/, 'Contacts'], [/^plantation_(users|departments|settings|allotments|hits)|^plantation_(user|dept|admin|source|hit|usage)|plantation_nursery/, 'Admin']];
+        function usgModuleOf(t, op) {
+            if (op === 'select' || op === 'rpc') return USG.module;       // reads count against the screen being used
+            const m = USG_MOD.find(x => x[0].test(t || '')); return m ? m[1] : USG.module;
+        }
+        function usgPush(e) {
+            if (!USG.on) return;
+            USG.buf.push(Object.assign({ at: new Date().toISOString(), session_id: USG.sid, user_email: (me.email || '').toLowerCase(), user_name: me.name || me.email || '' }, e));
+            if (USG.buf.length >= 40) usgFlush();
+        }
+        async function usgFlush() {
+            if (!USG.on || !USG.buf.length || USG.failed > 3) return;
+            const rows = USG.buf.splice(0, 200);
+            try { const r = await USG.from('plantation_usage_events').insert(rows); if (r.error) { USG.failed++; } else USG.failed = 0; } catch (e) { USG.failed++; }
+        }
+        function usgLog(meta, res, t0) {
+            if (meta.t && /^plantation_usage/.test(meta.t)) return;
+            const err = res && res.error, ms = Math.round(performance.now() - t0), w = ['insert', 'update', 'upsert', 'delete'].includes(meta.op);
+            usgPush({ module: usgModuleOf(meta.t, meta.op), kind: w ? 'write' : meta.op === 'rpc' ? 'rpc' : 'read', op: meta.op, target: meta.t, ok: !err, ms,
+                detail: err ? String(err.message || err).slice(0, 300) : null });
+        }
+        function usgWrap(q, meta) {
+            return new Proxy(q, { get(t, k) {
+                const v = t[k];
+                if (k === 'then') return (a, b) => t.then(r => { if (!meta.done) { meta.done = true; usgLog(meta, r, meta.t0); } return a ? a(r) : r; }, e => { if (!meta.done) { meta.done = true; usgLog(meta, { error: e }, meta.t0); } if (b) return b(e); throw e; });
+                if (typeof v === 'function') return (...args) => {
+                    const r = v.apply(t, args), m = ['insert', 'update', 'upsert', 'delete'].includes(k) ? Object.assign(meta, { op: k }) : meta;
+                    return r && typeof r === 'object' && typeof r.then === 'function' ? usgWrap(r, m) : r;
+                };
+                return v;
+            } });
+        }
+        sb.from = t => usgWrap(USG.from(t), { t, op: 'select', t0: performance.now() });
+        sb.rpc = (fn, a, o) => usgWrap(USG.rpc(fn, a, o), { t: fn, op: 'rpc', t0: performance.now() });
+        window.addEventListener('error', e => usgPush({ module: USG.module, kind: 'error', op: 'js', ok: false, target: String(e.filename || '').split('/').pop() + ':' + (e.lineno || ''), detail: String(e.message || '').slice(0, 300) }));
+        window.addEventListener('unhandledrejection', e => usgPush({ module: USG.module, kind: 'error', op: 'js', ok: false, target: 'promise', detail: String((e.reason && e.reason.message) || e.reason || '').slice(0, 300) }));
+        { const ce = console.error.bind(console); console.error = (...a) => { ce(...a); try { usgPush({ module: USG.module, kind: 'error', op: 'console', ok: false, detail: a.map(x => (x && x.message) || String(x)).join(' ').slice(0, 300) }); } catch (e) { /* never break the app */ } }; }
+        function usgModule(name) { USG.module = name; usgPush({ module: name, kind: 'view', op: 'view' }); usgBeat(); }
+        async function usgBeat(ended) {
+            if (!USG.on) return;
+            try { await USG.from('plantation_usage_sessions').upsert({ session_id: USG.sid, user_email: (me.email || '').toLowerCase(), user_name: me.name || me.email || '', module: USG.module,
+                last_seen: new Date().toISOString(), ended_at: ended ? new Date().toISOString() : null, agent: navigator.userAgent.slice(0, 160), started_at: USG.t0 }); } catch (e) { /* table not created yet */ }
+        }
+        function usgStart() {
+            if (USG.on) return; USG.on = true; USG.t0 = new Date().toISOString();
+            usgPush({ module: 'Login', kind: 'login', op: 'login' }); USG.module = 'Entries'; usgBeat();
+            setInterval(() => { usgFlush(); usgBeat(); }, 30000);
+            document.addEventListener('visibilitychange', () => { if (document.hidden) usgFlush(); else usgBeat(); });
+        }
+        async function usgStop() { if (!USG.on) return; await usgFlush(); await usgBeat(true); USG.on = false; }
         let allData = [];
         let me = { id: '', name: '', email: '', can: { V: false, A: false, E: false, D: false } };
 
@@ -887,6 +1096,7 @@ button.ne-rbtn:hover{background:rgba(255,255,255,.18)}
                 await sb.auth.signOut(); location.reload(); return;
             }
             if (fresh) await logLogin('Login');
+            usgStart();
             showDashboard(me.name);
         }
         async function logLogin(event) {
@@ -937,15 +1147,28 @@ async function sendAction(action, p) {
         // department dropdown (built with DOM nodes so names containing quotes or < > stay harmless)
         let allDepts = [], hodNames = [];      // hodNames: departments named in the planting targets
         const myDepts = list => (me.depts ? list.filter(n => me.depts.includes(n)) : list);
+        // categories of departments / agencies (setting plantDeptCategories.v1, { name: category })
+        const DCAT_KEY = 'plantDeptCategories.v1';
+        let deptCat = {};
+        const deptCats = () => [...new Set(Object.values(deptCat).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+        // <option>s of a department list: uncategorised first, then one group per category
+        function catOptions(names) {
+            const opt = n => `<option value="${rptEsc(n)}">${rptEsc(n)}</option>`, sorted = names.slice();
+            let h = sorted.filter(n => !deptCat[n]).map(opt).join('');
+            deptCats().forEach(c => { const g = sorted.filter(n => deptCat[n] === c); if (g.length) h += `<optgroup label="${rptEsc(c)}">${g.map(opt).join('')}</optgroup>`; });
+            return h;
+        }
         function fillDepartments(names, selected) {
             allDepts = names; names = myDepts(names);
             const select = document.getElementById('dept');
             const keep = selected !== undefined ? selected : select.value;
             select.innerHTML = '';
             const first = document.createElement('option'); first.value = ''; first.textContent = 'Select Department'; select.appendChild(first);
-            names.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; select.appendChild(o); });
             const have = new Set(allDepts.map(n => n.trim().toLowerCase()));
-            const hods = myDepts(hodNames.filter(n => !have.has(n.trim().toLowerCase())));
+            const allHods = myDepts(hodNames.filter(n => !have.has(n.trim().toLowerCase())));
+            // categorised HODs join their category group; the rest stay in "HOD / Departments"
+            select.insertAdjacentHTML('beforeend', catOptions(names.concat(allHods.filter(n => deptCat[n]))));
+            const hods = allHods.filter(n => !deptCat[n]);
             if (hods.length) {
                 const g = document.createElement('optgroup'); g.label = 'HOD / Departments';
                 hods.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; g.appendChild(o); });
@@ -987,6 +1210,10 @@ async function sendAction(action, p) {
                 const m = await sb.from('plantation_settings').select('value').eq('key', 'plantDeptNurseries.v1').maybeSingle();
                 if (!m.error && m.data && m.data.value && typeof m.data.value === 'object' && !Array.isArray(m.data.value)) nurseryMap = m.data.value;
             } catch (e) { /* not mapped yet */ }
+            try {
+                const m = await sb.from('plantation_settings').select('value').eq('key', DCAT_KEY).maybeSingle();
+                if (!m.error && m.data && m.data.value && typeof m.data.value === 'object' && !Array.isArray(m.data.value)) deptCat = m.data.value;
+            } catch (e) { /* not categorised yet */ }
             await nspLoad(); await rfLoad();
             fillSources();
         }
@@ -1057,6 +1284,7 @@ async function sendAction(action, p) {
                 try { const t = await sb.from('plantation_targets').select('department').order('sl_no', { ascending: true }); if (!t.error) hodNames = [...new Set((t.data || []).map(x => x.department).filter(Boolean))]; } catch (e) { /* targets not set up */ }
                 fillDepartments(dRes.data.map(d => d.name));
                 await loadSources();
+                fillDepartments(allDepts);      // categories are loaded with the settings, so group the list now
                 render();
                 rptRefresh();
             } catch (e) { console.error("Init error", e); alert('Could not load data: ' + (e.message || e)); }
@@ -1364,6 +1592,7 @@ function toggleDept(deptName) {
         
         async function logout() {
     await logLogin('Logout');
+    await usgStop();
     await sb.auth.signOut();
     location.reload();
 }
@@ -1428,6 +1657,7 @@ document.getElementById('plantForm').addEventListener('reset', () => { areaTyped
         function navBuildReport() {
             const box = document.getElementById('rptScroll'), items = [
                 { label: 'Reporting period', icon: 'fa-calendar-alt', go: () => navScroll('rptScroll', box.querySelector('.rp-card')) },
+                { label: 'Progress dates', icon: 'fa-calendar-check', go: () => navScroll('rptScroll', document.getElementById('calCard')) },
                 { label: 'Achievement vs target', icon: 'fa-bullseye', go: () => { rptShowPanel('ach'); navScroll('rptScroll', document.getElementById('rptPanelAch')); } },
                 { label: 'Annexure-II (MPR / WPR)', icon: 'fa-file-excel', go: () => { rptShowPanel('anx'); navScroll('rptScroll', document.getElementById('rptPanelAnx')); } }];
             if (me.admin) items.push({ label: 'Report customisation', icon: 'fa-sliders', go: () => { rptShowPanel('ach'); navScroll('rptScroll', box.querySelector('.rp-details')); } });
@@ -1715,7 +1945,8 @@ function showView(v) {
         document.getElementById(views[k]).classList.toggle('hidden', k !== v);
         document.getElementById(tabs[k]).className = (k === 'admin' && !me.admin ? 'hidden ' : '') + 'px-4 py-1.5 rounded-lg text-sm font-semibold ' + (k === v ? 'bg-white text-green-900' : 'bg-green-800 text-green-100 hover:bg-green-700');
     });
-    if (v === 'report') { rptInit(); navBuildReport(); }
+    usgModule({ entries: 'Entries', report: 'Report', locations: 'Locations', admin: 'Admin', tickets: 'Tickets', targets: 'Planting targets' }[v] || v);
+    if (v === 'report') { rptInit(); navBuildReport(); calDraw(); }
     if (v === 'admin') { admInit(); navBuildAdmin(); }
     if (v === 'tickets') tktInit();
     if (v === 'targets') tgtInit();
@@ -3085,13 +3316,140 @@ function admReset() {
     admEl('admForm').reset(); admEl('admEmail').readOnly = false; admEl('admFormTitle').textContent = 'Add user';
     admEl('admPwLabel').textContent = 'Password (min. 8 characters)'; admChecks([]); admRoleChange(); admSay('admMsg', '');
 }
-async function admInit() { if (!me.admin) return; admReset(); admMasters(); ctcAdmin().then(hitsLoad); await admLoadUsers(); }
+
+// ----- Usage & operations dashboard (administrator) -----
+let opsData = null, opsTimer = null, opsTick = null, opsFetchedAt = 0;
+const opsDur = ms => { ms = Math.max(0, Math.floor(ms / 1000)); const d = Math.floor(ms / 86400), h = Math.floor(ms % 86400 / 3600), m = Math.floor(ms % 3600 / 60), s = ms % 60; return { d, h, m, s, txt: (d ? d + 'd ' : '') + String(h).padStart(2, '0') + 'h ' + String(m).padStart(2, '0') + 'm ' + String(s).padStart(2, '0') + 's' }; };
+const opsAt = v => v ? new Date(v).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '-';
+const opsLocal = d => { const z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + 'T' + z(d.getHours()) + ':' + z(d.getMinutes()); };
+function opsInit() {
+    if (!me.admin) return;
+    opsLoad();
+    clearInterval(opsTimer); clearInterval(opsTick);
+    opsTimer = setInterval(() => { if (!document.getElementById('admView').classList.contains('hidden')) opsLoad(true); }, 30000);
+    opsTick = setInterval(opsClock, 1000);
+}
+// download the records older than N days as a CSV file named with the dates; returns how many were saved (or -1 on failure)
+async function opsSaveOld() {
+    const days = +admEl('opsKeep').value, msg = admEl('opsMsg'), rows = [];
+    msg.style.color = '#374151';
+    for (let off = 0; ; off += 1000) {
+        msg.textContent = 'Saving old records… ' + rows.length.toLocaleString('en-IN');
+        const r = await USG.rpc('plantation_usage_old', { p_days: days, p_offset: off, p_limit: 1000 });
+        if (r.error) { msg.style.color = '#b91c1c'; msg.textContent = 'Could not read the old records: ' + r.error.message + (/function/i.test(r.error.message) ? ' (run the new part of plantation_usage.sql first)' : ''); return -1; }
+        rows.push(...(r.data || [])); if (!r.data || r.data.length < 1000) break;
+    }
+    if (!rows.length) { msg.textContent = 'There are no records older than ' + days + ' days.'; return 0; }
+    const cols = ['id', 'at', 'session_id', 'user_email', 'user_name', 'module', 'kind', 'op', 'target', 'ok', 'ms', 'detail'], q = v => '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"';
+    const csv = '\ufeff' + cols.join(',') + '\r\n' + rows.map(x => cols.map(c => q(x[c])).join(',')).join('\r\n');
+    const z = n => String(n).padStart(2, '0'), ymd = d => d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+    const cut = new Date(Date.now() - days * 86400000), name = 'Plantation usage records before ' + ymd(cut) + ' saved ' + ymd(new Date()) + '.csv';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    msg.style.color = '#166534'; msg.textContent = rows.length.toLocaleString('en-IN') + ' record(s) saved to ' + name;
+    return rows.length;
+}
+async function opsPurge() {
+    const days = +admEl('opsKeep').value, msg = admEl('opsMsg'), save = admEl('opsSave').checked;
+    if (!confirm((save ? 'A copy of the records older than ' + days + ' days will be saved to a file first.\n' : '') + 'Then delete all usage records older than ' + days + ' days? This cannot be undone.')) return;
+    if (save) { const n = await opsSaveOld(); if (n < 0) return; }
+    msg.style.color = '#374151'; msg.textContent = 'Purging…';
+    const r = await USG.rpc('plantation_usage_purge', { p_days: days });
+    if (r.error) { msg.style.color = '#b91c1c'; msg.textContent = 'Could not purge: ' + r.error.message; return; }
+    const saved = save ? msg.textContent : ''; await opsLoad(); msg.style.color = '#166534'; msg.textContent = (r.data || 0).toLocaleString('en-IN') + ' old record(s) deleted.' + (save ? ' A copy was downloaded first.' : '');
+}
+function opsReset() { admEl('opsFrom').value = ''; admEl('opsTo').value = ''; opsLoad(); }
+async function opsLoad(quiet) {
+    const msg = admEl('opsMsg'); if (!quiet) { msg.textContent = 'Loading…'; msg.style.color = '#374151'; }
+    const f = admEl('opsFrom').value, t = admEl('opsTo').value;
+    await usgFlush();
+    const r = await USG.rpc('plantation_usage_summary', { p_from: f ? new Date(f + 'T00:00:00').toISOString() : null, p_to: t ? new Date(t + 'T23:59:59').toISOString() : null });
+    if (r.error) { msg.style.color = '#b91c1c'; msg.textContent = 'Could not load: ' + r.error.message + (/function|plantation_usage/i.test(r.error.message) ? ' (run plantation_usage.sql in Supabase first)' : ''); return; }
+    if (!r.data || typeof r.data !== 'object') { msg.style.color = '#b91c1c'; msg.textContent = 'No usage data was returned.'; return; }
+    msg.textContent = ''; opsData = r.data; opsFetchedAt = Date.now(); opsDraw();
+}
+function opsClock() {
+    const el = document.getElementById('opsClock'); if (!el || !opsData) return;
+    const now = new Date(opsData.now).getTime() + (Date.now() - opsFetchedAt), first = opsData.first_event ? new Date(opsData.first_event).getTime() : now;
+    const to = admEl('opsTo').value ? Math.min(now, new Date(admEl('opsTo').value + 'T23:59:59').getTime()) : now, from = admEl('opsFrom').value ? new Date(admEl('opsFrom').value + 'T00:00:00').getTime() : first;
+    const sp = opsDur(to - from), since = opsDur(now - first), ms = Math.max(0, to - from);
+    el.innerHTML = `<div><small>In service since ${opsAt(opsData.first_event)}</small><br><b>${since.txt}</b></div>
+        <div><small>Selected period (${opsAt(new Date(from))} to ${opsAt(new Date(to))})</small><br><b>${sp.txt}</b></div>
+        <div><small>Same period in</small><br><b>${sp.d}</b> days &nbsp; <b>${Math.floor(ms / 3600000).toLocaleString('en-IN')}</b> hours &nbsp; <b>${Math.floor(ms / 60000).toLocaleString('en-IN')}</b> minutes &nbsp; <b>${Math.floor(ms / 1000).toLocaleString('en-IN')}</b> seconds</div>`;
+}
+function opsDraw() {
+    const d = opsData, n = x => Number(x || 0).toLocaleString('en-IN'), T = d.totals || {}, mods = d.modules || [], max15 = Math.max(1, ...mods.map(m => m.last15));
+    const maxEv = Math.max(1, ...(d.by_day || []).map(x => x.events));
+    const kpi = (v, l, bad) => `<div class="ops-k${bad ? ' bad' : ''}"><b>${v}</b><span>${l}</span></div>`;
+    const live = d.live || [];
+    admEl('opsBody').innerHTML = `<div class="ops-clock" id="opsClock"></div>
+      <div class="ops-grid">${kpi('<span class="ops-live"></span>' + live.length, 'Users online now')}${kpi(n(T.sessions), 'Sessions (logins)')}${kpi(n(T.users), 'Different users')}${kpi(n(T.events), 'Database calls')}${kpi(n(T.writes), 'Updates (add / edit / delete)')}${kpi(n(T.errors), 'Errors', T.errors > 0)}${kpi(n(T.avg_ms) + ' ms', 'Average response')}${kpi(n(T.p95_ms) + ' ms', 'Slowest 5% above')}</div>
+      <div class="ops-h">Users online now</div>
+      <table class="ops-t"><thead><tr><th>User</th><th>Using module</th><th>Signed in</th><th>Online for</th><th>Last activity</th></tr></thead><tbody>${live.map(u => `<tr><td>${rptEsc(u.name || u.email)}<br><span style="color:#9ca3af">${rptEsc(u.email || '')}</span></td><td>${rptEsc(u.module || '-')}</td><td>${opsAt(u.started_at)}</td><td>${opsDur(new Date(d.now) - new Date(u.started_at)).txt}</td><td>${opsDur(new Date(d.now) - new Date(u.last_seen)).txt} ago</td></tr>`).join('') || '<tr><td colspan="5" style="color:#9ca3af">Nobody is online.</td></tr>'}</tbody></table>
+      <div class="ops-h" style="display:flex;justify-content:space-between;align-items:center">Module-wise usage and load${admBarHtml('ops').replace('display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:8px', 'display:inline-flex;align-items:center;gap:8px;font-weight:400')}</div>
+      ${admLayoutGet('ops') === 'card' ? `<div class="adm-cards">${mods.map(m => `<div class="adm-card"><div class="t"><span class="adm-av" style="border-radius:10px">${admIni(m.module)}</span>${rptEsc(m.module)}</div>
+          <div class="kv"><i class="fas fa-users"></i><span>${n(m.users)} users &middot; ${n(m.sessions)} sessions &middot; opened ${n(m.views)} times</span></div>
+          <div class="kv"><i class="fas fa-eye"></i><span>${n(m.reads)} reads</span></div><div class="kv"><i class="fas fa-pen"></i><span>${n(m.inserts)} added &middot; ${n(m.updates)} edited &middot; ${n(m.deletes)} deleted</span></div>
+          <div class="kv"><i class="fas fa-stopwatch"></i><span>${n(m.avg_ms)} ms average, ${n(m.max_ms)} ms slowest</span></div>
+          <div class="ops-bar" title="${m.last15} calls in the last 15 minutes"><i style="width:${Math.round(m.last15 / max15 * 100)}%"></i></div>
+          <div class="ft"><span class="adm-badge${m.errors ? ' bad' : ''}">${n(m.errors)} errors</span><small style="color:#6b7280">Last update ${opsAt(m.last_write)}</small></div></div>`).join('') || '<p style="color:#9ca3af">No activity recorded yet.</p>'}</div>`
+        : admLayoutGet('ops') === 'text' ? `<div class="adm-text">${mods.map(m => `<div><span><b>${rptEsc(m.module)}</b>: ${n(m.users)} users in ${n(m.sessions)} sessions, opened ${n(m.views)} times; ${n(m.reads)} reads; ${n(m.inserts)} added, ${n(m.updates)} edited, ${n(m.deletes)} deleted; ${n(m.errors)} errors; average ${n(m.avg_ms)} ms (slowest ${n(m.max_ms)} ms); ${n(m.last15)} calls in the last 15 minutes.</span></div>`).join('') || '<p style="color:#9ca3af">No activity recorded yet.</p>'}</div>`
+        : `<div style="overflow:auto"><table class="ops-t"><thead><tr><th>Module</th><th class="n">Users</th><th class="n">Sessions</th><th class="n">Opened</th><th class="n">Reads</th><th class="n">Added</th><th class="n">Edited</th><th class="n">Deleted</th><th class="n">Errors</th><th class="n">Avg ms</th><th class="n">Max ms</th><th>Load now (15 min)</th><th>Last update</th></tr></thead><tbody>${mods.map(m => `<tr><td><b>${rptEsc(m.module)}</b></td><td class="n">${n(m.users)}</td><td class="n">${n(m.sessions)}</td><td class="n">${n(m.views)}</td><td class="n">${n(m.reads)}</td><td class="n">${n(m.inserts)}</td><td class="n">${n(m.updates)}</td><td class="n">${n(m.deletes)}</td><td class="n" style="${m.errors ? 'color:#b91c1c;font-weight:700' : ''}">${n(m.errors)}</td><td class="n">${n(m.avg_ms)}</td><td class="n">${n(m.max_ms)}</td><td><div class="ops-bar" title="${m.last15} calls in the last 15 minutes"><i style="width:${Math.round(m.last15 / max15 * 100)}%"></i></div><small style="color:#6b7280">${n(m.last15)} calls</small></td><td>${opsAt(m.last_write)}</td></tr>`).join('') || '<tr><td colspan="13" style="color:#9ca3af">No activity recorded yet.</td></tr>'}</tbody></table></div>`}
+      <div class="ops-h">Day-wise</div>
+      <div style="overflow:auto;max-height:260px"><table class="ops-t"><thead><tr><th>Date</th><th class="n">Sessions</th><th class="n">Users</th><th class="n">Calls</th><th class="n">Updates</th><th class="n">Errors</th><th>Activity</th></tr></thead><tbody>${[...(d.by_day || [])].reverse().map(x => `<tr><td>${x.day}</td><td class="n">${n(x.sessions)}</td><td class="n">${n(x.users)}</td><td class="n">${n(x.events)}</td><td class="n">${n(x.writes)}</td><td class="n" style="${x.errors ? 'color:#b91c1c' : ''}">${n(x.errors)}</td><td><div class="ops-bar"><i style="width:${Math.round(x.events / maxEv * 100)}%"></i></div></td></tr>`).join('')}</tbody></table></div>
+      <div class="ops-h">Recent updates (add / edit / delete)</div>
+      <div style="overflow:auto;max-height:260px"><table class="ops-t"><thead><tr><th>When</th><th>User</th><th>Module</th><th>Action</th><th>Table</th></tr></thead><tbody>${(d.writes || []).map(x => `<tr><td>${opsAt(x.at)}</td><td>${rptEsc(x.user || '')}</td><td>${rptEsc(x.module || '')}</td><td>${rptEsc(x.op || '')}</td><td>${rptEsc(x.target || '')}</td></tr>`).join('') || '<tr><td colspan="5" style="color:#9ca3af">None.</td></tr>'}</tbody></table></div>
+      <div class="ops-h">Application and technical errors</div>
+      <div style="overflow:auto;max-height:300px"><table class="ops-t"><thead><tr><th>When</th><th>User</th><th>Module</th><th>Type</th><th>Where</th><th>Message</th></tr></thead><tbody>${(d.errors || []).map(x => `<tr><td>${opsAt(x.at)}</td><td>${rptEsc(x.user || '')}</td><td>${rptEsc(x.module || '')}</td><td>${rptEsc(x.op || '')}</td><td>${rptEsc(x.target || '')}</td><td style="color:#b91c1c">${rptEsc(x.detail || '')}</td></tr>`).join('') || '<tr><td colspan="6" style="color:#9ca3af">No errors in this period.</td></tr>'}</tbody></table></div>`;
+    opsClock();
+}
+
+// ----- Admin: Row / Card / Full text layouts (the table stays in the page, so the exports keep working) -----
+const ADM_LAYOUT = {};
+function admLayoutGet(k) { if (!ADM_LAYOUT[k]) { try { ADM_LAYOUT[k] = localStorage.getItem('admLayout.' + k) || 'row'; } catch (e) { ADM_LAYOUT[k] = 'row'; } } return ADM_LAYOUT[k]; }
+function admLayoutSet(k, l) { ADM_LAYOUT[k] = l; try { localStorage.setItem('admLayout.' + k, l); } catch (e) { /* private mode */ } if (k === 'ops') { if (opsData) opsDraw(); } else admLayoutDraw(k); }
+const admBarHtml = k => `<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:.72rem;color:#6b7280;font-weight:600">Layout</span><span class="adm-seg">${[['row', 'Row'], ['card', 'Card'], ['text', 'Full text']].map(([v, t]) => `<button type="button" class="${admLayoutGet(k) === v ? 'on' : ''}" onclick="admLayoutSet('${k}','${v}')">${t}</button>`).join('')}</span></div>`;
+const admIni = t => rptEsc((String(t || '?').trim()[0] || '?').toUpperCase());
+function admLayoutDraw(k) {
+    const l = admLayoutGet(k), bar = admEl(k === 'users' ? 'admUsersBar' : 'ctcBar'), tbl = admEl(k === 'users' ? 'admUsersTbl' : 'ctcTbl'), alt = admEl(k === 'users' ? 'admUsersAlt' : 'ctcAlt');
+    if (!bar || !tbl || !alt) return;
+    bar.innerHTML = admBarHtml(k); tbl.classList.toggle('hidden', l !== 'row'); alt.classList.toggle('hidden', l === 'row');
+    if (l === 'row') { alt.innerHTML = ''; return; }
+    if (k === 'users') {
+        const L = (admList || []);
+        alt.innerHTML = l === 'card' ? `<div class="adm-cards">${L.map((u, i) => `<div class="adm-card"><div class="t"><span class="adm-av">${admIni(u.name || u.email)}</span><div style="min-width:0"><div>${rptEsc(u.name || '-')}</div><div style="font-weight:400;font-size:.74rem;color:#6b7280;overflow:hidden;text-overflow:ellipsis">${rptEsc(u.email)}</div></div></div>
+            <div class="kv"><i class="fas fa-user-shield"></i><span>${u.role === 'admin' ? 'Administrator' : 'User'}</span></div>
+            <div class="kv"><i class="fas fa-building"></i><span>${u.role === 'admin' ? 'All departments' : (u.departments || []).map(rptEsc).join(', ') || '-'}</span></div>
+            <div class="ft"><span class="adm-badge${u.active ? '' : ' bad'}">${u.active ? 'Active' : 'Blocked'}</span><button type="button" class="rp-link" onclick="admEditUser(${i})">Edit</button></div></div>`).join('')}</div>`
+            : `<div class="adm-text">${L.map((u, i) => `<div><span><b>${rptEsc(u.name || '-')}</b> (${rptEsc(u.email)}) is ${u.role === 'admin' ? 'an <b>administrator</b> with access to all departments' : 'a <b>user</b> for ' + ((u.departments || []).map(rptEsc).join(', ') || 'no department')}. Status: ${u.active ? 'active' : '<span style="color:#b91c1c">blocked</span>'}.</span><button type="button" class="rp-link" onclick="admEditUser(${i})">Edit</button></div>`).join('')}</div>`;
+    } else {
+        const row = (d, i) => ({ d, i, c: ctcData[d] });
+        const L = allDepts.map(row);
+        alt.innerHTML = l === 'card' ? `<div class="adm-cards">${L.map(({ d, i, c }) => `<div class="adm-card"><div class="t"><span class="adm-av">${admIni(d)}</span><div style="min-width:0">${rptEsc(d)}</div></div>
+            ${c ? `<div class="kv"><i class="fas fa-user"></i><span>${rptEsc(c.nodal_name)}${c.designation ? ' &middot; ' + rptEsc(c.designation) : ''}</span></div><div class="kv"><i class="fas fa-mobile-screen"></i><span>${rptEsc(c.mobile)}</span></div><div class="kv"><i class="fas fa-phone"></i><span>${rptEsc(c.office_no || '-')}</span></div>`
+            : '<div class="kv" style="color:#b45309"><i class="fas fa-circle-exclamation"></i><span>Not provided yet</span></div>'}
+            <div class="ft">${c ? `<span class="adm-badge${c.otp_verified ? '' : ' warn'}">${c.otp_verified ? 'OTP verified' : 'Not verified'}</span>` : '<span></span>'}<button type="button" class="rp-link" onclick="ctcOne(allDepts[${i}])">${c ? 'Edit' : 'Add'}</button></div></div>`).join('')}</div>`
+            : `<div class="adm-text">${L.map(({ d, i, c }) => `<div><span><b>${rptEsc(d)}</b>: ${c ? `${rptEsc(c.nodal_name)}${c.designation ? ', ' + rptEsc(c.designation) : ''}. Mobile ${rptEsc(c.mobile)}, office ${rptEsc(c.office_no || '-')}. OTP ${c.otp_verified ? 'verified' : 'not verified'}.` : '<span style="color:#b45309">contact not provided yet.</span>'}</span><button type="button" class="rp-link" onclick="ctcOne(allDepts[${i}])">${c ? 'Edit' : 'Add'}</button></div>`).join('')}</div>`;
+    }
+}
+// icon and sub-title in every Admin section heading
+function admStyleHeads() {
+    const map = [[/usage/i, 'fa-gauge-high', 'Who is using the application, module load, updates and errors'], [/add user|edit user/i, 'fa-user-plus', 'Users, roles and the departments each may see'], [/logins month/i, 'fa-chart-column', 'Sign-ins per department, financial year'],
+        [/nodal/i, 'fa-address-book', 'Contact person of every department'], [/change log/i, 'fa-clock-rotate-left', 'Who changed a contact, and when'], [/^departments$/i, 'fa-building', 'Master list of departments / agencies'],
+        [/nurseries/i, 'fa-seedling', 'Sources a plantation can be raised from'], [/nursery mapping/i, 'fa-diagram-project', 'Which nurseries serve which department'], [/species/i, 'fa-leaf', 'Stock and allotment of species'], [/ticket/i, 'fa-ticket', 'Requests and issues']];
+    document.querySelectorAll('#admScroll section h2').forEach(h => {
+        if (h.dataset.styled) return; const t = h.textContent.trim(), m = map.find(x => x[0].test(t)) || [0, 'fa-folder', ''];
+        h.dataset.styled = '1'; const txt = document.createElement('span'); txt.innerHTML = h.innerHTML + (m[2] ? `<span class="adm-sub">${m[2]}</span>` : ''); h.innerHTML = `<span class="adm-ico"><i class="fas ${m[1]}"></i></span>`; h.appendChild(txt);
+    });
+}
+async function admInit() { if (!me.admin) return; admStyleHeads(); admReset(); admMasters(); ctcAdmin().then(hitsLoad); opsInit(); await admLoadUsers(); }
 async function admLoadUsers() {
     const r = await sb.rpc('plantation_user_list');
     if (r.error) { admSay('admMsg', 'Could not load users: ' + r.error.message, true); return; }
     admList = r.data || [];
     admEl('admUsers').innerHTML = admList.map((u, i) => `<tr><td>${rptEsc(u.name || '-')}</td><td>${rptEsc(u.email)}</td><td>${u.role === 'admin' ? 'Administrator' : 'User'}</td>
         <td>${u.role === 'admin' ? 'All' : u.departments.map(rptEsc).join(', ')}</td><td>${u.active ? 'Active' : 'Blocked'}</td><td><button type="button" class="rp-link" onclick="admEditUser(${i})">Edit</button></td></tr>`).join('');
+    admLayoutDraw('users');
 }
 function admEditUser(i) {
     const u = admList[i]; admReset();
@@ -3114,8 +3472,8 @@ async function admSaveUser(e) {
 }
 function admSources() { return [...new Set([...extraSources, ...allData.map(r => r.source_of_plants)].filter(Boolean).filter(n => ![...SRC_BASE.map(b => b[0]), ...dbNurseries].some(x => x.toLowerCase() === String(n).toLowerCase())))]; }
 function admRows(list, fn) {
-    return list.map((n, i) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #f3f4f6"><span class="text-sm">${rptEsc(n)}</span>
-        <span style="white-space:nowrap"><button type="button" class="rp-link" onclick="${fn}Rename(${i})">Rename</button> &nbsp; <button type="button" class="rp-link" style="color:#b91c1c" onclick="${fn}Delete(${i})">Delete</button></span></div>`).join('');
+    return list.map((n, i) => `<div class="adm-row"><span class="text-sm adm-rn">${rptEsc(n)}${fn === 'admDept' && deptCat[n] ? ` <span style="background:#ecfdf5;color:#166534;border-radius:999px;padding:1px 8px;font-size:.7rem">${rptEsc(deptCat[n])}</span>` : ''}</span>
+        <span class="adm-ra">${fn === 'admDept' ? `<button type="button" class="rp-link" onclick="deptCatAsk(allDepts[${i}])">Category</button> &nbsp; ` : ''}${fn === 'admDept' ? `<button type="button" class="rp-link" onclick="admMergeOpen(${i})">Merge into…</button> &nbsp; ` : ''}<button type="button" class="rp-link" onclick="${fn}Rename(${i})">Rename</button> &nbsp; <button type="button" class="rp-link" style="color:#b91c1c" onclick="${fn}Delete(${i})">Delete</button></span></div>`).join('');
 }
 function admMasters() {
     const picked = admChecked();
@@ -3286,12 +3644,117 @@ function admMoveMapping(o, n) {
     const m = rptLoad(RPT_MAP_KEY);
     if (o in m) { m[n] = m[o]; delete m[o]; try { localStorage.setItem(RPT_MAP_KEY, JSON.stringify(m)); } catch (e) {} if (rptInited) rptState.mapping = m; }
 }
+
+
+
+// ----- dd/mm/yyyy dates: every date box is typed as dd/mm/yyyy (the program still reads and writes yyyy-mm-dd) -----
+(function () {
+    const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    const show = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
+    function parse(txt) {
+        const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(txt); if (!m) return '';
+        const d = +m[1], mo = +m[2], y = +m[3], t = new Date(y, mo - 1, d);
+        return t.getFullYear() === y && t.getMonth() === mo - 1 && t.getDate() === d && y >= 1900 ? m[3] + '-' + m[2] + '-' + m[1] : '';
+    }
+    window.dmyEnhance = function (el) {
+        if (el.dataset.dmy) return; el.dataset.dmy = '1';
+        let iso = /^\d{4}-\d{2}-\d{2}/.test(el.value) ? el.value.slice(0, 10) : '';
+        const req = el.required; el.type = 'text'; el.placeholder = 'dd/mm/yyyy'; el.maxLength = 10; el.inputMode = 'numeric'; el.autocomplete = 'off'; el.title = 'Date as dd/mm/yyyy';
+        const check = () => { const t = desc.get.call(el); el.setCustomValidity(t && !iso ? 'Enter the date as dd/mm/yyyy' : (req && !t ? 'Enter the date as dd/mm/yyyy' : '')); };
+        Object.defineProperty(el, 'value', { configurable: true, get: () => iso, set: v => { iso = /^\d{4}-\d{2}-\d{2}/.test(v || '') ? String(v).slice(0, 10) : ''; desc.set.call(el, show(iso)); check(); } });
+        desc.set.call(el, show(iso));
+        el.addEventListener('input', () => {
+            const dg = desc.get.call(el).replace(/\D/g, '').slice(0, 8), f = dg.length > 4 ? dg.slice(0, 2) + '/' + dg.slice(2, 4) + '/' + dg.slice(4) : dg.length > 2 ? dg.slice(0, 2) + '/' + dg.slice(2) : dg;
+            desc.set.call(el, f); iso = parse(f); check();
+        });
+        const wrap = document.createElement('span'); wrap.className = 'dmy-wrap'; wrap.style.display = getComputedStyle(el).display === 'block' || /w-full/.test(el.className) ? 'block' : 'inline-block';
+        el.parentNode.insertBefore(wrap, el); wrap.appendChild(el);
+        const pick = document.createElement('input'); pick.type = 'date'; pick.className = 'dmy-pick'; pick.tabIndex = -1; pick.setAttribute('aria-hidden', 'true');
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'dmy-cal'; btn.title = 'Pick from calendar'; btn.setAttribute('aria-label', 'Pick date from calendar'); btn.innerHTML = '<i class="far fa-calendar"></i>';
+        btn.onclick = () => { pick.value = iso; try { pick.showPicker(); } catch (e) { pick.focus(); pick.click(); } };
+        pick.onchange = () => { if (pick.value) { el.value = pick.value; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } };
+        wrap.appendChild(btn); wrap.appendChild(pick); check();
+    };
+    const run = () => document.querySelectorAll('input[type="date"]:not(.dmy-pick)').forEach(window.dmyEnhance);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+// ----- application version -----
+const APP_VERSION = '2.1.0', APP_BUILD = '20 Dec 2026';
+const APP_CHANGES = [
+    ['2.1.0', '20 Dec 2026', ['Dates are typed as dd/mm/yyyy, with a calendar button', 'Admin sections share one look; Users, Nodal staff and Module usage have Row / Card / Full text layouts', 'Usage and operations monitor, with purge and saved copy']],
+    ['2.0.0', '20 Dec 2026', ['Planting targets: departments manager, category column, search and filters, group by category in reports', 'Department categories; grouped department dropdowns', 'Progress-dates calendar report with area and plants', 'Merge old department names into the master', 'Collapsible side panels, nursery stock and species allotment, Inside / Outside RF split']]
+];
+function verOpen() {
+    let b = document.getElementById('verBack');
+    if (!b) {
+        b = document.createElement('div'); b.id = 'verBack'; b.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:95;display:flex;align-items:center;justify-content:center;padding:16px';
+        b.onclick = e => { if (e.target === b) b.remove(); };
+        b.innerHTML = `<div class="bg-white rounded-xl p-5 text-gray-800" style="max-width:480px;width:100%;max-height:80vh;overflow:auto"><h3 class="font-bold text-green-900" style="font-size:1.05rem">Plantation Tracker &middot; version ${APP_VERSION}</h3><p class="text-sm" style="color:#6b7280;margin-bottom:8px">Build of ${APP_BUILD}</p>` +
+            APP_CHANGES.map(c => `<div style="margin-top:8px"><b>${c[0]}</b> <span style="color:#6b7280;font-size:.8rem">${c[1]}</span><ul style="margin:4px 0 0 18px;list-style:disc;font-size:.85rem">${c[2].map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('') +
+            `<div style="text-align:right;margin-top:12px"><button type="button" class="rp-btn" onclick="this.closest('#verBack').remove()">Close</button></div></div>`;
+        document.body.appendChild(b);
+    }
+}
+document.querySelectorAll('.app-ver').forEach(e => { e.textContent = 'v' + APP_VERSION; e.title = "What's new (build " + APP_BUILD + ')'; });
+document.title = 'Plantation Tracker v' + APP_VERSION;
+{ const f = document.getElementById('loginForm'); const p = document.getElementById('loginVer'); if (f && p) p.innerHTML = 'Version ' + APP_VERSION + ' &middot; Last updated ' + APP_BUILD; }
+// a real photograph: put a file named login-photo.jpg next to this page and it replaces the drawn picture
+{ const im = new Image(); im.onload = () => { const e = document.getElementById('loginOverlay'); if (e) e.style.backgroundImage = 'url(login-photo.jpg)'; }; im.src = 'login-photo.jpg'; }
+// ----- unify an old / misspelt department name with a master department -----
+function admMergeOpen(i, oldName) {
+    const o = oldName !== undefined ? oldName : allDepts[i], opts = [...new Set([...allDepts, ...(hodNames || [])])].filter(d => d !== o).sort((a, b) => a.localeCompare(b));
+    if (!opts.length) { admSay('admDeptMsg', 'Add the correct department to the list first.', true); return; }
+    const back = document.createElement('div');
+    back.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px';
+    back.innerHTML = `<div class="bg-white rounded-xl p-5" style="max-width:440px;width:100%"><h3 class="font-bold text-green-900" style="font-size:1.05rem">Merge department</h3>
+        <p class="text-sm" style="margin:8px 0">All entries, locations, targets, allotments, contact and user access of <b>${rptEsc(o)}</b> move to the department chosen below, and <b>${rptEsc(o)}</b> is then removed from the list (if it is in it).</p>
+        <select id="admMergeTo" class="w-full p-2.5 border rounded-lg bg-white text-sm">${opts.map(d => `<option>${rptEsc(d)}</option>`).join('')}</select>
+        <p id="admMergeMsg" class="text-sm" style="margin-top:8px"></p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" class="rp-btn" id="admMergeNo">Cancel</button><button type="button" class="rp-btn rp-btn-primary" id="admMergeGo">Merge</button></div></div>`;
+    document.body.appendChild(back);
+    back.querySelector('#admMergeNo').onclick = () => back.remove();
+    back.querySelector('#admMergeGo').onclick = async () => {
+        const to = back.querySelector('#admMergeTo').value, msg = back.querySelector('#admMergeMsg'), btn = back.querySelector('#admMergeGo');
+        btn.disabled = true; msg.textContent = 'Merging…'; msg.style.color = '#374151';
+        const r = await sb.rpc('plantation_dept_merge', { p_old: o, p_into: to });
+        if (r.error) { msg.textContent = r.error.message + (/function .*plantation_dept_merge/i.test(r.error.message) ? ' (run plantation_dept_merge.sql first)' : ''); msg.style.color = '#b91c1c'; btn.disabled = false; return; }
+        back.remove(); admMoveMapping(o, to);
+        await init(); locLoaded = false; admMasters(); ctcAdmin(); await admLoadUsers(); admSay('admDeptMsg', r.data || 'Merged.'); admUnmatched();
+    };
+}
+async function admUnmatched() {
+    const box = admEl('admUnmatched'); box.textContent = 'Checking…';
+    const r = await sb.from('plantation_dept_unmatched').select('*').order('name');
+    if (r.error) { box.textContent = 'Could not check: ' + r.error.message + ' (run plantation_dept_merge.sql first)'; box.style.color = '#b91c1c'; return; }
+    box.style.color = '';
+    box.innerHTML = r.data.length ? r.data.map((x, i) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0"><span>${rptEsc(x.name)} <span style="color:#9ca3af">(${x.records} records)</span></span><button type="button" class="rp-link" data-n="${i}">Merge into…</button></div>`).join('') : 'Every department name in the entries is in the list.';
+    box.querySelectorAll('button[data-n]').forEach(b => { b.onclick = () => admMergeOpen(0, r.data[+b.dataset.n].name); });
+}
+
+async function deptCatMove(o, n) {
+    if (!me.admin || !deptCat[o] || o === n) return;
+    if (!deptCat[n]) deptCat[n] = deptCat[o];
+    delete deptCat[o];
+    await sb.from('plantation_settings').upsert({ key: DCAT_KEY, value: deptCat, updated_at: new Date().toISOString() });
+}
+async function deptCatAsk(name, after) {
+    if (!me.admin) return;
+    const cats = deptCats();
+    const v = prompt('Category of "' + name + '"' + (cats.length ? '\nExisting: ' + cats.join(', ') : '') + '\n(type a name, or leave empty to remove the category)', deptCat[name] || '');
+    if (v === null) return;
+    const c = v.replace(/\s+/g, ' ').trim(), same = cats.find(x => x.toLowerCase() === c.toLowerCase()), old = deptCat[name];
+    if (c) deptCat[name] = same || c; else delete deptCat[name];
+    const r = await sb.from('plantation_settings').upsert({ key: DCAT_KEY, value: deptCat, updated_at: new Date().toISOString() });
+    if (r.error) { if (old) deptCat[name] = old; else delete deptCat[name]; alert('Could not save the category: ' + r.error.message); return; }
+    fillDepartments(allDepts); admMasters();
+    if (typeof tgtLoad === 'function' && tgtData.length) { await tgtLoad(); if (tgtEl('tgtDeptBack') && !tgtEl('tgtDeptBack').classList.contains('hidden')) tgtDeptDraw(); }
+}
 async function admDeptRename(i) {
     const o = allDepts[i], n = (prompt('New name for "' + o + '" (existing records move to it):', o) || '').replace(/\s+/g, ' ').trim();
     if (!n || n === o) return;
     admMoveMapping(o, n);
     if (await admRun('admDeptMsg', sb.rpc('plantation_dept_rename', { p_old: o, p_new: n }), 'Renamed to ' + n + '.')) {
-        await admLoadUsers();
+        await admLoadUsers(); await deptCatMove(o, n); fillDepartments(allDepts); admMasters();
         if (nurseryMap[o]) { nurseryMap[n] = nurseryMap[o]; delete nurseryMap[o]; await sb.from('plantation_settings').upsert({ key: NMAP_KEY, value: nurseryMap, updated_at: new Date().toISOString() }); admNmapDraw(); }
     }
     else admMoveMapping(n, o);
@@ -3555,6 +4018,7 @@ async function ctcAdmin() {
         return `<tr><td>${rptEsc(d)}</td>${c ? `<td>${rptEsc(c.nodal_name)}</td><td>${rptEsc(c.designation || '-')}</td><td>${rptEsc(c.mobile)}</td><td>${rptEsc(c.office_no)}</td><td>${c.otp_verified ? 'Yes' : 'No'}</td>` : '<td colspan="5" style="color:#b45309">Not provided yet</td>'}
             <td><button type="button" class="rp-link" onclick="ctcOne(allDepts[${i}])">${c ? 'Edit' : 'Add'}</button></td></tr>`;
     }).join('');
+    admLayoutDraw('ctc');
 }
 </script>
 <script>
@@ -3815,6 +4279,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') rmShow(false
         <div id="arHeadMsg" style="font-size:.75rem;color:#9b9b9b;min-height:1em"></div>
       </div>
       <div id="arUnit" class="hidden" style="padding:0 8px 8px"><div class="tgt-unit " role="group" aria-label="Seedlings unit" style="display:inline-flex;align-items:center;gap:8px"><span class="tgt-unit-lbl text-xs font-semibold">Seedlings in</span><span style="display:inline-flex;border:1px solid #d1d5db;border-radius:8px;overflow:hidden"><button type="button" data-u="nos" aria-pressed="false" onclick="tgtSetUnit('nos')" class="text-sm font-semibold" style="padding:8px 12px;background:#fff;color:#374151">Nos</button><button type="button" data-u="lakhs" aria-pressed="true" onclick="tgtSetUnit('lakhs')" class="text-sm font-semibold" style="padding:8px 12px;background:#14532d;color:#fff">Lakhs</button></span></div></div>
+      <div id="arGroup" class="hidden" style="padding:0 8px 8px"><label class="text-xs font-semibold" style="display:inline-flex;align-items:center;gap:8px">Group by <select id="arGroupSel" onchange="tgtGroup=this.value;arDraw()" class="p-2 border rounded-lg text-sm" style="background:#1f1f1f;color:#ececec;border-color:#444"><option value="">No grouping</option><option value="cat">Category (with category totals)</option></select></label></div>
       <div id="arPreview" class="hidden" style="overflow:auto;max-height:38vh;margin-bottom:6px"></div>
       <div class="exp-style" role="group" aria-label="Export style"><span>Export style</span><span class="seg"><button type="button" data-c="0" aria-pressed="true" onclick="expSetColour(false)">Plain</button><button type="button" data-c="1" aria-pressed="false" onclick="expSetColour(true)">Colour</button></span></div>
       <div class="exp-lbl">Download as</div>
@@ -3830,7 +4295,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') rmShow(false
 </div>
 <script>
 // ===== Admin reports: export what the Admin tab shows =====
-const AR = { tgtAg: 'Targets - Agency-wise', tgtYr: 'Targets - Year-wise', tgtTy: 'Targets - Plantation type-wise', tgtAgY: 'Targets - Agency and year-wise', tgtTyY: 'Targets - Plantation type and year-wise', tgtAT: 'Targets - Agency and plantation type', tgtATY: 'Targets - Agency, plantation type and year-wise',
+const AR = { cal: 'Department progress dates', tgtAg: 'Targets - Agency-wise', tgtYr: 'Targets - Year-wise', tgtTy: 'Targets - Plantation type-wise', tgtAgY: 'Targets - Agency and year-wise', tgtTyY: 'Targets - Plantation type and year-wise', tgtAT: 'Targets - Agency and plantation type', tgtATY: 'Targets - Agency, plantation type and year-wise',
     users: 'Users and departments', contacts: 'Department nodal staff', hits: 'Logins month-wise', log: 'Contact change log', tickets: 'Tickets' };
 let arKind = '', arForTargets = false;
 const arEl = id => document.getElementById(id);
@@ -3851,11 +4316,11 @@ const arIsTotal = r => !!r && r.slice(1, 3).some(v => v === 'Total' || / - total
 // every report gets a Sl.No column; total rows are not numbered
 // (a report may bring its own numbers in d.sl, e.g. one number per agency)
 // figure columns are right-aligned and show "-" for zero
-const arIsNum = (d, i) => (d.kind.startsWith('tgt') ? i > (d.text || 1) : d.kind === 'hits' && i > 2);
+const arIsNum = (d, i) => (d.kind.startsWith('tgt') ? i > (d.text || 1) : d.kind === 'hits' ? i > 2 : d.kind === 'cal' && i >= 2 && i <= 4);
 function arNumbered(d, kind) {
     let n = 0;
     const out = Object.assign({}, d, { kind, head: ['Sl.No', ...d.head] });
-    out.rows = d.rows.map((r, k) => [d.sl ? d.sl[k] : r[0] === 'Total' ? '' : String(++n), ...r]
+    out.rows = d.rows.map((r, k) => [d.sl ? d.sl[k] : r[0] === 'Total' || r[1] === 'Total' ? '' : String(++n), ...r]
         .map((v, i) => (arIsNum(out, i) && /^0(\.0+)?$/.test(v) ? '-' : v)));
     return out;
 }
@@ -3873,6 +4338,44 @@ function tgtReports() {
     if (!tgtData.length) { alert('There are no targets to report yet.'); return; }
     arOpen(true);
 }
+
+// ---- Department / agency progress dates (calendar matrix) ----
+let calYM = new Date().toISOString().slice(0, 7);
+function calStep(n) { const [y, m] = calYM.split('-').map(Number), d = new Date(y, m - 1 + n, 1); calYM = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); calDraw(); }
+function calModel() {
+    const [y, m] = calYM.split('-').map(Number), days = new Date(y, m, 0).getDate();
+    const wk = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const cols = Array.from({ length: days }, (_, i) => { const dow = new Date(y, m - 1, i + 1).getDay(); return { n: String(i + 1).padStart(2, '0'), w: wk[dow], we: dow === 0 || dow === 6 }; });
+    const names = [...new Set([...myDepts(allDepts || []), ...(allData || []).map(r => r.department).filter(Boolean)])].filter(n => !me.depts || me.depts.includes(n)).sort((a, b) => a.localeCompare(b));
+    const map = {};
+    (allData || []).forEach(r => { const d = String(r.date || '').slice(0, 10); if (d.slice(0, 7) !== calYM || !r.department) return;
+        const o = ((map[r.department] = map[r.department] || {})[+d.slice(8)] = map[r.department][+d.slice(8)] || { n: 0, p: 0, a: 0 }); o.n++; o.p += +r.no_of_plants || 0; o.a += +r.area_ha || 0; });
+    return { y, m, cols, names, map, label: new Date(y, m - 1, 1).toLocaleString('en-GB', { month: 'long', year: 'numeric' }) };
+}
+const calShow = () => (document.getElementById('calShow') || {}).value || 'both';
+const calFmtP = n => n.toLocaleString('en-IN');
+function calCell(o, mode, plain) {
+    const bits = [];
+    if (mode === 'area' || mode === 'both') bits.push(o.a.toFixed(2) + (plain ? '' : ' Ha'));
+    if (mode === 'plants' || mode === 'both') bits.push(calFmtP(o.p) + (plain ? '' : ' pl'));
+    return bits;
+}
+function calDraw() {
+    const box = document.getElementById('calBox'); if (!box) return;
+    const c = calModel(), mode = calShow(); document.getElementById('calTitle').textContent = c.label;
+    const tot = n => { const r = c.map[n] || {}, v = Object.values(r); return { d: v.length, a: v.reduce((x, o) => x + o.a, 0), p: v.reduce((x, o) => x + o.p, 0) }; };
+    let h = '<table class="cal"><thead><tr><th class="nm">Department / agency<small>Date &amp; day</small></th>' + '<th class="tot">Days</th><th class="tot">Area (Ha)</th><th class="tot">Plants (Nos)</th>' + c.cols.map(k => `<th class="${k.we ? 'we' : ''}">${k.n}<small>${k.w}</small></th>`).join('') + '</tr></thead><tbody>';
+    const G = { d: 0, a: 0, p: 0 }, Z = '<span class="z">0</span>';
+    c.names.forEach(n => {
+        const row = c.map[n] || {}, t = tot(n); G.d += t.d; G.a += t.a; G.p += t.p;
+        h += `<tr><td class="nm">${rptEsc(n)}</td><td class="tot">${t.d || Z}</td><td class="tot">${t.a ? t.a.toFixed(2) : Z}</td><td class="tot">${t.p ? calFmtP(t.p) : Z}</td>` + c.cols.map((k, i) => { const o = row[i + 1];
+            return o ? `<td class="tk${k.we ? ' we' : ''}" title="${rptEsc(o.n + (o.n > 1 ? ' entries' : ' entry') + ', ' + calFmtP(o.p) + ' plants, ' + o.a.toFixed(2) + ' Ha')}">&#10003;${calCell(o, mode).map(x => `<span class="v">${x}</span>`).join('')}</td>` : `<td class="${k.we ? 'we' : ''}"><span class="z">0</span></td>`; }).join('') + '</tr>';
+    });
+    if (c.names.length) h += `<tr><td class="nm tot">Total</td><td class="tot">${G.d || Z}</td><td class="tot">${G.a ? G.a.toFixed(2) : Z}</td><td class="tot">${G.p ? calFmtP(G.p) : Z}</td><td colspan="${c.cols.length}" class="tot"></td></tr>`;
+    else h += `<tr><td class="nm" colspan="${c.cols.length + 4}">No departments to show.</td></tr>`;
+    box.innerHTML = h + '</tbody></table>';
+}
+function calExport() { AR.cal = 'Progress dates - ' + calModel().label; arForTargets = false; arOpen(); arPick('cal'); }
 function arOpen(forTargets) {
     arHeadLoad().then(() => { arEl('arHeadIn').value = arHeader; if (!arEl('arPage2').classList.contains('hidden') && arKind.startsWith('tgt')) arDraw(); });
     arEl('arHeadMsg').textContent = '';
@@ -3891,6 +4394,7 @@ function arPage(n) {
     const show = n === 2 && arKind.startsWith('tgt'), box = arEl('arPreview');
     box.classList.toggle('hidden', !show);
     arEl('arUnit').classList.toggle('hidden', !show);
+    arEl('arGroup').classList.toggle('hidden', !(show && TGT_DEPT_KINDS.includes(arKind)));
     document.querySelector('#arModal .exp-box').style.maxWidth = show ? '960px' : '520px';
     arEl('arHeadBox').classList.toggle('hidden', !(n === 2 && me.admin));
     arEl('arHeadIn').value = arHeader;
@@ -3901,6 +4405,14 @@ function arPick(k) { arKind = k; arPage(2); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') arClose(); });
 // { head, rows } of plain text
 async function arData(k) {
+    if (k === 'cal') {
+        const c = calModel(), mode = calShow();
+        let G = { d: 0, a: 0, p: 0 };
+        const rows = c.names.map(n => { const r = c.map[n] || {}, v = Object.values(r), a = v.reduce((x, o) => x + o.a, 0), p = v.reduce((x, o) => x + o.p, 0); G.d += v.length; G.a += a; G.p += p;
+            return [n, String(v.length), a.toFixed(2), String(p), ...c.cols.map((x, i) => (r[i + 1] ? ['Y', ...calCell(r[i + 1], mode, true)].join(' ') : '0'))]; });
+        if (rows.length) rows.push(['Total', String(G.d), G.a.toFixed(2), String(G.p), ...c.cols.map(() => '')]);
+        return { head: ['Department / agency', 'Days', 'Area (Ha)', 'Plants (Nos)', ...c.cols.map(x => x.n + ' ' + x.w)], rows };
+    }
     if (k === 'tickets') {
         const t = await sb.from('plantation_tickets').select('*').order('updated_at', { ascending: false });
         if (t.error) throw new Error(t.error.message);
@@ -4090,7 +4602,7 @@ let tgtData = [], tgtEditId = null, tgtFailed = false;
 const tgtEl = id => document.getElementById(id);
 const tgtYears = () => (tgtEl('tgtYear').value === '' ? [0, 1, 2, 3, 4] : [Number(tgtEl('tgtYear').value)]);
 async function tgtInit() {
-    tgtEl('tgtAddBtn').classList.toggle('hidden', !me.admin);
+    tgtEl('tgtAddBtn').classList.toggle('hidden', !me.admin); tgtEl('tgtDeptBtn').classList.toggle('hidden', !me.admin);
     tgtClose();
     await tgtLoad();
 }
@@ -4100,15 +4612,34 @@ async function tgtLoad() {
     if (r.error) { tgtData = []; tgtEl('tgtTable').tHead.innerHTML = ''; tgtEl('tgtTable').tBodies[0].innerHTML = `<tr><td>Could not load targets (${rptEsc(r.error.message)}). Run <b>plantation_targets.sql</b> once in the Supabase SQL Editor.</td></tr>`; return; }
     tgtData = (r.data || []).slice().sort((a, b) => a.sl_no - b.sl_no || a.id - b.id);
     const sel = tgtEl('tgtDept'), keep = sel.value, names = [...new Set(tgtData.map(x => x.department))];
-    sel.innerHTML = '<option value="">All departments</option>' + names.map(n => `<option value="${rptEsc(n)}">${rptEsc(n)}</option>`).join('');
+    sel.innerHTML = '<option value="">All departments</option>' + catOptions(names);
     if (names.includes(keep)) sel.value = keep;
     hodNames = names; fillDepartments(allDepts);      // keep the New Entry list in step
+    tgtFilterFill();
     tgtRender();
 }
+// filters of the Planting targets screen (department, category, type of plantation, search text); reports follow them too
+const tgtFiltering = () => !!(tgtEl('tgtDept').value || tgtEl('tgtCat').value || tgtEl('tgtTypeF').value || tgtEl('tgtSearch').value.trim());
+function tgtPass(x) {
+    const d = tgtEl('tgtDept').value, c = tgtEl('tgtCat').value, t = tgtEl('tgtTypeF').value, q = tgtEl('tgtSearch').value.trim().toLowerCase();
+    if (d && x.department !== d) return false;
+    if (c && (c === '__none__' ? !!deptCat[x.department] : deptCat[x.department] !== c)) return false;
+    if (t && tgtTypeName(x.plant_type) !== t) return false;
+    return !q || [x.department, x.plant_type, x.remarks, deptCat[x.department]].some(v => String(v || '').toLowerCase().includes(q));
+}
+function tgtFilterFill() {
+    const keepC = tgtEl('tgtCat').value, keepT = tgtEl('tgtTypeF').value, cats = deptCats();
+    tgtEl('tgtCat').innerHTML = '<option value="">All categories</option>' + cats.map(c => `<option value="${rptEsc(c)}">${rptEsc(c)}</option>`).join('') + (cats.length ? '<option value="__none__">Uncategorised</option>' : '');
+    const types = [...new Set(tgtData.map(x => tgtTypeName(x.plant_type)))].sort((a, b) => a.localeCompare(b));
+    tgtEl('tgtTypeF').innerHTML = '<option value="">All types</option>' + types.map(t => `<option value="${rptEsc(t)}">${rptEsc(t)}</option>`).join('');
+    tgtEl('tgtCat').value = [...tgtEl('tgtCat').options].some(o => o.value === keepC) ? keepC : '';
+    tgtEl('tgtTypeF').value = types.includes(keepT) ? keepT : '';
+}
+function tgtClearFilters() { ['tgtSearch', 'tgtCat', 'tgtTypeF', 'tgtDept'].forEach(id => { tgtEl(id).value = ''; }); tgtRender(); }
 // the table as a list of rows, shared by the screen and the CSV download
 function tgtRows() {
-    const ys = tgtYears(), only = tgtEl('tgtDept').value;
-    const rows = tgtData.filter(x => !only || x.department === only);
+    const ys = tgtYears(), only = tgtFiltering();
+    const rows = tgtData.filter(tgtPass);
     const sum = list => ({ area: [0, 1, 2, 3, 4].map(i => list.reduce((t, x) => t + Number(x.area[i] || 0), 0)), seed: [0, 1, 2, 3, 4].map(i => list.reduce((t, x) => t + Number(x.seedlings[i] || 0), 0)) });
     const nums = v => {
         const out = []; ys.forEach(i => out.push(v.area[i], v.seed[i]));
@@ -4148,12 +4679,13 @@ function tgtSetUnit(u) {
 }
 function tgtRender() {
     if (tgtFailed) return;
+    { const n = tgtData.filter(tgtPass).length; tgtEl('tgtCount').textContent = tgtFiltering() ? 'Showing ' + n + ' of ' + tgtData.length + ' rows' : tgtData.length + ' rows'; tgtEl('tgtClear').classList.toggle('hidden', !tgtFiltering()); }
     const cols = tgtHead(), t = tgtEl('tgtTable');
-    t.tHead.innerHTML = `<tr>${me.admin ? '<th rowspan="2">Action</th>' : ''}<th rowspan="2">Sl.No</th><th rowspan="2">HOD / Department</th><th rowspan="2">Type of plantation</th>${cols.map(c => `<th colspan="2">${c}</th>`).join('')}<th rowspan="2">Remarks</th></tr><tr>${cols.map(() => `<th>${TGT_AREA}</th><th>${tgtSeedName()}</th>`).join('')}</tr>`;
+    t.tHead.innerHTML = `<tr>${me.admin ? '<th rowspan="2">Action</th>' : ''}<th rowspan="2">Sl.No</th><th rowspan="2">Category</th><th rowspan="2">HOD / Department</th><th rowspan="2">Type of plantation</th>${cols.map(c => `<th colspan="2">${c}</th>`).join('')}<th rowspan="2">Remarks</th></tr><tr>${cols.map(() => `<th>${TGT_AREA}</th><th>${tgtSeedName()}</th>`).join('')}</tr>`;
     const cells = r => r.nums.map((v, i) => `<td class="n">${tgtFmt(v, i)}</td>`).join('');
     t.tBodies[0].innerHTML = tgtRows().map(r => r.kind === 'row'
-        ? `<tr>${me.admin ? `<td style="white-space:nowrap"><button type="button" class="tgt-act" onclick="tgtForm(${r.x.id})" title="Edit" aria-label="Edit"><i class="fas fa-pen"></i></button> <button type="button" class="tgt-act del" onclick="tgtDelete(${r.x.id})" title="Delete" aria-label="Delete"><i class="fas fa-trash"></i></button></td>` : ''}<td>${r.sl}</td><td>${rptEsc(r.dep)}</td><td>${rptEsc(r.type || '-')}</td>${cells(r)}<td>${rptEsc(r.rem)}</td></tr>`
-        : `<tr class="${r.kind}">${me.admin ? '<td></td>' : ''}<td></td><td colspan="2">${rptEsc(r.label)}</td>${cells(r)}<td></td></tr>`).join('') || '<tr><td>No targets yet.</td></tr>';
+        ? `<tr>${me.admin ? `<td style="white-space:nowrap"><button type="button" class="tgt-act" onclick="tgtForm(${r.x.id})" title="Edit" aria-label="Edit"><i class="fas fa-pen"></i></button> <button type="button" class="tgt-act del" onclick="tgtDelete(${r.x.id})" title="Delete" aria-label="Delete"><i class="fas fa-trash"></i></button></td>` : ''}<td>${r.sl}</td><td>${rptEsc(r.dep ? deptCat[r.x.department] || '-' : '')}</td><td>${rptEsc(r.dep)}</td><td>${rptEsc(r.type || '-')}</td>${cells(r)}<td>${rptEsc(r.rem)}</td></tr>`
+        : `<tr class="${r.kind}">${me.admin ? '<td></td>' : ''}<td></td><td></td><td colspan="2">${rptEsc(r.label)}</td>${cells(r)}<td></td></tr>`).join('') || '<tr><td>No targets yet.</td></tr>';
 }
 const TGT_NEW = '__new__';
 function tgtForm(id, keep) {
@@ -4163,7 +4695,7 @@ function tgtForm(id, keep) {
     tgtEl('tgtFormTitle').textContent = x ? 'Edit target' : 'Add target';
     tgtEl('tgtFormSub').textContent = x ? x.department + (x.plant_type ? ' - ' + x.plant_type : '') : 'New planting target, 2025-26 to 2029-30';
     const names = [...new Set([...tgtData.map(r => r.department), ...allDepts])];
-    tgtEl('tgtName').innerHTML = '<option value="">Select HOD / Department</option>' + names.map(n => `<option value="${rptEsc(n)}">${rptEsc(n)}</option>`).join('') + `<option value="${TGT_NEW}">+ New HOD / Department...</option>`;
+    tgtEl('tgtName').innerHTML = '<option value="">Select HOD / Department</option>' + catOptions(names) + `<option value="${TGT_NEW}">+ New HOD / Department...</option>`;
     tgtEl('tgtName').value = x ? x.department : keep ? keep.department : ''; tgtEl('tgtNewName').value = ''; tgtNamePick();
     tgtEl('tgtSl').value = x ? x.sl_no : keep ? keep.sl_no : Math.max(0, ...tgtData.map(r => r.sl_no)) + 1;
     tgtTypeFill(x ? x.plant_type : ''); tgtEl('tgtRem').value = x ? x.remarks : '';
@@ -4239,6 +4771,53 @@ async function tgtSave(e) {
         if (more) tgtForm(undefined, row);
     } finally { btns.forEach(b => (b.disabled = false)); }
 }
+
+// ----- Departments column of plantation_targets: add, rename, delete (administrator) -----
+function tgtDeptOpen() {
+    if (!me.admin) return;
+    let back = tgtEl('tgtDeptBack');
+    if (!back) {
+        back = document.createElement('div'); back.id = 'tgtDeptBack'; back.className = 'tm-back';
+        back.innerHTML = `<div class="tm-box" role="dialog" aria-modal="true" aria-labelledby="tgtDeptTitle" style="max-width:560px"><div class="tm-body">
+            <h3 id="tgtDeptTitle" style="font-weight:700;font-size:1.05rem;color:#14532d">Departments in the planting targets</h3>
+            <p style="color:#6b7280;font-size:.8rem;margin:4px 0 10px">Renaming changes every target row of that department. Deleting removes all of its target rows.</p>
+            <div style="display:flex;gap:8px;margin-bottom:8px"><input id="tgtDeptNew" maxlength="150" placeholder="New HOD / Department" class="w-full p-2.5 border rounded-lg bg-white text-sm"><button type="button" class="tm-btn" onclick="tgtDeptAdd()">Add</button></div>
+            <div id="tgtDeptList" style="max-height:50vh;overflow:auto"></div><p id="tgtDeptMsg" role="alert" style="font-size:.85rem;margin-top:8px"></p></div>
+            <div class="tm-foot"><span style="flex:1"></span><button type="button" class="tm-btn" onclick="tgtEl('tgtDeptBack').classList.add('hidden')">Close</button></div></div>`;
+        document.body.appendChild(back);
+    }
+    tgtDeptDraw(); tgtEl('tgtDeptMsg').textContent = ''; back.classList.remove('hidden');
+}
+function tgtDeptNames() { const m = new Map(); tgtData.forEach(x => m.set(x.department, (m.get(x.department) || 0) + 1)); return [...m]; }
+function tgtDeptDraw() {
+    const list = tgtDeptNames();
+    tgtEl('tgtDeptList').innerHTML = list.map(([n, c], i) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #f3f4f6"><span class="text-sm">${rptEsc(n)} <span style="color:#9ca3af">(${c} row${c > 1 ? 's' : ''})</span>${deptCat[n] ? ` <span style="background:#ecfdf5;color:#166534;border-radius:999px;padding:1px 8px;font-size:.7rem">${rptEsc(deptCat[n])}</span>` : ''}</span><span style="white-space:nowrap"><button type="button" class="rp-link" onclick="deptCatAsk(tgtDeptNames()[${i}][0])">Category</button> &nbsp; <button type="button" class="rp-link" onclick="tgtDeptRename(${i})">Rename</button> &nbsp; <button type="button" class="rp-link" style="color:#b91c1c" onclick="tgtDeptDelete(${i})">Delete</button></span></div>`).join('') || '<p class="text-sm text-gray-500">No departments yet.</p>';
+}
+const tgtDeptSay = (t, bad) => { const m = tgtEl('tgtDeptMsg'); m.textContent = t; m.style.color = bad ? '#b91c1c' : '#166534'; };
+function tgtDeptAdd() {
+    const n = tgtEl('tgtDeptNew').value.replace(/\s+/g, ' ').trim();
+    if (!n) return;
+    const have = tgtDeptNames().find(([d]) => d.toLowerCase() === n.toLowerCase());
+    if (have) { tgtDeptSay('"' + have[0] + '" is already there. Use Add target to give it more rows.', true); return; }
+    tgtEl('tgtDeptBack').classList.add('hidden'); tgtEl('tgtDeptNew').value = '';
+    tgtForm(); tgtEl('tgtName').value = TGT_NEW; tgtNamePick(); tgtEl('tgtNewName').value = n; tgtEl('tgtType').focus();
+}
+async function tgtDeptRename(i) {
+    const o = tgtDeptNames()[i][0], n = (prompt('New name for "' + o + '" (all its target rows change):', o) || '').replace(/\s+/g, ' ').trim();
+    if (!n || n === o) return;
+    const clash = tgtDeptNames().find(([d]) => d !== o && d.toLowerCase() === n.toLowerCase());
+    if (clash) { if (!confirm('"' + clash[0] + '" already exists. Merge the rows of "' + o + '" into it?')) return; }
+    const r = await sb.from('plantation_targets').update({ department: clash ? clash[0] : n }).eq('department', o).select('id');
+    if (r.error || !r.data || !r.data.length) { tgtDeptSay('Could not rename: ' + (r.error ? r.error.message : 'not allowed, or no rows found.'), true); return; }
+    await deptCatMove(o, clash ? clash[0] : n); await tgtLoad(); tgtDeptDraw(); tgtDeptSay(r.data.length + ' row(s) renamed to ' + (clash ? clash[0] : n) + '.'); tgtToast('Department renamed.');
+}
+async function tgtDeptDelete(i) {
+    const [o, c] = tgtDeptNames()[i];
+    if (!confirm('Delete all ' + c + ' target row(s) of "' + o + '"? This cannot be undone.')) return;
+    const r = await sb.from('plantation_targets').delete().eq('department', o).select('id');
+    if (r.error || !r.data || !r.data.length) { tgtDeptSay('Could not delete: ' + (r.error ? r.error.message : 'not allowed, or no rows found.'), true); return; }
+    await tgtLoad(); tgtDeptDraw(); tgtDeptSay(r.data.length + ' row(s) of ' + o + ' deleted.'); tgtToast('Department removed from targets.');
+}
 function tgtAskClose() { tgtEl('tgtAsk').classList.add('hidden'); }
 function tgtDelete(id) {
     const x = tgtData.find(r => r.id === id);
@@ -4257,15 +4836,46 @@ function tgtDelete(id) {
 }
 document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (!tgtEl('tgtAsk').classList.contains('hidden')) tgtAskClose(); else tgtClose();
+    if (tgtEl('tgtDeptBack') && !tgtEl('tgtDeptBack').classList.contains('hidden')) tgtEl('tgtDeptBack').classList.add('hidden'); else if (!tgtEl('tgtAsk').classList.contains('hidden')) tgtAskClose(); else tgtClose();
 });
 // ----- summary reports (follow the Department filter on the tab) -----
 function tgtTypeName(t) {
     const n = String(t || '').replace(/\(.*$/, '').replace(/planation/i, 'Plantation').replace(/\s+/g, ' ').trim();
     return n ? n.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()) : 'Not specified';
 }
+// reports that list departments get a Category column in front of the department name
+let tgtGroup = '';
+const TGT_DEPT_KINDS = ['tgtAg', 'tgtAgY', 'tgtAT', 'tgtATY'];
+// grouped by category: one block per category (its departments), a "<category> - total" row, then the grand total
+function tgtGrouped(kind) {
+    const cats = [...deptCats(), 'Uncategorised'], rows = [], sl = [], catOf = [];
+    let base = null, n = 0;
+    cats.forEach(c => {
+        const filt = x => (c === 'Uncategorised' ? !deptCat[x.department] : deptCat[x.department] === c);
+        if (!tgtData.some(x => tgtPass(x) && filt(x))) return;
+        const g = tgtReport0(kind, filt); base = base || g;
+        const body = g.rows.slice(0, -1), tot = g.rows[g.rows.length - 1].slice();
+        body.forEach((r, k) => { rows.push(r); catOf.push(k === 0 ? c : ''); const v = g.sl ? g.sl[k] : 'x'; sl.push(v ? String(++n) : ''); });
+        tot[0] = c + ' - total'; rows.push(tot); catOf.push(''); sl.push('');
+    });
+    if (!base) return tgtReport0(kind);
+    const all = tgtReport0(kind); rows.push(all.rows[all.rows.length - 1]); catOf.push(''); sl.push('');
+    const d = Object.assign({}, base, { rows });
+    d.sl = sl;
+    d.catOf = catOf;
+    return d;
+}
 function tgtReport(kind) {
-    const only = tgtEl('tgtDept').value, data = tgtData.filter(x => !only || x.department === only);
+    if (!TGT_DEPT_KINDS.includes(kind)) return tgtReport0(kind);
+    const grouped = tgtGroup === 'cat', d = grouped ? tgtGrouped(kind) : tgtReport0(kind);
+    const deps = new Set(tgtData.filter(tgtPass).map(x => x.department));
+    const cat = k => (deps.has(k) ? deptCat[k] || '-' : '');
+    const out = Object.assign({}, d, { head: ['Category', ...d.head], rows: d.rows.map((r, i) => [grouped ? d.catOf[i] : cat(r[0]), ...r]), text: (d.text || 1) + 1 });
+    if (d.groups) { out.firsts = ['Category', ...arFirsts(d)]; delete out.first; }
+    return out;
+}
+function tgtReport0(kind, filt) {
+    const data = tgtData.filter(x => tgtPass(x) && (!filt || filt(x)));
     const years = [0, 1, 2, 3, 4], yl = i => (2025 + i) + '-' + (26 + i);
     const add = list => ({ a: years.map(i => list.reduce((t, x) => t + Number(x.area[i] || 0), 0)), s: years.map(i => list.reduce((t, x) => t + Number(x.seedlings[i] || 0), 0)) });
     const fa = v => v.toFixed(3), fs = tgtSeed, all = v => v.reduce((t, x) => t + x, 0);
@@ -4302,9 +4912,9 @@ function tgtReport(kind) {
 async function tgtCsv() {
     await arHeadLoad();
     if (!tgtData.length) return;
-    const head = ['Sl.No', 'HOD / Department', 'Type of plantation', ...tgtHead().flatMap(c => [c + ' ' + TGT_AREA, c + ' ' + tgtSeedName()]), 'Remarks'];
+    const head = ['Sl.No', 'Category', 'HOD / Department', 'Type of plantation', ...tgtHead().flatMap(c => [c + ' ' + TGT_AREA, c + ' ' + tgtSeedName()]), 'Remarks'];
     const unit = a => a.map((v, i) => (!v || (i % 2 && tgtUnit === 'lakhs' && v < 50) ? '-' : i % 2 && tgtUnit === 'lakhs' ? (v / 100000).toFixed(3) : v));
-    const rows = tgtRows().map(r => r.kind === 'row' ? [r.sl, r.dep, r.type, ...unit(r.nums), r.rem] : ['', r.label, '', ...unit(r.nums), '']);
+    const rows = tgtRows().map(r => r.kind === 'row' ? [r.sl, r.dep ? deptCat[r.x.department] || '' : '', r.dep, r.type, ...unit(r.nums), r.rem] : ['', '', r.label, '', ...unit(r.nums), '']);
     const cell = v => { v = typeof v === 'number' ? String(Math.round(v * 1000) / 1000) : String(v); if (v !== '-' && /^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
     rptSaveBlob('﻿' + [...arHeadLines().map(x => [x]), head, ...rows].map(r => r.map(cell).join(',')).join('\r\n'), 'Planting-targets.csv', 'text/csv;charset=utf-8');
 }

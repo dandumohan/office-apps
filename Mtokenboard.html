@@ -1215,12 +1215,138 @@
     .qrm-btns button.pri { background: linear-gradient(135deg, #E07A1F, #C8189A); border-color: transparent; color: #fff; }
     .qrm-btns button.dng { color: #B42318; margin-right: auto; }
     .qrm-btns button:disabled { opacity: .55; cursor: default; }
+
+    .ac-bar { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+    .ac-bar label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #4B5563; }
+    .ac-bar select { width: auto; min-width: 140px; padding: 6px 9px; border: 1px solid #D5D9E0; border-radius: 9px; font: inherit; font-size: 13px; background: #fff; }
+    .ac-note { font-size: 12px; color: #6B7280; }
+
+    /* ===== Operations dashboard ===== */
+    .op-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 12px; font-weight: 600; color: #4B5563; }
+    .op-bar label { display: flex; align-items: center; gap: 6px; }
+    .op-bar input[type=date] { width: auto; padding: 6px 8px; border: 1px solid #D5D9E0; border-radius: 9px; font: inherit; font-size: 13px; }
+    .op-bar button, .op-ctr-edit { width: auto; font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 9px; border: 1px solid #D5D9E0; background: #fff; cursor: pointer; }
+    .op-bar button.pri { background: linear-gradient(135deg, #E07A1F, #C8189A); border-color: transparent; color: #fff; }
+    .op-ctr { background: linear-gradient(135deg, #E07A1F, #C8189A); color: #fff; border-radius: 16px; padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 10px; }
+    .op-ctr-t { font-size: 15px; font-weight: 700; } .op-ctr-s { font-size: 12.5px; opacity: .92; margin-top: 3px; } .op-ctr-tot { font-size: 12px; opacity: .92; margin-top: 8px; }
+    .op-boxes { display: flex; gap: 10px; } .op-box { width: 66px; text-align: center; }
+    .op-box b { display: flex; height: 56px; align-items: center; justify-content: center; background: #fff; color: #1d2a38; border-radius: 12px; font-size: 24px; font-variant-numeric: tabular-nums; }
+    .op-box span { display: block; font-size: 12px; margin-top: 5px; opacity: .95; }
+    .op-ctr-edit { background: rgba(255, 255, 255, .18); color: #fff; border-color: rgba(255, 255, 255, .5); }
+    .op-period { font-size: 12.5px; color: #374151; background: #F4F5F9; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; }
+    .op-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .op-kpi { background: #fff; border: 1px solid #DDE0E6; border-radius: 12px; padding: 10px 12px; } .op-kpi b { display: block; font-size: 21px; } .op-kpi span { font-size: 12px; color: #6B7280; } .op-kpi.bad b { color: #B42318; }
+    .op-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 900px) { .op-2col { grid-template-columns: 1fr; } }
+    .op-scroll { overflow-x: auto; border-top: 1px solid #E5E7EB; }
+    table.op-t { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.op-t th, table.op-t td { padding: 7px 10px; border-top: 1px solid #E5E7EB; text-align: right; white-space: nowrap; background: #fff; }
+    table.op-t th { background: #F2F1F7; color: #4B5563; font-weight: 600; border-top: 0; }
+    table.op-t th::after, table.op-t th::before { content: none !important; display: none !important; }
+    table.op-t .l { text-align: left; } table.op-t td small { display: block; color: #6B7280; font-size: 11px; } table.op-t td.op-bad { color: #B42318; font-weight: 700; }
+    table.op-t td:nth-child(2) { white-space: normal; }
+    .op-load { display: inline-block; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #E07A1F, #C8189A); vertical-align: middle; }
+    .op-bars { display: flex; align-items: flex-end; gap: 3px; height: 130px; padding: 10px 16px 0; border-top: 1px solid #E5E7EB; }
+    .op-bars > div { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; font-size: 10px; color: #6B7280; }
+    .op-bars i { display: block; width: 100%; background: #C8189A; border-radius: 3px 3px 0 0; min-height: 0; }
+    .op-cap { font-size: 11px; color: #6B7280; padding: 4px 16px 10px; }
+    .cg-top select { width: auto; padding: 5px 8px; border: 1px solid #D5D9E0; border-radius: 9px; font: inherit; font-size: 12.5px; }
+
+    /* ===== Version chip, About dialog, update notice ===== */
+    .ver-chip { margin-left: 10px; font: inherit; font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 2px 9px; cursor: pointer; align-self: center; }
+    .ver-chip:hover { color: #C8189A; border-color: #C8189A; }
+    .login-pane { flex-direction: column; }
+    .login-ver { margin-top: 14px; text-align: center; }
+    .ver-link { background: none; border: 0; font: inherit; font-size: 11.5px; color: var(--muted); cursor: pointer; }
+    .ver-link:hover { color: #C8189A; text-decoration: underline; }
+    .op-ver { font-size: 11px; font-weight: 600; background: rgba(255, 255, 255, .22); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
+    .ab-top { display: flex; align-items: center; gap: 14px; margin: 4px 0 10px; }
+    .ab-logo { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, #E07A1F, #C8189A); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none; }
+    .ab-ver { font-size: 22px; font-weight: 700; line-height: 1.1; } .ab-build { font-size: 12px; color: #6B7280; margin-top: 2px; }
+    .ab-rel { border-top: 1px solid #E5E7EB; padding: 10px 0 2px; } .ab-rel b { font-size: 13.5px; } .ab-rel small { color: #6B7280; margin-left: 6px; }
+    .ab-rel ul { margin: 6px 0 0 18px; padding: 0; font-size: 12.5px; line-height: 1.5; color: #374151; } .ab-rel li { margin-bottom: 3px; }
+    .ab-meta { margin-top: 12px; font-size: 11.5px; color: #6B7280; line-height: 1.6; }
+    .ab-upd { margin-top: 8px; font-size: 12.5px; min-height: 18px; }
+    .upd-bar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 10080; max-width: min(560px, 94vw); background: #1F2430; color: #fff; border-radius: 14px; padding: 12px 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 13px; }
+    .upd-bar button { font: inherit; font-size: 12.5px; font-weight: 700; border-radius: 9px; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, .4); background: none; color: #fff; cursor: pointer; width: auto; }
+    .upd-bar button.pri { background: linear-gradient(135deg, #E07A1F, #C8189A); border-color: transparent; }
+
+    /* ===== Login alignment: both halves share one vertical centre line; copyright and version sit on one baseline ===== */
+    @media (min-width: 861px) {
+      #loginScreen.login-wrap { min-height: 100vh; }
+      .login-hero { flex: 1 1 0; padding: 64px 48px; justify-content: center; }
+      .lh-inner { max-width: 620px; margin: 0 auto; }
+      .lh-foot { position: absolute; left: 0; right: 0; bottom: 22px; margin: 0; text-align: center; z-index: 1; }
+      .login-pane { flex: 1 1 0; min-width: 420px; position: relative; padding: 64px 32px; }
+      .login-card { max-width: 400px; }
+      .login-ver { position: absolute; left: 0; right: 0; bottom: 22px; margin: 0; }
+      .ver-link { font-size: 11.5px; line-height: 1.4; }
+    }
+    @media (min-width: 861px) and (max-width: 1100px) { .login-hero { padding: 56px 32px; } .login-pane { padding: 56px 24px; min-width: 380px; } }
+    @media (min-width: 861px) and (max-height: 780px) {
+      .login-hero, .login-pane { padding-top: 40px; padding-bottom: 56px; }
+      .lh-badge { width: 54px; height: 54px; margin-bottom: 14px; } .lh-badge svg { width: 36px; height: 36px; }
+      .lh-gov { font-size: 27px; } .lh-rule { margin: 12px 0; } .lh-sub { display: none; }
+      .lh-feats { margin-top: 20px; padding-top: 18px; gap: 12px 24px; } .lh-f span { font-size: 11.5px; line-height: 1.4; }
+    }
+    @media (max-width: 860px) { .lh-foot { display: none; } .login-ver { position: static; margin-top: 14px; } }
+
+    /* ===== Login screen: department panel (left) + sign-in card (right) ===== */
+    #loginScreen.login-wrap { padding: 0; align-items: stretch; justify-content: flex-start; }
+    .login-hero { flex: 1.2 1 0; min-width: 0; position: relative; overflow: hidden; display: flex; align-items: center; padding: 48px 56px; color: #fff;
+      background: linear-gradient(160deg, #0A3629 0%, #105242 52%, #1B7455 100%); }
+    .login-hero::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at 88% 8%, rgba(255, 255, 255, .13), transparent 42%), radial-gradient(circle at 6% 96%, rgba(242, 181, 68, .16), transparent 46%); }
+    .login-hero::after { content: ''; position: absolute; right: -90px; bottom: -90px; width: 330px; height: 330px; border-radius: 50%; border: 44px solid rgba(255, 255, 255, .05); pointer-events: none; }
+    .lh-inner { position: relative; width: 100%; max-width: 660px; }
+    .lh-badge { width: 66px; height: 66px; border-radius: 18px; background: rgba(255, 255, 255, .13); border: 1px solid rgba(255, 255, 255, .28); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+    .lh-badge svg { width: 44px; height: 44px; }
+    .lh-gov { margin: 0; font-size: 31px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; color: #fff; font-family: var(--ui-serif, Georgia, serif); }
+    .lh-rule { width: 64px; height: 3px; border-radius: 2px; background: #F2B544; margin: 14px 0 14px; }
+    .lh-org { font-size: 16px; line-height: 1.55; color: rgba(255, 255, 255, .92); }
+    .lh-org .lh-dept { font-weight: 700; font-size: 18px; color: #fff; }
+    .lh-district { color: #F7CF7A; font-weight: 700; }
+    .lh-sub { margin-top: 16px; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, .72); max-width: 560px; }
+    .lh-feats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 26px; margin-top: 30px; padding-top: 26px; border-top: 1px solid rgba(255, 255, 255, .18); }
+    .lh-f { display: flex; gap: 12px; align-items: flex-start; }
+    .lh-f i { flex: none; width: 38px; height: 38px; border-radius: 11px; background: rgba(255, 255, 255, .12); display: flex; align-items: center; justify-content: center; }
+    .lh-f svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .lh-f b { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+    .lh-f span { display: block; font-size: 12px; line-height: 1.45; color: rgba(255, 255, 255, .78); margin-top: 2px; }
+    .lh-foot { margin-top: 30px; font-size: 11.5px; color: rgba(255, 255, 255, .6); }
+    .login-pane { flex: 1 1 0; min-width: 400px; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    @media (max-width: 1100px) { .login-hero { padding: 40px 34px; } .lh-gov { font-size: 26px; } .lh-feats { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) {
+      #loginScreen.login-wrap { flex-direction: column; }
+      .login-hero { flex: none; padding: 26px 20px 22px; }
+      .lh-badge { width: 50px; height: 50px; border-radius: 14px; margin-bottom: 12px; } .lh-badge svg { width: 32px; height: 32px; }
+      .lh-gov { font-size: 21px; } .lh-org { font-size: 13.5px; } .lh-org .lh-dept { font-size: 15px; }
+      .lh-sub { display: none; } .lh-feats { grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-top: 18px; padding-top: 16px; }
+      .lh-f span { display: none; } .lh-f i { width: 32px; height: 32px; } .lh-f b { font-size: 12px; } .lh-foot { display: none; }
+      .login-pane { min-width: 0; padding: 20px 14px 30px; }
+    }
+    @media (max-width: 480px) { .lh-feats { display: none; } }
   </style>
 </head>
 <body>
 
   <!-- ===================== LOGIN SCREEN ===================== -->
   <div class="login-wrap" id="loginScreen">
+    <aside class="login-hero" aria-label="About the application">
+      <div class="lh-inner">
+        <div class="lh-badge" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5c7 8 12 13 12 21 0 5.500-3.500 9.500-8 11v6h-8v-6c-4.500-1.500-8-5.500-8-11 0-8 5-13 12-21z" fill="#F2B544"/><path d="M24 17v24M24 27l-6-5M24 31l7-6" stroke="#0E4A38" stroke-width="2.200" stroke-linecap="round" fill="none"/></svg></div>
+        <h1 class="lh-gov">Government of Andhra Pradesh</h1>
+        <div class="lh-rule"></div>
+        <div class="lh-org">
+          <div class="lh-dept">Forest Department</div>
+          <div>Project Director,</div>
+          <div>District Greening Development Agency (DGDA), <span class="lh-district" id="lhDistrict">District Name</span></div>
+        </div>
+        <div class="lh-sub">Token Dashboard &mdash; one place to manage estimates, advances, expenditure, labour and field work</div>
+        <div class="lh-feats"><div class="lh-f"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg></i><div><b>Estimates &amp; Fund Applications</b><span>Prepare, approve and track estimates, tasks and vouchers</span></div></div><div class="lh-f"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v11H3zM3 11h18M7 15h3"/></svg></i><div><b>Advance, Expenditure &amp; Adjustment</b><span>Issue advance tokens and reconcile every rupee credited</span></div></div><div class="lh-f"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg></i><div><b>Bank, Withdrawals &amp; Cheque Books</b><span>Withdrawal accounts, cheques and payment control</span></div></div><div class="lh-f"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 11a3 3 0 1 0 0-6M17.5 14.3c2.2.6 3.5 2.6 3.5 5.7"/></svg></i><div><b>Labour, Mbook &amp; Muster Roll</b><span>Engagement, daily attendance and measurement records</span></div></div><div class="lh-f"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></svg></i><div><b>Suppliers &amp; Work Orders</b><span>Quotations, work orders and supplier payments</span></div></div><div class="lh-f"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 12c0-4 3-7 7-7 0 4-3 7-7 7zM12 15c0-3-2.5-5.500-6-5.500 0 3 2.500 5.500 6 5.500z"/></svg></i><div><b>Nursery &amp; Plantation</b><span>Raising, issue and plantation progress in the field</span></div></div><div class="lh-f"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><div><b>Reports &amp; Dashboards</b><span>Scheme-wise, establishment and fund reports at a glance</span></div></div><div class="lh-f"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.300 8-8 9-4.700-1-8-4.500-8-9V6zM9 12l2 2 4-4"/></svg></i><div><b>Secure, Audited Access</b><span>Role-based permissions, Password / OTP / QR sign-in and full activity logs</span></div></div></div>
+      </div>
+      <div class="lh-foot">&copy; Forest Department, Government of Andhra Pradesh</div>
+    </aside>
+    <div class="login-pane">
     <div class="login-card">
       <div class="login-logo">TD</div>
       <div class="login-title">Token Dashboard</div>
@@ -1296,6 +1422,8 @@
       </div>
       </div>
     </div>
+    <div class="login-ver"><button type="button" class="ver-link" onclick="aboutOpen_()" title="What's new in this version" data-app-version-long></button></div>
+    </div>
   </div>
 
   <!-- ===================== APP SHELL ===================== -->
@@ -1304,6 +1432,7 @@
       <div class="app-header-left">
         <div class="app-logo">TD</div>
         <div class="app-title">Token Dashboard</div>
+        <button type="button" class="ver-chip" onclick="aboutOpen_()" title="About this version and what's new" data-app-version></button>
       </div>
       <div class="app-header-right">
         <span class="visitor-chip" data-visitors title="Total visits to this site"></span>
@@ -4634,6 +4763,23 @@
         (withSuccessHandler / withFailureHandler / withUserObject),
         so every screen below works unchanged.
      ============================================================ */
+  /* ===== APPLICATION VERSION =====================================================
+     To release a new version: (1) raise `version` and `build` below, (2) add an entry at the TOP of
+     APP_CHANGELOG, (3) upload the file. Open sessions then show "A new version is available".
+     Numbering:  MAJOR.MINOR.PATCH  (new features -> MINOR, fixes -> PATCH, big redesign -> MAJOR). */
+  const APP_VERSION = { version: '1.0.0', build: '2026-12-20' };
+  const APP_CHANGELOG = [
+    { version: '1.0.0', date: '2026-12-20', title: 'First versioned release', items: [
+      'Sign in with Password, Mobile OTP or a personal QR code (administrators can issue, print and revoke QR cards)',
+      'New login screen with the department details and an overview of the application',
+      'Estimate Management: Voucher Dates calendar, withdrawal bank details under Beneficiary, and "Payment withdrawn" placed after "Advance credited" in the checklist and workflow',
+      'Estimate Records: columns re-ordered and a summary strip with Exp To Incur',
+      'Monthly Muster Roll shown as a day-by-day calendar grid',
+      'Administration: Activity Calendar (user, module and month wise) and the Operations dashboard (live users, module load, response time, errors and updates)',
+      'Side navigation with an icon rail that opens when you hover over it',
+      'Countdown banner whose text and date are set by administrators and shared with all users' ] }
+  ];
+
   const SUPABASE_CONFIG = {
     url: (window.APP_CONFIG || {}).supabaseUrl || 'https://ewnrcnfyiulrjritaeam.supabase.co',
     anonKey: (window.APP_CONFIG || {}).anonKey || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3bnJjbmZ5aXVscmpyaXRhZWFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxOTEwMDYsImV4cCI6MjEwNzc2NzAwNn0.rbJNPpBgS4k2uKxM9Igk6S7rN_FL3gZcoJu-8jkgeD8',
@@ -6827,7 +6973,7 @@
     return res.data && res.data.length ? res.data[0].value : null;
   }
   async function setSetting_(key, value) {
-    const office = (key === 'login_config' || key === 'countdown_banner') ? null : ACTIVE_OFFICE_;   // these settings are shared by all offices
+    const office = (key === 'login_config' || key === 'countdown_banner' || key === 'ops_golive') ? null : ACTIVE_OFFICE_;   // these settings are shared by all offices
     ck_(await db().from('app_settings').upsert({ office_id: office, key: key, value: value }, { onConflict: 'office_id,key' }));
   }
 
@@ -6852,6 +6998,18 @@
     }
     return out.map(r => { const o = {}; cols.forEach(c => { o[c[0]] = c[1] === 'ts' ? fmtTs_(r.ts) : S_(r[c[1]]); }); return o; });
   }
+  API_.adminGetActivityMonth = async (t, ym) => {
+    requireAdmin_();
+    if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return { success: false, message: 'Please choose a month.' };
+    const y = +ym.slice(0, 4), m = +ym.slice(5);
+    const lo = new Date(Date.UTC(y, m - 1, 1) - 36 * 3600e3).toISOString(), hi = new Date(Date.UTC(y, m, 1) + 36 * 3600e3).toISOString();   // padded: the day is decided in the app's time zone below
+    const pull = async table => { const out = []; for (let from = 0; from < 20000; from += 1000) { const data = ck_(await db().from(table).select('*').gte('ts', lo).lt('ts', hi).order('ts', { ascending: true }).range(from, from + 999)) || []; data.forEach(r => out.push(r)); if (data.length < 1000) break; } return out; };
+    const act = await pull('activity_log'); let login = []; try { login = await pull('login_log'); } catch (e) { }
+    const rows = [];
+    act.forEach(r => { const d = fmtTs_(r.ts); if (d.slice(0, 7) === ym) rows.push({ day: +d.slice(8, 10), time: d.slice(11, 16), identity: S_(r.identity), name: S_(r.name), module: S_(r.module) || 'Other', action: S_(r.action), status: S_(r.status) }); });
+    login.forEach(r => { if (S_(r.event) !== 'Login') return; const d = fmtTs_(r.ts); if (d.slice(0, 7) === ym) rows.push({ day: +d.slice(8, 10), time: d.slice(11, 16), identity: S_(r.identity), name: S_(r.name), module: 'Sign-in', action: 'Signed in (' + S_(r.method) + ')', status: S_(r.result) }); });
+    return { success: true, rows: rows, truncated: act.length >= 20000 };
+  };
   API_.adminGetLoginLog = (t, limit) => { requireAdmin_(); return readLog_('login_log', [['Timestamp', 'ts'], ['Identity', 'identity'], ['Name', 'name'], ['Method', 'method'], ['Event', 'event'], ['Result', 'result'], ['Details', 'details'], ['Device', 'device']], limit); };
   API_.adminGetActivityLog = (t, limit) => { requireAdmin_(); return readLog_('activity_log', [['Timestamp', 'ts'], ['Identity', 'identity'], ['Name', 'name'], ['Module', 'module'], ['Action', 'action'], ['Details', 'details'], ['Status', 'status']], limit); };
   API_.adminPurgeLog = async (token, which, days) => {
@@ -6992,7 +7150,7 @@
     let os = 'Other';
     if (/Android/.test(ua)) os = 'Android'; else if (/iPhone|iPad|iPod/.test(ua)) os = 'iOS'; else if (/Windows/.test(ua)) os = 'Windows';
     else if (/Mac OS X/.test(ua)) os = 'macOS'; else if (/Linux/.test(ua)) os = 'Linux';
-    return b + ' \u00b7 ' + os + (/Mobi/.test(ua) ? ' (mobile)' : '');
+    return b + ' \u00b7 ' + os + (/Mobi/.test(ua) ? ' (mobile)' : '') + ' \u00b7 v' + APP_VERSION.version;
   }
 
   let authToken = null;
@@ -7157,6 +7315,8 @@
           <button type="button" id="um_tab_users" class="active" onclick="umShowTab('users')">Users</button>
           <button type="button" id="um_tab_login" onclick="umShowTab('login')">Login &amp; Logout Log</button>
           <button type="button" id="um_tab_activity" onclick="umShowTab('activity')">Activity Log</button>
+          <button type="button" id="um_tab_actcal" onclick="umShowTab('actcal')">Activity Calendar</button>
+          <button type="button" id="um_tab_ops" onclick="umShowTab('ops')">Operations</button>
           <button type="button" id="um_tab_hierarchy" onclick="umShowTab('hierarchy')">Office Hierarchy</button>
           <button type="button" id="um_tab_orgchart" onclick="umShowTab('orgchart')">Organisation Chart</button>
           <button type="button" id="um_tab_masters" onclick="umShowTab('masters')">Master Tables</button>
@@ -7197,6 +7357,16 @@
         </div>
         <div id="um_pane_login" style="display:none;"></div>
         <div id="um_pane_activity" style="display:none;"></div>
+        <div id="um_pane_actcal" style="display:none;">
+          <div class="ac-bar">
+            <label>Rows <select id="ac_mode" onchange="acRender_()"><option value="user">User-wise</option><option value="module">Module-wise</option><option value="both">User &amp; module</option></select></label>
+            <label>User <select id="ac_user" onchange="acRender_()"><option value="">All users</option></select></label>
+            <label>Module <select id="ac_mod" onchange="acRender_()"><option value="">All modules</option></select></label>
+            <span id="ac_note" class="ac-note"></span>
+          </div>
+          <div id="ac_grid"></div>
+        </div>
+        <div id="um_pane_ops" style="display:none;"></div>
         <div id="um_pane_hierarchy" style="display:none;"></div>
         <div id="um_pane_orgchart" style="display:none;"></div>
         <div id="um_pane_masters" style="display:none;"></div>
@@ -7732,7 +7902,7 @@
   let hierarchyBuilt = false;
 
   function umShowTab(tab) {
-    ['users', 'login', 'activity', 'hierarchy', 'orgchart', 'masters'].forEach(t => {
+    ['users', 'login', 'activity', 'actcal', 'ops', 'hierarchy', 'orgchart', 'masters'].forEach(t => {
       const pane = document.getElementById('um_pane_' + t);
       const btn = document.getElementById('um_tab_' + t);
       if (pane) pane.style.display = t === tab ? 'block' : 'none';
@@ -7748,6 +7918,14 @@
     }
     if (tab === 'orgchart') {
       ocOpen();
+      return;
+    }
+    if (tab === 'actcal') {
+      if (window.acOpen_) acOpen_();
+      return;
+    }
+    if (tab === 'ops') {
+      if (window.opsOpen_) opsOpen_();
       return;
     }
     if (tab !== 'users') {
@@ -21577,6 +21755,325 @@ __copyGuard();
 })();
 </script>
 <script>
+/* ===== Operations: usage tracker (every signed-in browser) + the "Operations" dashboard for administrators ===== */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var nf = function (n) { return Number(n || 0).toLocaleString('en-IN'); };
+  var TZ = function () { return (typeof SUPABASE_CONFIG !== 'undefined' && SUPABASE_CONFIG.timezone) || 'Asia/Kolkata'; };
+
+  /* ---------- module names ---------- */
+  var SCREEN_MOD = { 'screen-overview': 'Overview', 'screen-advance': 'Tokens (Advance)', 'screen-expenditure': 'Expenditure', 'screen-adjustment': 'Adjustment', 'screen-estimate': 'Estimate', 'screen-nurtxn': 'Nursery',
+    'screen-report-mreports': 'Reports', 'screen-planting': 'Plantation', 'screen-fsrest': 'FSR', 'screen-mbook': 'Mbook', 'screen-bank': 'Bank', 'screen-labour-engagement': 'Labour', 'screen-labour-mapping': 'Labour', 'screen-labour-muster': 'Labour',
+    'screen-suppliers-master': 'Suppliers', 'screen-suppliers-mapping': 'Suppliers', 'screen-suppliers-qq': 'Suppliers', 'screen-suppliers-payment': 'Suppliers', 'screen-suppliers-workorder': 'Suppliers', 'screen-apo': 'APOs', 'screen-budget': 'Budget',
+    'screen-personnel': 'Personnel', 'screen-vehicle': 'Vehicle', 'screen-procurement': 'Procurement', 'screen-report-acc': 'Reports', 'screen-report-establishment': 'Reports', 'screen-report-scheme': 'Reports', 'screen-report-fundapp': 'Reports' };
+  var NORM = { 'Estimate Tasks': 'Estimate', 'Vouchers': 'Estimate', 'Fund Application': 'Estimate', 'Withdraw': 'Bank', 'Withdrawal Accounts': 'Bank', 'Cheque Books': 'Bank', 'Personnel Events': 'Personnel', 'Vehicle Events': 'Vehicle', 'Services': 'Procurement' };
+  function norm(m) { m = String(m == null ? '' : m).trim(); return NORM[m] || m || 'General'; }
+
+  /* =====================================================================
+     1) TRACKER: screen opens, API load / response time, JS errors, live presence
+     ===================================================================== */
+  var T = { off: false, q: [], api: {}, mod: '', since: 0, joined: 0, errs: {}, errMin: 0, errCnt: 0, ch: null, live: {}, liveOk: false, key: 's' + Math.random().toString(36).slice(2, 10), timers: [] };
+  var signedIn = function () { return typeof authToken !== 'undefined' && !!authToken; };
+  var me = function () { return (typeof _who !== 'undefined' && _who) || { identity: '', name: '' }; };
+  function enq(r) {
+    if (T.off || !signedIn()) return; var w = me(); if (!w.identity) return;
+    r.ts = new Date().toISOString(); r.identity = w.identity; r.name = w.name || ''; if (T.q.length < 300) T.q.push(r);
+  }
+  function curModule() { var s = document.querySelector('.screen.active'); return s ? (SCREEN_MOD[s.id] || '') : ''; }
+  function track() { if (T.ch && T.ch.track) { var w = me(); try { T.ch.track({ identity: w.identity, name: w.name, module: T.mod, since: T.since, joined: T.joined || Date.now(), version: APP_VERSION.version }); } catch (e) { } } }
+  function tick() { if (!signedIn()) return; var m = curModule(); if (m && m !== T.mod) { T.mod = m; T.since = Date.now(); enq({ kind: 'view', module: m, n: 1, ms: 0, err: 0 }); track(); } }
+  function errEvent(mod, msg) {
+    msg = String(msg == null ? '' : msg).slice(0, 300); var now = Date.now();
+    if (now - T.errMin > 60000) { T.errMin = now; T.errCnt = 0; T.errs = {}; }
+    if (T.errCnt >= 8 || T.errs[msg]) return; T.errCnt++; T.errs[msg] = 1;
+    enq({ kind: 'error', module: mod || T.mod || 'General', n: 1, ms: 0, err: 1, detail: msg });
+  }
+  function flush() {
+    if (T.off || !signedIn()) return; var w = me(), rows = T.q.splice(0);
+    Object.keys(T.api).forEach(function (m) { var a = T.api[m]; if (a.n) rows.push({ ts: new Date().toISOString(), identity: w.identity, name: w.name || '', module: m, kind: 'api', n: a.n, ms: a.ms, err: a.err, detail: null }); });
+    T.api = {}; rows = rows.filter(function (r) { return r.identity; }); if (!rows.length) return;
+    try {
+      db().from('app_usage_events').insert(rows).then(function (res) {
+        if (res && res.error && /42P01|PGRST205|does not exist|schema cache|permission|policy/i.test(String(res.error.code || '') + ' ' + String(res.error.message || ''))) T.off = true;   // table not created yet: stop quietly
+      }, function () { });
+    } catch (e) { }
+  }
+  function startPresence() {
+    try {
+      if (T.ch) return; var c = db(); if (!c.channel) return;
+      var ch = c.channel('td-live', { config: { presence: { key: T.key } } });
+      ch.on('presence', { event: 'sync' }, function () { T.live = ch.presenceState() || {}; T.liveOk = true; if (window.opsLive_) window.opsLive_(); })
+        .subscribe(function (st) { if (st === 'SUBSCRIBED') { T.joined = Date.now(); track(); } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') T.liveOk = false; });
+      T.ch = ch;
+    } catch (e) { }
+  }
+  function stopTracking() { flush(); try { if (T.ch) db().removeChannel(T.ch); } catch (e) { } T.ch = null; T.live = {}; T.liveOk = false; T.mod = ''; }
+  function startTracking() { T.mod = ''; T.since = Date.now(); startPresence(); tick(); }
+
+  var _dispatch = window.dispatch_;
+  if (typeof _dispatch === 'function') window.dispatch_ = async function (name, args) {
+    if (!signedIn()) return _dispatch(name, args);
+    var e = (typeof SEC_ !== 'undefined') ? SEC_[name] : null, mod = e ? norm(e.module) : 'General', t0 = performance.now(), bad = 0;
+    try { return await _dispatch(name, args); }
+    catch (err) { bad = 1; if (!e || e.kind === 'read') errEvent(mod, 'Read failed: ' + name + ' - ' + ((err && err.message) || err)); throw err; }   // failed writes are already in the Activity Log
+    finally { var a = T.api[mod] || (T.api[mod] = { n: 0, ms: 0, err: 0 }); a.n++; a.ms += Math.round(performance.now() - t0); a.err += bad; }
+  };
+  window.addEventListener('error', function (e) { if (!e.message) return; errEvent(T.mod, e.message + (e.filename ? ' @ ' + String(e.filename).split('/').pop() + ':' + e.lineno : '')); });
+  window.addEventListener('unhandledrejection', function (e) { errEvent(T.mod, 'Unhandled: ' + ((e.reason && e.reason.message) || e.reason || '')); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
+  T.timers.push(setInterval(tick, 2000), setInterval(flush, 60000));
+  var _boot = window.bootApp; if (typeof _boot === 'function') window.bootApp = function () { var r = _boot.apply(this, arguments); setTimeout(startTracking, 800); return r; };
+  var _logout = window.doLogout; if (typeof _logout === 'function') window.doLogout = function () { stopTracking(); return _logout.apply(this, arguments); };
+
+  /* =====================================================================
+     2) API for the dashboard (administrators)
+     ===================================================================== */
+  API_.adminGetOpsData = async function (t, from, to) {
+    requireAdmin_();
+    var re = /^\d{4}-\d{2}-\d{2}$/; if (!re.test(String(from)) || !re.test(String(to))) return { success: false, message: 'Please choose valid dates.' };
+    if (from > to) return { success: false, message: 'The From date is after the To date.' };
+    if ((Date.parse(to) - Date.parse(from)) / 864e5 > 366) return { success: false, message: 'Please choose a period of at most one year.' };
+    var lo = new Date(Date.parse(from + 'T00:00:00Z') - 36 * 3600e3).toISOString(), hi = new Date(Date.parse(to + 'T00:00:00Z') + 60 * 3600e3).toISOString();
+    var fmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ(), year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' });
+    var dh = function (iso) { var p = {}; fmt.formatToParts(new Date(iso)).forEach(function (x) { p[x.type] = x.value; }); return [p.year + '-' + p.month + '-' + p.day, +p.hour]; };
+    var truncated = false;
+    var pull = async function (table) { var out = []; for (var f = 0; f < 30000; f += 1000) { var data = ck_(await db().from(table).select('*').gte('ts', lo).lt('ts', hi).order('ts', { ascending: true }).range(f, f + 999)) || []; data.forEach(function (r) { out.push(r); }); if (data.length < 1000) return out; } truncated = true; return out; };
+    var res = { success: true, act: [], logins: [], usage: [], usageOk: true, recent: [], first: '', golive: '', tz: TZ() };
+    (await pull('activity_log')).forEach(function (r) { var x = dh(r.ts); if (x[0] < from || x[0] > to) return; var st = S_(r.status); res.act.push({ d: x[0], h: x[1], id: S_(r.identity), nm: S_(r.name), mod: S_(r.module), ac: S_(r.action), st: st, det: (st === 'Error' || st === 'Failed') ? S_(r.details).slice(0, 220) : '' }); });
+    try { (await pull('login_log')).forEach(function (r) { if (S_(r.event) !== 'Login') return; var x = dh(r.ts); if (x[0] < from || x[0] > to) return; res.logins.push({ d: x[0], h: x[1], id: S_(r.identity), nm: S_(r.name), res: S_(r.result), m: S_(r.method) }); }); } catch (e) { }
+    try {
+      (await pull('app_usage_events')).forEach(function (r) { var x = dh(r.ts); if (x[0] < from || x[0] > to) return; res.usage.push({ d: x[0], h: x[1], id: S_(r.identity), nm: S_(r.name), mod: S_(r.module), k: S_(r.kind), n: Number(r.n) || 0, ms: Number(r.ms) || 0, err: Number(r.err) || 0, det: S_(r.detail).slice(0, 220) }); });
+      var rc = await db().from('app_usage_events').select('identity,name,module,ts').gte('ts', new Date(Date.now() - 10 * 60e3).toISOString()).order('ts', { ascending: false }).limit(500);
+      var seen = {}; (rc.data || []).forEach(function (r) { if (r.identity && !seen[r.identity]) { seen[r.identity] = 1; res.recent.push({ id: r.identity, nm: S_(r.name), mod: S_(r.module), ago: Math.round((Date.now() - Date.parse(r.ts)) / 1000) }); } });
+    } catch (e) { res.usageOk = false; }
+    try { var f1 = await db().from('login_log').select('ts').order('ts', { ascending: true }).limit(1); if (f1.data && f1.data[0]) res.first = f1.data[0].ts; } catch (e) { }
+    try { var g = await getSetting_('ops_golive'); if (g) res.golive = String(g); } catch (e) { }
+    res.truncated = truncated; return res;
+  };
+  API_.adminSetGoLive = async function (t, iso) {
+    requireAdmin_(); if (isNaN(Date.parse(iso))) return { success: false, message: 'Please enter a valid date and time.' };
+    await setSetting_('ops_golive', new Date(iso).toISOString()); logActivityRow_(me().identity, me().name, 'Operations', 'Changed in-service date', new Date(iso).toISOString(), 'Success'); return { success: true };
+  };
+
+  /* =====================================================================
+     3) DASHBOARD
+     ===================================================================== */
+  var D = { data: null, from: '', to: '', loading: false, goliveMs: 0, ticker: 0 };
+  function zoned(dateStr, h) {   // epoch ms of dateStr hh:00 in the app time zone
+    var guess = Date.parse(dateStr + 'T' + (h < 10 ? '0' : '') + h + ':00:00Z'), p = {};
+    new Intl.DateTimeFormat('en-CA', { timeZone: TZ(), year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(guess)).forEach(function (x) { p[x.type] = x.value; });
+    return guess - (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - guess);
+  }
+  function todayStr() { return new Intl.DateTimeFormat('en-CA', { timeZone: TZ() }).format(new Date()); }
+  function addDays(s, n) { return new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
+  function parts(ms) { ms = Math.max(0, ms); var s = Math.floor(ms / 1000); return { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60, S: s }; }
+  var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  function human(ms) { var p = parts(ms); return (p.d ? p.d + ' d ' : '') + p2(p.h) + ':' + p2(p.m) + ':' + p2(p.s); }
+  var MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function nice(ms) { var d = new Date(ms), f = {}; new Intl.DateTimeFormat('en-CA', { timeZone: TZ(), year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).forEach(function (x) { f[x.type] = x.value; }); return +f.day + ' ' + MONS[+f.month - 1] + ' ' + f.year + ', ' + f.hour + ':' + f.minute; }
+
+  window.opsOpen_ = function () {
+    var pane = $('um_pane_ops'); if (!pane) return;
+    if (!pane.getAttribute('data-built')) {
+      pane.setAttribute('data-built', '1');
+      pane.innerHTML =
+        '<div class="op-bar"><label>From <input type="date" id="op_from"></label><label>To <input type="date" id="op_to"></label>' +
+        '<button type="button" onclick="opsQuick_(\'today\')">Today</button><button type="button" onclick="opsQuick_(7)">7 days</button><button type="button" onclick="opsQuick_(30)">30 days</button><button type="button" onclick="opsQuick_(\'month\')">This month</button><button type="button" onclick="opsQuick_(\'golive\')">Since go-live</button>' +
+        '<button type="button" class="pri" onclick="opsLoad_()">Refresh</button><span id="op_note" class="ac-note"></span></div>' +
+        '<div class="op-ctr"><div><div class="op-ctr-t">Application in service <span class="op-ver">v' + APP_VERSION.version + '</span></div><div class="op-ctr-s" id="op_since">...</div><div class="op-ctr-tot" id="op_tot"></div></div>' +
+        '<div class="op-boxes"><div class="op-box"><b id="op_cd">0</b><span>Days</span></div><div class="op-box"><b id="op_ch">00</b><span>Hours</span></div><div class="op-box"><b id="op_cm">00</b><span>Min</span></div><div class="op-box"><b id="op_cs">00</b><span>Sec</span></div></div>' +
+        '<button type="button" class="op-ctr-edit" id="op_edit" onclick="opsEditGoLive_()">Set go-live date</button></div>' +
+        '<div class="op-period" id="op_period"></div>' +
+        '<div class="op-kpis" id="op_kpis"></div>' +
+        '<div class="cg-card"><div class="cg-top"><div class="cg-title">Online now</div><div class="ac-note" id="op_live_note"></div></div><div id="op_live"></div></div>' +
+        '<div class="cg-card"><div class="cg-top"><div class="cg-title">Module usage &amp; load</div><div class="ac-note">Users, screen opens, data calls, response time, updates and errors per module in the selected period</div></div><div id="op_mods"></div></div>' +
+        '<div class="op-2col"><div class="cg-card"><div class="cg-top"><div class="cg-title">Daily load</div></div><div id="op_daily"></div></div>' +
+        '<div class="cg-card"><div class="cg-top"><div class="cg-title">Load by hour of day</div><select id="op_hmod" onchange="opsRender_()"><option value="">All modules</option></select></div><div id="op_hourly"></div></div></div>' +
+        '<div class="op-2col"><div class="cg-card"><div class="cg-top"><div class="cg-title">Application &amp; technical errors</div></div><div id="op_errs"></div></div>' +
+        '<div class="cg-card"><div class="cg-top"><div class="cg-title">Updates carried out</div></div><div id="op_upd"></div></div></div>';
+      $('op_from').onchange = $('op_to').onchange = function () { D.from = $('op_from').value; D.to = $('op_to').value; opsLoad_(); };
+      var t = todayStr(); D.to = t; D.from = addDays(t, -6); $('op_from').value = D.from; $('op_to').value = D.to;
+      if (!D.ticker) D.ticker = setInterval(tickDash, 1000);
+    }
+    opsLoad_();
+  };
+  window.opsQuick_ = function (k) {
+    var t = todayStr();
+    if (k === 'today') { D.from = t; D.to = t; }
+    else if (k === 'month') { D.from = t.slice(0, 8) + '01'; D.to = t; }
+    else if (k === 'golive') { D.from = (D.goliveMs ? new Intl.DateTimeFormat('en-CA', { timeZone: TZ() }).format(new Date(D.goliveMs)) : addDays(t, -30)); if (D.from < addDays(t, -365)) D.from = addDays(t, -365); D.to = t; }
+    else { D.to = t; D.from = addDays(t, -(k - 1)); }
+    $('op_from').value = D.from; $('op_to').value = D.to; opsLoad_();
+  };
+  window.opsLoad_ = function () {
+    if (D.loading) return; D.loading = true; $('op_note').textContent = 'Loading...';
+    gsr().withSuccessHandler(function (r) {
+      D.loading = false;
+      if (!r || !r.success) { $('op_note').textContent = (r && r.message) || 'Could not load.'; return; }
+      D.data = r; D.goliveMs = Date.parse(r.golive) || Date.parse(r.first) || 0; opsRender_();
+    }).withFailureHandler(function (e) { D.loading = false; $('op_note').textContent = (e && e.message) || String(e); }).adminGetOpsData(authToken, D.from, D.to);
+  };
+  window.opsEditGoLive_ = function () {
+    var cur = D.goliveMs ? new Date(D.goliveMs - new Date().getTimezoneOffset() * 0).toISOString().slice(0, 16) : '';
+    var v = prompt('Date and time the application went live (YYYY-MM-DD HH:MM, in the app time zone):', D.goliveMs ? new Intl.DateTimeFormat('en-CA', { timeZone: TZ(), year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(D.goliveMs)).replace(',', '') : todayStr() + ' 09:00');
+    if (v == null) return; var m = /^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})$/.exec(String(v).trim());
+    if (!m) { alert('Please use the form YYYY-MM-DD HH:MM'); return; }
+    var ms = zoned(m[1], +m[2]) + (+m[3]) * 60000;
+    gsr().withSuccessHandler(function (r) { if (r && r.success) { D.goliveMs = ms; D.data.golive = new Date(ms).toISOString(); opsRender_(); } else alert((r && r.message) || 'Could not save.'); }).withFailureHandler(function (e) { alert((e && e.message) || String(e)); }).adminSetGoLive(authToken, new Date(ms).toISOString());
+  };
+
+  function tickDash() {
+    if (!$('op_cd') || !$('um_pane_ops') || $('um_pane_ops').style.display === 'none') return;
+    var now = Date.now();
+    if (D.goliveMs) { var p = parts(now - D.goliveMs); $('op_cd').textContent = nf(p.d); $('op_ch').textContent = p2(p.h); $('op_cm').textContent = p2(p.m); $('op_cs').textContent = p2(p.s);
+      $('op_tot').textContent = '= ' + nf(Math.floor(p.S / 3600)) + ' hours = ' + nf(Math.floor(p.S / 60)) + ' minutes = ' + nf(p.S) + ' seconds'; }
+    if (D.from && D.to) {
+      var a = zoned(D.from, 0), end = D.to >= todayStr() ? now : zoned(addDays(D.to, 1), 0), live = D.to >= todayStr(), q = parts(end - a);
+      $('op_period').innerHTML = 'Selected period <b>' + esc(D.from) + '</b> to <b>' + (live ? 'now' : esc(D.to)) + '</b>: <b>' + nf(q.d) + ' days ' + p2(q.h) + ':' + p2(q.m) + ':' + p2(q.s) + '</b> &nbsp;=&nbsp; ' + nf(Math.floor(q.S / 3600)) + ' hours &nbsp;=&nbsp; ' + nf(Math.floor(q.S / 60)) + ' minutes &nbsp;=&nbsp; ' + nf(q.S) + ' seconds';
+    }
+    if (++D.n % 5 === 0) opsLive_();
+  }
+  D.n = 0;
+
+  /* live users: Realtime presence when available, otherwise "active in the last 10 minutes" from the usage events */
+  window.opsLive_ = function () {
+    var box = $('op_live'); if (!box) return;
+    var rows = [], src = '';
+    if (T.liveOk) {
+      src = 'live';
+      var by = {}; Object.keys(T.live).forEach(function (k) { (T.live[k] || []).forEach(function (m) { var id = m.identity || k; var u = by[id] || (by[id] = { name: m.name || id, id: id, tabs: 0, mods: {}, joined: m.joined || 0, since: m.since || 0, mod: m.module || '', ver: m.version || '' }); u.tabs++; if (m.version) u.ver = m.version; if (m.module) u.mods[m.module] = 1; if (m.joined && (!u.joined || m.joined < u.joined)) u.joined = m.joined; if ((m.since || 0) >= (u.since || 0)) { u.since = m.since || 0; u.mod = m.module || u.mod; } }); });
+      rows = Object.keys(by).map(function (k) { return by[k]; });
+    } else if (D.data && D.data.usageOk && D.data.recent.length) {
+      src = 'recent';
+      rows = D.data.recent.map(function (r) { return { name: r.nm || r.id, id: r.id, tabs: 0, mod: r.mod, ago: r.ago }; });
+    }
+    $('op_live_note').textContent = src === 'live' ? rows.length + ' user(s) online right now (updates by itself)' : src === 'recent' ? 'Realtime is not available: showing users active in the last 10 minutes' : 'Live view unavailable: nobody is reporting yet (needs Supabase Realtime, or run the usage SQL)';
+    var kp = $('op_k_online'); if (kp) kp.textContent = nf(rows.length);
+    if (!rows.length) { box.innerHTML = '<div class="cg-empty">No users online.</div>'; return; }
+    var now = Date.now();
+    rows.sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+    box.innerHTML = '<table class="op-t"><thead><tr><th class="l">User</th><th class="l">Module now</th><th>' + (src === 'live' ? 'In module for' : 'Last seen') + '</th><th>' + (src === 'live' ? 'Online for' : '') + '</th><th>' + (src === 'live' ? 'Tabs' : '') + '</th><th>' + (src === 'live' ? 'Version' : '') + '</th></tr></thead><tbody>' +
+      rows.map(function (u) { return '<tr><td class="l"><b>' + esc(u.name) + '</b><small>' + esc(u.id) + '</small></td><td class="l">' + esc(u.mod || '-') + '</td><td>' + (src === 'live' ? (u.since ? human(now - u.since) : '-') : human(u.ago * 1000) + ' ago') + '</td><td>' + (src === 'live' && u.joined ? human(now - u.joined) : '') + '</td><td>' + (src === 'live' ? u.tabs : '') + '</td><td>' + (u.ver ? 'v' + esc(u.ver) : '') + '</td></tr>'; }).join('') + '</tbody></table>';
+  };
+
+  function bars(vals, labels, tips) {
+    var mx = Math.max.apply(null, vals.concat([1])), step = vals.length > 31 ? Math.ceil(vals.length / 16) : 1;
+    return '<div class="op-bars">' + vals.map(function (v, i) { return '<div title="' + esc(tips[i]) + '"><i style="height:' + Math.max(v ? 3 : 0, Math.round(v / mx * 100)) + '%"></i><span>' + (i % step === 0 ? esc(labels[i]) : '&nbsp;') + '</span></div>'; }).join('') + '</div>';
+  }
+  window.opsRender_ = function () {
+    var r = D.data; if (!r) return; $('op_note').textContent = (r.truncated ? 'Very busy period: only the first 30,000 rows of a table were read. ' : '') + (r.usageOk ? '' : 'Screen-open, load and JS-error tracking is not enabled yet (run 02_ops_monitoring_setup.sql).');
+    var go = D.goliveMs; $('op_since').textContent = go ? 'Since ' + nice(go) + (r.golive ? '' : ' (first sign-in on record; use "Set go-live date" to change)') : 'No sign-in on record yet'; tickDash();
+    // ---- aggregate
+    var M = {}, users = {}, hours = [], i;
+    for (i = 0; i < 24; i++) hours.push(0);
+    function mod(name) { name = norm(name); return M[name] || (M[name] = { name: name, users: {}, opens: 0, calls: 0, ms: 0, apiErr: 0, upd: 0, failed: 0, denied: 0, errs: 0, ev: 0, hr: new Array(24).fill(0) }); }
+    var days = {}, dkeys = [], d0 = D.from; for (var dd = d0; dd <= D.to && dkeys.length < 400; dd = addDays(dd, 1)) { dkeys.push(dd); days[dd] = 0; }
+    var errMap = {}, updMap = {}, totals = { sessions: 0, failedIn: 0, opens: 0, calls: 0, ms: 0, upd: 0, failed: 0, errs: 0 };
+    r.act.forEach(function (a) { var m = mod(a.mod); if (a.id) { m.users[a.id] = 1; users[a.id] = 1; } m.ev++; m.hr[a.h]++; hours[a.h]++; if (days[a.d] != null) days[a.d]++;
+      if (a.st === 'Success') { m.upd++; totals.upd++; var uk = m.name + '\u0001' + a.ac; updMap[uk] = (updMap[uk] || 0) + 1; }
+      else if (a.st === 'Failed') { m.failed++; totals.failed++; } else if (a.st === 'Denied') { m.denied++; totals.failed++; }
+      else if (a.st === 'Error') { m.errs++; totals.errs++; var ek = m.name + '\u0001' + a.det; var e = errMap[ek] || (errMap[ek] = { mod: m.name, msg: a.ac + ': ' + a.det, n: 0, last: '', who: '' }); e.n++; e.last = a.d + ' ' + p2(a.h) + 'h'; e.who = a.nm || a.id; } });
+    r.usage.forEach(function (u) { var m = mod(u.mod); if (u.id) { m.users[u.id] = 1; users[u.id] = 1; }
+      if (u.k === 'view') { m.opens += u.n; totals.opens += u.n; m.ev += u.n; m.hr[u.h] += u.n; hours[u.h] += u.n; if (days[u.d] != null) days[u.d] += u.n; }
+      else if (u.k === 'api') { m.calls += u.n; m.ms += u.ms; m.apiErr += u.err; totals.calls += u.n; totals.ms += u.ms; m.ev += u.n; m.hr[u.h] += u.n; hours[u.h] += u.n; if (days[u.d] != null) days[u.d] += u.n; }
+      else if (u.k === 'error') { m.errs++; totals.errs++; var ek = m.name + '\u0001' + u.det; var e = errMap[ek] || (errMap[ek] = { mod: m.name, msg: u.det, n: 0, last: '', who: '' }); e.n++; e.last = u.d + ' ' + p2(u.h) + 'h'; e.who = u.nm || u.id; } });
+    r.logins.forEach(function (l) { if (l.res === 'Success') { totals.sessions++; if (l.id) users[l.id] = 1; } else totals.failedIn++; });
+    // ---- KPIs
+    var K = function (v, l, bad, id) { return '<div class="op-kpi' + (bad && Number(String(v).replace(/,/g, '')) > 0 ? ' bad' : '') + '"><b' + (id ? ' id="' + id + '"' : '') + '>' + v + '</b><span>' + l + '</span></div>'; };
+    var ux = r.usageOk;
+    $('op_kpis').innerHTML = K('...', 'Users online now', 0, 'op_k_online') + K(nf(Object.keys(users).length), 'Active users in period') + K(nf(totals.sessions), 'Sign-ins') + K(ux ? nf(totals.opens) : '-', 'Screen opens') + K(ux ? nf(totals.calls) : '-', 'Data calls') +
+      K(ux && totals.calls ? nf(Math.round(totals.ms / totals.calls)) + ' ms' : '-', 'Avg response time') + K(nf(totals.upd), 'Updates carried out') + K(nf(totals.failed), 'Failed / denied actions', 1) + K(nf(totals.errs), 'Technical errors', 1) + K(nf(totals.failedIn), 'Failed sign-ins', 1);
+    opsLive_();
+    // ---- module table
+    var list = Object.keys(M).map(function (k) { return M[k]; }), tot = 0; list.forEach(function (m) { m.load = ux ? m.calls : m.ev; tot += m.load; });
+    list.sort(function (a, b) { return b.load - a.load || a.name.localeCompare(b.name); });
+    var mxl = Math.max.apply(null, list.map(function (m) { return m.load; }).concat([1]));
+    $('op_mods').innerHTML = list.length ? '<div class="op-scroll"><table class="op-t"><thead><tr><th class="l">Module</th><th>Users</th><th>Screen opens</th><th>Data calls</th><th>Avg ms</th><th>Updates</th><th>Failed</th><th>Errors</th><th class="l">Load</th><th>Peak hour</th></tr></thead><tbody>' +
+      list.map(function (m) { var pk = 0; for (var h = 1; h < 24; h++) if (m.hr[h] > m.hr[pk]) pk = h;
+        return '<tr><td class="l"><b>' + esc(m.name) + '</b></td><td>' + nf(Object.keys(m.users).length) + '</td><td>' + (ux ? nf(m.opens) : '-') + '</td><td>' + (ux ? nf(m.calls) : '-') + '</td><td>' + (ux && m.calls ? nf(Math.round(m.ms / m.calls)) : '-') + '</td><td>' + nf(m.upd) + '</td><td>' + nf(m.failed + m.denied) + '</td><td' + (m.errs ? ' class="op-bad"' : '') + '>' + nf(m.errs) + '</td><td class="l"><i class="op-load" style="width:' + Math.max(m.load ? 3 : 0, Math.round(m.load / mxl * 110)) + 'px"></i> ' + (tot ? Math.round(m.load / tot * 100) : 0) + '%</td><td>' + (m.ev ? p2(pk) + ':00' : '-') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="cg-empty">No activity in this period.</div>';
+    // ---- charts
+    $('op_daily').innerHTML = bars(dkeys.map(function (k) { return days[k]; }), dkeys.map(function (k) { return k.slice(8); }), dkeys.map(function (k) { return k + ': ' + days[k] + ' events'; })) + '<div class="op-cap">Events = actions + screen opens + data calls</div>';
+    var hs = $('op_hmod'), keep = hs.value; hs.innerHTML = '<option value="">All modules</option>' + list.map(function (m) { return '<option value="' + esc(m.name) + '">' + esc(m.name) + '</option>'; }).join(''); hs.value = M[keep] ? keep : '';
+    var hv = hs.value ? M[hs.value].hr : hours;
+    $('op_hourly').innerHTML = bars(hv, hv.map(function (_, h) { return p2(h); }), hv.map(function (v, h) { return p2(h) + ':00 - ' + v + ' events'; })) + '<div class="op-cap">Hour of day in ' + esc(r.tz) + '</div>';
+    // ---- errors / updates
+    var el = Object.keys(errMap).map(function (k) { return errMap[k]; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 15);
+    $('op_errs').innerHTML = el.length ? '<div class="op-scroll"><table class="op-t"><thead><tr><th class="l">Module</th><th class="l">Error</th><th>Times</th><th class="l">Last</th><th class="l">User</th></tr></thead><tbody>' + el.map(function (e) { return '<tr><td class="l">' + esc(e.mod) + '</td><td class="l">' + esc(e.msg) + '</td><td class="op-bad">' + e.n + '</td><td class="l">' + esc(e.last) + '</td><td class="l">' + esc(e.who) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="cg-empty">No technical errors in this period.</div>';
+    var ul = Object.keys(updMap).map(function (k) { var p = k.split('\u0001'); return { mod: p[0], ac: p[1], n: updMap[k] }; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 15);
+    $('op_upd').innerHTML = ul.length ? '<div class="op-scroll"><table class="op-t"><thead><tr><th class="l">Module</th><th class="l">Update</th><th>Times</th></tr></thead><tbody>' + ul.map(function (u) { return '<tr><td class="l">' + esc(u.mod) + '</td><td class="l">' + esc(u.ac) + '</td><td>' + nf(u.n) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="cg-empty">No updates in this period.</div>';
+  };
+  window.opsTrackerState_ = function () { return T; };
+})();
+</script>
+<script>
+/* ===== Application version: labels, About / What's new, and "a new version is available" ===== */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function nice(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? (+m[3]) + ' ' + MON[+m[2] - 1] + ' ' + m[1] : ''; }
+  var V = APP_VERSION.version;
+  document.querySelectorAll('[data-app-version]').forEach(function (e) { e.textContent = 'v' + V; });
+  document.querySelectorAll('[data-app-version-long]').forEach(function (e) { e.textContent = 'Version ' + V + ' \u00b7 ' + nice(APP_VERSION.build); });
+
+  /* ---------- About / What's new ---------- */
+  window.aboutOpen_ = function () {
+    var old = $('aboutDlg'); if (old) old.remove();
+    var m = document.createElement('div'); m.className = 'qrm-ov'; m.id = 'aboutDlg';
+    m.innerHTML = '<div class="qrm-dlg" role="dialog" aria-modal="true" aria-label="About this application"><div class="qrm-h"><b>About this application</b><button type="button" aria-label="Close" onclick="document.getElementById(\'aboutDlg\').remove()">&times;</button></div>' +
+      '<div class="ab-top"><div class="ab-logo">TD</div><div><div class="ab-ver">Token Dashboard v' + esc(V) + '</div><div class="ab-build">Build of ' + esc(nice(APP_VERSION.build)) + '</div></div></div>' +
+      '<div class="qrm-btns" style="justify-content:flex-start;margin-top:0"><button type="button" id="abChk">Check for updates</button></div><div class="ab-upd" id="abUpd"></div>' +
+      '<div style="font-weight:700;margin:12px 0 2px">What\'s new</div>' +
+      APP_CHANGELOG.map(function (r) { return '<div class="ab-rel"><b>v' + esc(r.version) + ' &middot; ' + esc(r.title || '') + '</b><small>' + esc(nice(r.date)) + '</small><ul>' + (r.items || []).map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul></div>'; }).join('') +
+      '<div class="ab-meta">Served from ' + esc(location.host || 'a local file') + ' &middot; ' + esc(typeof deviceInfo === 'function' ? deviceInfo().replace(/ \u00b7 v[\d.]+$/, '') : '') + '</div></div>';
+    m.addEventListener('click', function (e) { if (e.target === m) m.remove(); });
+    document.body.appendChild(m);
+    $('abChk').onclick = function () {
+      $('abUpd').textContent = 'Checking...';
+      check(true).then(function (r) {
+        $('abUpd').innerHTML = r.state === 'new' ? '<b style="color:#B45309">A newer version' + (r.version ? ' (v' + esc(r.version) + ')' : '') + ' is available.</b> <a href="#" onclick="location.reload();return false;">Refresh now</a>'
+          : r.state === 'same' ? '<span style="color:#15803D">You are using the latest version.</span>'
+          : r.state === 'local' ? 'Update checks work when the dashboard is opened from its web address.'
+          : 'The check could not be completed right now.';
+      });
+    };
+  };
+
+  /* ---------- new-version check (cheap HEAD request: compares ETag / Last-Modified / size) ---------- */
+  var U = { sig: '', last: 0, snooze: 0 };
+  function pageUrl() { return location.href.split('#')[0].split('?')[0]; }
+  async function sig() { var r = await fetch(pageUrl(), { method: 'HEAD', cache: 'no-store' }); if (!r.ok) return ''; return (r.headers.get('etag') || '') + '|' + (r.headers.get('last-modified') || '') + '|' + (r.headers.get('content-length') || ''); }
+  async function check(manual) {
+    if (!/^https?:$/.test(location.protocol)) return { state: 'local' };
+    try {
+      var s = await sig(); U.last = Date.now();
+      if (!s || s === '||') return { state: 'unknown' };
+      if (!U.sig) { U.sig = s; return { state: 'same' }; }
+      if (s === U.sig) return { state: 'same' };
+      var txt = await (await fetch(pageUrl(), { cache: 'no-store' })).text(), m = /const APP_VERSION = \{ version: '([0-9.]+)'/.exec(txt);
+      return { state: 'new', version: m ? m[1] : '' };
+    } catch (e) { return { state: 'error' }; }
+  }
+  function notice(v) {
+    if ($('updBar') || Date.now() < U.snooze) return;
+    var b = document.createElement('div'); b.className = 'upd-bar'; b.id = 'updBar';
+    b.innerHTML = '<span><b>A new version' + (v ? ' (v' + esc(v) + ')' : '') + ' of the application is available.</b> Save your work, then refresh.</span><button type="button" class="pri" onclick="location.reload()">Refresh now</button><button type="button" id="updLater">Later</button>';
+    document.body.appendChild(b);
+    $('updLater').onclick = function () { U.snooze = Date.now() + 30 * 60e3; b.remove(); };
+  }
+  function auto() { if (document.hidden) return; check(false).then(function (r) { if (r.state === 'new') notice(r.version); }); }
+  window.appCheckUpdate_ = check;
+  if (/^https?:$/.test(location.protocol)) {
+    sig().then(function (s) { if (s && s !== '||') U.sig = s; }, function () { });
+    setInterval(auto, 5 * 60e3);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - U.last > 120e3) auto(); });
+  }
+})();
+</script>
+<script>
 /* Calendar grid shared by Estimate Management > Voucher Dates and the Monthly Muster Roll */
 window.cgGrid_ = function (o) {
   var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
@@ -21599,6 +22096,66 @@ window.cgGrid_ = function (o) {
   });
   return h + '</tbody></table></div>' + (o.more ? '<div class="cg-more">' + esc(o.more) + '</div>' : '') + '</div>';
 };
+</script>
+<script>
+/* ===== Users > Activity Calendar: who did what, in which module, on which day of the month ===== */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var AC = { ym: '', rows: [], loading: false };
+  function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function nowYm() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() < 9 ? '0' : '') + (d.getMonth() + 1); }
+  window.acStep_ = function (dl) {
+    var y = +AC.ym.slice(0, 4), m = +AC.ym.slice(5) + dl; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
+    AC.ym = y + '-' + (m < 10 ? '0' : '') + m; load();
+  };
+  window.acOpen_ = function () { if (!AC.ym) AC.ym = nowYm(); load(); };
+  function load() {
+    AC.loading = true; $('ac_grid').innerHTML = '<div class="cg-card"><div class="cg-empty">Loading the activity of ' + esc(AC.ym) + '...</div></div>';
+    gsr().withSuccessHandler(function (r) {
+      AC.loading = false;
+      if (!r || !r.success) { $('ac_grid').innerHTML = '<div class="cg-card"><div class="cg-empty">' + esc((r && r.message) || 'The activity could not be loaded.') + '</div></div>'; return; }
+      AC.rows = r.rows || []; AC.truncated = !!r.truncated; fillFilters(); acRender_();
+    }).withFailureHandler(function (e) { AC.loading = false; $('ac_grid').innerHTML = '<div class="cg-card"><div class="cg-empty">' + esc((e && e.message) || String(e)) + '</div></div>'; }).adminGetActivityMonth(authToken, AC.ym);
+  }
+  function who(r) { return r.name || r.identity || '(unknown)'; }
+  function fillFilters() {
+    var keepU = $('ac_user').value, keepM = $('ac_mod').value, us = {}, ms = {};
+    AC.rows.forEach(function (r) { us[r.identity || who(r)] = who(r); ms[r.module] = 1; });
+    $('ac_user').innerHTML = '<option value="">All users</option>' + Object.keys(us).sort(function (a, b) { return us[a].localeCompare(us[b]); }).map(function (k) { return '<option value="' + esc(k) + '">' + esc(us[k]) + '</option>'; }).join('');
+    $('ac_mod').innerHTML = '<option value="">All modules</option>' + Object.keys(ms).sort().map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + '</option>'; }).join('');
+    $('ac_user').value = us[keepU] ? keepU : ''; $('ac_mod').value = ms[keepM] ? keepM : '';
+  }
+  window.acRender_ = function () {
+    if (AC.loading) return;
+    var y = +AC.ym.slice(0, 4), m = +AC.ym.slice(5), n = new Date(y, m, 0).getDate(), mode = $('ac_mode').value, fu = $('ac_user').value, fm = $('ac_mod').value;
+    var groups = {}, order = [];
+    AC.rows.forEach(function (r) {
+      if (fu && (r.identity || who(r)) !== fu) return; if (fm && r.module !== fm) return;
+      var key = mode === 'user' ? (r.identity || who(r)) : mode === 'module' ? r.module : (r.identity || who(r)) + '\u0001' + r.module;
+      var g = groups[key]; if (!g) { g = groups[key] = { name: who(r), module: r.module, days: {}, total: 0 }; order.push(key); }
+      var d = g.days[r.day] || (g.days[r.day] = { ok: 0, bad: 0, acts: {}, mods: {} });
+      var good = /^(success|ok)?$/i.test(r.status || ''); if (good) d.ok++; else d.bad++;
+      d.acts[r.action] = (d.acts[r.action] || 0) + 1; d.mods[r.module] = 1; g.total++;
+    });
+    order.sort(function (a, b) { var A = groups[a], B = groups[b]; return mode === 'module' ? A.module.localeCompare(B.module) : (A.name.localeCompare(B.name) || A.module.localeCompare(B.module)); });
+    var rows = order.map(function (k) {
+      var g = groups[k], cells = [], act = 0;
+      for (var d = 1; d <= n; d++) {
+        var c = g.days[d]; if (!c) { cells.push({}); continue; } act++;
+        var tip = (c.ok + c.bad) + ' action(s)' + (c.bad ? ', ' + c.bad + ' failed' : '') + ': ' + Object.keys(c.acts).slice(0, 6).map(function (a) { return a + (c.acts[a] > 1 ? ' x' + c.acts[a] : ''); }).join('; ') + (mode === 'module' || mode === 'user' ? ' [' + Object.keys(c.mods).join(', ') + ']' : '');
+        cells.push({ k: c.ok ? 'on' : 'ab', tip: tip });
+      }
+      var head = mode === 'module' ? '<b>' + esc(g.module) + '</b>' : '<b>' + esc(g.name) + '</b>' + (mode === 'both' ? '<small>' + esc(g.module) + '</small>' : '');
+      return { head: head, cells: cells, tail: [g.total, act] };
+    });
+    $('ac_grid').innerHTML = window.cgGrid_({ title: 'Activity by ' + (mode === 'module' ? 'module' : mode === 'both' ? 'user and module' : 'user'), y: y, m: m, prev: 'acStep_(-1)', next: 'acStep_(1)',
+      firstHead: mode === 'module' ? 'Module' : mode === 'both' ? 'User & module' : 'User',
+      legend: [{ k: 'on', t: 'Activity' }, { k: 'ab', t: 'Failed only' }], tail: ['Actions', 'Days'], rows: rows,
+      empty: AC.rows.length ? 'Nothing matches the chosen user / module in this month.' : 'No activity was recorded in this month.' });
+    $('ac_note').textContent = AC.rows.length + ' action(s) in the month' + (AC.truncated ? ' (first 20,000 shown)' : '') + '. Hover a tick for details.';
+  };
+})();
 </script>
 <script>
 /* Countdown banner: editable text + date, kept in this browser */

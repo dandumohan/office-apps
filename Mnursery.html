@@ -286,7 +286,7 @@ th{padding:11px 12px;font-size:12.5px;letter-spacing:.01em}td{padding:10px 12px}
 .nur-fb .eq-gh.cat{margin-top:12px;padding:8px 14px;border-radius:10px;border-left:5px solid;font-size:13.5px;letter-spacing:.01em}.nur-card .eq-ci{font-size:12px;color:#555}
 .te-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.te-tools select,.te-tools input{padding:8px 12px;border:1px solid #b5d4b5;border-radius:10px;font-size:14px}
 .cat-nav2{display:flex;align-items:center;gap:8px;margin:10px 0 6px}.cat-chips{display:flex;gap:8px;flex-wrap:wrap;flex:1}.cat-chip{border:2px solid;border-radius:999px;padding:6px 14px;background:#fff;font-weight:600;cursor:pointer;font-size:13px;font-family:inherit}
-.cat-slider{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;scrollbar-width:thin;align-items:flex-start}.cat-panel{flex:0 0 100%;min-width:0;scroll-snap-align:start}.cat-panel>.eq-gh.cat{margin-top:4px}
+.cat-slider{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;scrollbar-width:thin;align-items:flex-start}.cat-panel{flex:0 0 100%;min-width:0;scroll-snap-align:start}.cat-panel>.eq-gh.cat{margin-top:4px}
 .rev-t{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 14px}.rev-t th,.rev-t td{border:1px solid #c5e1a5;padding:6px 9px;text-align:left;vertical-align:top}.rev-t th{background:#e8f5e9;color:#1b5e20;text-align:center;font-size:12.5px}.rev-t td.num{text-align:right;white-space:nowrap}.rev-t tr.tot td{background:#d4e8d4;font-weight:700}.rev-t tr.sub td{background:#f1f8e9;font-weight:700}
 .rev-cards{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 12px}.rev-card{border:1px solid #c5e1a5;border-radius:14px;padding:10px 16px;background:#fff;min-width:150px}.rev-card .v{font-size:19px;font-weight:700;color:#2d6a2d}.rev-card .l{font-size:11.5px;color:#555}
 .rev-st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}.rev-st.m{background:#e8f5e9;color:#1b5e20}.rev-st.p{background:#fff3e0;color:#e65100}.rev-st.n{background:#ffebee;color:#b71c1c}.rev-h4{margin:14px 0 4px;color:#2d6a2d;font-size:15px}
@@ -302,7 +302,9 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
     <div class="login-logo">
       <span class="icon">🌱</span>
       <h2>Seedling Portal</h2>
-      <p>Department of Forests, Govt. of Andhra Pradesh</p>
+      <p style="font-weight:600;color:#2d6a2d;font-size:13px">Government of Andhra Pradesh</p>
+      <p style="font-weight:600;color:#444;font-size:13px">Forest Department</p>
+      <p id="login-l3" style="line-height:1.4;max-width:300px;margin:3px auto 0">Project Director,<br>District Greening Development Agency (DGDA)<span id="login-dist"></span></p>
     </div>
     <div class="login-step active" id="step-credentials">
       <h3>Staff sign in</h3>
@@ -316,6 +318,7 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
       <button type="button" class="btn-login" id="btn-qrphone" style="background:#fff;color:#2d6a2d;border:1.5px solid #2d6a2d;margin-top:10px" onclick="qrpStart()">📲 Sign in by approving on my phone</button>
       <div style="text-align:center;margin:14px 0 4px;color:#888;font-size:12px">— or —</div>
       <button class="btn-login" style="background:#fff;color:#2d6a2d;border:1.5px solid #2d6a2d" onclick="continuePublic()">Continue as public</button>
+      <div style="text-align:center;margin-top:14px"><a href="#" id="app-ver-login" onclick="appVersionShow();return false" style="font-size:11px;color:#888;text-decoration:none"></a></div>
     </div>
   </div>
 </div>
@@ -330,6 +333,7 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
     </div>
     <div class="header-right">
       <div class="user-chip">👤 <span id="user-label">—</span></div>
+      <button class="hbtn" id="app-ver-chip" onclick="appVersionShow()" title="Version and what changed"></button>
       <button class="hbtn" id="btn-approve" style="display:none" onclick="qrApproveScan()" title="Sign in a computer by scanning the QR code on its sign-in screen">📲 Approve computer</button>
       <button class="hbtn" onclick="toggleLang()" id="lang-btn">తెలుగు</button>
       <button class="hbtn" onclick="logout()">Logout</button>
@@ -358,6 +362,7 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
     <button class="tab" data-g="rep" id="tab-report" style="display:none" onclick="showTab('report',this)">📑 Nursery Reports</button>
     <button class="tab" data-g="rep" id="tab-revenue" style="display:none" onclick="showTab('revenue',this)">💰 Revenue</button>
     <button class="tab" id="tab-masters" style="display:none;margin-top:12px" onclick="showTab('masters',this)">⚙️ Masters</button>
+    <button class="tab" id="tab-ops" style="display:none" onclick="showTab('ops',this)">📡 Operations</button>
   </div>
   <div class="container">
     <div id="public-view">
@@ -575,8 +580,14 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
       </div>
       <div class="section" id="sp-class-box" style="display:none">
         <details><summary style="cursor:pointer;font-weight:600;color:#2d6a2d">🌳 Species Classification (<span id="sp-class-sum"></span>)</summary>
-        <p class="note" style="margin:8px 0">Species are classified automatically by name. Choose a category to correct any of them.</p>
-        <div class="table-wrap" style="max-height:320px;overflow:auto"><table><thead><tr><th>Species</th><th>Category</th></tr></thead><tbody id="sp-class-body"></tbody></table></div></details>
+        <p class="note" style="margin:8px 0">Species are classified automatically by name. Choose a category to correct any of them. Type the <b>Telugu name</b>, <b>Local name(s)</b> and <b>Botanical name</b> of each species: every change is saved when you leave the box. Local and botanical names in grey italics are filled from the <b>species master</b> list (matched by common name or botanical name); please check them, then use <b>Save all shown</b> to keep them.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><input id="sp-q" type="search" placeholder="Search species…" oninput="spFilter()" style="padding:8px 10px;border:1px solid #b5d4b5;border-radius:8px;min-width:180px"><button type="button" class="abtn ag" style="padding:7px 12px" onclick="spNamesSaveAll()">💾 Save all shown</button><span id="sp-nm-msg" class="note" role="status"></span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;padding:8px 10px;background:#f4faf0;border:1px solid #c5e1a5;border-radius:10px"><span id="sp-master-info" class="note"></span><label class="abtn ao" style="padding:7px 12px;cursor:pointer;margin:0">📥 Upload species master<input type="file" id="sp-master-file" accept=".csv,.tsv,.xlsx,.xls,.ods" style="display:none" onchange="spMasterUpload(this)"></label><button type="button" class="abtn ao" style="padding:7px 12px" onclick="spMasterDownload()">⬇ Download</button><button type="button" class="abtn ao" style="padding:7px 12px" onclick="spMasterReset()">↩ Use built-in list</button></div>
+        <div class="table-wrap" style="max-height:420px;overflow:auto"><table><thead><tr><th>Species</th><th>Category</th><th>Telugu name</th><th>Local name(s)</th><th>Botanical name</th></tr></thead><tbody id="sp-class-body"></tbody></table></div>
+        <details id="sp-mst-box" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;color:#2d6a2d">📚 Species master classification (<span id="sp-mst-sum"></span>)</summary>
+          <p class="note" style="margin:8px 0">Give each species of the master a category. It is used wherever the species appears: the Add Seedling Record list, the stock views and the reports. A category set in the table above for one stock name still wins. “Automatic” uses the name of the species. A <b>category</b> column in the uploaded file is read too.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><input id="sp-mst-q" type="search" placeholder="Search the master…" oninput="spRenderMaster()" style="padding:8px 10px;border:1px solid #b5d4b5;border-radius:8px;min-width:180px"><label class="note" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="sp-mst-only" onchange="spRenderMaster()" style="width:auto"> Unclassified only</label></div>
+          <div class="table-wrap" style="max-height:420px;overflow:auto"><table><thead><tr><th>Species</th><th>Botanical name</th><th>Local name(s)</th><th>Category</th></tr></thead><tbody id="sp-mst-body"></tbody></table></div></details></details>
       </div>
       <div class="section" id="rpt-out"><p class="empty">Choose options and click Generate Report.</p></div>
     </div>
@@ -740,7 +751,13 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
       </div>
     </div>
 
+    <div id="ops-view" style="display:none"></div>
     <div id="masters-view" style="display:none">
+      <div class="section" id="mst-login-box" style="display:none">
+        <h3>🏷️ Login screen heading</h3>
+        <p style="font-size:13px;color:#555;margin-bottom:10px">The login screen reads: Government of Andhra Pradesh · Forest Department · Project Director, then on a new line District Greening Development Agency (DGDA), <b>your district</b>. Type the district name here.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="lh-district" type="text" placeholder="District name, e.g. Chittoor" maxlength="60" style="max-width:280px;padding:7px 10px;border:1px solid #b5d4b5;border-radius:6px;font-size:13px" onkeydown="if(event.key==='Enter')lhSave()"><button type="button" class="abtn ag" onclick="lhSave()">💾 Save</button><span id="lh-msg" class="note" role="status"></span></div>
+      </div>
       <div class="section" id="mst-copy-box" style="display:none">
         <h3>🔒 Copy Protection</h3>
         <p style="font-size:13px;color:#555;margin-bottom:10px">Stops copying, selecting text and right-click for everyone except the administrator.</p>
@@ -857,7 +874,7 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
             <label id="a-sp-label">Species * (select one or more, then enter No. of Seedlings for each)</label>
             <div id="a-rtot" class="de-info" style="display:none;margin-bottom:8px"></div>
             <div id="a-sp-pick" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start">
-              <details class="ckdd" style="flex:1;min-width:220px"><summary id="a-sp-sum">Select species ▾</summary><div id="a-sp-opts" style="max-height:260px;overflow:auto"></div></details>
+              <details class="ckdd" style="flex:1;min-width:220px"><summary id="a-sp-sum">Select species ▾</summary><div style="max-height:340px;overflow:auto;min-width:260px"><input id="a-sp-q" type="search" placeholder="Search name or botanical name…" oninput="aFillSpecies()" style="width:100%;margin:0 0 6px;padding:7px 9px;border:1px solid #b5d4b5;border-radius:6px;position:sticky;top:0;background:#fff"><div id="a-sp-opts"></div></div></details>
               <input id="a-sp-new" placeholder="Or type a new species name" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter'){event.preventDefault();aSpNew();}">
               <button type="button" class="abtn ao" onclick="aSpNew()">➕ Add species</button>
             </div>
@@ -1108,7 +1125,7 @@ function safeFetch(input,init){
   }
   delete opts.signal;
   const url=(typeof input==='string')?input:(input&&input.url)?input.url:String(input);
-  return baseFetch(url,opts);
+  return (window.opsFetch?window.opsFetch(url,opts):baseFetch(url,opts));
 }
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:safeFetch},auth:{storage:authStorage,persistSession:true,autoRefreshToken:true}});
 
@@ -1451,7 +1468,7 @@ function updateSchemeFilter(){
 function getFiltered(){
   const dv=document.getElementById('f-district').value,mv=document.getElementById('f-mandal').value,divv=document.getElementById('f-division').value,rv=document.getElementById('f-range').value,nv=document.getElementById('f-nursery').value,sv=document.getElementById('f-scheme').value;
   const sp=(document.getElementById('f-species').value||'').toLowerCase(),df=document.getElementById('f-date-from').value,dt=document.getElementById('f-date-to').value;
-  return records.filter(r=>(!dv||r.district===dv)&&(!mv||r.mandal===mv)&&(!divv||r.division===divv)&&(!rv||r.range===rv)&&(!nv||r.nursery===nv)&&(!sv||r.scheme===sv)&&(!sp||r.species.toLowerCase().includes(sp))&&(!df||r.distDate>=df)&&(!dt||r.distDate<=dt));
+  return records.filter(r=>(!dv||r.district===dv)&&(!mv||r.mandal===mv)&&(!divv||r.division===divv)&&(!rv||r.range===rv)&&(!nv||r.nursery===nv)&&(!sv||r.scheme===sv)&&(!sp||r.species.toLowerCase().includes(sp)||spSearchText(r.species).includes(sp))&&(!df||r.distDate>=df)&&(!dt||r.distDate<=dt));
 }
 let tipRows=[]; // records behind the summary tables, used by the hover popups
 (function(){
@@ -1658,10 +1675,34 @@ function aRenderLines(){
   aReplHint();
   byId('a-sp-sum').textContent=aLines.length?aLines.length+' species selected ▾':'Select species ▾';
 }
+const aToTitle=t=>String(t||'').trim().replace(/\s+/g,' ').replace(/(^|[\s\-\/(])([a-z])/g,(m,x,y)=>x+y.toUpperCase());
+// the names offered: every species already in stock, plus every species of the species master that is not in stock yet (named by its first local name)
+function aSpCatalog(){
+  const items=[],seen=new Set(),used=new Set();
+  const add=(name,bot,loc)=>{const k=spNorm(name);if(!k||seen.has(k))return;seen.add(k);items.push({name,bot,loc,cat:spClass(name)});};
+  [...new Set(records.map(r=>r.species).filter(Boolean).concat(aLines.map(l=>l.species)))].forEach(n=>{
+    const m=spMasterFind(n);if(m)used.add(m.ri);add(n,spInfo(n).bot,m?m.loc:'');
+  });
+  spMasterRows().forEach((row,ri)=>{
+    if(used.has(ri))return;
+    const toks=String(row[1]).split(',').map(x=>x.trim()).filter(Boolean),bot=String(row[0]).split('/')[0].trim();
+    add(aToTitle(toks[0]||bot),bot,row[1]);
+  });
+  return items;
+}
 function aFillSpecies(){
   const el=byId('a-sp-opts');if(!el)return;
-  const sp=[...new Set(records.map(r=>r.species).filter(Boolean).concat(aLines.map(l=>l.species)))].sort((x,y)=>String(x).localeCompare(String(y)));
-  el.innerHTML=sp.map(x=>`<label><input type="checkbox" value="${esc(x)}"${aLines.some(l=>l.species===x)?' checked':''} onchange="aSpToggle(this)">${esc(x)}</label>`).join('')||'<div class="note">No species yet - type a new one.</div>';
+  const q=((byId('a-sp-q')||{}).value||'').trim().toLowerCase();
+  let items=aSpCatalog();
+  if(q)items=items.filter(x=>(x.name+' '+x.bot+' '+x.loc).toLowerCase().includes(q));
+  const html=[...SP_CATS,SP_OTHER].map(c=>{
+    const g=items.filter(x=>x.cat===c).sort((x,y)=>String(x.name).localeCompare(String(y.name)));
+    if(!g.length)return '';
+    const col=catCol(c);
+    return '<div style="background:'+col[1]+';color:'+col[0]+';border-left:4px solid '+col[0]+';padding:4px 8px;margin:6px 0 2px;font-weight:700;font-size:12px">'+esc(catLabel(c))+' ('+g.length+')</div>'
+      +g.map(x=>'<label><input type="checkbox" value="'+esc(x.name)+'"'+(aLines.some(l=>l.species===x.name)?' checked':'')+' onchange="aSpToggle(this)">'+esc(x.name)+(x.bot?' <i style="color:#6b7f6b;font-size:11px">'+esc(x.bot)+'</i>':'')+'</label>').join('');
+  }).join('');
+  el.innerHTML=html||'<div class="note">No species found - type a new one.</div>';
 }
 function aSpToggle(cb){
   aSyncLines();
@@ -1888,7 +1929,7 @@ function stkSyncLang(){
 function stkToggleFilters(p){const f=byId(p+'-filters');f.style.display=f.style.display==='none'?'':'none';}
 function stkPrep(data,p,balOf){
   const qe=byId(p+'-q'),se=byId(p+'-sort'),q=qe?(qe.value||'').trim().toLowerCase():'',sk=se?se.value:'';
-  const d=q?data.filter(r=>[r.scheme,r.species,r.nursery,r.district,r.mandal,r.bagSize,tn('species',r.species),tn('nursery',r.nursery),tn('mandal',r.mandal)].join(' ').toLowerCase().includes(q)):data.slice();
+  const d=q?data.filter(r=>[r.scheme,r.species,r.nursery,r.district,r.mandal,r.bagSize,tn('species',r.species),tn('nursery',r.nursery),tn('mandal',r.mandal),spSearchText(r.species)].join(' ').toLowerCase().includes(q)):data.slice();
   const c=(a,b)=>String(a==null?'':a).localeCompare(String(b==null?'':b),undefined,{numeric:true});
   d.sort((a,b)=>{
     const x=c(a.division,b.division)||c(a.range,b.range)||c(a.district,b.district)||c(a.mandal,b.mandal)||c(a.nursery,b.nursery)||(catIdx(catOf(a))-catIdx(catOf(b)));
@@ -1908,9 +1949,11 @@ function stkRestore(p,sv){
 }
 const nurIdx=sl=>{const fr=[...sl.children];let best=0,d=1e9;fr.forEach((f,i)=>{const v=Math.abs(f.offsetLeft-sl.scrollLeft);if(v<d){d=v;best=i;}});return best;};
 function nurInfo(p){const sl=byId(p+'-slider'),i=nurIdx(sl),t=byId(p+'-ninfo'),s=byId(p+'-nsel');if(t)t.textContent=(i+1)+' of '+sl.children.length;if(s)s.value=i;}
-const catPanel=cs=>{const fr=[...cs.children];let best=0,d=1e9;fr.forEach((f,i)=>{const v=Math.abs(f.offsetLeft-cs.scrollLeft);if(v<d){d=v;best=i;}});return best;};
+// left edge of a panel inside its own slider (offsetLeft is measured from the nearest positioned ancestor, which is the nursery slider for every nursery after the first, so the chips jumped to the wrong category)
+const catLeft=(el,box)=>el.getBoundingClientRect().left-box.getBoundingClientRect().left+box.scrollLeft;
+const catPanel=cs=>{const fr=[...cs.children];let best=0,d=1e9;fr.forEach((f,i)=>{const v=Math.abs(catLeft(f,cs)-cs.scrollLeft);if(v<d){d=v;best=i;}});return best;};
 function catInfo(id){const cs=byId(id),cc=byId(id.replace('-cs-','-cc-'));if(!cs||!cc)return;const i=catPanel(cs);[...cc.querySelectorAll('.cat-chip')].forEach((b,k)=>{const on=k===i;b.style.background=on?b.dataset.col:'#fff';b.style.color=on?'#fff':b.dataset.col;});}
-function catJump(id,i){const cs=byId(id);if(cs&&cs.children[i])cs.scrollTo({left:cs.children[i].offsetLeft,behavior:'smooth'});}
+function catJump(id,i){const cs=byId(id);if(cs&&cs.children[i])cs.scrollTo({left:catLeft(cs.children[i],cs),behavior:'smooth'});}
 function catSlide(id,d){const cs=byId(id);if(!cs)return;catJump(id,Math.max(0,Math.min(cs.children.length-1,catPanel(cs)+d)));}
 function nurSlide(p,d){const sl=byId(p+'-slider'),fr=[...sl.children],t=Math.max(0,Math.min(fr.length-1,nurIdx(sl)+d));sl.scrollTo({left:fr[t].offsetLeft,behavior:'smooth'});}
 function nurJump(p,i){const sl=byId(p+'-slider');if(sl.children[i])sl.scrollTo({left:sl.children[i].offsetLeft,behavior:'smooth'});}
@@ -1919,9 +1962,9 @@ function stkFrames(p,data,cfg){
   const lay=stkLayS[p],frames=[];
   data.forEach(r=>{const k=cfg.frameKey(r),f=frames.length&&frames[frames.length-1].k===k?frames[frames.length-1]:null;if(f)f.items.push(r);else frames.push({k,items:[r]});});
   const info=r=>esc(r.scheme)+(r.bagSize?' · '+esc(r.bagSize):'');
-  const card=(r,x)=>'<div class="nur-card" id="'+x.id+'" style="border-left:4px solid '+catCol(catOf(r))[0]+';'+(x.sel?'background:'+catCol(catOf(r))[1]:'')+'"><label>'+(x.tick||'')+'<strong>'+esc(tn('species',r.species))+'</strong></label>'
+  const card=(r,x)=>'<div class="nur-card" id="'+x.id+'" style="border-left:4px solid '+catCol(catOf(r))[0]+';'+(x.sel?'background:'+catCol(catOf(r))[1]:'')+'"><label>'+(x.tick||'')+'<strong>'+esc(tn('species',r.species))+'</strong></label>'+stkBot(r.species)
     +'<div class="eq-ci">'+info(r)+((cfg.showId||cfg.showBal)?'<br>'+(cfg.showId?'ID '+esc(r.id):'')+(cfg.showId&&cfg.showBal?' · ':'')+(cfg.showBal?'<span class="eq-balx">Balance '+fmt(x.bal)+'</span>':''):'')+'</div>'+(x.qty?'<div class="eq-qw">'+x.qty+'</div>':'')+'</div>';
-  const line=(r,x)=>'<div class="eq-ft" id="'+x.id+'" style="border-left:4px solid '+catCol(catOf(r))[0]+';'+(x.sel?'background:'+catCol(catOf(r))[1]:'')+'">'+(x.tick||'')+'<div class="eq-fx">'+(cfg.showId?'<span class="note">'+esc(r.id)+'</span> — ':'')+'<strong>'+esc(tn('species',r.species))+'</strong> — '+info(r)+(cfg.showBal?' <span class="eq-balx">Balance '+fmt(x.bal)+'</span>':'')+'</div>'+(x.qty?'<div class="eq-qw">'+x.qty+'</div>':'')+'</div>';
+  const line=(r,x)=>'<div class="eq-ft" id="'+x.id+'" style="border-left:4px solid '+catCol(catOf(r))[0]+';'+(x.sel?'background:'+catCol(catOf(r))[1]:'')+'">'+(x.tick||'')+'<div class="eq-fx">'+(cfg.showId?'<span class="note">'+esc(r.id)+'</span> — ':'')+'<strong>'+esc(tn('species',r.species))+'</strong>'+(spSearchText(r.species)?' <em class="note">('+esc(spInfo(r.species).bot)+')</em>':'')+' — '+info(r)+(cfg.showBal?' <span class="eq-balx">Balance '+fmt(x.bal)+'</span>':'')+'</div>'+(x.qty?'<div class="eq-qw">'+x.qty+'</div>':'')+'</div>';
   const groupBy=items=>{const g=[];items.forEach(r=>{const c=catOf(r);let x=g.length&&g[g.length-1].c===c?g[g.length-1]:null;if(!x){x={c,items:[]};g.push(x);}x.items.push(r);});return g;};
   const content=list=>{let out=lay==='rows'?'<table class="stk-t"><thead><tr>'+cfg.head+'</tr></thead><tbody>':lay==='grid'?'<div class="nur-cards">':'<div class="eq-fts">';
     list.forEach(r=>{const x=cfg.x(r);out+=lay==='rows'?cfg.row(r,x):lay==='grid'?card(r,x):line(r,x);});return out+(lay==='rows'?'</tbody></table>':'</div>');};
@@ -3236,7 +3279,7 @@ function showTab(tab,btn){
   // anyone other than the administrator fills the Enquiry form before seeing the Public View
   let blocked=false;
   if(tab==='public'&&!eqUnlocked()){blocked=true;tab='enquiry';btn=byId('tab-enquiry');}
-  ['public-view','charts-view','plant-view','report-view','contact-view','avenue-view','enquiry-view','admin-view','eq-admin-view','dist-entry-view','stats-view','masters-view','issue-view','revenue-view','ticket-view'].forEach(id=>document.getElementById(id).style.display='none');
+  ['public-view','charts-view','plant-view','report-view','contact-view','avenue-view','enquiry-view','admin-view','eq-admin-view','dist-entry-view','stats-view','masters-view','issue-view','revenue-view','ticket-view','ops-view'].forEach(id=>document.getElementById(id).style.display='none');
   document.getElementById(tab+'-view').style.display='block';
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   btn.classList.add('active');
@@ -3249,7 +3292,8 @@ function showTab(tab,btn){
   if(tab==='issue')isuInit();
   if(tab==='revenue')revInit();
   if(tab==='ticket')tkInit();
-  if(tab==='masters'){initContactForm();syncRestrictUI();renderReportAccess();usrLoad();asstLoad();teAdminRender();}
+  if(tab==='ops'&&typeof opsInit==='function')opsInit();
+  if(tab==='masters'){lhInit();initContactForm();syncRestrictUI();renderReportAccess();usrLoad();asstLoad();teAdminRender();}
   const sl=byId('seed-lbl');if(sl)sl.textContent=tab==='admin'?'Seedlings +':tab==='dist-entry'?'Seedlings −':'Seedlings';
   document.body.classList.remove('printing-report');
   if(tab==='report'){initReport();mdLoad();}
@@ -4596,12 +4640,19 @@ const SP_WORDS={
   'Shade & Wood':['teak','teku','tectona','red sanders','red sander','redsanders','rakta chandanam','erra chandanam','pterocarpus','sandalwood','sandal wood','chandanam','santalum','rosewood','rose wood','dalbergia','sissoo','jitregi','eucalyptus','nilgiri','casuarina','sarugudu','subabul','leucaena','bamboo','veduru','bambusa','dendrocalamus','silver oak','grevillea','mahogany','swietenia','nallamaddi','yegisa','vegisa','bijasal','gummadi teak','gmelina','melia','malabar neem','acacia','thumma','sandra','hardwickia','narayepi','rosewud','టేకు','ఎర్ర చందనం','ఎర్రచందనం','చందనం','వెదురు','నీలగిరి','సరుగుడు','తుమ్మ','మద్ది',
     'neem','vepa','azadirachta','pongamia','kanuga','millettia','banyan','marri','ficus','peepal','pipal','raavi','rain tree','samanea','nidraganneru','albizia','dirisena','badam','terminalia catappa','almond','polyalthia','naramamidi','ashoka','mast tree','ippa','mahua','madhuca','spathodia','kanugu','alstonia','devils tree','saptaparni','thespesia','ganga ravi','gangaravi','bogada','mimusops','pogada','conocarpus','simarouba','medi','juvvi','arjun','maddi','వేప','కానుగ','మర్రి','రావి','బాదం','ఇప్ప','మేడి','జువ్వి','పొగడ']
 };
-let spOverride={};
+let spOverride={},spBot={},spLoc={};
+const SPB_KEY='botanical_names',SPL_KEY='local_names';
 const spNorm=n=>String(n||'').toLowerCase().replace(/[^a-z0-9ఀ-౿]+/g,' ').trim();
 function spClass(name){
   const n=spNorm(name);if(!n)return SP_OTHER;
   if(Object.prototype.hasOwnProperty.call(spOverride,n))return spOverride[n]==='Shade'?'Shade & Wood':spOverride[n];
-  // longest matching word wins, so "rain tree", "rose apple" or "nidraganneru" beat shorter words
+  try{const m=spMasterFind(name);if(m&&m.cat)return m.cat;}catch(e){}   // the category given to that species in the species master
+  let best=spWordCat(n);
+  if(best===SP_OTHER){try{const m=spMasterFind(name);if(m)best=spWordCat(spNorm(m.bot+' '+m.loc));}catch(e){}}   // e.g. "Vepa" is not a known word, but the master says it is "Neem"
+  return best;
+}
+// longest matching word wins, so "rain tree", "rose apple" or "nidraganneru" beat shorter words
+function spWordCat(n){
   let best=SP_OTHER,len=0;
   SP_CATS.forEach(c=>SP_WORDS[c].forEach(w=>{
     const hit=/^[a-z0-9 ]+$/.test(w)?(' '+n+' ').includes(' '+w+' '):n.includes(w);
@@ -4615,6 +4666,225 @@ async function spLoad(){
     const {data}=await sb.from('nursery_app_settings').select('value').eq('key',SPC_KEY).maybeSingle();
     if(data&&data.value&&data.value.map)spOverride=data.value.map;
   }catch(e){}
+  try{
+    const {data}=await sb.from('nursery_app_settings').select('value').eq('key',SPB_KEY).maybeSingle();
+    if(data&&data.value&&data.value.map)spBot=data.value.map;
+  }catch(e){}
+  try{
+    const {data}=await sb.from('nursery_app_settings').select('value').eq('key',SPL_KEY).maybeSingle();
+    if(data&&data.value&&data.value.map)spLoc=data.value.map;
+  }catch(e){}
+  try{
+    const {data}=await sb.from('nursery_app_settings').select('value').eq('key','species_master').maybeSingle();
+    if(data&&data.value&&Array.isArray(data.value.rows)&&data.value.rows.length)spMasterData=data.value.rows;
+  }catch(e){}
+  spInfoReset();
+}
+/* SPECIES MASTER (species_master.ods): botanical name + local names, one row per species */
+const SP_MASTER=[["Casuarina equisetifolia","Sarugudu, Sarvi, chavuka, beefwood tree"],["Pongamia pinnata","Kanuga, Indian Beech Tree"],["Azadirachta indica","Neem, vepa"],["Tectona grandis","Teak, Sagwan"],["Pterocarpus santalinus","Red Sanders, Yerra-Chandanam"],["Holoptelea integrifolia","Nemali, pulari, pedda nevii, Kanju, Nemalinara"],["Hardwickia binata","Nara yepi, Anjan"],["Syzygium cumini","Neredu, Jamun, Jinna, Black plum"],["Eucalyptus tereticornis","Neelagiri, Eucalyptus teriticornis"],["Grevillea robusta","Silver oak, Parana, perane, silk oak, Grevillea robusta"],["Grewia rothi","Jama"],["Tamarindus indica","Chinta, Imli, tamarind tree"],["Delonix regia","Gulmohar, Turayi, Erraturai"],["Peltophorum pterocarpum","Pacha sunkesula, Konda chinta"],["Cassia siamea","Seema tangedu, Niala tangedu"],["Samanea saman","Rain tree, Nidra ganneru, mokey pod"],["Anacardium occidentale","Jidi mamidi, Cashew nut"],["Annona squamosa","Setha phalam, Custard apple"],["Thespesia populnea","Ganga Ravi, Umbrella Tree"],["Punica granatum","Danimma"],["Dolichandrone crispa","Neeruddi"],["Morinda citrifolia","Maddi"],["Phyllanthus emblica","Usiri"],["Acrocarpus","Acrocarpus"],["Sterculia urens","Tapsi, Konda Tamara, Tanuku, Thairesi"],["Terminalia arjuna","Arjuna, Enamaddi, Tella maddi, vagumaddii"],["Dalbergia latifolia","Rose-Wood, Jitregi, Kala-Shisham"],["Ficus religiosa","Ravi, Ashvatham, Bodhy"],["Bauhinia purpurea","Devakanchanam, Bauhinia purpurea"],["Prunus dulcis","Badam"],["Syzygium jambos","Alla Neredu"],["Avicennia marina","Tella mada"],["Citrus limetta","Nimma, Sour Lime"],["Aegle marmelos","Maredu"],["Dendrocalamus strictus","Bamboo, Gatti veduru, sanna veduru"],["Henna","Gorintaku"],["Limonia acidissima/ Wood apple","Velaga"],["Ficus benghalensis","Marri, pedda marri, banyan tree"],["Bauhinia variegata","Bauhinia variegata"],["Albizia odoratissima","Chinduga, Ganara, Ceylon Rosewood"],["Feronia limonia","velega"],["Tecoma stans","Suvarna ganneru, swarna ganneru, Pacha ganneru"],["Cassia fistula","Rela, Golden-shower, Indian Laburnum"],["Eucalyptus camaldulensis","Red Gum, Eucalyptus camaldulensis"],["Dalbergia sissoo","Sissoo"],["Acacia auriculiformis","Acacia auriculiformis"],["Spathodea companulata","Spathodea"],["Carica papaya","Boppai, Paringi, Papaya"],["Cocos nucifera","Coconut, Kobbari, tenkai"],["Moringa oleifera","Karumunuga, Munaga chettu, Drumstick"],["Santalum album","Sandalwood, Tella chandanam"],["Albizia lebbeck","Dirisinal, sirisamu, lebbeck tree"],["Randia candolieana","Randia, Konda manga"],["Caesalpinia pulcherrima","Tangedu, Peacock flower"],["Gmelina arborea","Gummadi-teku, Gmelina arborea"],["Jacaranda mimosaefolia","Jacaranda"],["Nyctanthes arbor-tristis","Parijatham"],["Gannera","Gannera"],["Acacia nilotica","Babul, Nalla Tumma"],["Conocarpus","Conocarpus"],["Ficus heterophylla","Ficus heterophylla, kuvu juvi"],["Shorea roxburghil","Jalari"],["Adina cordifolia","Bandaru, Rudra-genapu, Haldu, Turmericwood"],["Terminalia bellerica","Tani, thandra, Behere, Belleric Myrobalan"],["Pterocarpus marsupium","Bija sal, Yegisa"],["Tabebuia Species","Tabebuia, Avalanda"],["Simarouba glauca","Seemaruba"],["Swietenia mahogani","Mohogany"],["Artocarpus heterophyllus","panasa"],["Ocimum sanctum","Adavi Tulasi"],["Parkia","Parkia"],["Sapindus emarginatus","Kunkudu, Soap nut"],["Minusops elengi","Bogada"],["Bauhinia racemosa","Pachari, Aare"],["Melia dubia","Malabar Vepa"],["Madhuca Indica","Ippa, Mahwa, Mowa, Gul-Mohwa"],["Seshuania grandiflora","Avisa"],["Terminalia tomentosa","Nalla maddi, inna maddi"],["Curry leaves","Karivepaku"],["Terminalia catappa","Seemabadam, Adavibadam"],["Soymida febrifuga","Somi, Somitha, Rohan"],["Bougainvillea glabra","Bougainvillea"],["Acacia concinna","Shikai"],["Polyalthia longifolia","Ashoka, Naramamidi, Devadaru"],["Duranta repens","Golden duranta"],["Ficus racemosa","Medi, atti, haritaksha, Sacrificial flg"],["Melia azedarach","Turka Vepa, China Tree"],["Mimusops elengi","Pogada"],["Leucaena leucocephala","Subabul"],["Monordica charantia","Karaka"],["Alstonia scholaris","Eddakla Pala"],["Lagerstroemia parviflora","Chennangi, gullakaraka, sida, Nandi"],["Cassine glauca","Cassine glauca/Neridi"],["Michelia champaca","Sampangi"],["Magnifera Sylvatika","Adavi mamidi"],["Gliricidia sepium","Gliricidia"],["Mitragyna parvifolia","Botruga, battaganapu"],["Glyricidia maculata","Seema Kanuga"],["Millingtonia hortensis","Akasa malli, punnaga malli"],["Arundinaria","Bamboo cane"],["Duranta erecta","Duranta"],["Tabebuia rosea","Pink Trumpet"],["Oroxylum indicum","Dundilam"],["Bougainvillea glabra","Kagitapu puvvulu, brazillan hogweed"],["Bombax ceiba","Buruga, Semal"],["Bignonia megapotamica","Bignonia"],["Bixa orellana","Jaffra, Jabaru Kaya"],["Bischofia javanica","Panta"],["Prosopis spicigera","Jammi"],["Anthocephalus cadamba","Kadamba, Kadam, Parvaty's tree"],["Anogeissus acuminata","Pasi chettu"],["Maccamia Species","Maccamia"],["Achras sapota","Sapota, chikku, Sapota, sapotilla plum"],["Shorea tumbuggaia","Tamba"],["Cycas beddomel","Perita, Cycas beddomel"],["Citrus aurantifolia","Lime, Acid Lime"],["Prunus avium","Cherry"],["Chloroxylon swietenia","Billudu, Satin Wood Tree, Chloroxylon swietenia"],["Nerium oleander","Nerium"],["Plumbago zeylanico","Chitramoola"],["Saraca asoka","Asokamu, Seetha Asoka"],["Michelia champaca","Michelia champaca"],["Sterculia foetida","Sterculia foetida"],["Avicennia officinalis","Nalla mada"]];
+let spMasterIdx=null,spMasterData=null,spInfoCache={};   // spMasterData: the list saved in the portal (null = the built-in list above)
+const spMasterRows=()=>(spMasterData&&spMasterData.length)?spMasterData:SP_MASTER;
+function spInfoReset(){spMasterIdx=null;spInfoCache={};spFindCache={};try{if(byId('a-sp-opts'))aFillSpecies();}catch(e){}}
+function spMasterBuild(){
+  spMasterIdx=[];
+  spMasterRows().forEach((row,ri)=>{
+    const keys=[];
+    String(row[0]).split('/').forEach(x=>keys.push(x));
+    String(row[1]).split(',').forEach(x=>keys.push(x));
+    keys.map(spNorm).filter(k=>k.length>=3).forEach(k=>spMasterIdx.push([k,ri]));
+  });
+}
+// the master row that fits a stock species name: an exact name wins, otherwise the longest name found inside it
+let spFindCache={};
+function spMasterFind(name){
+  const n=spNorm(name);if(!n)return null;
+  if(Object.prototype.hasOwnProperty.call(spFindCache,n))return spFindCache[n];
+  return spFindCache[n]=spMasterFind0(n);
+}
+function spMasterFind0(n){
+  if(!spMasterIdx)spMasterBuild();
+  let best=null,score=0;
+  spMasterIdx.forEach(([k,ri])=>{
+    const sc=k===n?1000+k.length:((' '+n+' ').includes(' '+k+' ')?k.length:0);
+    if(sc>score){score=sc;best=ri;}
+  });
+  const rows=spMasterRows();
+  return best===null?null:{ri:best,bot:rows[best][0].split('/')[0].trim(),loc:rows[best][1],cat:rows[best][2]||''};
+}
+// botanical + local names of a species wherever the portal needs them: what the administrator saved first, then the species master
+function spInfo(name){
+  const key=String(name||'');
+  if(spInfoCache[key])return spInfoCache[key];
+  const k=spNorm(key),m=spMasterFind(key);
+  return spInfoCache[key]={bot:spBot[k]||(m?m.bot:'')||spBotSuggest(key),loc:spLoc[k]||(m?m.loc:'')};
+}
+function spSearchText(name){try{const i=spInfo(name);return (i.bot+' '+i.loc).toLowerCase();}catch(e){return '';}}
+function stkBot(name){try{const b=spInfo(name).bot;return b?'<div style="font-size:11px;font-style:italic;color:#6b7f6b;margin-top:1px">'+esc(b)+'</div>':'';}catch(e){return '';}}
+/* upload / download of the species master (a spreadsheet with the columns botanical_name and local) */
+function spCsv(t){
+  t=String(t).replace(/^\uFEFF/,'');
+  const l1=t.split('\n')[0]||'',d=(l1.match(/\t/g)||[]).length>(l1.match(/,/g)||[]).length?'\t':',';
+  const out=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+    else if(c==='"')q=true;
+    else if(c===d){row.push(f);f='';}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);out.push(row);row=[];f='';}
+    else f+=c;
+  }
+  if(f!==''||row.length){row.push(f);out.push(row);}
+  return out;
+}
+const spCatNorm=v=>{const t=String(v==null?'':v).toLowerCase();if(!t.trim())return '';if(/unclass/.test(t))return SP_OTHER;if(/fruit/.test(t))return 'Fruit';if(/flow|ornam/.test(t))return 'Flowering';if(/shade|wood|timber|forest|avenue|tree/.test(t))return 'Shade & Wood';return '';};
+function spMasterParse(t){
+  t=t.filter(r=>r.some(c=>String(c).trim()));
+  const hi=t.findIndex(r=>r.some(c=>/botanical/i.test(String(c))));
+  let bi=0,li=1,ci=-1,start=0;
+  if(hi>=0){
+    bi=t[hi].findIndex(c=>/botanical/i.test(String(c)));
+    li=t[hi].findIndex((c,i)=>i!==bi&&/local|common|vernacular|name/i.test(String(c)));
+    ci=t[hi].findIndex((c,i)=>i!==bi&&i!==li&&/categor|class/i.test(String(c)));
+    if(li<0)li=bi===0?1:0;start=hi+1;
+  }
+  const seen=new Set(),rows=[];
+  t.slice(start).forEach(r=>{
+    const b=String(r[bi]==null?'':r[bi]).replace(/\s+/g,' ').trim(),l=String(r[li]==null?'':r[li]).replace(/\s+/g,' ').trim().replace(/\s*,\s*/g,', ');
+    if(!b)return;const k=b.toLowerCase()+'|'+l.toLowerCase();if(seen.has(k))return;seen.add(k);
+    const c=ci>=0?spCatNorm(r[ci]):'';rows.push(c?[b,l,c]:[b,l]);
+  });
+  return rows;
+}
+function spLoadXlsx(){
+  return new Promise((ok,no)=>{
+    if(window.XLSX)return ok();
+    const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    sc.onload=()=>ok();sc.onerror=()=>no(new Error('The spreadsheet reader could not be loaded (it needs the internet). Save the file as CSV and upload that instead.'));
+    document.head.appendChild(sc);
+  });
+}
+function spMasterInfo(){
+  const el=byId('sp-master-info');if(!el)return;
+  el.textContent='Species master: '+spMasterRows().length+' species ('+(spMasterData&&spMasterData.length?'saved in the portal':'built-in list')+'). Columns: botanical_name, local, category (optional).';
+}
+async function spMasterUpload(inp){
+  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  if(currentRole!=='admin')return;
+  spNmMsg('Reading '+f.name+'…');
+  try{
+    let table;
+    if(/\.(csv|tsv|txt)$/i.test(f.name))table=spCsv(await f.text());
+    else{await spLoadXlsx();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});table=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});}
+    const rows=spMasterParse(table);
+    if(!rows.length)return spNmMsg('No species found. The file needs the columns botanical_name and local.',true);
+    const err=await spUpsert('species_master',{rows});
+    if(err)return spNmMsg('Could not save the species master: '+err,true);
+    spMasterData=rows;spInfoReset();spNmMsg('✅ Species master saved: '+rows.length+' species.');
+    spRenderMap();if(typeof applyFilters==='function')applyFilters();
+  }catch(x){spNmMsg('Could not read the file: '+((x&&x.message)||x),true);}
+}
+function spMasterDownload(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const csv='\uFEFF'+'botanical_name,local,category\r\n'+spMasterRows().map(r=>q(r[0])+','+q(r[1])+','+q(r[2]||'')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='species_master.csv';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+const spMasterName=r=>aToTitle(String(r[1]).split(',').map(x=>x.trim()).filter(Boolean)[0]||String(r[0]).split('/')[0]);
+function spMasterAuto(r){   // category by name when the master has none for the species
+  const name=spMasterName(r),bot=String(r[0]).split('/')[0].trim();
+  const a=spWordCat(spNorm(name));
+  return a!==SP_OTHER?a:spWordCat(spNorm(bot+' '+r[1]));
+}
+function spRenderMaster(){
+  const body=byId('sp-mst-body');if(!body)return;
+  const rows=spMasterRows(),q=((byId('sp-mst-q')||{}).value||'').trim().toLowerCase(),only=!!(byId('sp-mst-only')||{}).checked;
+  let un=0,html='';
+  rows.forEach((r,i)=>{
+    const own=r[2]||'',auto=own?'':spMasterAuto(r),eff=own||auto;
+    if(eff===SP_OTHER)un++;
+    const name=spMasterName(r);
+    if(only&&eff!==SP_OTHER)return;
+    if(q&&!(name+' '+r[0]+' '+r[1]).toLowerCase().includes(q))return;
+    html+='<tr><td><b>'+esc(name)+'</b></td><td><i>'+esc(String(r[0]).split('/')[0])+'</i></td><td style="color:#555">'+esc(r[1])+'</td><td><select onchange="spMasterSetCat('+i+',this.value)"><option value="">Automatic'+(auto?' ('+auto+')':'')+'</option>'+[...SP_CATS,SP_OTHER].map(c=>'<option value="'+c+'"'+(own===c?' selected':'')+'>'+c+'</option>').join('')+'</select></td></tr>';
+  });
+  body.innerHTML=html||'<tr><td colspan="4" class="empty">No species found.</td></tr>';
+  byId('sp-mst-sum').textContent=rows.length+' species'+(un?', '+un+' unclassified':'');
+}
+async function spMasterSetCat(i,cat){
+  if(currentRole!=='admin')return;
+  const rows=spMasterRows().map(r=>r.slice());
+  if(!rows[i])return;
+  rows[i]=cat?[rows[i][0],rows[i][1],cat]:[rows[i][0],rows[i][1]];
+  const err=await spUpsert('species_master',{rows});
+  if(err){spNmMsg('Could not save the category: '+err,true);return spRenderMaster();}
+  spMasterData=rows;spInfoReset();spNmMsg('✅ Category saved.');
+  spRenderMaster();spRenderMap();if(typeof applyFilters==='function')applyFilters();
+}
+async function spMasterReset(){
+  if(currentRole!=='admin')return;
+  const err=await spUpsert('species_master',{rows:[]});
+  if(err)return spNmMsg('Could not reset: '+err,true);
+  spMasterData=null;spInfoReset();spNmMsg('✅ The built-in list is used again.');spRenderMap();if(typeof applyFilters==='function')applyFilters();
+}
+/* common names (English / Telugu spellings) -> botanical name: only a SUGGESTION shown in grey; nothing is stored until the administrator saves it */
+const SP_BOT_DEFAULT=[['mango','Mangifera indica'],['mangifera','Mangifera indica'],['guava','Psidium guajava'],['sapota','Manilkara zapota'],['chikoo','Manilkara zapota'],['jamun','Syzygium cumini'],['neredu','Syzygium cumini'],['tamarind','Tamarindus indica'],['chinta','Tamarindus indica'],['amla','Phyllanthus emblica'],['usiri','Phyllanthus emblica'],['gooseberry','Phyllanthus emblica'],['custard apple','Annona squamosa'],['seethaphal','Annona squamosa'],['sitaphal','Annona squamosa'],['pomegranate','Punica granatum'],['danimma','Punica granatum'],['lemon','Citrus limon'],['nimma','Citrus limon'],['papaya','Carica papaya'],['coconut','Cocos nucifera'],['cashew','Anacardium occidentale'],['jeedi','Anacardium occidentale'],['jackfruit','Artocarpus heterophyllus'],['jack fruit','Artocarpus heterophyllus'],['panasa','Artocarpus heterophyllus'],['ber','Ziziphus mauritiana'],['bael','Aegle marmelos'],['moringa','Moringa oleifera'],['drumstick','Moringa oleifera'],['curry leaf','Murraya koenigii'],['mulberry','Morus alba'],['wood apple','Limonia acidissima'],
+  ['teak','Tectona grandis'],['teku','Tectona grandis'],['tectona','Tectona grandis'],['red sanders','Pterocarpus santalinus'],['red sander','Pterocarpus santalinus'],['rakta chandanam','Pterocarpus santalinus'],['erra chandanam','Pterocarpus santalinus'],['sandalwood','Santalum album'],['sandal wood','Santalum album'],['chandanam','Santalum album'],['rosewood','Dalbergia latifolia'],['rose wood','Dalbergia latifolia'],['sissoo','Dalbergia sissoo'],['jitregi','Dalbergia sissoo'],['eucalyptus','Eucalyptus spp.'],['casuarina','Casuarina equisetifolia'],['sarugudu','Casuarina equisetifolia'],['subabul','Leucaena leucocephala'],['bamboo','Bambusa spp.'],['veduru','Bambusa spp.'],['silver oak','Grevillea robusta'],['mahogany','Swietenia mahagoni'],['neem','Azadirachta indica'],['vepa','Azadirachta indica'],['pongamia','Pongamia pinnata'],['kanuga','Pongamia pinnata'],['karanj','Pongamia pinnata'],['banyan','Ficus benghalensis'],['marri','Ficus benghalensis'],['peepal','Ficus religiosa'],['pipal','Ficus religiosa'],['raavi','Ficus religiosa'],['rain tree','Samanea saman'],['mast tree','Polyalthia longifolia'],['polyalthia','Polyalthia longifolia'],['mahua','Madhuca longifolia'],['ippa','Madhuca longifolia'],['terminalia catappa','Terminalia catappa'],['arjuna','Terminalia arjuna'],
+  ['gulmohar','Delonix regia'],['gul mohar','Delonix regia'],['delonix','Delonix regia'],['copper pod','Peltophorum pterocarpum'],['jacaranda','Jacaranda mimosifolia'],['tabebuia','Tabebuia spp.'],['plumeria','Plumeria rubra'],['frangipani','Plumeria rubra'],['kadamba','Neolamarckia cadamba'],['kadamb','Neolamarckia cadamba'],['parijat','Nyctanthes arbor-tristis'],['parijatham','Nyctanthes arbor-tristis'],['amaltas','Cassia fistula'],['golden shower','Cassia fistula'],['hibiscus','Hibiscus rosa-sinensis'],['mandara','Hibiscus rosa-sinensis']];
+function spBotSuggest(name){
+  const m=spMasterFind(name);if(m)return m.bot;
+  const n=spNorm(name);let best='',len=0;
+  SP_BOT_DEFAULT.forEach(([w,b])=>{if(w.length>len&&(' '+n+' ').includes(' '+w+' ')){best=b;len=w.length;}});
+  return best;
+}
+const spTeShown=n=>teGet('species',n)||teGuess('species',n)||'';
+const spNmMsg=(t,bad)=>{const m=byId('sp-nm-msg');if(m){m.style.color=bad?'#c62828':'#2d6a2d';m.textContent=t;}};
+async function spUpsert(key,value){
+  if(currentRole!=='admin'||!(await hasSession()))return 'not allowed';
+  const {data,error}=await sb.from('nursery_app_settings').upsert({key,value,updated_at:new Date().toISOString()}).select('key');
+  return (error||!data||!data.length)?((error&&error.message)||'not allowed. Please sign out and sign in again.'):'';
+}
+// one box changed (Telugu or botanical): save it straight away
+async function spSaveName(kind,i,el){
+  const name=spList[i],val=(el.value||'').trim();
+  let err='';
+  if(kind==='te'){
+    const v=JSON.parse(JSON.stringify(TE_SAVED));v.species=v.species||{};
+    const k=teKey(name);if(val)v.species[k]=val;else delete v.species[k];
+    err=await spUpsert('telugu_names',v);if(!err){TE_SAVED=v;if(typeof applyFilters==='function')applyFilters();}
+  }else if(kind==='loc'){
+    const next={...spLoc},k=spNorm(name);if(val)next[k]=val;else delete next[k];
+    err=await spUpsert(SPL_KEY,{map:next});if(!err){spLoc=next;el.style.fontStyle='normal';el.style.color='#111';}
+  }else{
+    const next={...spBot},k=spNorm(name);if(val)next[k]=val;else delete next[k];
+    err=await spUpsert(SPB_KEY,{map:next});if(!err){spBot=next;el.style.fontStyle='normal';el.style.color='#111';}
+  }
+  if(!err)spInfoReset();
+  el.style.borderColor=err?'#c62828':'#2d6a2d';
+  spNmMsg(err?('Could not save '+name+': '+err):('✅ Saved '+name),!!err);
+}
+// save every name shown in the table (this also keeps the grey suggestions)
+async function spNamesSaveAll(){
+  const v=JSON.parse(JSON.stringify(TE_SAVED));v.species=v.species||{};
+  const next={...spBot},nl={...spLoc};
+  spList.forEach((n,i)=>{
+    const t=(byId('spt-'+i)||{}).value,b=(byId('spb-'+i)||{}).value,l=(byId('spl-'+i)||{}).value;
+    const kt=teKey(n),kb=spNorm(n);
+    if(t&&t.trim())v.species[kt]=t.trim();else delete v.species[kt];
+    if(b&&b.trim())next[kb]=b.trim();else delete next[kb];
+    if(l&&l.trim())nl[kb]=l.trim();else delete nl[kb];
+  });
+  spNmMsg('Saving…');
+  let err=await spUpsert('telugu_names',v);
+  if(!err){TE_SAVED=v;err=await spUpsert(SPB_KEY,{map:next});if(!err){spBot=next;err=await spUpsert(SPL_KEY,{map:nl});if(!err)spLoc=nl;}}
+  if(err)return spNmMsg('Could not save: '+err,true);
+  spInfoReset();spNmMsg('✅ Saved '+spList.length+' species.');spRenderMap();if(typeof applyFilters==='function')applyFilters();
+}
+function spFilter(){
+  const q=(byId('sp-q')&&byId('sp-q').value||'').trim().toLowerCase();
+  document.querySelectorAll('#sp-class-body tr').forEach(tr=>{
+    const t=(tr.cells[0].textContent+' '+[...tr.querySelectorAll('input')].map(x=>x.value).join(' ')).toLowerCase();
+    tr.style.display=!q||t.includes(q)?'':'none';
+  });
 }
 async function spSet(i,cat){
   if(currentRole!=='admin')return;
@@ -4635,8 +4905,15 @@ function spRenderMap(){
   byId('sp-class-sum').textContent=spList.length+' species'+(un?', '+un+' unclassified':'');
   byId('sp-class-body').innerHTML=spList.map((n,i)=>{
     const own=spOverride[spNorm(n)]?spClass(n):'',auto=own?'':spClass(n);
-    return '<tr><td>'+esc(n)+'</td><td><select onchange="spSet('+i+',this.value)"><option value="">Automatic'+(auto?' ('+auto+')':'')+'</option>'+[...SP_CATS,SP_OTHER].map(c=>'<option value="'+c+'"'+(own===c?' selected':'')+'>'+c+'</option>').join('')+'</select></td></tr>';
+    const te=spTeShown(n),bs=spBot[spNorm(n)],bsug=bs?'':spBotSuggest(n),bv=bs||bsug;
+    const ls=spLoc[spNorm(n)],mm=spMasterFind(n),lsug=ls?'':(mm?mm.loc:''),lv=ls||lsug;
+    const ibox='width:100%;min-width:160px;padding:7px 10px;border:1px solid ';
+    return '<tr><td>'+esc(n)+'</td><td><select onchange="spSet('+i+',this.value)"><option value="">Automatic'+(auto?' ('+auto+')':'')+'</option>'+[...SP_CATS,SP_OTHER].map(c=>'<option value="'+c+'"'+(own===c?' selected':'')+'>'+c+'</option>').join('')+'</select></td>'
+      +'<td><input id="spt-'+i+'" value="'+esc(te)+'" lang="te" placeholder="తెలుగు" onchange="spSaveName(\'te\','+i+',this)" style="'+ibox+(te?'#b5d4b5':'#e0a0a0')+';border-radius:8px"></td>'
+      +'<td><input id="spl-'+i+'" value="'+esc(lv)+'" placeholder="Local name(s)" title="'+(lsug?'From the species master: please check it':'')+'" onchange="spSaveName(\'loc\','+i+',this)" style="'+ibox+(lv?'#b5d4b5':'#e0a0a0')+';border-radius:8px;'+(lsug?'font-style:italic;color:#777':'')+'"></td>'
+      +'<td><input id="spb-'+i+'" value="'+esc(bv)+'" placeholder="Botanical name" title="'+(bsug?'Suggested: please check it':'')+'" onchange="spSaveName(\'bot\','+i+',this)" style="'+ibox+(bv?'#b5d4b5':'#e0a0a0')+';border-radius:8px;'+(bsug?'font-style:italic;color:#777':'')+'"></td></tr>';
   }).join('');
+  spFilter();spMasterInfo();spRenderMaster();
 }
 
 /* ── REPORTS ── */
@@ -6260,5 +6537,232 @@ async function plDelete(){
 }
 </script>
 <script>(async()=>{try{await Promise.all([teLoad(),spLoad()]);}catch(e){}if(typeof records!=='undefined'&&records.length)applyFilters();})();</script>
+<script>
+/* ── OPERATIONS MONITOR ─────────────────────────────────────────────────────────────
+   Sends small batches of usage events (about every 30 s) through nursery_ops_log (see nursery_ops.sql):
+   which screen (module) is open and for how long, requests to the database (count / speed), data updates, and errors.
+   The administrator reads them in the Operations screen. Nothing the user types is sent. */
+/* ── LOGIN SCREEN HEADING: the district name after “District Greening Development Agency (DGDA),” ── */
+function lhApply(d){const el=byId('login-dist');if(el)el.textContent=d?', '+d:'';try{if(d)localStorage.setItem('nq_district',d);else localStorage.removeItem('nq_district');}catch(e){}}
+function lhInit(){
+  const box=byId('mst-login-box');if(!box)return;
+  box.style.display=(typeof currentRole!=='undefined'&&currentRole==='admin')?'block':'none';
+  let d='';try{d=localStorage.getItem('nq_district')||'';}catch(e){}
+  byId('lh-district').value=d;
+}
+async function lhSave(){
+  const d=(byId('lh-district').value||'').trim().replace(/\s+/g,' ');
+  const m=byId('lh-msg');m.style.color='#2d6a2d';m.textContent='Saving…';
+  const err=await spUpsert('login_heading',{district:d});
+  if(err){m.style.color='#c62828';m.textContent='Could not save: '+err;return;}
+  lhApply(d);m.textContent='✅ Saved.';
+}
+(()=>{try{const d=localStorage.getItem('nq_district');if(d)lhApply(d);}catch(e){}
+  (async()=>{try{const {data}=await sb.from('nursery_app_settings').select('value').eq('key','login_heading').maybeSingle();if(data&&data.value&&typeof data.value.district==='string')lhApply(data.value.district);}catch(e){}})();})();
+/* ── VERSION ── change these when you upload a new file: APP_VERSION, APP_DATE and a new first line in APP_CHANGES (newest first) ── */
+const APP_VERSION='1.7.1',APP_DATE='20 Dec 2026';
+const APP_CHANGES=[
+  ['1.7.1','20 Dec 2026',['Login screen: District Greening Development Agency (DGDA) on its own line']],
+  ['1.7.0','20 Dec 2026',['Login screen heading: Government of Andhra Pradesh, Forest Department, Project Director, District Greening Development Agency (DGDA) with the district name (set in Masters)']],
+  ['1.6.0','20 Dec 2026',['Version shown on the login screen and in the header, with this list of changes','Operations screen shows which version each user is running']],
+  ['1.5.0','20 Dec 2026',['Operations screen: live users, module-wise use and load, errors and data updates','Category buttons (Fruit, Flowering, Shade & Wood) jump to the right category in every nursery']],
+  ['1.4.0','20 Dec 2026',['Species master can be classified (Fruit, Flowering, Shade & Wood, Unclassified)','Add Seedling Record lists stock species and master species, grouped by category, with search']],
+  ['1.3.0','20 Dec 2026',['Telugu, local and botanical names in Species Classification','Species master (upload or download) used for search and for names in the stock views']],
+  ['1.2.0','19 Dec 2026',['Login cards can be valid for hours, days or from–to dates']],
+  ['1.1.0','19 Dec 2026',['QR login: printed login cards, and approving a computer from a signed-in phone']]
+];
+function appVersionShow(){
+  const L=APP_CHANGES.map((c,i)=>'<div style="margin-bottom:10px"><b style="color:#2d6a2d">v'+c[0]+'</b> <span class="note">'+c[1]+(i===0?' · current':'')+'</span><ul style="margin:4px 0 0 18px;line-height:1.5">'+c[2].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>').join('');
+  byId('modal-body').style.maxWidth='460px';
+  byId('modal-body').innerHTML='<h3 style="color:#2d6a2d;margin-bottom:4px">ℹ️ Seedling Portal · version '+APP_VERSION+'</h3><p class="note" style="margin-bottom:10px">Released '+APP_DATE+'. If another phone or computer shows a different version, reload it (clear the site data or open a private tab) to get the latest.</p><div style="max-height:55vh;overflow:auto">'+L+'</div><div class="btn-row"><button type="button" class="abtn ao" onclick="closeModal()">Close</button></div>';
+  byId('modal').style.display='flex';
+}
+(()=>{const a=byId('app-ver-login'),b=byId('app-ver-chip');if(a)a.textContent='Version '+APP_VERSION+' · what changed';if(b)b.textContent='v'+APP_VERSION;})();
+(function(){
+const OPS=window.OPS={sid:Math.random().toString(36).slice(2,10)+Date.now().toString(36),module:'Login',secs:{},api:{},wr:{},errs:[],buf:[],act:Date.now(),last:Date.now(),fail:0,off:false,lastUser:null,errMin:[],tok:null};
+const LABELS={public:'Public View',enquiry:'Enquiry',contact:'Contacts',ticket:'Helpdesk',stats:'Stats',charts:'Charts',plant:'Plant Profile','eq-admin':'Enquiries & Sanction',admin:'Seedlings +','dist-entry':'Seedlings −',issue:'Issue Seedlings',avenue:'Plantation',report:'Nursery Reports',revenue:'Revenue',masters:'Masters',ops:'Operations'};
+['click','keydown','touchstart','scroll','mousemove'].forEach(e=>addEventListener(e,()=>{OPS.act=Date.now();},{passive:true,capture:true}));
+try{sb.auth.onAuthStateChange((ev,s)=>{OPS.tok=s&&s.access_token||null;});sb.auth.getSession().then(r=>{OPS.tok=r&&r.data&&r.data.session?r.data.session.access_token:null;});}catch(e){}
+
+/* what is being used right now */
+function curModule(){
+  const lg=byId('login-screen');
+  if(lg&&getComputedStyle(lg).display!=='none')return 'Login';
+  for(const k of Object.keys(LABELS)){const el=byId(k+'-view');if(el&&getComputedStyle(el).display!=='none')return LABELS[k];}
+  return 'Public View';
+}
+function sync(){const m=curModule();if(m!==OPS.module){OPS.module=m;OPS.buf.push({kind:'view',module:m});}}
+const _show=window.showTab;
+window.showTab=function(){const r=_show.apply(this,arguments);try{sync();}catch(e){}return r;};
+
+/* errors */
+function err(kind,module,name,msg,status){
+  const n=Date.now();OPS.errMin=OPS.errMin.filter(t=>n-t<60000);if(OPS.errMin.length>=15)return;OPS.errMin.push(n);
+  OPS.errs.push({kind,module,name:String(name||'').slice(0,120),msg:String(msg==null?'':msg).slice(0,300),status:status||null,n:1});
+}
+addEventListener('error',e=>{if(/ResizeObserver/.test(e.message||''))return;err('jserr',OPS.module,String(e.filename||'').split('/').pop()+':'+(e.lineno||0),e.message);});
+addEventListener('unhandledrejection',e=>{const r=e.reason;err('jserr',OPS.module,'promise',(r&&r.message)||r);});
+
+/* requests to the database (called from safeFetch) */
+function opsName(url){
+  try{
+    const p=new URL(url,location.href).pathname;let m;
+    if((m=p.match(/\/rest\/v1\/rpc\/(\w+)/)))return 'rpc/'+m[1];
+    if((m=p.match(/\/rest\/v1\/(\w+)/)))return m[1];
+    if((m=p.match(/\/auth\/v1\/(\w+)/)))return 'auth/'+m[1];
+    if((m=p.match(/\/functions\/v1\/([\w-]+)/)))return 'fn/'+m[1];
+    if(/\/storage\/v1\//.test(p))return 'storage';
+    return 'other';
+  }catch(e){return 'other';}
+}
+function rec(name,method,ms,status,msg){
+  const mod=OPS.module,k=mod+'|'+name;
+  const a=OPS.api[k]||(OPS.api[k]={module:mod,name,n:0,ms:0,maxms:0});a.n++;a.ms+=ms;if(ms>a.maxms)a.maxms=ms;
+  const isW=method!=='GET'&&method!=='HEAD'&&!name.startsWith('auth/')&&(!name.startsWith('rpc/')||/(set_|issue|create|delete|update|save|insert|approve|reset|upsert|add_|remove)/.test(name));
+  if(isW&&status>=200&&status<400){const w=OPS.wr[k]||(OPS.wr[k]={module:mod,name,n:0});w.n++;}
+  if(status===0||status>=400)err('apierr',mod,name,msg||('HTTP '+status),status);
+}
+window.opsFetch=async function(url,opts){
+  const name=opsName(url);
+  if(name==='rpc/nursery_ops_log'||name==='rpc/nursery_ops_report')return baseFetch(url,opts);
+  const t0=performance.now(),method=String((opts&&opts.method)||'GET').toUpperCase();
+  try{const r=await baseFetch(url,opts);rec(name,method,performance.now()-t0,r.status);return r;}
+  catch(e){rec(name,method,performance.now()-t0,0,e&&e.message);throw e;}
+};
+
+/* active time: counts only while the page is visible and the user has done something in the last 2 minutes */
+setInterval(()=>{
+  const n=Date.now(),dt=Math.min(10,(n-OPS.last)/1000);OPS.last=n;
+  try{sync();}catch(e){}
+  if(document.visibilityState==='visible'&&n-OPS.act<120000)OPS.secs[OPS.module]=(OPS.secs[OPS.module]||0)+dt;
+  const tab=byId('tab-ops');if(tab)tab.style.display=(typeof currentRole!=='undefined'&&currentRole==='admin'&&typeof currentUser!=='undefined'&&currentUser)?'':'none';
+},5000);
+
+async function flush(unload){
+  if(OPS.off)return;
+  const ev=OPS.buf.splice(0);
+  if(document.visibilityState==='visible'||unload){
+    Object.keys(OPS.secs).forEach(m=>{const s=Math.round(OPS.secs[m]);if(s>0)ev.push({kind:'beat',module:m,secs:s});delete OPS.secs[m];});
+    if(!ev.some(e=>e.kind==='beat'))ev.push({kind:'beat',module:OPS.module,secs:0});
+  }
+  if(typeof currentUser!=='undefined'&&currentUser){if(OPS.lastUser!==currentUser.id){ev.push({kind:'login',module:OPS.module,name:currentRole});OPS.lastUser=currentUser.id;}}
+  else OPS.lastUser=null;
+  Object.values(OPS.api).forEach(a=>ev.push({kind:'api',module:a.module,name:a.name,n:a.n,ms:Math.round(a.ms),maxms:Math.round(a.maxms)}));OPS.api={};
+  Object.values(OPS.wr).forEach(a=>ev.push({kind:'write',module:a.module,name:a.name,n:a.n}));OPS.wr={};
+  OPS.errs.splice(0).forEach(e=>ev.push(e));
+  if(!ev.length)return;
+  ev.forEach(e=>{e.sid=OPS.sid;e.ver=APP_VERSION;});
+  try{
+    if(unload){fetch(SUPABASE_URL+'/rest/v1/rpc/nursery_ops_log',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+(OPS.tok||SUPABASE_KEY)},body:JSON.stringify({p_events:ev})}).catch(()=>{});return;}
+    const r=await sb.rpc('nursery_ops_log',{p_events:ev});
+    if(r.error){OPS.fail++;if(OPS.fail>=3)OPS.off=true;}else OPS.fail=0;   // stops quietly if nursery_ops.sql has not been run
+  }catch(e){OPS.fail++;if(OPS.fail>=3)OPS.off=true;}
+}
+setInterval(()=>flush(false),30000);
+setTimeout(()=>flush(false),4000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush(true);});
+addEventListener('pagehide',()=>flush(true));
+
+/* ── the Operations screen (administrator) ── */
+const ST={range:'24h',timer:null,tick:null,data:null,fromMs:0,toMs:null,firstMs:0};
+const dur=s=>{s=Math.max(0,Math.round(Number(s)||0));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return (d?d+'d ':'')+((d||h)?h+'h ':'')+((d||h||m)?m+'m ':'')+x+'s';};
+const dt=v=>v?new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'medium'}):'—';
+const num=v=>Number(v||0).toLocaleString('en-IN');
+const ago=v=>dur((Date.now()-new Date(v).getTime())/1000)+' ago';
+const lbl=(t)=>'<div style="font-size:11px;color:#666">'+t+'</div>';
+function bounds(){
+  const now=new Date(),k=ST.range,R={'1h':3600,'24h':86400,'7d':604800,'30d':2592000};
+  if(k==='custom'){const f=byId('ops-from').value,t=byId('ops-to').value;return {from:f?new Date(f):null,to:t?new Date(t):now,rolling:!t};}
+  if(k==='today'){const d=new Date();d.setHours(0,0,0,0);return {from:d,to:now,rolling:true};}
+  if(k==='all')return {from:new Date(0),to:now,rolling:true};
+  return {from:new Date(now-R[k]*1000),to:now,rolling:true};
+}
+window.opsInit=function(){
+  const v=byId('ops-view');if(!v)return;
+  if(!byId('ops-out')){
+    v.innerHTML='<h2 style="color:#2d6a2d;margin-bottom:4px">📡 Operations</h2><p class="note" style="margin-bottom:10px">Live use of the portal, load on each module, errors and data updates. Figures start from the day nursery_ops.sql was run.</p>'
+     +'<div id="ops-ctl" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">'
+     +[['1h','Last hour'],['today','Today'],['24h','24 hours'],['7d','7 days'],['30d','30 days'],['all','All']].map(r=>'<button type="button" class="abtn ao ops-r" data-r="'+r[0]+'" style="padding:7px 12px" onclick="opsRange(\''+r[0]+'\')">'+r[1]+'</button>').join('')
+     +'<span class="note">From</span><input type="datetime-local" id="ops-from" style="padding:7px 9px;border:1px solid #b5d4b5;border-radius:8px"><span class="note">To</span><input type="datetime-local" id="ops-to" style="padding:7px 9px;border:1px solid #b5d4b5;border-radius:8px"><button type="button" class="abtn ag" style="padding:7px 12px" onclick="opsRange(\'custom\')">Apply</button>'
+     +'<label class="note" style="display:flex;align-items:center;gap:5px;margin:0"><input type="checkbox" id="ops-auto" checked style="width:auto"> Refresh every 15 s</label></div>'
+     +'<div id="ops-out"></div>';
+  }
+  opsRange(ST.range,true);
+  if(!ST.timer)ST.timer=setInterval(()=>{const el=byId('ops-view');if(el&&el.style.display!=='none'&&byId('ops-auto')&&byId('ops-auto').checked)opsLoad();},15000);
+  if(!ST.tick)ST.tick=setInterval(opsTick,1000);
+};
+window.opsRange=function(k,keep){
+  ST.range=k;
+  document.querySelectorAll('.ops-r').forEach(b=>{b.style.background=b.dataset.r===k?'#2d6a2d':'';b.style.color=b.dataset.r===k?'#fff':'';});
+  opsLoad();
+};
+function opsTick(){
+  const a=byId('ops-run'),b=byId('ops-per');if(!a&&!b)return;
+  if(a&&ST.firstMs)a.textContent=dur((Date.now()-ST.firstMs)/1000);
+  if(b&&ST.fromMs)b.textContent=dur(((ST.toMs||Date.now())-ST.fromMs)/1000);
+}
+async function opsLoad(){
+  const out=byId('ops-out');if(!out)return;
+  const b=bounds();
+  const r=await sb.rpc('nursery_ops_report',{p_from:b.from?b.from.toISOString():null,p_to:b.to.toISOString()});
+  if(r.error){
+    const miss=r.error.code==='PGRST202'||r.error.code==='42883';
+    out.innerHTML='<div class="note" style="color:#c62828">'+(miss?'The operations monitor is not set up yet: run nursery_ops.sql in the Supabase SQL editor.':'Could not load: '+esc(r.error.message))+'</div>';return;
+  }
+  const d=r.data;ST.data=d;
+  ST.firstMs=d.first_event?new Date(d.first_event).getTime():0;
+  ST.fromMs=ST.range==='all'?ST.firstMs:b.from.getTime();ST.toMs=b.rolling?null:b.to.getTime();
+  opsRender(d);
+}
+function opsRender(d){
+  const T=d.totals||{},mods=d.modules||[],live=d.live||[];
+  const card=(l,v,s,c)=>'<div style="background:#fff;border:1px solid #dcebd5;border-left:4px solid '+(c||'#2d6a2d')+';border-radius:10px;padding:10px 12px"><div style="font-size:11px;color:#666">'+l+'</div><div style="font-size:21px;font-weight:700;color:#1b3d1b">'+v+'</div>'+(s?'<div style="font-size:11px;color:#888">'+s+'</div>':'')+'</div>';
+  const th=(a)=>'<tr>'+a.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
+  const maxReq=Math.max(1,...mods.map(m=>Number(m.requests)||0)),totReq=Math.max(1,Number(T.requests)||0);
+  const errs=(Number(T.js_errors)||0)+(Number(T.api_errors)||0);
+  let h='';
+  h+='<div style="background:#f4faf0;border:1px solid #c5e1a5;border-radius:10px;padding:10px 12px;margin-bottom:10px;line-height:1.7">'
+    +'<b>Period:</b> '+dt(d.from)+' → '+dt(d.to)+' &nbsp; = <b id="ops-per">'+dur(((ST.toMs||Date.now())-ST.fromMs)/1000)+'</b><br>'
+    +'<b>Monitoring since:</b> '+dt(d.first_event)+' &nbsp; running <b id="ops-run">'+dur((Date.now()-ST.firstMs)/1000)+'</b></div>';
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px">'
+    +card('🟢 Live users now',live.length,live.filter(x=>x.email!=='(public)').length+' signed in, '+live.filter(x=>x.email==='(public)').length+' public','#2e7d32')
+    +card('Sessions',num(T.sessions),num(T.users)+' signed-in users, '+num(T.public_sessions)+' public')
+    +card('Active use time',dur(T.active_secs),'screen open and in use')
+    +card('Requests',num(T.requests),'to the database')
+    +card('Response time',(T.avg_ms==null?'—':num(T.avg_ms)+' ms'),'average, slowest '+(T.max_ms==null?'—':num(T.max_ms)+' ms'),(Number(T.avg_ms)>1500?'#c62828':'#2d6a2d'))
+    +card('Data updates',num(T.writes),'saves, edits, deletes','#1565c0')
+    +card('Errors',num(errs),num(T.js_errors)+' application, '+num(T.api_errors)+' technical',errs?'#c62828':'#2d6a2d')+'</div>';
+  h+='<h3 style="color:#2d6a2d;margin:6px 0">🟢 Using the portal now</h3><div class="table-wrap"><table><thead>'+th(['User','Role','Version','Module','Using for','Last seen'])+'</thead><tbody>'
+    +(live.length?live.map(x=>'<tr><td>'+esc(x.email)+'</td><td>'+esc(x.role||'')+'</td><td>'+esc(x.ver||'—')+'</td><td>'+esc(x.module||'')+'</td><td>'+dur((Date.now()-new Date(x.since).getTime())/1000)+'</td><td>'+ago(x.last_seen)+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">Nobody in the last 90 seconds.</td></tr>')+'</tbody></table></div>';
+  h+='<h3 style="color:#2d6a2d;margin:14px 0 6px">📦 Module-wise use and load</h3><div class="table-wrap"><table><thead>'+th(['Module','Opened','Users','Sessions','Active time','Requests','Load','Avg ms','Slowest ms','Updates','Errors'])+'</thead><tbody>'
+    +(mods.length?mods.map(m=>{const sh=(Number(m.requests)||0)/totReq,lv=sh>=.4?['High','#c62828']:sh>=.15?['Medium','#ef6c00']:['Low','#2e7d32'];
+      return '<tr><td><b>'+esc(m.module)+'</b></td><td>'+num(m.opens)+'</td><td>'+num(m.users)+'</td><td>'+num(m.sessions)+'</td><td>'+dur(m.active_secs)+'</td><td>'+num(m.requests)+'</td>'
+       +'<td style="min-width:110px"><div style="height:8px;border-radius:4px;background:#e8f0e3"><div style="height:8px;border-radius:4px;background:'+lv[1]+';width:'+Math.round((Number(m.requests)||0)/maxReq*100)+'%"></div></div><span style="font-size:11px;color:'+lv[1]+'">'+lv[0]+' ('+Math.round(sh*100)+'%)</span></td>'
+       +'<td style="color:'+(Number(m.avg_ms)>1500?'#c62828':'inherit')+'">'+(m.avg_ms==null?'—':num(m.avg_ms))+'</td><td>'+(m.max_ms==null?'—':num(m.max_ms))+'</td><td>'+num(m.writes)+'</td><td style="color:'+(Number(m.errors)?'#c62828':'inherit')+'">'+num(m.errors)+'</td></tr>';}).join(''):'<tr><td colspan="11" class="empty">No activity in this period yet.</td></tr>')+'</tbody></table></div>';
+  // load over time
+  const S=d.series||[];
+  if(S.length){
+    const W=640,H=120,bw=Math.max(2,Math.floor((W-20)/S.length)-2),mr=Math.max(1,...S.map(x=>Number(x.requests)||0)),ms=Math.max(1,...S.map(x=>Number(x.sessions)||0));
+    const bars=S.map((x,i)=>{const hh=Math.round((Number(x.requests)||0)/mr*(H-30)),xx=10+i*(bw+2);return '<rect x="'+xx+'" y="'+(H-10-hh)+'" width="'+bw+'" height="'+hh+'" fill="#81c784"><title>'+esc(new Date(x.b).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:d.bucket==='hour'?'short':undefined}))+': '+num(x.requests)+' requests, '+num(x.sessions)+' sessions, '+num(x.errors)+' errors</title></rect>'+(Number(x.errors)?'<rect x="'+xx+'" y="'+(H-10)+'" width="'+bw+'" height="4" fill="#c62828"></rect>':'');}).join('');
+    const line=S.map((x,i)=>(10+i*(bw+2)+bw/2)+','+(H-10-Math.round((Number(x.sessions)||0)/ms*(H-30)))).join(' ');
+    h+='<h3 style="color:#2d6a2d;margin:14px 0 6px">📈 Load over time ('+(d.bucket==='hour'?'per hour':'per day')+')</h3><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:760px;background:#fff;border:1px solid #dcebd5;border-radius:10px">'+bars+'<polyline points="'+line+'" fill="none" stroke="#1565c0" stroke-width="2"></polyline></svg><div class="note">Green bars: requests (peak '+num(mr)+'). Blue line: sessions (peak '+num(ms)+'). Red marks: periods with errors.</div>';
+  }
+  const V=d.versions||[];
+  h+='<h3 style="color:#2d6a2d;margin:14px 0 6px">🔖 Versions in use</h3><div class="table-wrap"><table><thead>'+th(['Version','Sessions','Last used'])+'</thead><tbody>'
+    +(V.length?V.map(x=>'<tr><td><b>'+esc(x.ver)+'</b>'+(x.ver===APP_VERSION?' <span class="note">(this screen)</span>':'')+'</td><td>'+num(x.sessions)+'</td><td>'+dt(x.last_seen)+'</td></tr>').join(''):'<tr><td colspan="3" class="empty">No version information yet.</td></tr>')+'</tbody></table></div>';
+  const W2=d.writes||[];
+  h+='<h3 style="color:#2d6a2d;margin:14px 0 6px">✏️ Data updates by module</h3><div class="table-wrap"><table><thead>'+th(['Module','Table / function','Updates','Last update'])+'</thead><tbody>'
+    +(W2.length?W2.map(x=>'<tr><td>'+esc(x.module||'')+'</td><td>'+esc(x.name||'')+'</td><td>'+num(x.n)+'</td><td>'+dt(x.last_at)+'</td></tr>').join(''):'<tr><td colspan="4" class="empty">No updates in this period.</td></tr>')+'</tbody></table></div>';
+  const E=d.errors||[];
+  h+='<h3 style="color:#2d6a2d;margin:14px 0 6px">⚠️ Latest errors</h3><div class="table-wrap" style="max-height:340px;overflow:auto"><table><thead>'+th(['When','Type','Module','Where','Message','User'])+'</thead><tbody>'
+    +(E.length?E.map(x=>'<tr><td style="white-space:nowrap">'+dt(x.ts)+'</td><td>'+(x.kind==='jserr'?'Application':'Technical'+(x.status?' ('+x.status+')':''))+'</td><td>'+esc(x.module||'')+'</td><td>'+esc(x.name||'')+'</td><td style="max-width:320px;word-break:break-word">'+esc(x.msg||'')+'</td><td>'+esc(x.email||'')+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">No errors in this period. 🎉</td></tr>')+'</tbody></table></div>';
+  const U=d.users||[];
+  h+='<h3 style="color:#2d6a2d;margin:14px 0 6px">👥 Users</h3><div class="table-wrap" style="max-height:340px;overflow:auto"><table><thead>'+th(['User','Role','Version','Sessions','Active time','Screens opened','Updates','Last seen'])+'</thead><tbody>'
+    +(U.length?U.map(x=>'<tr><td>'+esc(x.email)+'</td><td>'+esc(x.role||'')+'</td><td>'+esc(x.ver||'—')+'</td><td>'+num(x.sessions)+'</td><td>'+dur(x.active_secs)+'</td><td>'+num(x.views)+'</td><td>'+num(x.writes)+'</td><td>'+dt(x.last_seen)+'</td></tr>').join(''):'<tr><td colspan="8" class="empty">No signed-in use in this period.</td></tr>')+'</tbody></table></div>';
+  byId('ops-out').innerHTML=h;
+}
+})();
+</script>
+
 </body>
 </html>

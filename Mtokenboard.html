@@ -6827,7 +6827,7 @@
     return res.data && res.data.length ? res.data[0].value : null;
   }
   async function setSetting_(key, value) {
-    const office = key === 'login_config' ? null : ACTIVE_OFFICE_;   // login_config is shared by all offices
+    const office = (key === 'login_config' || key === 'countdown_banner') ? null : ACTIVE_OFFICE_;   // these settings are shared by all offices
     ck_(await db().from('app_settings').upsert({ office_id: office, key: key, value: value }, { onConflict: 'office_id,key' }));
   }
 
@@ -21608,7 +21608,20 @@ window.cgGrid_ = function (o) {
   var $ = function (id) { return document.getElementById(id); };
   var cfg = load();
   function load() { var c = {}; try { c = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { } var o = {}; for (var k in DEF) o[k] = (c[k] === undefined || c[k] === null) ? DEF[k] : c[k]; return o; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { } }
+  function isAdm() { return typeof authIsAdmin !== 'undefined' && !!authIsAdmin; }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { }
+    if (isAdm() && typeof setSetting_ === 'function') setSetting_('countdown_banner', cfg).then(function () { }, function (e) { alert('The banner was saved on this device only. It could not be saved for everyone: ' + ((e && e.message) || e)); });
+  }
+  // everyone sees the banner the administrator saved (kept in the database, shared by all users and devices)
+  function loadShared() {
+    if (typeof getSetting_ !== 'function') { apply(); return; }
+    getSetting_('countdown_banner').then(function (v) {
+      if (v && typeof v === 'object') { var o = {}; for (var k in DEF) o[k] = (v[k] === undefined || v[k] === null) ? DEF[k] : v[k]; cfg = o; try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { } }
+      apply();
+    }, function () { apply(); });
+  }
+  window.cdLoadShared_ = loadShared;
   function target() { var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(cfg.dt || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null; }
   var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   function dayOnly(d) { return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + ', ' + DAY[d.getDay()]; }
@@ -21623,12 +21636,13 @@ window.cgGrid_ = function (o) {
     $('cdD').textContent = Math.floor(left / 86400); $('cdH').textContent = p2(Math.floor(left % 86400 / 3600)); $('cdM').textContent = p2(Math.floor(left % 3600 / 60)); $('cdS').textContent = p2(left % 60);
     $('cdHead').textContent = (t && left === 0) ? cfg.end : cfg.head;
   }
-  function apply() { $('cdBanner').hidden = !cfg.show; $('cdAddBtn').hidden = !!cfg.show; paint(); }
+  function apply() { $('cdBanner').hidden = !cfg.show; $('cdAddBtn').hidden = !!cfg.show || !isAdm(); $('cdEditBtn').style.display = isAdm() ? '' : 'none'; paint(); }
   function openDlg() { $('cdFL1').value = cfg.l1; $('cdFDt').value = cfg.dt; $('cdFL3').value = cfg.l3; $('cdFHead').value = cfg.head; $('cdFEnd').value = cfg.end; $('cdFToday').checked = !!cfg.today; $('cdFShow').checked = !!cfg.show; $('cdOv').hidden = false; $('cdFL1').focus(); }
   function closeDlg() { $('cdOv').hidden = true; }
   function init() {
     if (!$('cdBanner')) return;
     rays(); apply(); setInterval(paint, 1000);
+    var _boot = window.bootApp; if (typeof _boot === 'function') window.bootApp = function () { var r = _boot.apply(this, arguments); loadShared(); return r; };   // load the shared banner once someone has signed in
     $('cdEditBtn').onclick = openDlg; $('cdAddBtn').onclick = function () { cfg.show = true; save(); apply(); };
     $('cdCancel').onclick = closeDlg; $('cdOv').onclick = function (e) { if (e.target === $('cdOv')) closeDlg(); };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('cdOv').hidden) closeDlg(); });

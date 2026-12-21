@@ -2177,6 +2177,29 @@
 
     <!-- ===================== ESTIMATE SCREEN ===================== -->
     <div class="screen active" id="screen-estimate">
+      <div id="ov_updates_card" style="background:#fffbd5;border:1px solid #e8b400;padding:6px 0 0;margin-bottom:16px;color:#000;font-weight:700">
+        <style>#lu_list::-webkit-scrollbar{width:5px}#lu_list::-webkit-scrollbar-thumb{background:#ccc;border-radius:4px}#lu_list li{margin-bottom:16px;line-height:1.4}#lu_list li::marker{color:#a3000f;font-size:1.3em}#lu_list a{color:#a3000f}
+        @keyframes luBurst{0%{clip-path:polygon(100% 50%,86% 58%,95% 72%,79% 73%,81% 89%,66% 83%,61% 99%,50% 87%,39% 99%,34% 83%,19% 89%,21% 73%,5% 72%,14% 58%,0% 50%,14% 42%,5% 28%,21% 27%,19% 11%,34% 17%,39% 1%,50% 13%,61% 1%,66% 17%,81% 11%,79% 27%,95% 28%,86% 42%)}50%{clip-path:polygon(99% 61%,83% 66%,89% 81%,73% 79%,72% 95%,58% 86%,50% 100%,42% 86%,28% 95%,27% 79%,11% 81%,17% 66%,1% 61%,13% 50%,1% 39%,17% 34%,11% 19%,27% 21%,28% 5%,42% 14%,50% 0%,58% 14%,72% 5%,73% 21%,89% 19%,83% 34%,99% 39%,87% 50%)}}
+        .lu-new{display:inline-block;position:relative;z-index:0;color:#fff;font:700 10px Arial,sans-serif;padding:4px 7px;margin-right:5px}
+        .lu-new::before{content:"";position:absolute;inset:0;z-index:-1;background:#e30613;clip-path:polygon(100% 50%,86% 58%,95% 72%,79% 73%,81% 89%,66% 83%,61% 99%,50% 87%,39% 99%,34% 83%,19% 89%,21% 73%,5% 72%,14% 58%,0% 50%,14% 42%,5% 28%,21% 27%,19% 11%,34% 17%,39% 1%,50% 13%,61% 1%,66% 17%,81% 11%,79% 27%,95% 28%,86% 42%);animation:luBurst .4s step-end infinite}
+        @media (prefers-reduced-motion:reduce){.lu-new::before{animation:none}}
+        #lu_form input,#lu_form textarea{width:100%;margin-bottom:8px}</style>
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#a3000f;padding:12px 15px">
+          <h2 style="margin:0;font:700 20px Arial,sans-serif;color:#fff">Latest Updates</h2>
+          <button class="action" id="lu_add" style="width:auto;display:none" onclick="luEdit_(-1)">+ Add update</button>
+        </div>
+        <div style="padding:14px 14px 4px">
+          <div id="lu_form" style="display:none;margin-bottom:12px">
+            <textarea id="lu_text" rows="4" maxlength="1000" placeholder="Update text (use **text** for bold)"></textarea>
+            <input id="lu_url" placeholder="Link (https://…), optional">
+            <label style="display:block;margin-bottom:8px"><input type="checkbox" id="lu_isnew" style="width:auto;margin:0 6px 0 0">Show NEW tag</label>
+            <button class="action primary" id="lu_save" style="width:auto" onclick="luSave_()">Save</button>
+            <button class="action" style="width:auto" onclick="document.getElementById('lu_form').style.display='none'">Cancel</button>
+          </div>
+          <ul id="lu_list" style="max-height:340px;overflow-y:auto;margin:0;padding-left:20px"></ul>
+        </div>
+      </div>
+
       <div class="card" id="est_form_card">
         <div class="card-head"><h2 class="section-title">Estimate</h2></div>
         <div class="form-grid">
@@ -6966,6 +6989,8 @@
       .order('office_id', { ascending: false, nullsFirst: false }).limit(1);
     return res.data && res.data.length ? res.data[0].value : null;
   }
+  API_.getLatestUpdates = async () => (await getSetting_('latest_updates')) || [];
+  API_.saveLatestUpdates = async (token, list) => { requireAdmin_(); await setSetting_('latest_updates', list); return { success: true }; };
   async function setSetting_(key, value) {
     const office = (key === 'login_config' || key === 'countdown_banner' || key === 'ops_golive') ? null : ACTIVE_OFFICE_;   // these settings are shared by all offices
     ck_(await db().from('app_settings').upsert({ office_id: office, key: key, value: value }, { onConflict: 'office_id,key' }));
@@ -7264,6 +7289,7 @@
       if (first) showAccTab(first.dataset.acc);
     }
     if (typeof applyAdvanceRoleUI_ === 'function') applyAdvanceRoleUI_();
+    if (typeof luLoad_ === 'function') luLoad_();
     // copy protection follows the signed-in user (main page and embedded screens)
     if (window.__copyGuardSync) {
       window.__copyGuardSync();
@@ -8767,6 +8793,56 @@
       doc.save(name);
     }
   }
+
+  /* ===== Latest Updates card on the home screen ===== */
+  let luList_ = [], luAt_ = -1;
+  const luAdmin_ = () => !!(window.__isAdmin && window.__isAdmin());
+  async function luLoad_() {
+    const ul = document.getElementById('lu_list');
+    try { luList_ = await gsrCall('getLatestUpdates'); } catch (e) { ul.textContent = 'Could not load updates.'; return; }
+    luDraw_();
+  }
+  function luDraw_() {
+    const admin = luAdmin_();
+    document.getElementById('lu_add').style.display = admin ? '' : 'none';
+    document.getElementById('lu_list').innerHTML = luList_.map((u, i) =>
+      '<li>' + (u.isNew ? '<span class="lu-new">new</span>' : '') +
+      ntEsc_(u.text).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>') +
+      (/^https?:\/\//i.test(u.url || '') ? '<br>Please <a href="' + ntEsc_(u.url) + '" target="_blank" rel="noopener">Click here</a> to view.' : '') +
+      (admin ? '<br><a href="#" onclick="luEdit_(' + i + ');return false">Edit</a> · <a href="#" onclick="luDelete_(' + i + ');return false">Delete</a>' : '') + '</li>').join('') ||
+      '<li>No updates yet.</li>';
+  }
+  function luEdit_(i) {
+    const u = luList_[i] || { text: '', url: '', isNew: true };
+    luAt_ = i;
+    document.getElementById('lu_text').value = u.text;
+    document.getElementById('lu_url').value = u.url || '';
+    document.getElementById('lu_isnew').checked = !!u.isNew;
+    document.getElementById('lu_form').style.display = 'block';
+  }
+  async function luStore_(list) {
+    try { await gsrCall('saveLatestUpdates', null, list); luList_ = list; luDraw_(); return true; }
+    catch (e) { alert('Could not save: ' + (e.message || e)); return false; }
+  }
+  async function luSave_() {
+    const item = { text: document.getElementById('lu_text').value.trim(), url: document.getElementById('lu_url').value.trim(), isNew: document.getElementById('lu_isnew').checked };
+    if (!item.text) { alert('Type the update text first.'); return; }
+    if (item.url && !/^https?:\/\//i.test(item.url)) { alert('The link must start with http:// or https://'); return; }
+    const list = luList_.slice();
+    if (luAt_ < 0) list.unshift(item); else list[luAt_] = item;
+    const btn = document.getElementById('lu_save'); btn.disabled = true;
+    if (await luStore_(list)) document.getElementById('lu_form').style.display = 'none';
+    btn.disabled = false;
+  }
+  function luDelete_(i) {
+    if (!confirm('Delete this update?')) return;
+    document.getElementById('lu_form').style.display = 'none';
+    luStore_(luList_.filter((u, n) => n !== i));
+  }
+  (function () {
+    const card = document.getElementById('ov_updates_card'); if (!card) return;
+    new IntersectionObserver(en => { if (en[en.length - 1].isIntersecting) luLoad_(); }).observe(card);
+  })();
 
   function showReportTab(name) {
     currentReport = name;

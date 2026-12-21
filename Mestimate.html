@@ -478,6 +478,56 @@ body:not(.sb-collapsed) #sbOpen{display:none}
 #absBody .note{color:var(--muted)}
 #absBody th.grp{text-align:center;border-bottom:1px solid var(--line)}
 #absBody .pendrow td{color:var(--muted);font-style:italic}
+/* ---------- login screen ---------- */
+body:has(#login:not([hidden])) .bar{display:none}
+.auth{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);max-width:980px;margin:max(24px,6vh) auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.auth-info{background:#17382c;color:#f2f6f3;padding:36px}
+.auth-info h1{font:500 34px/1.15 var(--serif)}
+.auth-info p{margin:8px 0 24px;color:#bcd0c5}
+.auth-info ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.auth-info li{padding:12px 0;border-top:1px solid #ffffff26;font-size:12px;color:#bcd0c5}
+.auth-info li b{display:block;font-size:14px;font-weight:600;color:#fff}
+.auth-form{display:flex;flex-direction:column;justify-content:center;padding:36px}
+.auth-form h2{font:500 24px var(--serif)}
+.auth-form>p{margin:4px 0 0;color:var(--muted)}
+.auth-form .loginbox{max-width:none;width:100%;margin:20px 0 0;gap:14px}
+.auth-form .f input{padding:10px 12px;border-radius:6px}
+.auth-form .btn.primary{padding:10px;background:#1f5c43;border-color:#1f5c43;color:#fff}
+.showpw{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.ver{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+@media (max-width:760px){.auth{grid-template-columns:minmax(0,1fr);margin:12px auto}.auth-form{order:-1;padding:24px}.auth-info{padding:24px}}
+@media (max-width:440px){.auth-info ul{grid-template-columns:minmax(0,1fr)}}
+/* sidebar in the login page green */
+.sidebar{--side:#17382c;--bg:#17382c;--surface:#1f4738;--surface2:#24503f;--accent-soft:#2d5e4a;--fg:#f2f6f3;--muted:#bcd0c5;--line:#ffffff26;--accent:#8fcaa4;--accent-fg:#10271e;background:#17382c;color:var(--fg);color-scheme:dark}
+.sidebar .navitem,.sidebar .iconbtn,.sidebar .wordmark,.sidebar .userbtn,.sidebar .grouphead,.sidebar select{color:var(--fg)}
+.sidebar .navitem:hover,.sidebar .userbtn:hover,.sidebar .iconbtn:hover{background:var(--surface2)}
+.sidebar .navitem.active{background:var(--accent-soft)}
+.sidebar select{background:var(--surface)}
+/* latest updates box */
+.upd{margin-top:24px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.upd h3{background:#1f5c43;color:#fff;padding:12px 16px;font-size:16px}
+.upd-body{max-height:220px;overflow:auto;padding:12px 16px;font-size:13px}
+.upd ul,.upd ol{margin:0;padding-left:18px}
+.upd li{margin-bottom:8px}
+.upd ul li::marker{color:#1f5c43}
+.upd h4{margin:12px 0 6px;font-size:13px}
+.new{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin-right:6px;vertical-align:middle;color:#fff;font-size:10px;font-weight:700;line-height:1}
+.new::before{content:"";position:absolute;inset:0;z-index:-1;background:#d97757;clip-path:polygon(100.0% 50.0%,85.3% 57.0%,96.2% 69.1%,79.9% 70.0%,85.4% 85.4%,70.0% 79.9%,69.1% 96.2%,57.0% 85.3%,50.0% 100.0%,43.0% 85.3%,30.9% 96.2%,30.0% 79.9%,14.6% 85.4%,20.1% 70.0%,3.8% 69.1%,14.7% 57.0%,0.0% 50.0%,14.7% 43.0%,3.8% 30.9%,20.1% 30.0%,14.6% 14.6%,30.0% 20.1%,30.9% 3.8%,43.0% 14.7%,50.0% 0.0%,57.0% 14.7%,69.1% 3.8%,70.0% 20.1%,85.4% 14.6%,79.9% 30.0%,96.2% 30.9%,85.3% 43.0%);animation:spark 6s linear infinite}
+@keyframes spark{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.new::before{animation:none}}
+.clock{margin:0 0 20px;font-size:13px;color:#bcd0c5}
+.clock b{display:block;font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
+.opsbody{padding:14px 16px}
+.opsbody h4{margin:18px 0 6px}
+.opsrange{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+/* side bar: icon strip that expands on hover (mouse screens only) */
+@media (min-width:861px) and (hover:hover){
+.sidebar{transition:width .2s ease;overflow-x:clip}
+.sidebar .navitem{flex:none}
+body:not(.sb-collapsed) .sidebar:not(:hover):not(:has(:focus-visible)):not(:focus-within:has(select:focus)){width:58px}
+body:not(.sb-collapsed) .sidebar:not(:hover):not(:has(:focus-visible)):not(:focus-within:has(select:focus)) :is(.navitem span,.wordmark,.navgroup,#officeWrap,.uname,.userbtn>svg,#sbClose,.usermenu){display:none}
+}
+@media (prefers-reduced-motion:reduce){.sidebar{transition:none}}
 </style>
 
 </head>
@@ -498,6 +548,7 @@ body:not(.sb-collapsed) #sbOpen{display:none}
     <button class="navitem" id="navAbs" type="button" disabled><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 8.5h14M8.5 8.5V16"/></svg><span>Abstract</span></button>
     <button class="navitem" id="repBtn" type="button" disabled><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16V9M10 16V4M16 16v-5"/></svg><span>Reports</span></button>
     <button class="navitem" id="mstBtn" type="button" disabled hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6M14 6h2M4 14h2M10 14h6"/><circle cx="12" cy="6" r="1.8"/><circle cx="8" cy="14" r="1.8"/></svg><span>Masters</span></button>
+    <button class="navitem" id="opsBtn" type="button" hidden><span>Operations</span></button>
     <div class="navgroup">
       <button class="grouphead" id="recHead" type="button" aria-expanded="true"><span>Recent estimates</span><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button>
       <div id="recList"></div>
@@ -524,15 +575,59 @@ body:not(.sb-collapsed) #sbOpen{display:none}
   </div>
 </div>
 
-<div id="login" class="welcome" hidden>
-  <h2>Sign in</h2>
-  <p>Enter your user name and password.</p>
+<div id="login" hidden>
+<div class="auth">
+  <section class="auth-info">
+    <h1>Mestimate</h1>
+    <p>FSR estimate entry, Ananthapuramu Circle, FSR 2026-27</p>
+    <div class="clock">In operation for <b class="opsClock"></b></div>
+    <ul aria-label="Features">
+      <li><b>Estimate entry</b>Create estimates and pick FSR tasks</li>
+      <li><b>FSR item search</b>Find rates by chapter and item</li>
+      <li><b>Approval workflow</b>Inbox, outbox and substitute officer</li>
+      <li><b>E-signature</b>Sign with your saved signature</li>
+      <li><b>Abstract and reports</b>Month-wise totals, Excel download</li>
+      <li><b>Imports</b>Previous year estimates and FSR items</li>
+      <li><b>Tickets</b>Raise and follow up on issues</li>
+      <li><b>Roles and logs</b>Office-wise access and activity history</li>
+    </ul>
+  </section>
+  <section class="auth-form">
+    <h2>Sign in</h2>
+    <p>Use the account given by your administrator.</p>
   <form id="loginForm" class="loginbox" autocomplete="off">
     <div class="f"><label for="lUser">User name</label><input id="lUser" autocomplete="username"></div>
     <div class="f"><label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password"></div>
+    <label class="showpw"><input type="checkbox" id="lShow"> Show password</label>
     <div class="msg err" id="lMsg" role="alert"></div>
     <button class="btn primary" id="lGo" type="submit">Sign in</button>
   </form>
+    <div class="upd">
+      <h3>Latest updates</h3>
+      <div class="upd-body" tabindex="0">
+        <ul id="updList"></ul>
+        <h4>Important notes</h4>
+        <ol id="noteList"></ol>
+      </div>
+    </div>
+    <div class="ver">Version <span id="appVer"></span>, released <span id="appDate"></span></div>
+  </section>
+</div>
+</div>
+
+<div class="modal" id="opsModal" hidden>
+  <div class="sheet">
+    <div class="xhead"><h3>Operations</h3><button class="btn small" id="opsClose" type="button">Close</button></div>
+    <div class="opsbody">
+      <p>In operation since <span id="opsSince"></span>: <b class="opsClock"></b></p>
+      <div class="opsrange"><label>From <input type="date" id="opsFrom"></label><label>To <input type="date" id="opsTo"></label><button class="btn small primary" id="opsGo" type="button">Show</button></div>
+      <p id="opsNote" role="status"></p>
+      <h4>Live now</h4><div class="scroll" id="opsLive"></div>
+      <h4>Module users, load and updates</h4><div class="scroll" id="opsMods"></div>
+      <h4>Errors</h4><div class="scroll tall" id="opsErrs"></div>
+      <h4>Software updates</h4><div class="scroll" id="opsRel"></div>
+    </div>
+  </div>
 </div>
 
 <div id="welcome" class="welcome" hidden>
@@ -1139,6 +1234,9 @@ function makeTokenDb(){
     async masterUpdate(table,id,o){ ok(await sb.from(table).update(o).eq('id',id)); actLog('Updated master row',table+' #'+id); },
     async masterDelete(table,id){ ok(await sb.from(table).delete().eq('id',id)); actLog('Deleted master row',table+' #'+id); },
     async logActivity(module,action,record,details){ actLog(action,[module,record,details].filter(Boolean).join(' | ')); },
+    track(action,details,status){ sb.from('activity_log').insert({ts:new Date().toISOString(),identity:S(who.identity),name:S(who.name),module:'FSR Estimate',action,details:clip(details,900),status:status||'Success'}).then(()=>{},()=>{}); },
+    async opsRows(from,to){ let out=[]; for(let i=0;i<20000;i+=1000){ const r=ok(await sb.from('activity_log').select('ts,name,identity,action,details,status').eq('module','FSR Estimate').gte('ts',from).lte('ts',to).order('ts',{ascending:false}).range(i,i+999))||[]; out=out.concat(r); if(r.length<1000) break; } return out; },
+    presence(me,onChange){ const ch=sb.channel('mestimate-live',{config:{presence:{key:me.tab}}}); ch.on('presence',{event:'sync'},()=>onChange(Object.values(ch.presenceState()).map(a=>a[a.length-1]))).subscribe(st=>{ if(st==='SUBSCRIBED') ch.track(me); }); return {set(m){ me.module=m; ch.track(me); },stop(){ sb.removeChannel(ch); }}; },
   };
 }
 const FSR_BACKEND=(window.FSR_CONFIG&&window.FSR_CONFIG.backend)||'tokenboard';   // 'tokenboard' (default) or 'own' (auth-login Edge Function)
@@ -1220,17 +1318,17 @@ const mkUser=p=>({id:p.id,name:p.user_name,role:p.role,perms:p.permissions||[]})
 function deny(p,inModal){ const t='You do not have '+PL[p]+' permission.'; if(inModal) mMsg(t,true); else say(t,'err'); return false; }
 function logAct(module,action,record,details){ if(db&&user) Promise.resolve(db.logActivity(module,action,record,details)).catch(()=>{}); }   // Read / Report entries; everything else is logged by the database itself
 function showLogin(){
-  user=null; $('app').hidden=true; $('login').hidden=false; $('welcome').hidden=true;
+  opsStop(); $('opsModal').hidden=true; $('opsBtn').hidden=true; user=null; $('app').hidden=true; $('login').hidden=false; $('welcome').hidden=true;
   ['userChip','logoutBtn','mstBtn'].forEach(i=>$(i).hidden=true);
   $('repBtn').disabled=true; $('navAbs').disabled=true; $('absPanel').hidden=true; $('mstModal').hidden=true; $('repModal').hidden=true; $('modal').hidden=true; setView('new');
-  $('lUser').value=''; $('lPass').value=''; $('lMsg').className='msg err';
+  $('lUser').value=''; $('lPass').value=''; $('lPass').type='password'; $('lShow').checked=false; $('lMsg').className='msg err';
 }
 async function signOut(){ try{ sessionStorage.setItem('fsrManualSignOut','1'); }catch(e){} try{ await db.signOut(); }catch(e){} $('officeWrap').hidden=true; showLogin(); $('lUser').focus(); }
 function applyRole(){
   const admin=user.role==='Admin';
   $('login').hidden=true; $('app').hidden=false; $('repBtn').disabled=!can('read'); $('navAbs').disabled=!can('read'); $('navBox').disabled=!can('read'); $('navTk').disabled=!user;
   [$('fSanc'),$('fEChap')].forEach(el=>{ el.disabled=!isAdministrator(); el.title=isAdministrator()?'':'Entered by the administrator when the estimate is approved'; }); $('navImp').disabled=!can('write'); $('navFsrImp').hidden=!admin; $('navFsrImp').disabled=!(admin&&can('write')); $('newBtn').disabled=!can('write'); $('navNew').disabled=!can('write');
-  $('mstBtn').hidden=!admin; $('mstBtn').disabled=!admin;
+  $('mstBtn').hidden=!admin; $('mstBtn').disabled=!admin; $('opsBtn').hidden=!admin; opsStart();
   $('userChip').hidden=false; $('userChip').textContent=user.name+' ('+user.role+(MYSCOPE.level!=='State'?' · '+scopeText(MYSCOPE):'')+')'; $('avatar').textContent=(String(user.name||'?').trim().charAt(0)||'?').toUpperCase(); $('logoutBtn').hidden=false;
   renderList();
 }
@@ -1242,13 +1340,62 @@ async function startApp(){
 }
 $('loginForm').onsubmit=async e=>{
   e.preventDefault(); const n=$('lUser').value.trim(), pw=$('lPass').value;
-  if(!n||!pw){ loginFail('Enter user name and password.'); return; }
+  if(!n||!pw){ loginFail((FSR_BACKEND==='tokenboard'?'Enter your email address and password.':'Enter user name and password.')); return; }
   $('lGo').disabled=true;
   try{ const p=await db.signIn(n,pw); user=mkUser(p); await startApp(); $('lPass').value=''; }
   catch(err){ loginFail(err.message||'Sign-in failed.'); }
   finally{ $('lGo').disabled=false; }
 };
 $('logoutBtn').onclick=signOut;
+/* ---------- operations: counter, live users, module load, errors, updates ---------- */
+const GO_LIVE='2026-12-21T00:00:00+05:30';   /* set to the real go-live date */
+const RELEASES=[['21-12-2026','Login screen','New design, features, version and latest updates'],['21-12-2026','Side bar','Green theme'],['21-12-2026','Operations','Usage, load and error screen']];
+const MODS={new:'New estimate',est:'Estimates',pick:'Picked tasks',rep:'Reports',mst:'Masters',abs:'Abstract',imp:'Imports',fimp:'Imports',box:'Inbox / Outbox',tk:'Tickets'};
+var opsMod='', opsLive=null, opsPeople=[], opsErrCount=0;
+const opsTab=Math.random().toString(36).slice(2);
+function opsTick(){ let n=Math.max(0,Math.floor((Date.now()-Date.parse(GO_LIVE))/1000)); const d=Math.floor(n/86400), h=Math.floor(n%86400/3600), m=Math.floor(n%3600/60); document.querySelectorAll('.opsClock').forEach(e=>e.textContent=d+' days '+h+' hours '+m+' minutes '+(n%60)+' seconds'); }
+setInterval(opsTick,1000); opsTick();
+function opsTable(id,heads,rows){ const t=document.createElement('table'); [heads,...(rows.length?rows:[['No records']])].forEach((r,i)=>{ const tr=t.insertRow(); r.forEach(v=>{ const c=document.createElement(i?'td':'th'); c.textContent=v; tr.append(c); }); }); $(id).replaceChildren(t); }
+function opsShowLive(){ opsTable('opsLive',['User','Module'],opsPeople.map(p=>[p.name,p.module])); }
+function opsTrack(v){ const m=MODS[v]; if(!m||!user||!db||!db.track||m===opsMod) return; opsMod=m; db.track('Open',m); if(opsLive) opsLive.set(m); }
+function opsStart(){ if(!db||!db.presence||opsLive) return; opsLive=db.presence({tab:opsTab,name:user.name,module:'New estimate'},l=>{ opsPeople=l; opsShowLive(); }); opsTrack($('app').dataset.view); }
+function opsStop(){ if(opsLive) opsLive.stop(); opsLive=null; opsMod=''; opsPeople=[]; }
+function opsError(kind,msg){ if(user&&db&&db.track&&opsErrCount++<20) db.track(kind+' error',(opsMod||'Sign in')+' | '+msg,'Failed'); }
+window.addEventListener('error',e=>opsError('Application',e.message));
+window.addEventListener('unhandledrejection',e=>opsError('Application',String((e.reason&&e.reason.message)||e.reason)));
+if(db) Object.keys(db).forEach(k=>{ const f=db[k]; if(typeof f!=='function'||['signIn','restore','track','opsRows','presence','logActivity'].includes(k)) return; db[k]=(...a)=>{ const r=f.apply(db,a); return r&&r.then?r.catch(e=>{ opsError('Technical',k+': '+(e.message||e)); throw e; }):r; }; });
+const opsModOf=r=>{ const d=String(r.details||''); if(r.action==='Open') return d; if(/error$/.test(r.action)) return d.split(' | ')[0]; if(/master/i.test(r.action)) return 'Masters'; if(/import/i.test(r.action+d.split(' | ')[0])) return 'Imports'; if(/estimate/i.test(r.action+d.split(' | ')[0])) return 'Estimates'; const f=d.split(' | ')[0]; return f==='Report'?'Reports':f==='Ticket'?'Tickets':'Other'; };
+async function opsLoad(){
+  const note=$('opsNote'); note.textContent='Loading…';
+  if(!db.opsRows){ note.textContent='Operations data is available only with the default backend.'; return; }
+  try{
+    const rows=await db.opsRows(new Date($('opsFrom').value+'T00:00:00').toISOString(),new Date($('opsTo').value+'T23:59:59.999').toISOString());
+    const mods={}, errs=[];
+    rows.forEach(r=>{ const k=opsModOf(r), m=mods[k]||(mods[k]={users:new Set(),opens:0,updates:0,errors:0,total:0}); m.total++; m.users.add(r.identity||r.name);
+      if(/error$/.test(r.action)){ m.errors++; errs.push(r); } else if(r.action==='Open') m.opens++; else if(/^(Added|Updated|Deleted|Imported|Sanction|Raised)/.test(r.action)||k==='Imports') m.updates++; });
+    opsTable('opsMods',['Module','Users','Opens','Data updates','Errors','Load share'],Object.entries(mods).sort((a,b)=>b[1].total-a[1].total).map(([k,m])=>[k,m.users.size,m.opens,m.updates,m.errors,Math.round(m.total*100/rows.length)+'%']));
+    opsTable('opsErrs',['Time','User','Type','Details'],errs.map(r=>[new Date(r.ts).toLocaleString('en-IN'),r.name,r.action,r.details]));
+    note.textContent=new Set(rows.map(r=>r.identity||r.name)).size+' users, '+rows.length+' actions, '+errs.length+' errors in this period.'+(rows.length>=20000?' Showing the latest 20,000 only.':'');
+  }catch(e){ note.textContent='Could not load: '+(e.message||e); }
+}
+const opsDay=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$('opsBtn').onclick=()=>{ $('opsModal').hidden=false; $('opsSince').textContent=new Date(GO_LIVE).toLocaleDateString('en-IN',{dateStyle:'long'}); $('opsFrom').value=opsDay(new Date(GO_LIVE)); $('opsTo').value=opsDay(new Date()); opsShowLive(); opsTable('opsRel',['Date','Module','Change'],RELEASES); opsLoad(); };
+$('opsGo').onclick=opsLoad;
+$('opsClose').onclick=()=>{ $('opsModal').hidden=true; };
+/* change these two lines with every release */
+const APP_VERSION='1.0.0', APP_DATE='21 December 2026';
+/* edit these lists to publish news; isNew:true shows the blinking badge */
+const UPDATES=[
+  {isNew:true,text:'21-12-2026: New login screen with application features and version number.'},
+  {isNew:true,text:'21-12-2026: Home side bar now matches the green of the login screen.'},
+  {isNew:false,text:'You can now show your password while signing in.'}
+];
+const NOTES=['Use only the account given by your administrator.','Sign out when you finish, especially on a shared computer.'];
+const addNews=(list,text,isNew)=>{ const li=document.createElement('li'); if(isNew){ const b=document.createElement('span'); b.className='new'; b.textContent='new'; li.append(b); } li.append(text); $(list).append(li); };
+UPDATES.forEach(u=>addNews('updList',u.text,u.isNew)); NOTES.forEach(t=>addNews('noteList',t));
+$('appVer').textContent=APP_VERSION; $('appDate').textContent=APP_DATE;
+$('lShow').onchange=e=>{ $('lPass').type=e.target.checked?'text':'password'; };
+if(FSR_BACKEND==='tokenboard'){ document.querySelector('label[for="lUser"]').textContent='Email address'; }
 async function boot(){
   if(!db){ $('welcome').hidden=false; $('login').hidden=true; return; }
   let p=null; try{ p=await db.restore(); }catch(e){}
@@ -2247,7 +2394,7 @@ $('recList').onclick=e=>{ const b=e.target.closest('[data-recent]'); if(!b) retu
 $('recHead').onclick=()=>{ const h=$('recHead'), o=h.getAttribute('aria-expanded')!=='true'; h.setAttribute('aria-expanded',o?'true':'false'); $('recList').hidden=!o; };
 let lastView='new';
 function setView(v){
-  const app=$('app'); app.dataset.view=v;
+  const app=$('app'); app.dataset.view=v; opsTrack(v);
   if(v!=='rep'&&v!=='mst'&&v!=='abs'&&v!=='imp'&&v!=='fimp'&&v!=='box'&&v!=='tk') lastView=v;
   $('repModal').hidden=v!=='rep'; $('mstModal').hidden=v!=='mst'; $('absPanel').hidden=v!=='abs'; $('impPanel').hidden=v!=='imp'; $('fiPanel').hidden=v!=='fimp'; $('boxPanel').hidden=v!=='box'; $('tkPanel').hidden=v!=='tk'; if(v==='abs') renderAbs();
   app.classList.remove('fsrwide'); const b=$('sideBtn'); b.setAttribute('aria-pressed','false'); b.title='Expand FSR sidebar'; b.setAttribute('aria-label','Expand FSR sidebar');

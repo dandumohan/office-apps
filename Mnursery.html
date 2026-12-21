@@ -294,33 +294,126 @@ th{padding:11px 12px;font-size:12.5px;letter-spacing:.01em}td{padding:10px 12px}
 @media print{.header,.banner,.container{margin-left:0!important}.container{width:100%!important}}
 tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px 26px}tr.stk-grp>td{background:#e8f5e9!important;color:#2d6a2d;font-size:13px;padding:10px 12px;border-top:2px solid #2d6a2d}.stk-loc{float:right;font-size:12px;font-weight:400;color:#555}@media print{tr.stk-grp>td,tr.stk-bag>td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
+<style>
+/* contact layouts: cards and full text */
+.ct-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:4px}
+.ct-card{background:#fff;border:1px solid #c5e1a5;border-top:4px solid #2d6a2d;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:7px;box-shadow:0 1px 4px rgba(45,106,45,.08)}
+.ct-card h4{font-size:16px;color:#1b5e20;margin:0;display:flex;align-items:center;gap:8px}
+.ct-no{background:#e8f5e9;color:#2d6a2d;border-radius:20px;font-size:12px;padding:2px 9px;font-family:inherit;font-weight:600}
+.ct-sub{font-weight:600;color:#444;font-size:13px}.ct-off{font-size:13px;color:#555}
+.ct-r{display:flex;gap:8px;font-size:13px;line-height:1.5}.ct-r>span{flex:0 0 18px}.ct-r a{color:#1b5e20}
+.ct-chips{display:flex;flex-wrap:wrap;gap:5px}.ct-chips i{font-style:normal;background:#f1f8e9;border:1px solid #c5e1a5;border-radius:20px;font-size:11px;padding:2px 9px;color:#33691e}
+.ct-blk{font-size:13px;line-height:1.5;border-top:1px dashed #dcebd5;padding-top:6px}.ct-bl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#888;font-weight:600;margin-bottom:1px}
+.ct-acts{display:inline-flex;gap:6px;margin-top:4px}.ct-cards .ct-acts{margin-top:auto;padding-top:6px}
+.ct-text p{background:#fff;border:1px solid #dcebd5;border-left:4px solid #2d6a2d;border-radius:10px;padding:11px 14px;margin:0 0 10px;line-height:1.75;font-size:14px}
+.ct-text a{color:#1b5e20}
+</style>
+<style>
+/* ── login screen: split panel, department heading on the left, sign-in on the right ── */
+#login-screen{background:radial-gradient(circle at 15% 10%,rgba(255,255,255,.07) 0,transparent 40%),radial-gradient(circle at 90% 90%,rgba(255,255,255,.06) 0,transparent 35%),linear-gradient(135deg,#143d14 0%,#256025 55%,#3f9a45 100%);padding:24px 16px}
+.lg-wrap{display:grid;grid-template-columns:1.05fr .95fr;width:100%;max-width:940px;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.lg-hero{position:relative;padding:44px 38px;color:#fff;background:linear-gradient(160deg,#1b4d1b 0%,#2d6a2d 100%);display:flex;flex-direction:column;justify-content:center}
+.lg-hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px);pointer-events:none}
+.lg-hero>*{position:relative}
+.lg-badge{width:72px;height:72px;border-radius:20px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;margin-bottom:18px;backdrop-filter:blur(2px)}
+.lg-hero h2{font-family:var(--ui-serif);font-size:34px;font-weight:500;letter-spacing:-.01em;margin:0 0 14px;color:#fff;line-height:1.1}
+.lg-gov{font-size:15px;font-weight:700;letter-spacing:.02em}
+.lg-dept{font-size:14px;font-weight:600;color:#c8e6c9;margin-top:2px}
+.lg-pd{font-size:13px;line-height:1.55;color:#e8f5e9;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.25);max-width:320px}
+.lg-points{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:13px;color:#dcedc8}
+.lg-points li:before{content:"✓";display:inline-flex;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.18);align-items:center;justify-content:center;font-size:11px;margin-right:10px}
+.lg-wrap .login-card{max-width:none;border-radius:0;box-shadow:none;padding:44px 38px;display:flex;flex-direction:column;justify-content:center}
+.lg-head h3{font-family:var(--ui-serif);font-size:26px;font-weight:500;color:#1a2e1a;margin:0}
+.lg-head p{font-size:13px;color:#777;margin:4px 0 22px}
+.lg-in{position:relative}
+.lg-in .lg-ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;color:#6f9a6f;pointer-events:none}
+.lg-in input{padding-left:40px!important;padding-right:40px!important;height:46px;background:#fafdf9}
+.lg-in .lg-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:14px;color:#888}
+.lg-wrap .btn-login{height:46px;border-radius:12px;font-size:15px;letter-spacing:.01em}
+#btn-signin{background:linear-gradient(135deg,#2d6a2d,#3b8a3f);box-shadow:0 6px 16px rgba(45,106,45,.28);margin-top:6px}
+#btn-signin:hover{box-shadow:0 8px 20px rgba(45,106,45,.36);transform:translateY(-1px)}
+.lg-or{display:flex;align-items:center;gap:10px;color:#9aa;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin:18px 0 10px}
+.lg-or:before,.lg-or:after{content:"";flex:1;height:1px;background:#e3ece0}
+.lg-wrap .btn-login.lg-alt{background:#fff;color:#2d6a2d;border:1.5px solid #cfe3c9;height:42px;font-size:13.5px;margin-top:8px}
+.lg-wrap .btn-login.lg-alt:hover{background:#f3faf1;border-color:#2d6a2d}
+.lg-public{background:none;border:none;color:#2d6a2d;font-size:13.5px;font-weight:600;cursor:pointer;margin:16px auto 0;padding:6px 10px;display:block;font-family:inherit}
+.lg-public:hover{text-decoration:underline}
+.lg-meta{display:flex;justify-content:center;gap:8px;margin-top:14px;font-size:11px;color:#999}.lg-meta a{color:#999;text-decoration:none}.lg-meta a:hover{color:#2d6a2d}
+.lg-foot{margin-top:18px;font-size:12px;color:rgba(255,255,255,.75);letter-spacing:.03em;text-align:center}
+@media(max-width:780px){
+  .lg-wrap{grid-template-columns:1fr;max-width:440px;border-radius:20px}
+  .lg-hero{padding:26px 24px 22px}.lg-badge{width:54px;height:54px;border-radius:16px;margin-bottom:12px}.lg-badge svg{width:34px;height:34px}
+  .lg-hero h2{font-size:26px;margin-bottom:10px}.lg-points{display:none}.lg-pd{max-width:none}
+  .lg-wrap .login-card{padding:26px 24px 22px}.lg-head h3{font-size:22px}.lg-head p{margin-bottom:16px}
+}
+</style>
+<style>
+/* login: sign-in methods as tabs */
+.lg-tabs{display:flex;gap:4px;background:#eef4ec;border-radius:13px;padding:4px;margin-bottom:18px}
+.lg-tabs button{flex:1;border:none;background:transparent;padding:10px 6px;border-radius:10px;font-size:13px;font-weight:600;color:#5f6f5f;cursor:pointer;font-family:inherit;transition:background .15s,color .15s,box-shadow .15s}
+.lg-tabs button:hover{color:#2d6a2d}
+.lg-tabs button.on{background:#fff;color:#1b5e20;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.lg-panes{min-height:232px}
+.lg-pane{display:none}.lg-pane.on{display:block}
+.lg-ico{width:52px;height:52px;border-radius:16px;background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:24px;margin:2px 0 12px}
+.lg-txt{font-size:13.5px;line-height:1.55;color:#444;margin:0 0 14px}
+.lg-steps{margin:0 0 16px 18px;padding:0;font-size:13px;line-height:1.7;color:#444}
+.lg-pane .btn-login{background:linear-gradient(135deg,#2d6a2d,#3b8a3f);color:#fff;border:none;box-shadow:0 6px 16px rgba(45,106,45,.28)}
+.lg-pane .btn-login:hover{box-shadow:0 8px 20px rgba(45,106,45,.36);transform:translateY(-1px)}
+@media(max-width:780px){.lg-panes{min-height:0}.lg-tabs button{font-size:12.5px;padding:9px 4px}}
+</style>
 </head>
 <body>
 
 <div id="login-screen">
-  <div class="login-card">
-    <div class="login-logo">
-      <span class="icon">🌱</span>
+  <div class="lg-wrap">
+    <aside class="lg-hero">
+      <div class="lg-badge"><svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><path d="M32 56V30" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M32 32C32 20 24 12 10 12c0 12 8 20 22 20z" fill="#a5d6a7"/><path d="M32 26C32 15 40 8 54 8c0 11-8 18-22 18z" fill="#fff"/></svg></div>
       <h2>Seedling Portal</h2>
-      <p style="font-weight:600;color:#2d6a2d;font-size:13px">Government of Andhra Pradesh</p>
-      <p style="font-weight:600;color:#444;font-size:13px">Forest Department</p>
-      <p id="login-l3" style="line-height:1.4;max-width:300px;margin:3px auto 0">Project Director,<br>District Greening Development Agency (DGDA)<span id="login-dist"></span></p>
-    </div>
-    <div class="login-step active" id="step-credentials">
-      <h3>Staff sign in</h3>
-      <div class="err-msg" id="cred-err">Invalid email or password.</div>
-      <div class="field"><label>Email</label><input id="inp-user" type="email" placeholder="Enter email" autocomplete="username"></div>
-      <div class="field"><label>Password</label>
-        <div class="show-pw"><input id="inp-pass" type="password" placeholder="Enter password" autocomplete="current-password"><span onclick="togglePw()">👁</span></div>
+      <div class="lg-gov">Government of Andhra Pradesh</div>
+      <div class="lg-dept">Forest Department</div>
+      <div id="login-l3" class="lg-pd">Project Director,<br>District Greening Development Agency (DGDA)<span id="login-dist"></span></div>
+      <ul class="lg-points">
+        <li>Live seedling stock across nurseries</li>
+        <li>Enquiry, sanction and distribution</li>
+        <li>Plantation and revenue tracking</li>
+      </ul>
+    </aside>
+    <div class="login-card">
+      <div class="login-step active" id="step-credentials">
+        <div class="lg-head"><h3>Sign in</h3><p>Choose how you want to sign in</p></div>
+        <div class="lg-tabs" role="tablist">
+          <button type="button" role="tab" class="on" data-t="pw" onclick="lgTab('pw')">🔑 Password</button>
+          <button type="button" role="tab" data-t="qr" onclick="lgTab('qr')">📷 QR card</button>
+          <button type="button" role="tab" data-t="ph" onclick="lgTab('ph')">📲 Phone</button>
+        </div>
+        <div class="err-msg" id="cred-err">Invalid email or password.</div>
+        <div class="lg-panes">
+          <div class="lg-pane on" id="lg-pane-pw" role="tabpanel">
+            <div class="field"><label for="inp-user">Email</label><div class="lg-in"><span class="lg-ic">✉</span><input id="inp-user" type="email" placeholder="name@example.com" autocomplete="username"></div></div>
+            <div class="field"><label for="inp-pass">Password</label>
+              <div class="lg-in"><span class="lg-ic">🔒</span><input id="inp-pass" type="password" placeholder="Enter password" autocomplete="current-password"><span class="lg-eye" onclick="togglePw()" title="Show or hide the password">👁</span></div>
+            </div>
+            <button class="btn-login" id="btn-signin" onclick="submitCredentials()">Sign in →</button>
+          </div>
+          <div class="lg-pane" id="lg-pane-qr" role="tabpanel">
+            <div class="lg-ico">📷</div>
+            <p class="lg-txt">Hold the <b>QR login card</b> given to you by the administrator in front of the camera. You are signed in as soon as it is read.</p>
+            <button type="button" class="btn-login" id="btn-qrlogin" onclick="qrLoginScan()">📷 Scan QR card to sign in</button>
+          </div>
+          <div class="lg-pane" id="lg-pane-ph" role="tabpanel">
+            <div class="lg-ico">📲</div>
+            <p class="lg-txt">Sign in on this computer by approving it from your phone:</p>
+            <ol class="lg-steps"><li>Open the portal on your phone and sign in.</li><li>Tap <b>📲 Approve computer</b> at the top.</li><li>Scan the QR code shown here.</li></ol>
+            <button type="button" class="btn-login" id="btn-qrphone" onclick="qrpStart()">📲 Show QR code to approve on phone</button>
+          </div>
+        </div>
+        <button type="button" class="lg-public" onclick="continuePublic()">Continue as public <span>→</span></button>
+        <div class="lg-meta"><span>🔒 Secure sign-in</span><span>·</span><a href="#" id="app-ver-login" onclick="appVersionShow();return false"></a></div>
       </div>
-      <button class="btn-login" id="btn-signin" onclick="submitCredentials()">Sign in →</button>
-      <button type="button" class="btn-login" id="btn-qrlogin" style="background:#fff;color:#2d6a2d;border:1.5px solid #2d6a2d;margin-top:10px" onclick="qrLoginScan()">📷 Scan QR card to sign in</button>
-      <button type="button" class="btn-login" id="btn-qrphone" style="background:#fff;color:#2d6a2d;border:1.5px solid #2d6a2d;margin-top:10px" onclick="qrpStart()">📲 Sign in by approving on my phone</button>
-      <div style="text-align:center;margin:14px 0 4px;color:#888;font-size:12px">— or —</div>
-      <button class="btn-login" style="background:#fff;color:#2d6a2d;border:1.5px solid #2d6a2d" onclick="continuePublic()">Continue as public</button>
-      <div style="text-align:center;margin-top:14px"><a href="#" id="app-ver-login" onclick="appVersionShow();return false" style="font-size:11px;color:#888;text-decoration:none"></a></div>
     </div>
   </div>
+  <div class="lg-foot">Forest Department · Government of Andhra Pradesh</div>
 </div>
 
 <div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:flex-start;justify-content:center;overflow:auto;padding:20px" onclick="if(event.target===this)closeModal()"><div id="modal-body" style="background:#fff;border-radius:10px;max-width:760px;width:100%;padding:18px"></div></div>
@@ -344,6 +437,7 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
     <button type="button" class="tab-group" data-g="public" onclick="tabGroupToggle(this)">Public</button>
     <button class="tab" data-g="public" id="tab-enquiry" onclick="showTab('enquiry',this)">📝 Enquiry</button>
     <button class="tab" data-g="public" id="tab-contact" onclick="showTab('contact',this)">📞 Contacts</button>
+    <button class="tab" data-g="public" id="tab-sc" style="display:none" onclick="showTab('sc',this)">🏛️ State Contact</button>
     <button class="tab" data-g="public" id="tab-ticket" onclick="showTab('ticket',this)">🎫 Helpdesk<span id="tk-badge" class="tk-badge" style="display:none" title="Open tickets"></span></button>
     <button class="tab admin-only" data-g="public" onclick="showTab('stats',this)">📊 Stats</button>
     <button class="tab" data-g="public" onclick="showTab('charts',this)">📈 Charts</button>
@@ -424,11 +518,24 @@ tr.stk-bag>td{background:#f1f8e9!important;font-size:12.5px;padding:7px 12px 7px
         <h3>📞 Contact Details</h3>
         <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;justify-content:space-between">
           <input id="ct-search" placeholder="Search name, office, nursery..." oninput="renderContacts()" style="max-width:300px;padding:7px 10px;border:1px solid #b5d4b5;border-radius:6px;font-size:13px">
-          <button class="abtn ao" onclick="loadContacts()">🔄 Refresh</button>
+          <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="eq-seg" id="ct-seg"><button type="button" data-l="rows" class="on" onclick="laySet('ct','rows')">Rows</button><button type="button" data-l="cards" onclick="laySet('ct','cards')">Cards</button><button type="button" data-l="text" onclick="laySet('ct','text')">Full text</button></div><button class="abtn ao" onclick="loadContacts()">🔄 Refresh</button></span>
         </div>
-        <div class="table-wrap"><table>
+        <div class="table-wrap" id="ct-tw"><table>
           <thead><tr><th>#</th><th>Officer</th><th>Designation</th><th>Office</th><th>Mobile</th><th>Landline</th><th>Email</th><th>Office Address</th><th>In-charge Nurseries</th><th class="ct-act">Action</th></tr></thead>
-          <tbody id="ct-tbody"></tbody></table></div>
+          <tbody id="ct-tbody"></tbody></table></div><div id="ct-alt"></div>
+      </div>
+    </div>
+    <div id="sc-view" style="display:none">
+      <div class="section">
+        <h3>🏛️ State Contact <span style="font-size:12px;font-weight:400;color:#888">· DGDA directory · administrator only</span></h3>
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;justify-content:space-between;align-items:center">
+          <input id="sc-search" placeholder="Search DGDA, officer, bank..." oninput="scRender()" style="max-width:300px;padding:7px 10px;border:1px solid #b5d4b5;border-radius:6px;font-size:13px">
+          <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="eq-seg" id="sc-seg"><button type="button" data-l="rows" class="on" onclick="laySet('sc','rows')">Rows</button><button type="button" data-l="cards" onclick="laySet('sc','cards')">Cards</button><button type="button" data-l="text" onclick="laySet('sc','text')">Full text</button></div><button class="abtn ag" onclick="scForm(0)">➕ Add DGDA</button> <button class="abtn ao" onclick="scCsv()">⬇ CSV</button> <button class="abtn ao" onclick="scLoad()">🔄 Refresh</button></span>
+        </div>
+        <div id="sc-msg" class="note" role="status" style="margin-bottom:6px"></div>
+        <div class="table-wrap" id="sc-tw"><table>
+          <thead><tr><th>#</th><th>DGDA</th><th>District Collector</th><th>Chairperson (Joint Collector)</th><th>Project Director (DCF/ACF)</th><th>Registered Society</th><th>Bank Account</th><th>PAN</th><th>Action</th></tr></thead>
+          <tbody id="sc-tbody"></tbody></table></div><div id="sc-alt"></div>
       </div>
     </div>
     <div id="avenue-view" style="display:none">
@@ -1161,6 +1268,7 @@ function showApp(label){
   document.getElementById('app-screen').style.display='block';
   document.getElementById('user-label').textContent=label;
   byId('btn-approve').style.display=currentUser?'':'none';
+  const _sc=byId('tab-sc');if(_sc)_sc.style.display=currentRole==='admin'?'block':'none';
   const staff=(currentRole==='admin'||currentRole==='staff');
   document.querySelectorAll('.admin-only').forEach(el=>el.style.display=staff?'block':'none');
   document.querySelectorAll('.asst-ok').forEach(el=>el.style.display=(staff||currentRole==='assistant')?'block':'none');   // the nursery assistant gets the Issue Seedlings page
@@ -3279,7 +3387,7 @@ function showTab(tab,btn){
   // anyone other than the administrator fills the Enquiry form before seeing the Public View
   let blocked=false;
   if(tab==='public'&&!eqUnlocked()){blocked=true;tab='enquiry';btn=byId('tab-enquiry');}
-  ['public-view','charts-view','plant-view','report-view','contact-view','avenue-view','enquiry-view','admin-view','eq-admin-view','dist-entry-view','stats-view','masters-view','issue-view','revenue-view','ticket-view','ops-view'].forEach(id=>document.getElementById(id).style.display='none');
+  ['public-view','charts-view','plant-view','report-view','contact-view','avenue-view','enquiry-view','admin-view','eq-admin-view','dist-entry-view','stats-view','masters-view','issue-view','revenue-view','ticket-view','ops-view','sc-view'].forEach(id=>document.getElementById(id).style.display='none');
   document.getElementById(tab+'-view').style.display='block';
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   btn.classList.add('active');
@@ -3293,6 +3401,7 @@ function showTab(tab,btn){
   if(tab==='revenue')revInit();
   if(tab==='ticket')tkInit();
   if(tab==='ops'&&typeof opsInit==='function')opsInit();
+  if(tab==='sc'&&typeof scInit==='function')scInit();
   if(tab==='masters'){lhInit();initContactForm();syncRestrictUI();renderReportAccess();usrLoad();asstLoad();teAdminRender();}
   const sl=byId('seed-lbl');if(sl)sl.textContent=tab==='admin'?'Seedlings +':tab==='dist-entry'?'Seedlings −':'Seedlings';
   document.body.classList.remove('printing-report');
@@ -5487,9 +5596,34 @@ function renderContacts(){
   document.querySelectorAll('.ct-act').forEach(e=>e.style.display=staff?'':'none');
   const data=contacts.filter(c=>!q||[c.officer_name,c.designation,c.office_name,(c.mobile_nos||[]).join(' '),(c.landline_nos||[]).join(' '),(c.email_addresses||[]).join(' '),(c.incharge_nurseries||[]).join(' ')].some(v=>String(v||'').toLowerCase().includes(q)));
   const tb=byId('ct-tbody');
+  laySync('ct');
+  if(LAY.ct!=='rows'){ctAlt(data,staff);return;}
+  byId('ct-tw').style.display='';byId('ct-alt').innerHTML='';
   if(!data.length){tb.innerHTML='<tr><td colspan="10" class="empty">No contacts found.</td></tr>';return;}
   const lines=(arr,mk)=>(arr&&arr.length)?arr.map(mk).join('<br>'):'—';
   tb.innerHTML=data.map((c,i)=>`<tr><td>${i+1}</td><td><strong>${esc(c.officer_name)}</strong></td><td>${esc(c.designation)||'—'}</td><td>${esc(c.office_name)||'—'}</td><td>${lines(c.mobile_nos,m=>`<a href="tel:${esc(m)}">${esc(m)}</a>`)}</td><td>${lines(c.landline_nos,m=>esc(m))}</td><td>${lines(c.email_addresses,m=>`<a href="mailto:${esc(m)}">${esc(m)}</a>`)}</td><td style="min-width:160px">${esc(c.office_address)||'—'}</td><td style="min-width:160px;font-size:12px">${(c.incharge_nurseries||[]).map(esc).join('<br>')||'—'}</td>${staff?`<td style="white-space:nowrap"><button class="abtn ab" style="padding:3px 10px;font-size:12px" onclick="editContact(${c.id})">Edit</button>${currentRole==='admin'?` <button class="abtn ar" style="padding:3px 10px;font-size:12px" onclick="deleteContact(${c.id})">Delete</button>`:''}</td>`:''}</tr>`).join('');
+}
+function ctAlt(data,staff){
+  byId('ct-tw').style.display='none';
+  const box=byId('ct-alt');
+  if(!data.length){box.innerHTML='<div class="empty" style="padding:18px">No contacts found.</div>';return;}
+  const tel=m=>'<a href="tel:'+esc(m)+'">'+esc(m)+'</a>',mail=m=>'<a href="mailto:'+esc(m)+'" style="word-break:break-all">'+esc(m)+'</a>';
+  const acts=c=>staff?'<span class="ct-acts"><button class="abtn ab" style="padding:3px 10px;font-size:12px" onclick="editContact('+c.id+')">Edit</button>'+(currentRole==='admin'?' <button class="abtn ar" style="padding:3px 10px;font-size:12px" onclick="deleteContact('+c.id+')">Delete</button>':'')+'</span>':'';
+  if(LAY.ct==='cards'){
+    box.innerHTML='<div class="ct-cards">'+data.map(c=>{
+      const row=(ic,arr,mk)=>(arr&&arr.length)?'<div class="ct-r"><span>'+ic+'</span><div>'+arr.map(mk).join('<br>')+'</div></div>':'';
+      return '<div class="ct-card"><h4>'+esc(c.officer_name)+'</h4>'+(c.designation?'<div class="ct-sub">'+esc(c.designation)+'</div>':'')
+        +(c.office_name?'<div class="ct-off">🏢 '+esc(c.office_name)+'</div>':'')
+        +row('📱',c.mobile_nos,tel)+row('☎️',c.landline_nos,esc)+row('✉️',c.email_addresses,mail)
+        +(c.office_address?'<div class="ct-r"><span>📍</span><div>'+esc(c.office_address)+'</div></div>':'')
+        +((c.incharge_nurseries||[]).length?'<div class="ct-chips">'+c.incharge_nurseries.map(n=>'<i>'+esc(n)+'</i>').join('')+'</div>':'')
+        +acts(c)+'</div>';}).join('')+'</div>';
+  }else{
+    const part=(l,arr,mk)=>(arr&&arr.length)?' <b>'+l+':</b> '+arr.map(mk).join(', ')+'.':'';
+    box.innerHTML='<div class="ct-text">'+data.map((c,i)=>'<p><b style="color:#1b5e20">'+(i+1)+'. '+esc(c.officer_name)+'</b>'+(c.designation?', '+esc(c.designation):'')+(c.office_name?', '+esc(c.office_name):'')+'.'
+      +part('Mobile',c.mobile_nos,tel)+part('Landline',c.landline_nos,esc)+part('Email',c.email_addresses,mail)
+      +(c.office_address?' <b>Address:</b> '+esc(c.office_address)+'.':'')+part('In-charge nurseries',c.incharge_nurseries,esc)+' '+acts(c)+'</p>').join('')+'</div>';
+  }
 }
 async function saveContact(){
   if(!(await hasSession()))return;
@@ -6538,10 +6672,133 @@ async function plDelete(){
 </script>
 <script>(async()=>{try{await Promise.all([teLoad(),spLoad()]);}catch(e){}if(typeof records!=='undefined'&&records.length)applyFilters();})();</script>
 <script>
+/* ── STATE CONTACT (DGDA directory, create / read / update / delete: administrator only; nursery_state_contacts.sql) ── */
+const LAY={ct:'rows',sc:'rows'};
+try{['ct','sc'].forEach(k=>{const v=localStorage.getItem('nq_lay_'+k);if(v==='rows'||v==='cards'||v==='text')LAY[k]=v;});}catch(e){}
+function laySync(p){const g=byId(p+'-seg');if(g)g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===LAY[p]));}
+function laySet(p,l){LAY[p]=l;try{localStorage.setItem('nq_lay_'+p,l);}catch(e){}laySync(p);if(p==='ct')renderContacts();else scRender();}
+let scList=[],scEditId=0;
+const SC_COLS=['sno','dgda','collector_name','collector_phone','collector_email','jc_name','jc_phone','jc_email','pd_name','pd_phone','pd_email','society_name','society_no','acc_name','acc_no','bank_name','ifsc','pan'];
+const scMsg=(t,bad)=>{const m=byId('sc-msg');if(m){m.style.color=bad?'#c62828':'#2d6a2d';m.textContent=t||'';}};
+function scInit(){if(currentRole!=='admin'){scMsg('Only the administrator can open this screen.',true);return;}scLoad();}
+async function scLoad(){
+  if(currentRole!=='admin')return;
+  scMsg('Loading…');
+  const r=await sb.from('nursery_state_contacts').select('*').order('sno',{ascending:true,nullsFirst:false}).order('dgda');
+  if(r.error){
+    const miss=r.error.code==='42P01'||r.error.code==='PGRST205'||/does not exist|schema cache/i.test(r.error.message||'');
+    scList=[];scRender();
+    return scMsg(miss?'Not set up yet: run nursery_state_contacts.sql in the Supabase SQL editor.':'Could not load: '+r.error.message,true);
+  }
+  scList=r.data||[];scMsg('');scRender();
+}
+const scTel=v=>{v=String(v||'').trim();if(!v)return '';const d=v.replace(/[^\d+]/g,'');return d.length>=8?'<a href="tel:'+esc(d)+'" style="color:inherit">📞 '+esc(v)+'</a>':'📞 '+esc(v);};
+const scMail=v=>{v=String(v||'').trim();if(!v)return '';return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?'<a href="mailto:'+esc(v)+'" style="color:inherit;word-break:break-all">✉️ '+esc(v)+'</a>':'✉️ '+esc(v);};
+const scPerson=(n,ph,em)=>{const a=[];if(n)a.push('<b>'+esc(n)+'</b>');const t=scTel(ph),m=scMail(em);if(t)a.push(t);if(m)a.push(m);return a.length?a.join('<br>'):'<span style="color:#aaa">—</span>';};
+function scRender(){
+  const tb=byId('sc-tbody');if(!tb)return;
+  const q=((byId('sc-search')||{}).value||'').trim().toLowerCase();
+  const rows=scList.filter(r=>!q||SC_COLS.map(c=>r[c]).join(' ').toLowerCase().includes(q));
+  laySync('sc');
+  if(LAY.sc!=='rows'){scAlt(rows);return;}
+  byId('sc-tw').style.display='';byId('sc-alt').innerHTML='';
+  tb.innerHTML=rows.length?rows.map(r=>'<tr><td>'+esc(r.sno==null?'':r.sno)+'</td><td><b>'+esc(r.dgda)+'</b></td>'
+    +'<td>'+scPerson(r.collector_name,r.collector_phone,r.collector_email)+'</td>'
+    +'<td>'+scPerson(r.jc_name,r.jc_phone,r.jc_email)+'</td>'
+    +'<td>'+scPerson(r.pd_name,r.pd_phone,r.pd_email)+'</td>'
+    +'<td>'+(r.society_name?esc(r.society_name):'<span style="color:#aaa">—</span>')+(r.society_no?'<br><span class="note">Reg. no. '+esc(r.society_no)+'</span>':'')+'</td>'
+    +'<td>'+((r.acc_name||r.acc_no||r.bank_name||r.ifsc)?[r.acc_name?'<b>'+esc(r.acc_name)+'</b>':'',r.acc_no?'A/c '+esc(r.acc_no):'',r.bank_name?esc(r.bank_name):'',r.ifsc?'IFSC '+esc(r.ifsc):''].filter(Boolean).join('<br>'):'<span style="color:#aaa">—</span>')+'</td>'
+    +'<td>'+(r.pan?esc(r.pan):'<span style="color:#aaa">—</span>')+'</td>'
+    +'<td style="white-space:nowrap"><button type="button" class="abtn ao" style="padding:5px 10px" onclick="scForm('+Number(r.id)+')">✏️ Edit</button> <button type="button" class="abtn ar" style="padding:5px 10px" onclick="scAskDel('+Number(r.id)+')">🗑 Delete</button></td></tr>').join('')
+    :'<tr><td colspan="9" class="empty">'+(scList.length?'No match.':'No DGDA contacts yet.')+'</td></tr>';
+}
+function scAlt(rows){
+  byId('sc-tw').style.display='none';
+  const box=byId('sc-alt');
+  if(!rows.length){box.innerHTML='<div class="empty" style="padding:18px">'+(scList.length?'No match.':'No DGDA contacts yet.')+'</div>';return;}
+  const acts=r=>'<span class="ct-acts"><button type="button" class="abtn ao" style="padding:5px 10px" onclick="scForm('+Number(r.id)+')">✏️ Edit</button> <button type="button" class="abtn ar" style="padding:5px 10px" onclick="scAskDel('+Number(r.id)+')">🗑 Delete</button></span>';
+  const bank=r=>[r.acc_name,r.acc_no?'A/c '+r.acc_no:'',r.bank_name,r.ifsc?'IFSC '+r.ifsc:''].filter(Boolean);
+  if(LAY.sc==='cards'){
+    const blk=(t,n,ph,em)=>(n||ph||em)?'<div class="ct-blk"><div class="ct-bl">'+t+'</div>'+scPerson(n,ph,em)+'</div>':'';
+    box.innerHTML='<div class="ct-cards">'+rows.map(r=>'<div class="ct-card"><h4>'+(r.sno!=null?'<span class="ct-no">'+esc(r.sno)+'</span>':'')+esc(r.dgda)+'</h4>'
+      +blk('District Collector',r.collector_name,r.collector_phone,r.collector_email)+blk('Chairperson (Joint Collector)',r.jc_name,r.jc_phone,r.jc_email)+blk('Project Director (DCF/ACF)',r.pd_name,r.pd_phone,r.pd_email)
+      +(r.society_name||r.society_no?'<div class="ct-blk"><div class="ct-bl">Registered Society</div>'+esc(r.society_name||'')+(r.society_no?'<br><span class="note">Reg. no. '+esc(r.society_no)+'</span>':'')+'</div>':'')
+      +(bank(r).length?'<div class="ct-blk"><div class="ct-bl">Bank account</div>'+bank(r).map(esc).join('<br>')+'</div>':'')
+      +(r.pan?'<div class="ct-blk"><div class="ct-bl">PAN</div>'+esc(r.pan)+'</div>':'')+acts(r)+'</div>').join('')+'</div>';
+  }else{
+    const who=(t,n,ph,em)=>(n||ph||em)?' <b>'+t+':</b> '+[n?esc(n):'',ph?scTel(ph):'',em?scMail(em):''].filter(Boolean).join(', ')+'.':'';
+    box.innerHTML='<div class="ct-text">'+rows.map(r=>'<p><b style="color:#1b5e20">'+(r.sno!=null?esc(r.sno)+'. ':'')+esc(r.dgda)+'</b>.'
+      +who('District Collector',r.collector_name,r.collector_phone,r.collector_email)+who('Chairperson (Joint Collector)',r.jc_name,r.jc_phone,r.jc_email)+who('Project Director',r.pd_name,r.pd_phone,r.pd_email)
+      +((r.society_name||r.society_no)?' <b>Registered society:</b> '+esc(r.society_name||'')+(r.society_no?' (reg. no. '+esc(r.society_no)+')':'')+'.':'')
+      +(bank(r).length?' <b>Bank:</b> '+bank(r).map(esc).join(', ')+'.':'')+(r.pan?' <b>PAN:</b> '+esc(r.pan)+'.':'')+' '+acts(r)+'</p>').join('')+'</div>';
+  }
+}
+function scForm(id){
+  if(currentRole!=='admin')return;
+  scEditId=id;
+  const r=id?scList.find(x=>x.id===id):null;if(id&&!r)return;
+  const v=c=>esc(r&&r[c]!=null?r[c]:(c==='sno'&&!id?(Math.max(0,...scList.map(x=>Number(x.sno)||0))+1):''));
+  const f=(c,l,ex)=>'<div class="fg"><label>'+l+'</label><input id="sc-f-'+c+'" value="'+v(c)+'" maxlength="200"'+(ex||'')+'></div>';
+  const g=t=>'<h4 style="grid-column:1/-1;color:#2d6a2d;margin:8px 0 0">'+t+'</h4>';
+  byId('modal-body').style.maxWidth='640px';
+  byId('modal-body').innerHTML='<h3 style="color:#2d6a2d;margin-bottom:8px">'+(id?'✏️ Edit DGDA':'➕ Add DGDA')+'</h3><div style="max-height:68vh;overflow:auto;padding-right:4px"><div class="form-grid">'
+    +f('dgda','DGDA (district) *')+f('sno','S.No',' type="number" min="0"')
+    +g('District Collector')+f('collector_name','Name')+f('collector_phone','Contact number')+f('collector_email','Email')
+    +g('Chairperson (Joint Collector)')+f('jc_name','Name')+f('jc_phone','Contact number')+f('jc_email','Email')
+    +g('Project Director (DCF/ACF)')+f('pd_name','Name')+f('pd_phone','Contact number')+f('pd_email','Email')
+    +g('Registered Society')+f('society_name','Name')+f('society_no','Number')
+    +g('Bank account')+f('acc_name','Account name')+f('acc_no','Account number')+f('bank_name','Bank and branch')+f('ifsc','IFSC code')
+    +g('PAN')+f('pan','PAN number')
+    +'</div></div><div id="sc-f-msg" class="note" style="min-height:16px;margin-top:6px"></div><div class="btn-row"><button type="button" class="abtn ag" id="sc-save" onclick="scSave()">💾 Save</button><button type="button" class="abtn ao" onclick="closeModal()">Cancel</button></div>';
+  byId('modal').style.display='flex';
+}
+async function scSave(){
+  const m=byId('sc-f-msg'),row={};
+  SC_COLS.forEach(c=>{const v=(byId('sc-f-'+c).value||'').replace(/\s+/g,' ').trim();row[c]=c==='sno'?(v===''?null:parseInt(v,10)):v;});
+  ['collector_email','jc_email','pd_email'].forEach(c=>{row[c]=row[c].replace(/\s+/g,'');});
+  if(!row.dgda){m.style.color='#c62828';m.textContent='Enter the DGDA (district) name.';return;}
+  if(row.sno!=null&&isNaN(row.sno))row.sno=null;
+  const btn=byId('sc-save');btn.disabled=true;m.style.color='#2d6a2d';m.textContent='Saving…';
+  const q=scEditId?sb.from('nursery_state_contacts').update({...row,updated_at:new Date().toISOString()}).eq('id',scEditId):sb.from('nursery_state_contacts').insert(row);
+  const r=await q.select('id');
+  btn.disabled=false;
+  if(r.error||!r.data||!r.data.length){m.style.color='#c62828';m.textContent='Could not save: '+((r.error&&r.error.message)||'not allowed. Sign in again as administrator.');return;}
+  closeModal();scMsg('✅ Saved '+row.dgda+'.');scLoad();
+}
+function scAskDel(id){
+  if(currentRole!=='admin')return;
+  const r=scList.find(x=>x.id===id);if(!r)return;
+  byId('modal-body').style.maxWidth='420px';
+  byId('modal-body').innerHTML='<h3 style="color:#c62828;margin-bottom:8px">🗑 Delete this DGDA?</h3><p class="note" style="margin-bottom:12px;line-height:1.5"><b>'+esc(r.dgda)+'</b> and all its contact, society and bank details will be removed. This cannot be undone.</p><div class="btn-row"><button type="button" class="abtn ar" onclick="scDel('+Number(id)+')">🗑 Delete</button><button type="button" class="abtn ao" onclick="closeModal()">Cancel</button></div>';
+  byId('modal').style.display='flex';
+}
+async function scDel(id){
+  const r=await sb.from('nursery_state_contacts').delete().eq('id',id).select('id');
+  closeModal();
+  if(r.error||!r.data||!r.data.length)return scMsg('Could not delete: '+((r.error&&r.error.message)||'not allowed. Sign in again as administrator.'),true);
+  scMsg('✅ Deleted.');scLoad();
+}
+function scCsv(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const csv='\uFEFF'+SC_COLS.join(',')+'\r\n'+scList.map(r=>SC_COLS.map(c=>q(r[c])).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='state_contacts.csv';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+</script>
+<script>
 /* ── OPERATIONS MONITOR ─────────────────────────────────────────────────────────────
    Sends small batches of usage events (about every 30 s) through nursery_ops_log (see nursery_ops.sql):
    which screen (module) is open and for how long, requests to the database (count / speed), data updates, and errors.
    The administrator reads them in the Operations screen. Nothing the user types is sent. */
+/* ── LOGIN TABS: Password / QR card / Phone ── */
+function lgTab(t,quiet){
+  ['pw','qr','ph'].forEach(k=>{const pn=byId('lg-pane-'+k);if(pn)pn.classList.toggle('on',k===t);});
+  document.querySelectorAll('.lg-tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t?'true':'false');});
+  const e=byId('cred-err');if(e&&!quiet)e.style.display='none';
+  try{localStorage.setItem('nq_lg_tab',t);}catch(x){}
+  if(t==='pw'&&!quiet){const i=byId('inp-user');if(i&&!i.value)try{i.focus({preventScroll:true});}catch(x){}}
+}
+try{const t=localStorage.getItem('nq_lg_tab');if(t==='qr'||t==='ph')lgTab(t,true);}catch(e){}
 /* ── LOGIN SCREEN HEADING: the district name after “District Greening Development Agency (DGDA),” ── */
 function lhApply(d){const el=byId('login-dist');if(el)el.textContent=d?', '+d:'';try{if(d)localStorage.setItem('nq_district',d);else localStorage.removeItem('nq_district');}catch(e){}}
 function lhInit(){
@@ -6560,8 +6817,11 @@ async function lhSave(){
 (()=>{try{const d=localStorage.getItem('nq_district');if(d)lhApply(d);}catch(e){}
   (async()=>{try{const {data}=await sb.from('nursery_app_settings').select('value').eq('key','login_heading').maybeSingle();if(data&&data.value&&typeof data.value.district==='string')lhApply(data.value.district);}catch(e){}})();})();
 /* ── VERSION ── change these when you upload a new file: APP_VERSION, APP_DATE and a new first line in APP_CHANGES (newest first) ── */
-const APP_VERSION='1.7.1',APP_DATE='20 Dec 2026';
+const APP_VERSION='1.9.1',APP_DATE='20 Dec 2026';
 const APP_CHANGES=[
+  ['1.9.1','20 Dec 2026',['Login: Password, QR card and Phone sign-in arranged as tabs']],
+  ['1.9.0','20 Dec 2026',['Contacts and State Contact can be shown as Rows, Cards or Full text','New login screen: department panel and a cleaner sign-in card']],
+  ['1.8.0','20 Dec 2026',['State Contact (after Contacts): DGDA directory with collector, chairperson, project director, registered society, bank and PAN; add, edit and delete for the administrator only']],
   ['1.7.1','20 Dec 2026',['Login screen: District Greening Development Agency (DGDA) on its own line']],
   ['1.7.0','20 Dec 2026',['Login screen heading: Government of Andhra Pradesh, Forest Department, Project Director, District Greening Development Agency (DGDA) with the district name (set in Masters)']],
   ['1.6.0','20 Dec 2026',['Version shown on the login screen and in the header, with this list of changes','Operations screen shows which version each user is running']],
@@ -6580,7 +6840,7 @@ function appVersionShow(){
 (()=>{const a=byId('app-ver-login'),b=byId('app-ver-chip');if(a)a.textContent='Version '+APP_VERSION+' · what changed';if(b)b.textContent='v'+APP_VERSION;})();
 (function(){
 const OPS=window.OPS={sid:Math.random().toString(36).slice(2,10)+Date.now().toString(36),module:'Login',secs:{},api:{},wr:{},errs:[],buf:[],act:Date.now(),last:Date.now(),fail:0,off:false,lastUser:null,errMin:[],tok:null};
-const LABELS={public:'Public View',enquiry:'Enquiry',contact:'Contacts',ticket:'Helpdesk',stats:'Stats',charts:'Charts',plant:'Plant Profile','eq-admin':'Enquiries & Sanction',admin:'Seedlings +','dist-entry':'Seedlings −',issue:'Issue Seedlings',avenue:'Plantation',report:'Nursery Reports',revenue:'Revenue',masters:'Masters',ops:'Operations'};
+const LABELS={public:'Public View',enquiry:'Enquiry',contact:'Contacts',ticket:'Helpdesk',stats:'Stats',charts:'Charts',plant:'Plant Profile','eq-admin':'Enquiries & Sanction',admin:'Seedlings +','dist-entry':'Seedlings −',issue:'Issue Seedlings',avenue:'Plantation',report:'Nursery Reports',revenue:'Revenue',masters:'Masters',ops:'Operations',sc:'State Contact'};
 ['click','keydown','touchstart','scroll','mousemove'].forEach(e=>addEventListener(e,()=>{OPS.act=Date.now();},{passive:true,capture:true}));
 try{sb.auth.onAuthStateChange((ev,s)=>{OPS.tok=s&&s.access_token||null;});sb.auth.getSession().then(r=>{OPS.tok=r&&r.data&&r.data.session?r.data.session.access_token:null;});}catch(e){}
 

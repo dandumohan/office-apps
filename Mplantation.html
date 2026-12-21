@@ -45,6 +45,11 @@
         .cal-leg { display: flex; gap: 14px; align-items: center; padding: 10px 20px; font-size: .78rem; color: #4b5563 }
         .cal-leg .tk { color: #16a34a; font-weight: 700 }
         .cal-leg .we { display: inline-block; width: 14px; height: 14px; background: #e0e7ff; border: 1px solid #c7d2fe; vertical-align: middle }
+        .hdr-right { display: flex; align-items: center; gap: 10px; margin-left: auto }
+        .hdr-btns { display: flex; gap: 8px; align-items: center }
+        .user-chip { display: inline-flex; align-items: center; gap: 9px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 4px 14px 4px 5px }
+        .uc-av { width: 30px; height: 30px; border-radius: 50%; background: #bbf7d0; color: #14532d; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: .9rem }
+        .uc-tx { display: flex; flex-direction: column; line-height: 1.15; text-align: left } .uc-tx b { font-size: .86rem; font-weight: 700 } .uc-tx small { font-size: .66rem; color: #bbf7d0; letter-spacing: .03em; text-transform: uppercase }
         .app-ver { font-size: .68rem; font-weight: 600; background: rgba(255,255,255,.16); color: #d1fae5; border-radius: 999px; padding: 2px 9px; margin-left: 8px; vertical-align: middle; cursor: pointer }
         .app-ver:hover { background: rgba(255,255,255,.3) }
         .ops-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0 }
@@ -79,6 +84,14 @@
         .adm-rn { min-width: 0; overflow-wrap: anywhere }
         .adm-ra { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: flex-end; flex: none; max-width: 60% }
         .adm-wide { grid-column: 1 / -1; min-width: 0 }
+        #admScroll section { min-width: 0; overflow-wrap: anywhere }
+        #admScroll details > summary { list-style: none; display: flex; gap: 10px; align-items: center; padding: 4px 2px } #admScroll details > summary::-webkit-details-marker { display: none }
+        #admScroll details > summary::before { content: '\25B8'; color: #166534; flex: none; transition: transform .15s } #admScroll details[open] > summary::before { transform: rotate(90deg) }
+        #admScroll details > summary > b { flex: 1; min-width: 0 } #admScroll details > summary > span { flex: none; max-width: 55%; text-align: right }
+        #admScroll table { max-width: 100% }
+        .tgt-mini { width: 100%; border-collapse: collapse; font-size: .72rem; margin-top: 4px } .tgt-mini th { background: #f3f7f4; color: #14532d; padding: 4px 5px; text-align: right; font-weight: 600; white-space: nowrap } .tgt-mini th:first-child, .tgt-mini td:first-child { text-align: left; white-space: nowrap }
+        .tgt-mini td { padding: 4px 6px; text-align: right; border-top: 1px solid #f3f4f6; font-variant-numeric: tabular-nums } .tgt-mini tr.t td { font-weight: 700; background: #f0fdf4 }
+        .adm-card.sum { background: #f0fdf4; border-color: #86efac }
         .adm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px }
         .adm-card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 14px; background: #fff; display: flex; flex-direction: column; gap: 6px }
         .adm-card:hover { border-color: #86efac; box-shadow: 0 2px 8px rgba(22,101,52,.08) }
@@ -220,8 +233,27 @@
 .ent-seg button.on{background:#15803d;color:#fff}
 .ent-sz{display:inline-flex;align-items:center;gap:8px}
 .ent-sz input{width:150px;accent-color:#15803d}
-.hdr-rf{margin-top:4px;font-size:.72rem;opacity:.9;line-height:1.45}
-.hdr-rf span{opacity:.7;margin-right:4px} .hdr-rf em{opacity:.6}
+.hdr-rf{margin-top:8px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.25);font-size:.72rem;line-height:1.5}
+.hdr-rf > div{display:flex;justify-content:space-between;gap:8px} .hdr-rf span{opacity:.75;margin-right:4px}
+.kp-row{display:flex;flex-direction:column;gap:12px}
+#mainContent.flex{flex-direction:row}
+#kpCol{flex:none;width:18.5rem;background:#14532d;color:#fff;overflow-y:auto;padding:14px 12px 16px;border-right:1px solid #166534}
+#mainCol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.kp-title{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#86efac;margin:2px 4px 10px}
+@media (max-width:980px){#mainContent.flex{flex-direction:column}#kpCol{width:auto;max-height:42vh;border-right:0;border-bottom:1px solid #166534}.kp-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
+.kp-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 14px 9px;text-align:left}
+.kp-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.82rem;letter-spacing:.03em;text-transform:uppercase;color:#d1fae5}
+.kp-ic{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.14);display:inline-flex;align-items:center;justify-content:center;font-size:.75rem}
+.kp-vals{display:flex;gap:22px;margin-top:6px;flex-wrap:wrap} .kp-v b{font-size:1.45rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums} .kp-v span{font-size:.72rem;margin-left:4px;opacity:.75}
+.kp-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:8px;overflow:hidden} .kp-bar i{display:block;height:100%;border-radius:3px;background:#86efac;transition:width .5s}
+.kp-card.warn .kp-bar i{background:#fcd34d} .kp-cap{font-size:.68rem;opacity:.75;margin-top:3px}
+.kp-neg b{color:#fca5a5}
+.kp-vals{display:block}
+.kp-line{display:grid;grid-template-columns:3.2rem 1fr auto;align-items:baseline;gap:6px;padding:2px 0} .kp-line span{font-size:.72rem;opacity:.75;text-transform:uppercase;letter-spacing:.03em} .kp-line b{font-size:1.4rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;text-align:right} .kp-line i{font-style:normal;font-size:.72rem;opacity:.75;min-width:2.6rem}
+.rf-row{display:grid;grid-template-columns:minmax(4.6rem,1fr) 1fr 1fr;gap:6px;align-items:baseline} .rf-row b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums} .rf-row b.neg{color:#fca5a5}
+.rf-hd{font-size:.64rem;text-transform:uppercase;letter-spacing:.03em;opacity:.7;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:2px} .rf-hd span:not(.rf-n){text-align:right}
+.rf-na{grid-column:2/4;text-align:right;opacity:.6}
+.hdr-rf > .rf-row{display:grid} .hdr-rf em{opacity:.6}
 .hdr-rf-edit{margin-top:3px;font-size:.68rem;border:1px solid rgba(255,255,255,.45);border-radius:6px;padding:1px 8px;color:#fff}
 .hdr-rf-edit:hover{background:rgba(255,255,255,.15)}
 .al-tbl td.n,.al-tbl th.n{text-align:right} .al-tbl tfoot td{font-weight:700;border-top:2px solid #86efac}
@@ -348,25 +380,37 @@
 
     <!-- Main Content -->
     <div id="mainContent" class="hidden flex flex-col app-h overflow-hidden">
+        <aside id="kpCol" aria-label="Target, achievement and balance">
+            <div class="kp-title"><i class="fas fa-chart-pie"></i> District summary</div>
+            <div class="kp-row">
+                <div class="kp-card"><div class="kp-h"><span class="kp-ic"><i class="fas fa-bullseye"></i></span><span>Target</span></div>
+                    <div class="kp-vals" id="targetStats"><div class="kp-line"><span>Area</span><b>3443.000</b><i>Ha</i></div><div class="kp-line"><span>Plants</span><b>105.700</b><i>Lakhs</i></div></div>
+                    <div class="kp-bar"><i style="width:100%"></i></div><div class="kp-cap">District target 2026</div>
+                    <div id="targetRf" class="hdr-rf"></div></div>
+                <div class="kp-card ok"><div class="kp-h"><span class="kp-ic"><i class="fas fa-seedling"></i></span><span>Achievement</span></div>
+                    <div class="kp-vals" id="achieveStats"><div class="kp-v"><b>...</b></div></div>
+                    <div class="kp-bar"><i id="achieveBar" style="width:0"></i></div><div class="kp-cap" id="achieveCap"></div>
+                    <div id="achieveRf" class="hdr-rf"></div></div>
+                <div class="kp-card warn"><div class="kp-h"><span class="kp-ic"><i class="fas fa-scale-balanced"></i></span><span>Balance</span></div>
+                    <div class="kp-vals" id="balanceStats"><div class="kp-v"><b>...</b></div></div>
+                    <div class="kp-bar"><i id="balanceBar" style="width:0"></i></div><div class="kp-cap" id="balanceCap"></div>
+                    <div id="balanceRf" class="hdr-rf"></div></div>
+            </div>
+        </aside>
+        <div id="mainCol">
         <header class="bg-green-900 text-white p-3 shadow-lg flex-none">
             <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
                 <h1 class="text-xl font-bold">Chittoor District Plantation Progress - 2026 <button type="button" class="app-ver" onclick="verOpen()" title="What's new"></button></h1>
-                <span id="userNameDisplay" class="font-semibold italic"></span>
-                <button id="ctcBtn" onclick="ctcMine()" class="hidden bg-green-700 text-white px-3 py-2 rounded-lg text-sm">Contact details</button>
-                <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition text-sm">Logout</button>
+                <div class="hdr-right"><button id="ctcBtn" onclick="ctcMine()" class="hidden bg-green-700 text-white px-3 py-2 rounded-lg text-sm">Contact details</button><span id="userNameDisplay" class="user-chip"></span></div>
             </div>
-            <div class="flex gap-2 mb-3">
+            <div class="flex flex-wrap gap-2 mb-3">
                 <button id="tabEntries" onclick="showView('entries')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-white text-green-900">Entries</button>
                 <button id="tabReport" onclick="showView('report')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-file-excel mr-1"></i>Report</button>
                 <button id="tabLoc" onclick="showView('locations')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-file-excel mr-1"></i>Locations</button>
                 <button id="tabTargets" onclick="showView('targets')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-bullseye mr-1"></i>Planting Targets</button>
                 <button id="tabTickets" onclick="showView('tickets')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-ticket-alt mr-1"></i>Tickets<span id="tktBadge"></span></button>
                 <button id="tabAdmin" onclick="showView('admin')" class="hidden px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-user-shield mr-1"></i>Admin</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-6 text-center text-xs sm:text-sm border-t border-green-700 pt-2">
-                <div><div class="font-bold">Target</div><div class="opacity-80">3443.000 Ha <br> 105.700 Lakhs</div><div id="targetRf" class="hdr-rf"></div></div>
-                <div><div class="font-bold">Achievement</div><div id="achieveStats" class="opacity-80">...</div><div id="achieveRf" class="hdr-rf"></div></div>
-                <div><div class="font-bold">Balance</div><div id="balanceStats" class="opacity-80">...</div><div id="balanceRf" class="hdr-rf"></div></div>
+                <button onclick="logout()" class="bg-red-500 text-white px-4 py-1.5 rounded-lg hover:bg-red-600 transition text-sm font-semibold" style="margin-left:auto"><i class="fas fa-right-from-bracket mr-1"></i>Logout</button>
             </div>
         </header>
 
@@ -390,7 +434,7 @@
                 <h3>Target - Outside RF and Inside RF</h3>
                 <p>Split the district target between plantations outside and inside Reserve Forest.</p>
                 <div class="rf-grid"><span></span><b>Area (Ha)</b><b>Seedlings (Lakhs)</b>
-                    <span>Outside RF</span><input id="rfOH" type="number" min="0" step="any" oninput="rfSum()"><input id="rfOL" type="number" min="0" step="any" oninput="rfSum()">
+                    <span>Outside RF <small style="opacity:.7">(target &minus; inside)</small></span><input id="rfOH" type="number" readonly tabindex="-1" style="background:#f3f4f6"><input id="rfOL" type="number" readonly tabindex="-1" style="background:#f3f4f6">
                     <span>Inside RF</span><input id="rfIH" type="number" min="0" step="any" oninput="rfSum()"><input id="rfIL" type="number" min="0" step="any" oninput="rfSum()"></div>
                 <p id="rfSum" style="font-size:.78rem"></p><p id="rfMsg" role="alert" style="color:#b91c1c;font-size:.85rem"></p>
                 <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="ne-btn" onclick="document.getElementById('rfModal').classList.add('hidden')">Cancel</button><button type="submit" class="ne-btn primary">Save</button></div>
@@ -402,11 +446,11 @@
                     <button type="button" class="ne-rbtn" onclick="neCollapse(false)" title="Expand New Entry" aria-label="Expand New Entry"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h12"/><path d="m10 7 5 5-5 5"/><path d="M20 5v14"/></svg></button>
                     <span class="ne-rsep"></span>
                     <button type="button" class="ne-rbtn" onclick="neCollapse(false)" title="New Entry" aria-label="New Entry"><i class="fas fa-seedling"></i></button>
-                    <span class="ne-rbtn" title="Department"><i class="fas fa-building"></i></span>
-                    <span class="ne-rbtn" title="Planted date"><i class="fas fa-calendar-day"></i></span>
-                    <span class="ne-rbtn" title="Inside / outside RF"><i class="fas fa-tree"></i></span>
-                    <span class="ne-rbtn" title="Plants and area"><i class="fas fa-ruler-combined"></i></span>
-                    <span class="ne-rbtn" title="Source of plants"><i class="fas fa-warehouse"></i></span>
+                    <button type="button" class="ne-rbtn" onclick="neJump('neSide','dept')" title="Department" aria-label="Department"><i class="fas fa-building"></i></button>
+                    <button type="button" class="ne-rbtn" onclick="neJump('neSide','date')" title="Planted date" aria-label="Planted date"><i class="fas fa-calendar-day"></i></button>
+                    <button type="button" class="ne-rbtn" onclick="neJump('neSide','landType')" title="Inside / outside RF" aria-label="Inside / outside RF"><i class="fas fa-tree"></i></button>
+                    <button type="button" class="ne-rbtn" onclick="neJump('neSide','plants')" title="Plants and area" aria-label="Plants and area"><i class="fas fa-ruler-combined"></i></button>
+                    <button type="button" class="ne-rbtn" onclick="neJump('neSide','source')" title="Source of plants" aria-label="Source of plants"><i class="fas fa-warehouse"></i></button>
                 </div>
                 <div class="ne-card">
                 <div class="ne-head"><span class="ne-ico"><i class="fas fa-seedling"></i></span><div style="flex:1;min-width:0"><h2 id="formTitle">New Entry</h2><p>Record plantation work done</p></div>
@@ -470,7 +514,7 @@
 .nav-side .ne-card{background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
 .nav-side .ne-head{background:transparent;border-bottom:1px solid rgba(255,255,255,.18)}
 .nav-side.collapsed{width:64px}
-.nav-side.collapsed:hover .ne-card,.nav-side.collapsed:focus-within .ne-card{width:15rem;background:#14532d;border-radius:0 0 12px 0;max-height:calc(100vh - 160px)}
+.nav-side.collapsed:hover .ne-card,.nav-side.collapsed:focus-within .ne-card{width:15rem;background:#14532d;border-radius:0 0 12px 0;max-height:100vh}
 .nav-side .ne-collapse{display:none}      /* Admin and Report menus: open while the pointer is over them, otherwise a slim strip */
 .nav-side.collapsed:hover .ne-rail,.nav-side.collapsed:focus-within .ne-rail{visibility:hidden}
 .nv-list{display:flex;flex-direction:column;gap:2px;padding:10px 8px}
@@ -487,8 +531,12 @@
 button.ne-rbtn:hover{background:rgba(255,255,255,.18)}
 .ne-rsep{width:28px;height:1px;background:rgba(255,255,255,.25);margin:2px 0 6px}
 .ne-side.collapsed .ne-card{display:none}
-.ne-side.collapsed:hover .ne-card,.ne-side.collapsed:focus-within .ne-card{display:block;position:absolute;top:0;left:0;width:24rem;max-width:90vw;max-height:calc(100vh - 160px);overflow-y:auto;z-index:40;box-shadow:0 18px 48px rgba(0,0,0,.35)}
+.ne-side{position:fixed;top:0;bottom:0;left:0;z-index:45}      /* the left bar runs the full height of the screen, header included */
+#mainContent{transition:padding-left .2s ease}
+.ne-side.collapsed:hover .ne-card,.ne-side.collapsed:focus-within .ne-card{display:block;position:absolute;top:0;left:0;width:24rem;max-width:90vw;max-height:100vh;overflow-y:auto;z-index:40;box-shadow:0 18px 48px rgba(0,0,0,.35)}
 .ne-side.collapsed:hover .ne-rail,.ne-side.collapsed:focus-within .ne-rail{visibility:hidden}
+.ne-side:not(.nav-side).collapsed:hover .ne-rail,.ne-side:not(.nav-side).collapsed:focus-within .ne-rail{visibility:visible}
+.ne-side:not(.nav-side).collapsed:hover .ne-card,.ne-side:not(.nav-side).collapsed:focus-within .ne-card{left:64px;border-radius:0 14px 14px 0}
                 .ne-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
                 .ne-head{display:flex;gap:12px;align-items:center;padding:14px 16px;background:linear-gradient(135deg,#14532d,#15803d);color:#fff}
                 .ne-head h2{font-size:1.05rem;font-weight:700;line-height:1.2} .ne-head p{font-size:.75rem;opacity:.8}
@@ -622,14 +670,16 @@ button.ne-rbtn:hover{background:rgba(255,255,255,.18)}
                         <div style="display:flex;gap:8px;margin:8px 0"><input id="admNewSrc" maxlength="60" placeholder="New nursery or source" class="w-full p-2.5 border rounded-lg bg-white text-sm"><button type="button" onclick="admAddSrc()" class="rounded-lg text-white text-sm font-semibold" style="background:#15803d;padding:8px 16px">Add</button></div>
                         <div id="admSrcList" class="adm-list"></div><p id="admSrcMsg" class="text-sm" style="margin-top:8px"></p>
                     </section>
-                    <section class="bg-white border rounded-xl p-4" style="grid-column:1/-1">
+                    <section class="bg-white border rounded-xl p-4 adm-wide">
                         <h2 class="text-lg font-bold text-green-900">Nursery mapping by department</h2>
                         <p class="text-sm text-gray-500" style="margin:4px 0 8px">Tick the nurseries that supply each department. In Locations, a department's nursery list shows only these (all nurseries if none are ticked).</p>
                         <div id="admNmap"></div>
-                        <h3 class="font-bold text-green-900" style="margin-top:14px">Species by nursery</h3>
-                        <p class="text-sm text-gray-500" style="margin:4px 0 8px">Species from the nursery stock register appear automatically. Add any others here, separated by commas.</p>
-                        <div id="admNsp"></div><p id="admNspMsg" class="text-sm" style="margin-top:8px"></p>
                         <p id="admNmapMsg" class="text-sm" style="margin-top:8px"></p>
+                    </section>
+                    <section class="bg-white border rounded-xl p-4 adm-wide">
+                        <h2 class="text-lg font-bold text-green-900">Species by nursery</h2>
+                        <p class="text-sm text-gray-500" style="margin:4px 0 8px">Species from the nursery stock register appear automatically. Add any others here, separated by commas. Use Allot to give seedlings of a species to a location of a department.</p>
+                        <div id="admNsp"></div><p id="admNspMsg" class="text-sm" style="margin-top:8px"></p>
                     </section>
                 </div>
             </div>
@@ -678,8 +728,9 @@ button.ne-rbtn:hover{background:rgba(255,255,255,.18)}
                         <button type="button" onclick="tgtCsv()" class="rounded-lg text-sm font-semibold" style="background:#fff;border:1px solid #d1d5db;padding:8px 14px">Download CSV</button>
                     </div>
                 </div>
-                <div style="display:flex;gap:12px;align-items:center;font-size:.8rem;color:#4b5563"><span id="tgtCount"></span><button type="button" id="tgtClear" class="rp-link hidden" onclick="tgtClearFilters()">Clear filters</button></div>
-                <div class="bg-white border rounded-xl" style="overflow:auto;max-height:70vh"><table id="tgtTable" class="tgt"><thead></thead><tbody></tbody></table></div>
+                <div style="display:flex;gap:12px;align-items:center;font-size:.8rem;color:#4b5563"><span id="tgtCount"></span><button type="button" id="tgtClear" class="rp-link hidden" onclick="tgtClearFilters()">Clear filters</button><span id="tgtLay" style="margin-left:auto"></span></div>
+                <div id="tgtTblWrap" class="bg-white border rounded-xl" style="overflow:auto;max-height:70vh"><table id="tgtTable" class="tgt"><thead></thead><tbody></tbody></table></div>
+                <div id="tgtAlt"></div>
             </div>
         </main>
         <main id="locView" class="hidden flex-1 flex overflow-hidden">
@@ -688,11 +739,11 @@ button.ne-rbtn:hover{background:rgba(255,255,255,.18)}
                     <button type="button" class="ne-rbtn" onclick="neCollapse(false,'locSide')" title="Expand New Location Entry" aria-label="Expand New Location Entry"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h12"/><path d="m10 7 5 5-5 5"/><path d="M20 5v14"/></svg></button>
                     <span class="ne-rsep"></span>
                     <button type="button" class="ne-rbtn" onclick="neCollapse(false,'locSide')" title="New Location Entry" aria-label="New Location Entry"><i class="fas fa-location-dot"></i></button>
-                    <span class="ne-rbtn" title="Department"><i class="fas fa-building"></i></span>
-                    <span class="ne-rbtn" title="Report date"><i class="fas fa-calendar-day"></i></span>
-                    <span class="ne-rbtn" title="Location and area"><i class="fas fa-map"></i></span>
-                    <span class="ne-rbtn" title="Nursery and species"><i class="fas fa-seedling"></i></span>
-                    <span class="ne-rbtn" title="Photos"><i class="fas fa-camera"></i></span>
+                    <button type="button" class="ne-rbtn" onclick="neJump('locSide','locDept')" title="Department" aria-label="Department"><i class="fas fa-building"></i></button>
+                    <button type="button" class="ne-rbtn" onclick="neJump('locSide','locDate')" title="Report date" aria-label="Report date"><i class="fas fa-calendar-day"></i></button>
+                    <button type="button" class="ne-rbtn" onclick="neJump('locSide','locLocation')" title="Location and area" aria-label="Location and area"><i class="fas fa-map"></i></button>
+                    <button type="button" class="ne-rbtn" onclick="neJump('locSide','locNursery')" title="Nursery and species" aria-label="Nursery and species"><i class="fas fa-seedling"></i></button>
+                    <button type="button" class="ne-rbtn" onclick="neJump('locSide','locPhotos')" title="Photos" aria-label="Photos"><i class="fas fa-camera"></i></button>
                 </div>
                 <div class="ne-card">
                     <div class="ne-head"><span class="ne-ico"><i class="fas fa-location-dot"></i></span><div style="flex:1;min-width:0"><h2 id="locFormTitle">New Location Entry</h2><p>Record a plantation location</p></div>
@@ -1014,6 +1065,7 @@ button.ne-rbtn:hover{background:rgba(255,255,255,.18)}
             </div>
             </div>
         </main>
+        </div>
     </div>
 
     <script>
@@ -1296,41 +1348,46 @@ let openDepartments = new Set();
 // ----- Outside RF / Inside RF split of Target, Achievement and Balance -----
 // the achievement comes from the entries; the target split is set by the administrator (kept in plantation_settings)
 const RF_KEY = 'plantRfTargets.v1';
+const RF_TOT = { ha: 3443, lk: 105.7 };       // district target; Outside RF target = district target - Inside RF target
 let rfTarget = null;      // { out: { ha, lk }, inn: { ha, lk } }
+const rfMake = (ha, lk) => ({ inn: { ha: Math.max(0, +ha || 0), lk: Math.max(0, +lk || 0) }, out: { ha: Math.max(0, RF_TOT.ha - (+ha || 0)), lk: Math.max(0, RF_TOT.lk - (+lk || 0)) } });
 async function rfLoad() {
     try { const m = await sb.from('plantation_settings').select('value').eq('key', RF_KEY).maybeSingle();
         const v = m.data && m.data.value;
-        if (!m.error && v && typeof v === 'object' && !Array.isArray(v) && v.out && v.inn) rfTarget = v; } catch (e) { /* not set yet */ }
+        if (!m.error && v && typeof v === 'object' && !Array.isArray(v) && v.inn) rfTarget = rfMake(v.inn.ha, v.inn.lk); } catch (e) { /* not set yet */ }
 }
 function rfStats(totalA, totalP) {
     const sum = t => allData.filter(r => r.land_type === t).reduce((a, r) => ({ ha: a.ha + Number(r.area_ha || 0), lk: a.lk + Number(r.no_of_plants || 0) / 100000 }), { ha: 0, lk: 0 });
     const out = sum('Outside RF'), inn = sum('Inside RF');
     const none = { ha: totalA - out.ha - inn.ha, lk: (totalP - 0) / 100000 - out.lk - inn.lk };
-    const f = v => v.ha.toFixed(3) + ' Ha &middot; ' + v.lk.toFixed(3) + ' L';
-    const line = (name, v) => `<div><span>${name}</span> ${v}</div>`;
+    const f = v => `<b class="${v.ha < -0.0005 ? 'neg' : ''}">${v.ha.toFixed(3)}</b><b class="${v.lk < -0.0005 ? 'neg' : ''}">${v.lk.toFixed(3)}</b>`;
+    const HD = '<div class="rf-row rf-hd"><span class="rf-n">Split</span><span>Area (Ha)</span><span>Plants (L)</span></div>';
+    const line = (name, v) => `<div class="rf-row"><span class="rf-n">${name}</span>${v}</div>`;
     const el = id => document.getElementById(id);
-    const T = rfTarget, pend = '<em>not set</em>';
-    el('targetRf').innerHTML = (T ? line('Outside RF', f(T.out)) + line('Inside RF', f(T.inn)) : line('Outside RF', pend) + line('Inside RF', pend))
+    const T = rfTarget, pend = '<em class="rf-na">not set</em>';
+    el('targetRf').innerHTML = HD + (T ? line('Outside RF', f(T.out)) + line('Inside RF', f(T.inn)) : line('Outside RF', pend) + line('Inside RF', pend))
         + (me.admin ? '<button type="button" class="hdr-rf-edit" onclick="rfOpen()"><i class="fas fa-pen"></i> Set split</button>' : '');
-    el('achieveRf').innerHTML = line('Outside RF', f(out)) + line('Inside RF', f(inn)) + (none.ha > 0.0005 || none.lk > 0.0005 ? line('Not specified', f(none)) : '');
+    el('achieveRf').innerHTML = HD + line('Outside RF', f(out)) + line('Inside RF', f(inn)) + (none.ha > 0.0005 || none.lk > 0.0005 ? line('Not specified', f(none)) : '');
     const bal = (t, a) => ({ ha: t.ha - a.ha, lk: t.lk - a.lk });
-    el('balanceRf').innerHTML = T ? line('Outside RF', f(bal(T.out, out))) + line('Inside RF', f(bal(T.inn, inn))) : line('Outside RF', pend) + line('Inside RF', pend);
+    el('balanceRf').innerHTML = HD + (T ? line('Outside RF', f(bal(T.out, out))) + line('Inside RF', f(bal(T.inn, inn))) : line('Outside RF', pend) + line('Inside RF', pend));
 }
 function rfOpen() {
     if (!me.admin) return;
     const T = rfTarget || { out: {}, inn: {} };
-    [['rfOH', T.out.ha], ['rfOL', T.out.lk], ['rfIH', T.inn.ha], ['rfIL', T.inn.lk]].forEach(([id, v]) => (document.getElementById(id).value = v || ''));
+    [['rfIH', T.inn.ha], ['rfIL', T.inn.lk]].forEach(([id, v]) => (document.getElementById(id).value = v || ''));
     document.getElementById('rfMsg').textContent = ''; rfSum();
     document.getElementById('rfModal').classList.remove('hidden');
 }
 function rfSum() {
-    const n = id => Number(document.getElementById(id).value || 0);
-    document.getElementById('rfSum').textContent = 'Total: ' + (n('rfOH') + n('rfIH')).toFixed(3) + ' Ha, ' + (n('rfOL') + n('rfIL')).toFixed(3) + ' Lakhs (district target 3443.000 Ha, 105.700 Lakhs)';
+    const n = id => Number(document.getElementById(id).value || 0), T = rfMake(n('rfIH'), n('rfIL'));
+    document.getElementById('rfOH').value = T.out.ha.toFixed(3); document.getElementById('rfOL').value = T.out.lk.toFixed(3);
+    document.getElementById('rfSum').textContent = 'Outside RF = district target (' + RF_TOT.ha.toFixed(3) + ' Ha, ' + RF_TOT.lk.toFixed(3) + ' Lakhs) minus Inside RF' + (n('rfIH') > RF_TOT.ha || n('rfIL') > RF_TOT.lk ? ' - Inside RF is more than the district target.' : '.');
 }
 async function rfSave(e) {
     e.preventDefault();
     const n = id => Math.max(0, Number(document.getElementById(id).value || 0));
-    const v = { out: { ha: n('rfOH'), lk: n('rfOL') }, inn: { ha: n('rfIH'), lk: n('rfIL') } };
+    if (n('rfIH') > RF_TOT.ha || n('rfIL') > RF_TOT.lk) { document.getElementById('rfMsg').textContent = 'Inside RF cannot be more than the district target.'; return; }
+    const v = rfMake(n('rfIH'), n('rfIL'));
     const r = await sb.from('plantation_settings').upsert({ key: RF_KEY, value: v, updated_at: new Date().toISOString() });
     if (r.error) { document.getElementById('rfMsg').textContent = 'Could not save: ' + r.error.message; return; }
     rfTarget = v; document.getElementById('rfModal').classList.add('hidden'); render();
@@ -1467,9 +1524,13 @@ function render() {
         ? 'No entries found for your department: <b>' + (me.depts.map(rptEsc).join(', ') || 'none assigned - ask the administrator') + '</b>.'
         : 'No entries could be read for this login.'}</div>`;
 
-    document.getElementById('achieveStats').innerHTML = `Area: ${totalA.toFixed(3)} Ha<br>Plants: ${(totalP/100000).toFixed(3)} Lakhs`;
+    const kv = (ha, lk) => `<div class="kp-line${ha < 0 ? ' kp-neg' : ''}"><span>Area</span><b>${ha.toFixed(3)}</b><i>Ha</i></div><div class="kp-line${lk < 0 ? ' kp-neg' : ''}"><span>Plants</span><b>${lk.toFixed(3)}</b><i>Lakhs</i></div>`;
+    const pa = Math.max(0, Math.min(100, totalA / 3443 * 100)), pp = Math.max(0, Math.min(100, totalP / 10570000 * 100));
+    document.getElementById('achieveStats').innerHTML = kv(totalA, totalP / 100000);
+    document.getElementById('achieveBar').style.width = pa.toFixed(1) + '%'; document.getElementById('achieveCap').textContent = pa.toFixed(1) + '% of area target · ' + pp.toFixed(1) + '% of plants target';
+    document.getElementById('balanceBar').style.width = (100 - pa).toFixed(1) + '%'; document.getElementById('balanceCap').textContent = (100 - pa).toFixed(1) + '% of area target · ' + (100 - pp).toFixed(1) + '% of plants target left';
     rfStats(totalA, totalP);
-    document.getElementById('balanceStats').innerHTML = `Area: ${(3443-totalA).toFixed(3)} Ha<br>Plants: ${((10570000-totalP)/100000).toFixed(3)} Lakhs`;
+    document.getElementById('balanceStats').innerHTML = kv(3443 - totalA, (10570000 - totalP) / 100000);
 
     // upto / during / cumulative for the chosen month
     const ym = document.getElementById('entMonth').value, ys = document.getElementById('entYearStart').value;
@@ -1575,8 +1636,8 @@ function toggleDept(deptName) {
        
       function showDashboard(username) { 
       document.getElementById('loginOverlay').classList.add('hidden');
-      document.getElementById('mainContent').classList.remove('hidden');
-      document.getElementById('userNameDisplay').innerText = `Welcome, ${username}`;
+      document.getElementById('mainContent').classList.remove('hidden'); sideSync();
+      document.getElementById('userNameDisplay').innerHTML = `<span class="uc-av">${rptEsc((String(username || '?').trim()[0] || '?').toUpperCase())}</span><span class="uc-tx"><b>${rptEsc(username)}</b><small>${me.admin ? 'Administrator' : 'Department user'}</small></span>`;
       document.getElementById('plantForm').classList.toggle('hidden', !(me.can.A || me.can.E));
       document.getElementById('addDeptBtn').classList.toggle('hidden', !me.admin);
       document.getElementById('tabAdmin').classList.toggle('hidden', !me.admin);
@@ -1621,10 +1682,33 @@ function areaFromAcres() {
 document.getElementById('plantForm').addEventListener('reset', () => { areaTyped = false; });
 
         // New Entry panel: expanded, or collapsed to an icon strip that opens while the pointer is over it
+        // the visible left bar is fixed to the full height of the screen, so the page (header included) moves right by its width
+        function sideSync() {
+            const mc = document.getElementById('mainContent'); if (!mc) return;
+            const el = ['neSide', 'locSide', 'admSide', 'rptSide'].map(i => document.getElementById(i)).find(e => e && e.getClientRects().length);
+            mc.style.paddingLeft = el ? (el.classList.contains('collapsed') ? 64 : Math.round(el.getBoundingClientRect().width)) + 'px' : '0px';
+        }
+        window.addEventListener('resize', () => sideSync());
+        // keep the page clear of the bar whenever the bar, a view or the screen size changes (also right after login)
+        (function () {
+            let t = 0; const go = () => { cancelAnimationFrame(t); t = requestAnimationFrame(sideSync); };
+            const start = () => {
+                const mc = document.getElementById('mainContent'); if (!mc) return;
+                if (window.ResizeObserver) { const ro = new ResizeObserver(go); ['neSide', 'locSide', 'admSide', 'rptSide'].forEach(i => { const e = document.getElementById(i); if (e) ro.observe(e); }); }
+                new MutationObserver(go).observe(mc, { attributes: true, attributeFilter: ['class'], subtree: true });
+                go();
+            };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+        })();
+        // a rail icon opens the form and puts the cursor in the matching field
+        function neJump(side, fid) {
+            neCollapse(false, side);
+            setTimeout(() => { const f = document.getElementById(fid); if (f) { f.scrollIntoView({ block: 'center' }); try { f.focus(); } catch (e) { /* hidden field */ } } }, 60);
+        }
         function neCollapse(on, id) {
             id = id || 'neSide';
             const side = document.getElementById(id); if (!side) return;
-            side.classList.toggle('collapsed', on);
+            side.classList.toggle('collapsed', on); sideSync();
             if (on && document.activeElement && document.activeElement.blur) document.activeElement.blur();
             const t = side.querySelector('.ne-collapse'); if (t) t.title = on ? 'Pin open' : 'Collapse (hover the strip to peek)';
             try { localStorage.setItem(id + 'Collapsed', on ? '1' : '0'); } catch (e) { /* storage unavailable */ }
@@ -1649,7 +1733,7 @@ document.getElementById('plantForm').addEventListener('reset', () => { areaTyped
             const icon = t => /user/i.test(t) ? 'fa-users' : /nodal/i.test(t) ? 'fa-address-book' : /login/i.test(t) ? 'fa-chart-column' : /log/i.test(t) ? 'fa-clock-rotate-left' : /mapping/i.test(t) ? 'fa-diagram-project' : /nurser/i.test(t) ? 'fa-seedling' : /depart/i.test(t) ? 'fa-building' : 'fa-folder';
             const secs = [...document.querySelectorAll('#admScroll section')].filter(x => x.querySelector('h2'));
             const items = [{ label: 'Reports / Export', icon: 'fa-share-square', go: () => arOpen() }].concat(secs.map(sec => {
-                const t = sec.querySelector('h2').textContent.trim();
+                const h2 = sec.querySelector('h2'), t = (h2.querySelector('.adm-t') || h2).textContent.trim();
                 return { label: /^(add|edit) user$/i.test(t) ? 'Users' : t, icon: icon(t), go: () => navScroll('admScroll', sec) };
             }));
             navBuild('admSide', items);
@@ -1665,7 +1749,7 @@ document.getElementById('plantForm').addEventListener('reset', () => { areaTyped
             navBuild('rptSide', items);
         }
         const neToggle = id => neCollapse(!document.getElementById(id).classList.contains('collapsed'), id);
-        document.addEventListener('DOMContentLoaded', () => ['neSide', 'locSide'].forEach(id => { try { if (localStorage.getItem(id + 'Collapsed') === '1' || (id === 'neSide' && localStorage.getItem('neCollapsed') === '1')) neCollapse(true, id); else if (id.endsWith('Side') && id !== 'neSide' && id !== 'locSide' && localStorage.getItem(id + 'Collapsed') === null && innerWidth < 900) neCollapse(true, id); } catch (e) { /* ignore */ } }));
+        document.addEventListener('DOMContentLoaded', () => ['neSide', 'locSide'].forEach(id => { try { if (localStorage.getItem(id + 'Collapsed') === '1' || (id === 'neSide' && localStorage.getItem('neCollapsed') === '1')) neCollapse(true, id); else if (localStorage.getItem(id + 'Collapsed') === null && innerWidth < 1500) { neCollapse(true, id); localStorage.removeItem(id + 'Collapsed'); } } catch (e) { /* ignore */ } }));
         function editRecord(id) {
             neCollapse(false);
     const rec = allData.find(r => r.id == id);
@@ -1945,6 +2029,7 @@ function showView(v) {
         document.getElementById(views[k]).classList.toggle('hidden', k !== v);
         document.getElementById(tabs[k]).className = (k === 'admin' && !me.admin ? 'hidden ' : '') + 'px-4 py-1.5 rounded-lg text-sm font-semibold ' + (k === v ? 'bg-white text-green-900' : 'bg-green-800 text-green-100 hover:bg-green-700');
     });
+    setTimeout(sideSync, 0);
     usgModule({ entries: 'Entries', report: 'Report', locations: 'Locations', admin: 'Admin', tickets: 'Tickets', targets: 'Planting targets' }[v] || v);
     if (v === 'report') { rptInit(); navBuildReport(); calDraw(); }
     if (v === 'admin') { admInit(); navBuildAdmin(); }
@@ -3439,7 +3524,7 @@ function admStyleHeads() {
         [/nurseries/i, 'fa-seedling', 'Sources a plantation can be raised from'], [/nursery mapping/i, 'fa-diagram-project', 'Which nurseries serve which department'], [/species/i, 'fa-leaf', 'Stock and allotment of species'], [/ticket/i, 'fa-ticket', 'Requests and issues']];
     document.querySelectorAll('#admScroll section h2').forEach(h => {
         if (h.dataset.styled) return; const t = h.textContent.trim(), m = map.find(x => x[0].test(t)) || [0, 'fa-folder', ''];
-        h.dataset.styled = '1'; const txt = document.createElement('span'); txt.innerHTML = h.innerHTML + (m[2] ? `<span class="adm-sub">${m[2]}</span>` : ''); h.innerHTML = `<span class="adm-ico"><i class="fas ${m[1]}"></i></span>`; h.appendChild(txt);
+        h.dataset.styled = '1'; const txt = document.createElement('span'); txt.innerHTML = '<span class="adm-t">' + h.innerHTML + '</span>' + (m[2] ? `<span class="adm-sub">${m[2]}</span>` : ''); h.innerHTML = `<span class="adm-ico"><i class="fas ${m[1]}"></i></span>`; h.appendChild(txt);
     });
 }
 async function admInit() { if (!me.admin) return; admStyleHeads(); admReset(); admMasters(); ctcAdmin().then(hitsLoad); opsInit(); await admLoadUsers(); }
@@ -4682,6 +4767,7 @@ function tgtRender() {
     { const n = tgtData.filter(tgtPass).length; tgtEl('tgtCount').textContent = tgtFiltering() ? 'Showing ' + n + ' of ' + tgtData.length + ' rows' : tgtData.length + ' rows'; tgtEl('tgtClear').classList.toggle('hidden', !tgtFiltering()); }
     const cols = tgtHead(), t = tgtEl('tgtTable');
     t.tHead.innerHTML = `<tr>${me.admin ? '<th rowspan="2">Action</th>' : ''}<th rowspan="2">Sl.No</th><th rowspan="2">Category</th><th rowspan="2">HOD / Department</th><th rowspan="2">Type of plantation</th>${cols.map(c => `<th colspan="2">${c}</th>`).join('')}<th rowspan="2">Remarks</th></tr><tr>${cols.map(() => `<th>${TGT_AREA}</th><th>${tgtSeedName()}</th>`).join('')}</tr>`;
+    tgtAltDraw();
     const cells = r => r.nums.map((v, i) => `<td class="n">${tgtFmt(v, i)}</td>`).join('');
     t.tBodies[0].innerHTML = tgtRows().map(r => r.kind === 'row'
         ? `<tr>${me.admin ? `<td style="white-space:nowrap"><button type="button" class="tgt-act" onclick="tgtForm(${r.x.id})" title="Edit" aria-label="Edit"><i class="fas fa-pen"></i></button> <button type="button" class="tgt-act del" onclick="tgtDelete(${r.x.id})" title="Delete" aria-label="Delete"><i class="fas fa-trash"></i></button></td>` : ''}<td>${r.sl}</td><td>${rptEsc(r.dep ? deptCat[r.x.department] || '-' : '')}</td><td>${rptEsc(r.dep)}</td><td>${rptEsc(r.type || '-')}</td>${cells(r)}<td>${rptEsc(r.rem)}</td></tr>`
@@ -4817,6 +4903,34 @@ async function tgtDeptDelete(i) {
     const r = await sb.from('plantation_targets').delete().eq('department', o).select('id');
     if (r.error || !r.data || !r.data.length) { tgtDeptSay('Could not delete: ' + (r.error ? r.error.message : 'not allowed, or no rows found.'), true); return; }
     await tgtLoad(); tgtDeptDraw(); tgtDeptSay(r.data.length + ' row(s) of ' + o + ' deleted.'); tgtToast('Department removed from targets.');
+}
+
+// ----- Planting targets: Row (table) / Card / Full text layouts -----
+let tgtLayout = (() => { try { return localStorage.getItem('tgtLayout') || 'row'; } catch (e) { return 'row'; } })();
+function tgtSetLayout(l) { tgtLayout = l; try { localStorage.setItem('tgtLayout', l); } catch (e) { /* private mode */ } tgtAltDraw(); }
+function tgtAltDraw() {
+    const bar = tgtEl('tgtLay'), alt = tgtEl('tgtAlt'), wrap = tgtEl('tgtTblWrap'); if (!bar || !alt || !wrap) return;
+    bar.innerHTML = `<span style="font-size:.72rem;font-weight:600;margin-right:8px">Layout</span><span class="adm-seg">${[['row', 'Row'], ['card', 'Card'], ['text', 'Full text']].map(([v, t]) => `<button type="button" class="${tgtLayout === v ? 'on' : ''}" onclick="tgtSetLayout('${v}')">${t}</button>`).join('')}</span>`;
+    wrap.classList.toggle('hidden', tgtLayout !== 'row'); alt.classList.toggle('hidden', tgtLayout === 'row');
+    if (tgtLayout === 'row') { alt.innerHTML = ''; return; }
+    const cols = tgtHead(), rows = tgtRows(), act = x => me.admin ? `<span style="white-space:nowrap"><button type="button" class="tgt-act" onclick="tgtForm(${x.id})" title="Edit" aria-label="Edit"><i class="fas fa-pen"></i></button> <button type="button" class="tgt-act del" onclick="tgtDelete(${x.id})" title="Delete" aria-label="Delete"><i class="fas fa-trash"></i></button></span>` : '';
+    const f = (v, i) => tgtFmt(v, i) === '-' ? '0' : tgtFmt(v, i);
+    const mini = r => { const a = r.nums.filter((_, i) => !(i % 2)), sd = r.nums.filter((_, i) => i % 2);
+        return `<div style="overflow-x:auto"><table class="tgt-mini"><thead><tr><th></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody><tr><td>Area (Ha / Km)</td>${a.map((v, k) => `<td>${f(v, k * 2)}</td>`).join('')}</tr><tr><td>Seedlings (${tgtUnit === 'lakhs' ? 'Lakhs' : 'Nos'})</td>${sd.map((v, k) => `<td>${f(v, k * 2 + 1)}</td>`).join('')}</tr></tbody></table></div>`; };
+    const line = r => cols.map((c, k) => `${c}: ${f(r.nums[k * 2], k * 2)} Ha, ${f(r.nums[k * 2 + 1], k * 2 + 1)} ${tgtUnit === 'lakhs' ? 'lakh' : ''} seedlings`).join('; ');
+    if (tgtLayout === 'card') {
+        const groups = [], sums = [];
+        rows.forEach(r => { if (r.kind === 'row') { let g = groups[groups.length - 1]; const dep = r.x.department; if (!g || g.dep !== dep) { g = { dep, items: [], sub: null }; groups.push(g); } g.items.push(r); } else if (r.kind === 'sub') groups[groups.length - 1].sub = r; else sums.push(r); });
+        alt.innerHTML = `<div class="adm-cards" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr))">${groups.map(g => `<div class="adm-card"><div class="t"><span class="adm-av">${admIni(g.dep)}</span><div style="min-width:0;flex:1">${rptEsc(g.dep)}${deptCat[g.dep] ? `<div><span class="adm-badge">${rptEsc(deptCat[g.dep])}</span></div>` : ''}</div></div>
+            ${g.items.map(r => `<div style="border-top:1px solid #f3f4f6;padding-top:6px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:.82rem">${rptEsc(r.type || 'Not specified')}</b>${act(r.x)}</div>${mini(r)}${r.rem ? `<div class="kv" style="margin-top:4px"><i class="far fa-comment"></i><span>${rptEsc(r.rem)}</span></div>` : ''}</div>`).join('')}
+            ${g.sub ? `<div style="border-top:1px solid #86efac;padding-top:6px"><b style="font-size:.82rem;color:#14532d">Total of the department</b>${mini(g.sub).replace('<tr><td>', '<tr class="t"><td>')}</div>` : ''}</div>`).join('') || '<p style="color:#6b7280">No targets yet.</p>'}
+            ${sums.map(r => `<div class="adm-card sum"><div class="t"><span class="adm-av" style="border-radius:10px"><i class="fas fa-sigma"></i>&Sigma;</span>${rptEsc(r.label)}</div>${mini(r)}</div>`).join('')}</div>`;
+    } else {
+        let n = 0;
+        alt.innerHTML = `<div class="adm-text bg-white border rounded-xl" style="padding:6px 16px">${rows.map(r => r.kind === 'row'
+            ? `<div><span><b>${r.sl ? r.sl + '. ' : ''}${rptEsc(r.dep || r.x.department)}</b>${deptCat[r.x.department] ? ' (' + rptEsc(deptCat[r.x.department]) + ')' : ''} &mdash; ${rptEsc(r.type || 'Not specified')}. ${line(r)}.${r.rem ? ' Remarks: ' + rptEsc(r.rem) + '.' : ''}</span>${act(r.x)}</div>`
+            : `<div style="background:#f0fdf4;font-weight:700"><span>${rptEsc(r.label)}. ${line(r)}.</span></div>`).join('') || '<div>No targets yet.</div>'}</div>`;
+    }
 }
 function tgtAskClose() { tgtEl('tgtAsk').classList.add('hidden'); }
 function tgtDelete(id) {

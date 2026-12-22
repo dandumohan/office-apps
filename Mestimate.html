@@ -528,6 +528,157 @@ body:not(.sb-collapsed) .sidebar:not(:hover):not(:has(:focus-visible)):not(:focu
 body:not(.sb-collapsed) .sidebar:not(:hover):not(:has(:focus-visible)):not(:focus-within:has(select:focus)) :is(.navitem span,.wordmark,.navgroup,#officeWrap,.uname,.userbtn>svg,#sbClose,.usermenu){display:none}
 }
 @media (prefers-reduced-motion:reduce){.sidebar{transition:none}}
+/* M coin toss */
+.coin{position:relative;flex:none;display:inline-block;width:42px;height:42px;margin:0 8px 0 0;transform-style:preserve-3d;animation:toss 7.2s ease-in-out infinite}
+.coin i,.coin b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0a283,#d97757 60%,#b85f40);border:2px solid #f6c9b4;color:#fff;font:700 16px/1 var(--serif);font-style:normal;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.coin b{transform:rotateY(180deg)}
+.coin .mk{position:relative;width:20px;height:18px}
+.coin .m,.coin .ico{position:absolute;inset:0;margin:auto}
+.coin .m{display:grid;place-items:center}
+.coin .ico{width:18px;height:18px;opacity:0}
+.coin i .ico{animation:icoA 7.2s linear infinite}.coin i .m{animation:mA 7.2s linear infinite}
+.coin b .ico{animation:icoB 7.2s linear infinite}.coin b .m{animation:mB 7.2s linear infinite}
+@keyframes icoA{0%{opacity:1}5%,74%{opacity:0}78%,100%{opacity:1}}
+@keyframes mA{0%{opacity:0}5%,74%{opacity:1}78%,100%{opacity:0}}
+@keyframes icoB{0%,24%{opacity:0}28%,50%{opacity:1}55%,100%{opacity:0}}
+@keyframes mB{0%,24%{opacity:1}28%,50%{opacity:0}55%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.coin .ico{animation:none!important;opacity:1}.coin .m{display:none}}
+.coin small{font:700 7px/1 system-ui,sans-serif;letter-spacing:0;color:#000}
+.side-head{padding-top:14px}
+.auth-title{display:flex;align-items:center}
+.auth-title .coin{margin-right:12px}
+@keyframes toss{
+0%{transform:perspective(200px) translateY(0) rotateY(0)}
+20%{transform:perspective(200px) translateY(-.3em) rotateY(900deg);animation-timing-function:ease-in}
+27.5%{transform:perspective(200px) translateY(0) rotateY(1260deg)}
+31%{transform:perspective(200px) translateY(-.08em) rotateY(1260deg)}
+35%,50%{transform:perspective(200px) translateY(0) rotateY(1260deg)}
+70%{transform:perspective(200px) translateY(-.3em) rotateY(1800deg);animation-timing-function:ease-in}
+77.5%{transform:perspective(200px) translateY(0) rotateY(2160deg)}
+81%{transform:perspective(200px) translateY(-.08em) rotateY(2160deg)}
+85%,100%{transform:perspective(200px) translateY(0) rotateY(2160deg)}}
+@media (prefers-reduced-motion:reduce){.coin{animation:none}}
+/* coin as the dot of the i in Estimate */
+.idot{position:relative;display:inline-block;margin:0 .1em}
+.idot .coin{position:absolute;left:50%;top:.02em;width:.58em;height:.58em;margin:0 0 0 -.29em}
+.idot .coin :is(i,b){font-size:.34em;border-width:1px;gap:0}
+.idot .coin small{display:none}
+.idot .coin .mk{width:1.15em;height:1.15em}
+.idot .coin .ico{width:1.15em;height:1.15em;stroke-width:2.2}
+.auth-title{display:block}
+.wordmark{font-size:32px}
+.auth-info h1{font-size:56px;line-height:1.3}
+.idot .coin{width:.62em;height:.62em;margin-left:-.31em;top:.0em}
+@media (max-width:440px){.auth-info h1{font-size:44px}}
+.idot .tag{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:-.2em;padding:1px 6px;border-radius:999px;background:#d97757;color:#000;font:700 max(9px,.2em)/1.3 system-ui,sans-serif;white-space:nowrap;opacity:0;pointer-events:none}
+.idot .tagA{animation:icoA 7.2s linear infinite}.idot .tagB{animation:icoB 7.2s linear infinite}
+@media (prefers-reduced-motion:reduce){.idot .tagA{animation:none;opacity:1}.idot .tagB{display:none}}
+.side-head{padding-bottom:20px}
+.auth-info h1{margin-bottom:22px}
+/* big coin above the i, labels inside the circle */
+.idot .tag{display:none}
+.idot .coin{width:1.1em;height:1.1em;margin-left:-.55em;top:-.66em}
+.idot .coin :is(i,b){font-size:.3em;border-width:2px;gap:.2em}
+.idot .coin small{display:block;font:700 max(6.5px,.5em)/1 system-ui,sans-serif;color:#000;letter-spacing:-.01em}
+.idot .coin .mk{width:1.5em;height:1.5em}
+.idot .coin .ico{width:1.5em;height:1.5em;stroke-width:1.8}
+.idot .coin .m{font-size:1.3em}
+.side-head{padding-top:44px;padding-bottom:10px}
+.auth-info{padding-top:80px}.auth-info h1{margin-bottom:12px}
+@media (max-width:760px){.auth-info{padding-top:60px}}
+/* larger name, coin sized to sit on the i */
+.wordmark{font-size:40px}
+.auth-info h1{font-size:72px}
+.idot{margin:0 .14em 0 .12em}
+.idot .coin{width:.85em;height:.85em;margin-left:-.425em;top:-.38em}
+.idot .coin :is(i,b){font-size:.23em;gap:.25em}
+.idot .coin small{font:700 max(6.5px,.5em)/1 system-ui,sans-serif}
+.side-head{padding-top:40px}
+@media (max-width:760px){.auth-info h1{font-size:60px}}
+@media (max-width:440px){.auth-info h1{font-size:48px}}
+.coin .cap{position:relative;display:block;width:100%;height:max(7px,.55em)}
+.coin .cap small{position:absolute;left:0;right:0;top:0;display:block;text-align:center;white-space:nowrap;opacity:0}
+.coin i .nm{animation:mA 7.2s linear infinite}.coin i .lb{animation:icoA 7.2s linear infinite}
+.coin b .nm{animation:mB 7.2s linear infinite}.coin b .lb{animation:icoB 7.2s linear infinite}
+@media (prefers-reduced-motion:reduce){.coin .nm{display:none}.coin .lb{animation:none!important;opacity:1}}
+/* recent estimates as chips */
+#recList{display:flex;flex-wrap:wrap;gap:6px;padding:6px 4px 4px}
+#recList[hidden]{display:none}
+#recList .navitem.sub{width:auto;max-width:100%;min-height:28px;padding:0 12px;gap:0;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px}
+#recList .navitem.sub span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#recList .navitem.sub:hover{background:var(--surface2)}
+#recList .navitem.sub.active{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
+#recList .navempty{padding:4px 6px}
+/* larger name */
+.wordmark{font-size:46px;line-height:1.1}
+.auth-info h1{font-size:90px}
+.side-head{padding-top:48px}.auth-info{padding-top:96px}
+@media (max-width:760px){.auth-info h1{font-size:76px}.auth-info{padding-top:72px}}
+@media (max-width:440px){.auth-info h1{font-size:60px}}
+/* picked-task cart */
+.cart{position:fixed;right:20px;bottom:20px;z-index:26;display:none;align-items:center;gap:10px;padding:8px 18px 8px 14px;border:0;border-radius:999px;background:#1f5c43;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:pointer;font:inherit}
+body:has(#app:is([data-view="new"],[data-view="pick"]):not([hidden])) .cart{display:flex}
+.cart .cbadge{position:absolute;left:30px;top:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#d97757;color:#fff;font:700 12px/22px system-ui,sans-serif;text-align:center}
+.cart .cinfo{display:flex;flex-direction:column;text-align:left;line-height:1.15}
+.cart small{font-size:11px;opacity:.85}
+.cart b{font-size:15px;font-variant-numeric:tabular-nums}
+.cart.bump{animation:cbump .45s ease}
+.cart.shake{animation:cshake .45s ease}
+.cbadge.pop{animation:cpop .35s ease}
+@keyframes cbump{30%{transform:scale(1.15)}60%{transform:scale(.95)}}
+@keyframes cshake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@keyframes cpop{40%{transform:scale(1.5)}}
+.fly{position:fixed;left:0;top:0;z-index:60;pointer-events:none;padding:4px 10px;border-radius:999px;background:#d97757;color:#fff;font:700 12px/1.2 system-ui,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.3);white-space:nowrap}
+.fly.out{background:#8a2f2f}
+@media (max-width:860px){.cart{right:12px;bottom:12px}}
+.cart.inline{position:relative;right:auto;bottom:auto;z-index:auto;width:100%;margin:12px 0;border-radius:12px;box-shadow:none;padding:10px 18px 10px 16px}
+.cart.inline .cinfo{flex-direction:row;align-items:baseline;gap:10px}
+.cart.inline small{font-size:13px}.cart.inline b{font-size:17px}
+#addSel{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:0 12px}
+#addSel .selbadge{position:absolute;right:-7px;top:-8px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#d97757;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center}
+.cart.inline{width:auto;margin:0 auto 0 4px;padding:4px 14px 4px 10px;gap:8px;font-size:13px;vertical-align:middle}
+.cart.inline small{display:none}.cart.inline b{font-size:14px}.cart.inline svg{width:20px;height:20px}.cart.inline .cbadge{left:22px;top:-8px}
+#addSel{gap:8px;padding:0 14px;border-radius:999px;background:#1f5c43;border-color:#1f5c43;color:#fff}
+#addSel:disabled{opacity:.45}
+#addSel .selval{font:700 13px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#addSel .selbadge.pop{animation:cpop .35s ease}
+.selbump{animation:cbump .45s ease}
+/* estimate row buttons as chips */
+.row-actions{flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.row-actions .btn.small{min-height:26px;padding:2px 12px;border-radius:999px;font-size:12.5px;font-weight:600;line-height:1.3;white-space:nowrap;background:color-mix(in srgb,var(--muted) 12%,transparent);border:1px solid color-mix(in srgb,var(--muted) 30%,transparent);color:var(--fg)}
+.row-actions .btn.small:hover{filter:brightness(.95);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.row-actions .btn.small[data-open]{background:#1f5c43;border-color:#1f5c43;color:#fff}
+.row-actions .btn.small[data-wf]{background:#e3efe8;border-color:#8fbfa6;background:color-mix(in srgb,#1f7a52 16%,transparent);border-color:color-mix(in srgb,#1f7a52 45%,transparent);color:#1f7a52}
+.row-actions .btn.small[data-det]{background:#f9e6df;border-color:#e8b3a0;background:color-mix(in srgb,#d97757 16%,transparent);border-color:color-mix(in srgb,#d97757 50%,transparent);color:#b85f40}
+.row-actions .btn.small.danger{background:#f8e3e0;border-color:#e5aaa3;background:color-mix(in srgb,#c0392b 12%,transparent);border-color:color-mix(in srgb,#c0392b 40%,transparent);color:#c0392b}
+/* responsive: web and mobile */
+.idot{margin:0 .05em}
+img,svg,video{max-width:100%}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.panel>header{flex-wrap:wrap}
+@media (max-width:760px){
+  .auth{display:flex;flex-direction:column;margin:0 auto;border-radius:0;border-left:0;border-right:0;min-height:100vh}
+  .auth-info{display:contents}
+  .auth-info h1,.auth-info>p,.auth-info .clock{order:0;background:#17382c;margin:0}
+  .auth-info h1{padding:52px 20px 0;font-size:64px;line-height:1.3}
+  .auth-info>p{padding:0 20px 6px;color:#bcd0c5}
+  .auth-info .clock{padding:0 20px 24px}
+  .auth-form{order:1;padding:24px 20px}
+  .auth-info ul{order:2;background:#17382c;padding:8px 20px 28px}
+  .upd-body{max-height:none}
+}
+@media (max-width:860px){
+  .panel>header .hdr-actions{margin-left:auto}
+  .row-actions{justify-content:flex-start}
+  .cart.inline{margin:0 auto 0 4px}
+  .lbar{flex-wrap:wrap}
+  table{font-size:13px}
+}
+@media (max-width:480px){
+  body{font-size:15px}
+  .btn,.btn.small{min-height:34px}
+  input,select,textarea{font-size:16px}
+}
 </style>
 
 </head>
@@ -536,7 +687,8 @@ body:not(.sb-collapsed) .sidebar:not(:hover):not(:has(:focus-visible)):not(:focu
 <aside class="sidebar" id="sidebar" aria-label="Main navigation">
   <div class="side-head">
     <button class="iconbtn" id="sbClose" type="button" title="Close sidebar" aria-label="Close sidebar"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="3"/><path d="M7.5 3.5v13"/></svg></button>
-    <span class="wordmark">Mestimate</span>
+    
+    <span class="wordmark">Est<span class="idot">ı<span class="coin" aria-hidden="true"><i><span class="mk"><span class="m">M</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 9.7v4.6M9 14.3V19"/></svg></span><span class="cap"><small class="nm">Mohan</small><small class="lb">Material</small></span></i><b><span class="mk"><span class="m">M</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8.2 10a3.8 3.8 0 0 1 7.6 0zM6.5 10h11M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></svg></span><span class="cap"><small class="nm">Mohan</small><small class="lb">Men</small></span></b></span><span class="tag tagA">Material</span><span class="tag tagB">Men</span></span>mate</span>
   </div>
   <nav class="sidenav">
     <button class="navitem" id="navEst" type="button"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10"/><circle cx="3.5" cy="5" r=".6"/><circle cx="3.5" cy="10" r=".6"/><circle cx="3.5" cy="15" r=".6"/></svg><span>Estimates</span></button>
@@ -578,7 +730,7 @@ body:not(.sb-collapsed) .sidebar:not(:hover):not(:has(:focus-visible)):not(:focu
 <div id="login" hidden>
 <div class="auth">
   <section class="auth-info">
-    <h1>Mestimate</h1>
+    <h1 class="auth-title">Est<span class="idot">ı<span class="coin" aria-hidden="true"><i><span class="mk"><span class="m">M</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 9.7v4.6M9 14.3V19"/></svg></span><span class="cap"><small class="nm">Mohan</small><small class="lb">Material</small></span></i><b><span class="mk"><span class="m">M</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8.2 10a3.8 3.8 0 0 1 7.6 0zM6.5 10h11M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></svg></span><span class="cap"><small class="nm">Mohan</small><small class="lb">Men</small></span></b></span><span class="tag tagA">Material</span><span class="tag tagB">Men</span></span>mate</h1>
     <p>FSR estimate entry, Ananthapuramu Circle, FSR 2026-27</p>
     <div class="clock">In operation for <b class="opsClock"></b></div>
     <ul aria-label="Features">
@@ -614,6 +766,8 @@ body:not(.sb-collapsed) .sidebar:not(:hover):not(:has(:focus-visible)):not(:focu
   </section>
 </div>
 </div>
+
+<button class="cart" id="cart" type="button" title="Go to picked tasks" aria-label="Picked tasks cart"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2 10h10.3l1.8-7.5H6.3"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg><span class="cbadge" id="cartN">0</span><span class="cinfo"><small>Picked tasks</small><b id="cartV">0</b></span></button>
 
 <div class="modal" id="opsModal" hidden>
   <div class="sheet">
@@ -708,7 +862,7 @@ body:not(.sb-collapsed) .sidebar:not(:hover):not(:has(:focus-visible)):not(:focu
       <div class="lcol"><span class="lbl caps">Layout</span><div class="seg" id="fLay"><button type="button" data-lay="rows" class="on">Rows</button><button type="button" data-lay="grid">Grid</button><button type="button" data-lay="full">Full text</button></div></div>
       <div class="lcol"><label class="lbl caps" for="fSort">Sort by</label><select class="lsel" id="fSort"><option value="default">Default order</option><option value="code">FSR code</option><option value="desc">Description (A → Z)</option><option value="rate_asc">Rate (low → high)</option><option value="rate_desc">Rate (high → low)</option></select></div>
     </div>
-    <div class="tools"><button class="btn small" id="selAll" type="button" title="Tick or untick every item shown">Select all shown</button><button class="btn small primary" id="addSel" type="button" disabled>Add selected (0)</button></div>
+    <div class="tools"><button class="btn small" id="selAll" type="button" title="Tick or untick every item shown">Select all shown</button><button class="btn small primary" id="addSel" type="button" disabled title="Add selected (0)" aria-label="Add selected (0)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2 10h10.3l1.8-7.5H6.3"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg><span class="selbadge" hidden>0</span><span class="selval" hidden></span></button></div>
     <div class="scroll tall"><table><thead><tr><th></th><th>FSR Code</th><th>Description of work with detailed specifications</th><th></th></tr></thead><tbody id="fsrBody"></tbody></table><div class="fgrid" id="fsrGrid" hidden></div></div>
   </section>
   </aside>
@@ -1347,6 +1501,37 @@ $('loginForm').onsubmit=async e=>{
   finally{ $('lGo').disabled=false; }
 };
 $('logoutBtn').onclick=signOut;
+/* ---------- picked-task cart: fly-in / fly-out, count and value ---------- */
+var cartPrev=0, cartAct=null;
+function cartMark(kind,el,x,y){ const r=el&&el.getBoundingClientRect?el.getBoundingClientRect():null; cartAct={t:Date.now(),kind,x:r?r.left+r.width/2:x,y:r?r.top+r.height/2:y}; }
+document.addEventListener('click',e=>{ const t=e.target.closest?e.target:e.target.parentElement; if(!t) return; let el;
+  if(el=t.closest('[data-pick],[data-copy],#addSel,#addNewBtn')) cartMark('add',el);
+  else if(el=t.closest('[data-del]')) cartMark('del',el.closest('tr')||el);
+  else if(el=t.closest('#clearBtn')) cartMark('del',el); },true);
+$('lineBody').closest('.panel').addEventListener('drop',e=>cartMark('add',null,e.clientX,e.clientY),true);
+function cartFly(kind,label,delay){
+  const c=$('cartN').getBoundingClientRect(), tx=c.left+c.width/2, ty=c.top+c.height/2, a=cartAct;
+  let sx=a.x, sy=a.y, ex=tx, ey=ty;
+  if(kind==='del'){ const f=$('fsrPanel').getBoundingClientRect(); sx=tx; sy=ty; ex=($('app').classList.contains('nofsr')||!f.width)?tx-220:f.left+f.width/2; ey=($('app').classList.contains('nofsr')||!f.height)?ty-140:Math.min(Math.max(f.top+60,40),innerHeight-60); }
+  const el=document.createElement('div'); el.className='fly'+(kind==='del'?' out':''); el.textContent=label; document.body.append(el);
+  const w=el.offsetWidth/2, h=el.offsetHeight/2, my=Math.min(sy,ey)-90, mx=(sx+ex)/2;
+  const f=(x,y,sc,o)=>({transform:'translate('+(x-w)+'px,'+(y-h)+'px) scale('+sc+')',opacity:o});
+  const an=el.animate([f(sx,sy,1,1),{...f(mx,my,1.1,1),offset:.45},f(ex,ey,kind==='del'?.9:.25,kind==='del'?0:.5)],{duration:750,delay,easing:'cubic-bezier(.45,0,.55,1)',fill:'both'});
+  an.onfinish=()=>{ el.remove(); const cart=$('cart'); cart.classList.remove('bump','shake'); void cart.offsetWidth; cart.classList.add(kind==='del'?'shake':'bump'); const n=$('cartN'); n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); };
+}
+function cartSync(){
+  if(typeof cur==='undefined'||!cur||!cur.lines) return;
+  const n=cur.lines.length; $('cartN').textContent=n; $('cartV').textContent=$('grand').textContent;
+  if(n!==cartPrev){
+    if(cartAct&&Date.now()-cartAct.t<1500&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&$('cart').offsetParent!==null){
+      const d=Math.abs(n-cartPrev), add=n>cartPrev; for(let k=0;k<Math.min(d,6);k++){ const ln=add?cur.lines[cartPrev+k]:null; cartFly(add?'add':'del',add?(ln&&ln.code?ln.code:'New task'):'−1',k*90); }
+    }
+    cartAct=null; cartPrev=n;
+  }
+}
+function cartPlace(v){ const c=$('cart'), inl=v==='new'; if(inl){ const h=$('pickPanel').querySelector('header h2'); if(c.previousElementSibling!==h) h.after(c); } else if(c.parentElement!==document.body) document.body.append(c); c.classList.toggle('inline',inl); }
+cartPlace($('app').dataset.view);
+$('cart').onclick=()=>{ if($('app').dataset.view==='pick'){ setFsr(false); setView('new'); } $('pickPanel').scrollIntoView({behavior:'smooth',block:'start'}); };
 /* ---------- operations: counter, live users, module load, errors, updates ---------- */
 const GO_LIVE='2026-12-21T00:00:00+05:30';   /* set to the real go-live date */
 const RELEASES=[['21-12-2026','Login screen','New design, features, version and latest updates'],['21-12-2026','Side bar','Green theme'],['21-12-2026','Operations','Usage, load and error screen']];
@@ -1539,7 +1724,7 @@ function buildChapters(){
 }
 const sel=new Set();
 ['fCircle','fDiv'].forEach(id=>$(id).addEventListener('change',()=>{ if(!$('app').hidden){ try{ renderFsr(); }catch(e){} } }));
-function selUi(){ const n=sel.size,b=$('addSel'); b.textContent='Add selected ('+n+')'; b.disabled=!n; }
+function selUi(){ const n=sel.size,b=$('addSel'), t='Add selected ('+n+')'; b.title=t; b.setAttribute('aria-label',t); const g=b.querySelector('.selbadge'); g.textContent=n; g.hidden=!n; b.disabled=!n; const v=b.querySelector('.selval'), tot=items.filter(i=>sel.has(i.code)).reduce((a,i)=>a+(typeof i.rate==='number'?i.rate:0),0); v.textContent=fmt0(tot); v.hidden=!n; b.title=t+(n?' · rates total '+fmt0(tot):''); if(n!==(selUi.p||0)&&n){ b.classList.remove('selbump'); void b.offsetWidth; b.classList.add('selbump'); g.classList.remove('pop'); void g.offsetWidth; g.classList.add('pop'); } selUi.p=n; }
 function rateNum(i){ return typeof i.rate==='number'?i.rate:null; }
 /* grid layout: cards grouped on FSR code, one slider row per group */
 function fsrGroupKey(i){ const p=String(i.code).split('-'); return p.length>=3?p.slice(0,-1).join('-'):(i.sub||'All items'); }
@@ -1686,7 +1871,7 @@ function renderLines(){
   const missing=cur.lines.filter(l=>!(Number(l.rate)>0)).length;
   $('lineNote').textContent=missing?missing+' line(s) have no numeric rate in the FSR. Enter the rate to get an amount.':'';
 }
-function updateTotals(){ const t=cur.lines.reduce((s,l)=>s+l.amount,0); $('grand').textContent=fmt0(t); $('fAmt').value=fmt0(t); }
+function updateTotals(){ const t=cur.lines.reduce((s,l)=>s+l.amount,0); $('grand').textContent=fmt0(t); $('fAmt').value=fmt0(t); cartSync(); }
 $('lineBody').oninput=e=>{
   const f=e.target.dataset.f; if(!f) return; const i=+e.target.dataset.i, l=cur.lines[i];
   l[f]=e.target.value; if(['code','task','unit'].includes(f)) return; l.amount=calc(l); $('amt'+i).textContent=fmt0(l.amount); e.target.classList.remove('bad'); updateTotals();
@@ -2133,7 +2318,7 @@ const fit=(img,mw,mh)=>{ const [w,h]=pngSize(img), k=Math.min(mw/w,mh/h,1); retu
 const markText=mk=>({
   head:'DIGITALLY GENERATED - GENUINE COPY',
   l1:'Document : '+mk.doc+'    Verification code : '+mk.code,
-  l2:'Generated on '+fdt(mk.at)+(mk.by?' by '+mk.by:'')+' through Mestimate. Valid only with this code; any change after generation voids it.'});
+  l2:'Generated on '+fdt(mk.at)+(mk.by?' by '+mk.by:'')+' through Estimate. Valid only with this code; any change after generation voids it.'});
 
 /* ---------- report formats: Word, PDF, Markdown (Excel is generated above) ---------- */
 
@@ -2394,7 +2579,7 @@ $('recList').onclick=e=>{ const b=e.target.closest('[data-recent]'); if(!b) retu
 $('recHead').onclick=()=>{ const h=$('recHead'), o=h.getAttribute('aria-expanded')!=='true'; h.setAttribute('aria-expanded',o?'true':'false'); $('recList').hidden=!o; };
 let lastView='new';
 function setView(v){
-  const app=$('app'); app.dataset.view=v; opsTrack(v);
+  const app=$('app'); app.dataset.view=v; opsTrack(v); cartPlace(v);
   if(v!=='rep'&&v!=='mst'&&v!=='abs'&&v!=='imp'&&v!=='fimp'&&v!=='box'&&v!=='tk') lastView=v;
   $('repModal').hidden=v!=='rep'; $('mstModal').hidden=v!=='mst'; $('absPanel').hidden=v!=='abs'; $('impPanel').hidden=v!=='imp'; $('fiPanel').hidden=v!=='fimp'; $('boxPanel').hidden=v!=='box'; $('tkPanel').hidden=v!=='tk'; if(v==='abs') renderAbs();
   app.classList.remove('fsrwide'); const b=$('sideBtn'); b.setAttribute('aria-pressed','false'); b.title='Expand FSR sidebar'; b.setAttribute('aria-label','Expand FSR sidebar');

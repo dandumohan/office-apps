@@ -5351,6 +5351,291 @@ window.addEventListener('resize', mSync);
 new MutationObserver(mSync).observe(document.getElementById('mainContent'), { attributes: true, attributeFilter: ['class'] });
 mSync();
 </script>
+<style id="kpRotCss">
+#kpStack{display:flex;flex-direction:column;gap:12px}
+#kpStack .kp-card{margin:0!important}
+#kpStack .kp-card.kp-off{display:none}
+#kpStack .kp-card.kp-enter{animation:kpDown .5s ease}
+@keyframes kpDown{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:none}}
+@keyframes kpUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+#kpStack.kp-rev .kp-card.kp-enter{animation-name:kpUp}
+#kpNav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 2px 8px}
+#kpNav button{color:#fff;background:rgba(255,255,255,.14);border-radius:8px;min-width:30px;height:28px;font-size:.8rem;line-height:1}
+#kpNav button:hover{background:rgba(255,255,255,.28)}
+#kpDots{display:flex;gap:6px;flex:1;justify-content:center;align-items:center}
+#kpDots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer}
+#kpDots i.on{background:#86efac}
+@media (prefers-reduced-motion:reduce){#kpStack .kp-card.kp-enter{animation:none}}
+</style>
+<script>
+/* District summary: three cards are shown at a time and the window moves from top to bottom (the card leaving at the bottom comes back in at the top) */
+(function () {
+    const col = document.getElementById('kpCol'); if (!col) return;
+    const SEC = 5000, SHOW = 3; let s = 0, timer = null, paused = false, hold = false, last = -1;
+    const stack = document.createElement('div'); stack.id = 'kpStack';
+    const title = col.querySelector('.kp-title'), row = col.querySelector('.kp-row');
+    const nav = document.createElement('div'); nav.id = 'kpNav';
+    nav.innerHTML = '<button type="button" id="kpPrev" aria-label="Move cards up">&#9650;</button><span id="kpDots"></span><button type="button" id="kpNext" aria-label="Move cards down">&#9660;</button><button type="button" id="kpPlay" aria-label="Pause rotation" title="Pause / play">&#10074;&#10074;</button>';
+    title.insertAdjacentElement('afterend', nav); nav.insertAdjacentElement('afterend', stack);
+    const gather = () => { col.querySelectorAll('.kp-card').forEach(c => { if (c.parentNode !== stack) stack.appendChild(c); }); if (row) row.style.display = 'none'; };
+    const cards = () => [...stack.children];
+    function draw(rev) {
+        gather(); const c = cards(), n = c.length; if (!n) return; s = ((s % n) + n) % n;
+        stack.classList.toggle('kp-rev', !!rev);
+        const first = (rev ? (s + SHOW - 1) : s) % n;       // the card that has just arrived
+        c.forEach((e, k) => { const p = (k - s + n) % n, on = p < SHOW; e.style.order = p; e.classList.toggle('kp-off', !on); e.classList.remove('kp-enter');
+            if (on && n > SHOW && last !== -1 && k === first) { void e.offsetWidth; e.classList.add('kp-enter'); } });
+        const d = document.getElementById('kpDots'); if (d.children.length !== n) d.innerHTML = c.map((_, k) => `<i data-k="${k}"></i>`).join('');
+        [...d.children].forEach((e, k) => e.classList.toggle('on', (k - s + n) % n < SHOW));
+        last = s;
+    }
+    const down = () => { s -= 1; draw(false); };           // window moves down: a new card appears at the top
+    const up = () => { s += 1; draw(true); };
+    function tick() { if (!paused && !hold && !document.hidden && cards().length > SHOW) down(); }
+    function start() { clearInterval(timer); if (!window.matchMedia('(prefers-reduced-motion:reduce)').matches) timer = setInterval(tick, SEC); }
+    function setPaused(p) { paused = p; const b = document.getElementById('kpPlay'); b.innerHTML = p ? '&#9654;' : '&#10074;&#10074;'; b.setAttribute('aria-label', p ? 'Play rotation' : 'Pause rotation'); }
+    document.getElementById('kpNext').onclick = () => { down(); start(); };
+    document.getElementById('kpPrev').onclick = () => { up(); start(); };
+    document.getElementById('kpPlay').onclick = () => setPaused(!paused);
+    document.getElementById('kpDots').onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (k !== undefined) { s = Number(k); draw(false); start(); } };
+    // no rotation while the pointer is over the cards or a dropdown in them is in use
+    col.addEventListener('mouseenter', () => { hold = true; }); col.addEventListener('mouseleave', () => { hold = false; });
+    col.addEventListener('focusin', () => { hold = true; }); col.addEventListener('focusout', () => { hold = false; });
+    col.addEventListener('touchstart', () => { hold = true; clearTimeout(col._t); col._t = setTimeout(() => { hold = false; }, 8000); }, { passive: true });
+    new MutationObserver(() => { if (col.querySelector(':scope > .kp-card')) draw(false); }).observe(col, { childList: true });     // the Department / Agency card is added later
+    draw(false); start();
+})();
+</script>
+<style id="monCss">
+.ent-tbl tbody tr.mon-h td{padding:9px 12px;background:var(--mb);border-top:2px solid var(--ma);border-bottom:1px solid var(--ma);text-align:left;color:#1f2937}
+.ent-tbl tbody tr.mon-h .mn{display:inline-block;background:var(--ma);color:#fff;font-weight:700;font-size:.78rem;letter-spacing:.03em;padding:3px 12px;border-radius:999px;margin-right:10px}
+.ent-tbl tbody tr.mon-h .ms{font-size:.78rem;color:#374151}
+.ent-tbl tbody tr.mon-h .ms b{color:#111827}
+.ent-tbl tbody tr.mr{background:var(--ml)!important}
+.ent-tbl tbody tr.mr td:first-child{border-left:4px solid var(--ma)}
+.ent-tbl tbody tr.mr td{border-bottom:1px solid rgba(0,0,0,.05)}
+.ent-tbl tbody tr.mr:hover{filter:brightness(.96)}
+.ent-tbl tbody tr.mon-s td{background:var(--mb);font-weight:700;color:#111827;border-top:1px solid var(--ma);border-left:0;padding:7px 8px}
+.ent-tbl tbody tr.mon-s td:first-child{border-left:4px solid var(--ma)}
+/* grid and full-text layouts */
+.ent-mon[class*="mc"]{border:1px solid var(--mb);border-left:5px solid var(--ma);border-radius:10px;padding:8px 10px 10px;background:var(--ml)}
+.ent-mon[class*="mc"] .ent-monh{background:var(--mb);border-color:var(--ma)}
+.ent-mon[class*="mc"] .ent-monh b:first-child{color:#111827}
+.ent-mon[class*="mc"] .ent-card{border-color:var(--mb);background:#fff}
+.ent-mon[class*="mc"] .ent-card .h{background:var(--mb);border-color:var(--mb);color:#1f2937}
+.ent-mon[class*="mc"] .ent-txt{border-bottom-color:rgba(0,0,0,.07)}
+@media print{.ent-tbl tbody tr.mr,.ent-tbl tbody tr.mon-h td,.ent-tbl tbody tr.mon-s td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<script>
+/* Entries: every month gets its own colour (same month = same colour in every department), with a month heading and month total */
+const MON_PAL = [['#f0f9ff', '#e0f2fe', '#0284c7'], ['#f5f3ff', '#ede9fe', '#7c3aed'], ['#fdf2f8', '#fce7f3', '#db2777'], ['#fefce8', '#fef08a', '#ca8a04'],
+    ['#f0fdf4', '#dcfce7', '#16a34a'], ['#f0fdfa', '#ccfbf1', '#0d9488'], ['#fff7ed', '#ffedd5', '#ea580c'], ['#fef2f2', '#fee2e2', '#dc2626'],
+    ['#eef2ff', '#e0e7ff', '#4f46e5'], ['#fdf4ff', '#fae8ff', '#c026d3'], ['#f7fee7', '#ecfccb', '#65a30d'], ['#f8fafc', '#e2e8f0', '#475569']];
+{ const st = document.createElement('style'); st.textContent = MON_PAL.map((c, i) => `.mc${i + 1}{--ml:${c[0]};--mb:${c[1]};--ma:${c[2]}}`).join(''); document.head.appendChild(st); }
+const monIdx = key => Math.min(12, Math.max(1, Number(String(key).slice(5, 7)) || 1));
+function entColour(rows, html) {
+    const tmp = document.createElement('div'); tmp.innerHTML = html;
+    const months = entMonths(rows);
+    if (entLayout === 'row') {
+        const tb = tmp.querySelector('.ent-tbl tbody'); if (!tb) return html;
+        const sorted = rows.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))), trs = [...tb.children];
+        if (trs.length !== sorted.length) return html;
+        const cols = tmp.querySelectorAll('.ent-tbl thead th').length || 7, frag = document.createDocumentFragment(), L = v => (v / 1e5).toFixed(3);
+        months.forEach(m => {
+            const c = 'mc' + monIdx(m.key);
+            const h = document.createElement('tr'); h.className = 'mon-h ' + c;
+            h.innerHTML = `<td colspan="${cols}"><span class="mn">${m.label}</span><span class="ms">${m.rows.length} ${m.rows.length === 1 ? 'entry' : 'entries'} &middot; <b>${m.area.toFixed(3)} Ha</b> &middot; ${m.plants.toLocaleString('en-IN')} plants (${L(m.plants)} Lakhs)</span></td>`;
+            frag.appendChild(h);
+            sorted.forEach((r, i) => { if (String(r.date || '').substring(0, 7) === m.key) { trs[i].classList.add('mr', c); frag.appendChild(trs[i]); } });
+            const s = document.createElement('tr'); s.className = 'mon-s ' + c;
+            s.innerHTML = `<td></td><td class="l" colspan="2">Total - ${m.label}</td><td>${m.plants.toLocaleString('en-IN')}</td><td>${m.area.toFixed(3)}</td><td class="l" colspan="${Math.max(1, cols - 5)}" style="color:#374151">${L(m.plants)} Lakhs plants</td>`;
+            frag.appendChild(s);
+        });
+        tb.innerHTML = ''; tb.appendChild(frag);
+    } else {
+        const blocks = [...tmp.querySelectorAll('.ent-mon')];
+        if (blocks.length !== months.length) return html;
+        blocks.forEach((b, i) => b.classList.add('mc' + monIdx(months[i].key)));
+    }
+    return tmp.innerHTML;
+}
+{ const e0 = entDeptBody; entDeptBody = function (rows) { const html = e0.apply(this, arguments); try { return entColour(rows, html); } catch (e) { console.warn(e); return html; } }; }
+</script>
+<style id="regCss">
+.lg-reg{text-align:center;margin-top:14px;font-size:.88rem;color:#4b5563}
+.lg-reg a{color:#15803d;font-weight:700;cursor:pointer;text-decoration:underline}
+#regForm{display:none}
+/* registration form fits the screen: wider two-column card on large screens, compact, scrolls inside the page when short */
+.lg-right{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lg-card{margin:auto;transition:max-width .2s}
+.lg-card.reg-mode{max-width:680px;padding:20px 26px 16px}
+.lg-card.reg-mode .lg-badge{width:40px;height:40px;font-size:1.1rem;margin-bottom:6px;border-radius:12px}
+.lg-card.reg-mode h2{font-size:1.3rem} .lg-card.reg-mode .lg-sub{margin:2px 0 12px;font-size:.8rem}
+.lg-card.reg-mode .lg-note{display:none}
+#regForm.on{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}
+#regForm .lg-fld{margin-bottom:8px}
+#regForm .lg-fld input{padding:9px 12px 9px 36px;font-size:.9rem}
+#regForm .lg-fld > span{margin-bottom:3px;font-size:.74rem}
+#regForm .reg-full{grid-column:1/-1}
+#regForm .lg-go{padding:11px;margin-top:2px}
+#regForm .lg-reg{margin-top:6px}
+@media (max-width:640px){
+  .lg-card.reg-mode{padding:16px 14px 12px;border-radius:14px}
+  #regForm.on{grid-template-columns:1fr}
+  #regForm .lg-fld input{font-size:16px}
+}
+@media (max-height:700px) and (min-width:641px){ .lg-card.reg-mode .lg-badge{display:none} }
+
+#regForm .lg-fld{display:block;margin-bottom:10px}
+#regForm .lg-fld input{padding-left:38px}
+#regMsg{font-size:.85rem;min-height:1.2em;margin:6px 0}
+.reg-st{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.7rem;font-weight:700}
+.reg-st.pending{background:#fef3c7;color:#92400e}.reg-st.approved{background:#dcfce7;color:#166534}.reg-st.rejected{background:#fee2e2;color:#991b1b}
+</style>
+<script>
+/* ===== Registration of new users ===== */
+(function () {
+    const card = document.querySelector('.lg-card'), lf = document.getElementById('loginForm'); if (!card || !lf) return;
+    const fld = (id, label, icon, attrs) => `<label class="lg-fld"><span>${label}</span><div><i class="${icon}"></i><input id="${id}" ${attrs}></div></label>`;
+    const f = document.createElement('form'); f.id = 'regForm'; f.setAttribute('autocomplete', 'off');
+    f.innerHTML = fld('regName', 'Full name *', 'far fa-user', 'maxlength="60" required') + fld('regEmail', 'Email (your login) *', 'far fa-envelope', 'type="email" maxlength="120" required')
+        + fld('regMobile', 'Mobile number', 'fas fa-phone', 'inputmode="numeric" maxlength="10" placeholder="10 digits"') + fld('regDesig', 'Designation', 'far fa-id-badge', 'maxlength="60" placeholder="e.g. Range Officer"')
+        + fld('regDept', 'Department / office *', 'far fa-building', 'maxlength="100" required placeholder="e.g. Social Forestry Division, Chittoor"')
+        + fld('regPw', 'Password * (min. 8 characters)', 'fas fa-lock', 'type="password" minlength="8" autocomplete="new-password" required') + fld('regPw2', 'Confirm password *', 'fas fa-lock', 'type="password" minlength="8" autocomplete="new-password" required')
+        + '<p id="regMsg" role="alert"></p><button type="submit" class="lg-go">Submit registration <i class="fas fa-paper-plane"></i></button>'
+        + '<p class="lg-reg"><a onclick="regShow(false)">Back to sign in</a></p>';
+    lf.insertAdjacentElement('afterend', f);
+    ['regDept', 'regMsg'].forEach(id => { const el = document.getElementById(id); (el.closest('.lg-fld') || el).classList.add('reg-full'); });
+    f.querySelector('button[type=submit]').classList.add('reg-full'); f.querySelector('.lg-reg').classList.add('reg-full');
+    const link = document.createElement('p'); link.id = 'regLink'; link.className = 'lg-reg'; link.innerHTML = 'New user? <a onclick="regShow(true)">Register here</a>'; f.insertAdjacentElement('afterend', link);
+    document.getElementById('regMobile').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+    f.onsubmit = regSubmit;
+})();
+function regShow(on) {
+    document.getElementById('regForm').classList.toggle('on', on); document.querySelector('.lg-card').classList.toggle('reg-mode', on); document.getElementById('loginForm').style.display = on ? 'none' : ''; document.getElementById('regLink').style.display = on ? 'none' : '';
+    const h = document.querySelector('.lg-card h2'), s = document.querySelector('.lg-card .lg-sub');
+    if (h) h.textContent = on ? 'New user registration' : 'Sign in'; if (s) s.textContent = on ? 'Your request is sent to the administrator for approval' : 'Use your registered email and password';
+    regSay('');
+}
+function regSay(t, ok) { const m = document.getElementById('regMsg'); if (m) { m.textContent = t || ''; m.style.color = ok ? '#166534' : '#b91c1c'; } }
+async function regSubmit(e) {
+    e.preventDefault();
+    const g = id => document.getElementById(id).value.trim(), email = g('regEmail').toLowerCase(), pw = document.getElementById('regPw').value;
+    if (pw.length < 8) return regSay('Password must have at least 8 characters.');
+    if (pw !== document.getElementById('regPw2').value) return regSay('The two passwords do not match.');
+    if (g('regMobile') && g('regMobile').length !== 10) return regSay('Mobile number must have 10 digits.');
+    const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true; regSay('Submitting...', true);
+    try {
+        const su = await sb.auth.signUp({ email, password: pw, options: { data: { name: g('regName') } } });
+        const exists = su.error && /already|registered|exists/i.test(su.error.message);
+        if (su.error && !exists) return regSay(su.error.message);
+        const rr = await sb.rpc('plantation_register_request', { p_name: g('regName'), p_email: email, p_mobile: g('regMobile'), p_designation: g('regDesig'), p_department: g('regDept'), p_note: exists ? 'Existing login' : null });
+        if (rr.error) return regSay(/function .*not|does not exist|schema cache/i.test(rr.error.message) ? 'Registration is not set up yet. Please contact the administrator.' : rr.error.message);
+        try { await sb.auth.signOut(); } catch (x) { /* no session */ }
+        e.target.reset();
+        regSay('Registration submitted. You can sign in after the administrator approves it.' + (exists ? ' This email already has a login, so use your existing password.' : ' You may first need to confirm the email sent to you.'), true);
+    } catch (x) { regSay((x && x.message) || String(x)); } finally { btn.disabled = false; }
+}
+
+/* ----- Admin: Registration requests ----- */
+let regList = [], regPending = null;
+(function () {
+    const sc = document.getElementById('admScroll'), form = document.getElementById('admForm'); if (!sc || !form) return;
+    const sec = document.createElement('section'); sec.className = 'bg-white border rounded-xl p-4'; sec.id = 'regSection';
+    sec.innerHTML = '<h2 class="text-lg font-bold text-green-900">Registration requests <span id="regCount" style="font-size:.8rem;font-weight:600;color:#92400e"></span></h2><p class="text-xs text-gray-500">People who registered on the sign-in page. Approve opens the Add user form filled in; reject records the decision.</p>'
+        + '<div style="overflow-x:auto;margin-top:8px"><table class="rp-plain" style="width:100%"><thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Designation</th><th>Department / office</th><th>Requested</th><th>Status</th><th></th></tr></thead><tbody id="regRows"></tbody></table></div><p id="regAdmMsg" class="text-sm" style="min-height:1.2em"></p>';
+    form.closest('section').insertAdjacentElement('beforebegin', sec);
+})();
+async function regLoad() {
+    const r = await sb.from('plantation_registrations').select('*').order('created_at', { ascending: false });
+    const tb = document.getElementById('regRows'); if (!tb) return;
+    if (r.error) { regList = []; tb.innerHTML = `<tr><td colspan="8" class="text-sm text-gray-500">Could not load requests (${rptEsc(r.error.message)}). Run plantation_registrations.sql once in the Supabase SQL Editor.</td></tr>`; return; }
+    regList = r.data || []; const np = regList.filter(x => x.status === 'pending').length;
+    document.getElementById('regCount').textContent = np ? '(' + np + ' pending)' : '';
+    const d = v => String(v || '').slice(0, 10).split('-').reverse().join('-');
+    tb.innerHTML = regList.map((x, i) => `<tr><td>${rptEsc(x.name)}</td><td>${rptEsc(x.email)}</td><td>${rptEsc(x.mobile || '-')}</td><td>${rptEsc(x.designation || '-')}</td><td>${rptEsc(x.department || '-')}</td><td>${d(x.created_at)}</td>
+        <td><span class="reg-st ${x.status}">${x.status}</span>${x.decision_note ? '<br><small>' + rptEsc(x.decision_note) + '</small>' : ''}</td>
+        <td style="white-space:nowrap">${x.status === 'pending' ? `<button type="button" class="rp-link" onclick="regApprove(${i})">Approve</button> &nbsp; <button type="button" class="rp-link" style="color:#b91c1c" onclick="regReject(${i})">Reject</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="text-sm text-gray-500">No registration requests.</td></tr>';
+}
+function regApprove(i) {
+    const x = regList[i]; if (!x) return; admReset(); regPending = x.id;
+    admEl('admFormTitle').textContent = 'Add user (from registration)'; admEl('admName').value = x.name; admEl('admEmail').value = x.email; admEl('admRole').value = 'user'; admRoleChange();
+    admEl('admPwLabel').textContent = 'Password (leave empty if the person set one while registering)';
+    const w = String(x.department || '').toLowerCase(), hit = allDepts.filter(n => { const k = n.toLowerCase(); return w && (w.includes(k) || k.includes(w)); });
+    admChecks(hit); admSay('admMsg', hit.length ? 'Departments ticked from the request - please check them.' : 'Select the departments for this user (requested: ' + (x.department || '-') + ').');
+    admEl('admFormTitle').scrollIntoView({ behavior: 'smooth' });
+}
+async function regReject(i) {
+    const x = regList[i]; if (!x) return; const why = prompt('Reason for rejecting ' + x.email + ' (optional):'); if (why === null) return;
+    const r = await sb.rpc('plantation_registration_decide', { p_id: x.id, p_status: 'rejected', p_note: why });
+    admSay('regAdmMsg', r.error ? r.error.message : 'Request rejected.', !!r.error); await regLoad();
+}
+{ const s0 = admSaveUser; admSaveUser = async function (e) {
+    const id = regPending; await s0.apply(this, arguments);
+    if (id && /^User /.test(admEl('admMsg').textContent) && admEl('admMsg').style.color !== 'rgb(185, 28, 28)') { regPending = null; await sb.rpc('plantation_registration_decide', { p_id: id, p_status: 'approved', p_note: null }); await regLoad(); }
+}; }
+{ const r0 = admReset; admReset = function () { regPending = null; return r0.apply(this, arguments); }; }
+{ const i0 = admInit; admInit = async function () { const r = await i0.apply(this, arguments); regLoad(); return r; }; }
+</script>
+<style id="fpCss">
+.lg-forgot{text-align:right;margin:-4px 2px 0;font-size:.82rem}
+.lg-forgot a{color:#15803d;font-weight:600;cursor:pointer}.lg-forgot a:hover{text-decoration:underline}
+#fpForm,#rpForm{display:none} #fpForm.on,#rpForm.on{display:block}
+#fpForm .lg-fld,#rpForm .lg-fld{display:block;margin-bottom:12px}
+#fpMsg,#rpMsg{font-size:.85rem;min-height:1.2em;margin:6px 0}
+</style>
+<script>
+/* ===== Forgot password: e-mail a reset link, then set a new password ===== */
+const FP_RECOVERY = /type=recovery/.test(location.hash + location.search);      // opened from the e-mailed link
+(function () {
+    const lf = document.getElementById('loginForm'), card = document.querySelector('.lg-card'); if (!lf || !card) return;
+    const fld = (id, label, icon, attrs) => `<label class="lg-fld"><span>${label}</span><div><i class="${icon}"></i><input id="${id}" ${attrs}></div></label>`;
+    const back = '<p class="lg-reg"><a onclick="regShow(false)">Back to sign in</a></p>';
+    const go = lf.querySelector('.lg-go'); const fg = document.createElement('p'); fg.className = 'lg-forgot'; fg.innerHTML = '<a onclick="fpShow(\'forgot\')">Forgot password?</a>'; go.insertAdjacentElement('beforebegin', fg);
+    const fp = document.createElement('form'); fp.id = 'fpForm'; fp.setAttribute('novalidate', '');
+    fp.innerHTML = fld('fpEmail', 'Registered email', 'far fa-envelope', 'type="email" autocomplete="username" placeholder="name@example.com" required') + '<p id="fpMsg" role="alert"></p><button type="submit" class="lg-go">Send reset link <i class="fas fa-paper-plane"></i></button>' + back;
+    const rp = document.createElement('form'); rp.id = 'rpForm';
+    rp.innerHTML = fld('rpPw', 'New password (min. 8 characters)', 'fas fa-lock', 'type="password" minlength="8" autocomplete="new-password" required') + fld('rpPw2', 'Confirm new password', 'fas fa-lock', 'type="password" minlength="8" autocomplete="new-password" required') + '<p id="rpMsg" role="alert"></p><button type="submit" class="lg-go">Set new password <i class="fas fa-check"></i></button>';
+    lf.insertAdjacentElement('afterend', fp); fp.insertAdjacentElement('afterend', rp);
+    fp.onsubmit = fpSend; rp.onsubmit = fpSetNew;
+    if (FP_RECOVERY) setTimeout(() => fpShow('reset'), 0);
+})();
+function fpSay(id, t, ok) { const m = document.getElementById(id); if (m) { m.textContent = t || ''; m.style.color = ok ? '#166534' : '#b91c1c'; } }
+function fpShow(mode) {
+    regShow(false);
+    document.getElementById('loginForm').style.display = 'none'; document.getElementById('regLink').style.display = 'none';
+    document.getElementById('fpForm').classList.toggle('on', mode === 'forgot'); document.getElementById('rpForm').classList.toggle('on', mode === 'reset');
+    const h = document.querySelector('.lg-card h2'), s = document.querySelector('.lg-card .lg-sub');
+    h.textContent = mode === 'reset' ? 'Set new password' : 'Forgot password?';
+    s.textContent = mode === 'reset' ? 'Choose a new password for your account' : 'Enter your registered email and we will send you a reset link';
+    fpSay('fpMsg', ''); fpSay('rpMsg', '');
+}
+{ const r0 = regShow; regShow = function () { document.getElementById('fpForm').classList.remove('on'); document.getElementById('rpForm').classList.remove('on'); return r0.apply(this, arguments); }; }
+async function fpSend(e) {
+    e.preventDefault(); const em = document.getElementById('fpEmail').value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return fpSay('fpMsg', 'Enter a valid email address.');
+    const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true; fpSay('fpMsg', 'Sending...', true);
+    try {
+        const r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.href.split('#')[0].split('?')[0] });
+        if (r.error) return fpSay('fpMsg', /rate|seconds|too many/i.test(r.error.message) ? 'Please wait a minute before asking for another link.' : r.error.message);
+        fpSay('fpMsg', 'If this email is registered, a reset link has been sent. Open it on this device and set a new password.', true);
+    } catch (x) { fpSay('fpMsg', (x && x.message) || String(x)); } finally { btn.disabled = false; }
+}
+async function fpSetNew(e) {
+    e.preventDefault(); const p = document.getElementById('rpPw').value;
+    if (p.length < 8) return fpSay('rpMsg', 'Password must have at least 8 characters.');
+    if (p !== document.getElementById('rpPw2').value) return fpSay('rpMsg', 'The two passwords do not match.');
+    const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true; fpSay('rpMsg', 'Saving...', true);
+    try {
+        const r = await sb.auth.updateUser({ password: p });
+        if (r.error) return fpSay('rpMsg', r.error.message);
+        await sb.auth.signOut(); history.replaceState(null, '', location.href.split('#')[0].split('?')[0]);
+        alert('Your password has been changed. Please sign in with the new password.'); location.reload();
+    } catch (x) { fpSay('rpMsg', (x && x.message) || String(x)); } finally { btn.disabled = false; }
+}
+// the recovery link signs the person in temporarily: stay on the reset form instead of entering the application
+{ const en0 = enter; enter = async function () { if (FP_RECOVERY) return; return en0.apply(this, arguments); }; }
+</script>
 </body>
 
 </html>

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FSR Estimate Entry</title>
+<script>window.__FSR_RECOV=/type=recovery/.test(location.hash);window.__FSR_LINKERR=/error_code=|error=access_denied/.test(location.hash);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
 <style>
@@ -659,12 +660,12 @@ img,svg,video{max-width:100%}
 @media (max-width:760px){
   .auth{display:flex;flex-direction:column;margin:0 auto;border-radius:0;border-left:0;border-right:0;min-height:100vh}
   .auth-info{display:contents}
-  .auth-info h1,.auth-info>p,.auth-info .clock{order:0;background:#17382c;margin:0}
+  .auth-info h1,.auth-info>p{order:0;background:#17382c;margin:0}
   .auth-info h1{padding:52px 20px 0;font-size:64px;line-height:1.3}
   .auth-info>p{padding:0 20px 6px;color:#bcd0c5}
-  .auth-info .clock{padding:0 20px 24px}
+  .auth-info>p{padding-bottom:20px}.auth-info .clock{order:3;background:#17382c;margin:0;padding:0 20px 28px}
   .auth-form{order:1;padding:24px 20px}
-  .auth-info ul{order:2;background:#17382c;padding:8px 20px 28px}
+  .auth-info ul{order:2;background:#17382c;padding:8px 20px 20px}
   .upd-body{max-height:none}
 }
 @media (max-width:860px){
@@ -679,6 +680,51 @@ img,svg,video{max-width:100%}
   .btn,.btn.small{min-height:34px}
   input,select,textarea{font-size:16px}
 }
+/* professional chips on estimate and chapter bands */
+.row-actions .btn.small,.bandact .btn.small{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 13px 0 10px;border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:.01em;line-height:1;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.08);transition:background .15s,box-shadow .15s,transform .1s}
+.row-actions .btn.small::before,.bandact .btn.small::before{content:"";flex:none;width:14px;height:14px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.row-actions .btn.small:hover,.bandact .btn.small:hover{box-shadow:0 3px 8px rgba(0,0,0,.18);transform:translateY(-1px);filter:none}
+.row-actions .btn.small:active,.bandact .btn.small:active{transform:none;box-shadow:none}
+.row-actions .btn.small:focus-visible,.bandact .btn.small:focus-visible{outline:2px solid #1f7a52;outline-offset:2px}
+.bandact .btn.small{background:color-mix(in srgb,var(--muted) 12%,transparent);border:1px solid color-mix(in srgb,var(--muted) 30%,transparent);color:var(--fg)}
+.row-actions .btn.small[data-open]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z'/%3E%3C/svg%3E")}
+.row-actions .btn.small[data-wf]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h7v5H4zM13 14h7v5h-7zM7.5 10v6h5.5'/%3E%3C/svg%3E")}
+.row-actions .btn.small[data-det]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6'/%3E%3C/svg%3E")}
+.row-actions .btn.small.danger{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E")}
+.bandact .btn.small[data-cexp]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+.bandact .btn.small[data-ccol]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E")}
+/* realistic coin look */
+.idot .coin::before,.idot .coin::after{content:"";position:absolute;inset:0;border-radius:50%;background:#8f4326}
+.idot .coin::before{transform:translateZ(-1px)}
+.idot .coin::after{transform:translateZ(1px);background:#a8512f}
+.idot .coin i,.idot .coin b{border:0;background:radial-gradient(circle at 32% 26%,#f7c3a4 0,#e08a62 38%,#d97757 62%,#a8512f 100%);box-shadow:inset 0 0 0 1px #7d3a20,inset 0 -2px 4px rgba(0,0,0,.25),inset 0 2px 3px rgba(255,255,255,.45);overflow:hidden;transform:translateZ(2px)}
+.idot .coin b{transform:rotateY(180deg) translateZ(2px)}
+.idot .coin i::before,.idot .coin b::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(rgba(255,255,255,.45) 0 3deg,rgba(90,35,15,.35) 3deg 6deg);-webkit-mask:radial-gradient(circle,transparent 0 80%,#000 81%);mask:radial-gradient(circle,transparent 0 80%,#000 81%)}
+.idot .coin i::after,.idot .coin b::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 0 4.2px transparent,inset 0 0 0 5px rgba(90,35,15,.35),inset 0 0 0 6px rgba(255,255,255,.28);background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.7) 50%,transparent 62%) 150% 0/250% 100% no-repeat}
+.idot .coin i::after{animation:shineA 7.2s linear infinite}
+.idot .coin b::after{animation:shineB 7.2s linear infinite}
+@keyframes shineA{0%,76%{background-position:150% 0}92%,100%{background-position:-60% 0}}
+@keyframes shineB{0%,26%{background-position:150% 0}42%,100%{background-position:-60% 0}}
+.idot .coin :is(.m,.ico,.cap){text-shadow:0 1px 0 rgba(255,255,255,.25)}
+@media (prefers-reduced-motion:reduce){.idot .coin i::after,.idot .coin b::after{animation:none}}
+/* gold rupee coin */
+.idot .coin::before{background:#7a4e06}
+.idot .coin::after{background:#9a6a0b}
+.idot .coin i,.idot .coin b{background:radial-gradient(circle at 30% 24%,#fff1b0 0,#f7cf5f 22%,#e9ad22 50%,#c58a12 78%,#9a6a0b 100%);box-shadow:inset 0 0 0 1px #7a4e06,inset 0 -3px 5px rgba(90,55,0,.35),inset 0 3px 4px rgba(255,248,200,.7)}
+.idot .coin i::before,.idot .coin b::before{background:repeating-conic-gradient(#fff0a8 0 2.5deg,#a8730a 2.5deg 5deg);-webkit-mask:radial-gradient(circle,transparent 0 84%,#000 85%);mask:radial-gradient(circle,transparent 0 84%,#000 85%)}
+.idot .coin i::after,.idot .coin b::after{box-shadow:inset 0 0 0 4px transparent,inset 0 0 0 5px rgba(110,70,0,.55),inset 0 0 0 6.5px rgba(255,240,170,.6),inset 0 0 0 8px transparent,inset 0 0 0 9px rgba(110,70,0,.3)}
+.idot .coin .m{font:700 1.5em system-ui,"Segoe UI",sans-serif;color:#f4c445;text-shadow:-1px -1px 0 rgba(255,250,210,.9),1px 1px 1px rgba(95,58,0,.8)}
+.idot .coin .ico{stroke:#5a3a00}
+.idot .coin .cap small{color:#4a2f00;text-shadow:0 1px 0 rgba(255,240,170,.6)}
+.idot .coin :is(.ico,.cap){text-shadow:none}
+@media (min-width:761px){.auth-info .clock{margin:24px 0 0}}
+/* registration */
+.reglink{margin:14px 0 0;font-size:13px;color:var(--muted)}
+.linkbtn{background:none;border:0;padding:0;color:#1f5c43;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.auth-form .f textarea{width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);font:inherit;resize:vertical}
+#regForm .btn:not(.primary){margin-top:-4px}
+.regf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.regf .btn.small{border-radius:999px}.regf .btn.on{background:#1f5c43;border-color:#1f5c43;color:#fff}
 </style>
 
 </head>
@@ -688,7 +734,7 @@ img,svg,video{max-width:100%}
   <div class="side-head">
     <button class="iconbtn" id="sbClose" type="button" title="Close sidebar" aria-label="Close sidebar"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="3"/><path d="M7.5 3.5v13"/></svg></button>
     
-    <span class="wordmark">Est<span class="idot">ı<span class="coin" aria-hidden="true"><i><span class="mk"><span class="m">M</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 9.7v4.6M9 14.3V19"/></svg></span><span class="cap"><small class="nm">Mohan</small><small class="lb">Material</small></span></i><b><span class="mk"><span class="m">M</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8.2 10a3.8 3.8 0 0 1 7.6 0zM6.5 10h11M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></svg></span><span class="cap"><small class="nm">Mohan</small><small class="lb">Men</small></span></b></span><span class="tag tagA">Material</span><span class="tag tagB">Men</span></span>mate</span>
+    <span class="wordmark">Est<span class="idot">ı<span class="coin" aria-hidden="true"><i><span class="mk"><span class="m">₹</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 9.7v4.6M9 14.3V19"/></svg></span><span class="cap"><small class="nm">Money</small><small class="lb">Material</small></span></i><b><span class="mk"><span class="m">₹</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8.2 10a3.8 3.8 0 0 1 7.6 0zM6.5 10h11M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></svg></span><span class="cap"><small class="nm">Money</small><small class="lb">Men</small></span></b></span><span class="tag tagA">Material</span><span class="tag tagB">Men</span></span>mate</span>
   </div>
   <nav class="sidenav">
     <button class="navitem" id="navEst" type="button"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10"/><circle cx="3.5" cy="5" r=".6"/><circle cx="3.5" cy="10" r=".6"/><circle cx="3.5" cy="15" r=".6"/></svg><span>Estimates</span></button>
@@ -730,9 +776,8 @@ img,svg,video{max-width:100%}
 <div id="login" hidden>
 <div class="auth">
   <section class="auth-info">
-    <h1 class="auth-title">Est<span class="idot">ı<span class="coin" aria-hidden="true"><i><span class="mk"><span class="m">M</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 9.7v4.6M9 14.3V19"/></svg></span><span class="cap"><small class="nm">Mohan</small><small class="lb">Material</small></span></i><b><span class="mk"><span class="m">M</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8.2 10a3.8 3.8 0 0 1 7.6 0zM6.5 10h11M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></svg></span><span class="cap"><small class="nm">Mohan</small><small class="lb">Men</small></span></b></span><span class="tag tagA">Material</span><span class="tag tagB">Men</span></span>mate</h1>
+    <h1 class="auth-title">Est<span class="idot">ı<span class="coin" aria-hidden="true"><i><span class="mk"><span class="m">₹</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 9.7v4.6M9 14.3V19"/></svg></span><span class="cap"><small class="nm">Money</small><small class="lb">Material</small></span></i><b><span class="mk"><span class="m">₹</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8.2 10a3.8 3.8 0 0 1 7.6 0zM6.5 10h11M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></svg></span><span class="cap"><small class="nm">Money</small><small class="lb">Men</small></span></b></span><span class="tag tagA">Material</span><span class="tag tagB">Men</span></span>mate</h1>
     <p>FSR estimate entry, Ananthapuramu Circle, FSR 2026-27</p>
-    <div class="clock">In operation for <b class="opsClock"></b></div>
     <ul aria-label="Features">
       <li><b>Estimate entry</b>Create estimates and pick FSR tasks</li>
       <li><b>FSR item search</b>Find rates by chapter and item</li>
@@ -743,6 +788,7 @@ img,svg,video{max-width:100%}
       <li><b>Tickets</b>Raise and follow up on issues</li>
       <li><b>Roles and logs</b>Office-wise access and activity history</li>
     </ul>
+    <div class="clock">In operation for <b class="opsClock"></b></div>
   </section>
   <section class="auth-form">
     <h2>Sign in</h2>
@@ -753,6 +799,32 @@ img,svg,video{max-width:100%}
     <label class="showpw"><input type="checkbox" id="lShow"> Show password</label>
     <div class="msg err" id="lMsg" role="alert"></div>
     <button class="btn primary" id="lGo" type="submit">Sign in</button>
+  </form>
+  <p class="reglink" id="fpLinkP" hidden><button type="button" class="linkbtn" id="fpOpen">Forgot password?</button></p>
+  <p class="reglink" id="regLinkP">New user? <button type="button" class="linkbtn" id="regOpen">Request access</button></p>
+  <form id="fpForm" class="loginbox" autocomplete="off" hidden>
+    <div class="f"><label for="fpEmail">Email address</label><input id="fpEmail" type="email" autocomplete="email" maxlength="120"></div>
+    <div class="msg err" id="fpMsg" role="alert"></div>
+    <button class="btn primary" id="fpGo" type="submit">Send reset link</button>
+    <button class="btn" id="fpBack" type="button">Back to sign in</button>
+  </form>
+  <form id="npForm" class="loginbox" autocomplete="off" hidden>
+    <div class="f"><label for="npPass">New password</label><input id="npPass" type="password" autocomplete="new-password" maxlength="72"></div>
+    <div class="f"><label for="npPass2">Confirm new password</label><input id="npPass2" type="password" autocomplete="new-password" maxlength="72"></div>
+    <div class="msg err" id="npMsg" role="alert"></div>
+    <button class="btn primary" id="npGo" type="submit">Set new password</button>
+  </form>
+  <form id="regForm" class="loginbox" autocomplete="off" hidden>
+    <div class="f"><label for="rName">Full name</label><input id="rName" autocomplete="name" maxlength="80"></div>
+    <div class="f"><label for="rEmail">Email address</label><input id="rEmail" type="email" autocomplete="email" maxlength="120"></div>
+    <div class="f"><label for="rMobile">Mobile number</label><input id="rMobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10"></div>
+    <div class="f"><label for="rDesig">Designation</label><input id="rDesig" maxlength="80"></div>
+    <div class="f"><label for="rOffice">Office / Division / Range</label><input id="rOffice" maxlength="120"></div>
+    <div class="f"><label for="rReason">Reason for access (optional)</label><textarea id="rReason" maxlength="300"></textarea></div>
+    <input class="hp" id="rWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="msg err" id="rMsg" role="alert"></div>
+    <button class="btn primary" id="rGo" type="submit">Submit request</button>
+    <button class="btn" id="rBack" type="button">Back to sign in</button>
   </form>
     <div class="upd">
       <h3>Latest updates</h3>
@@ -778,6 +850,7 @@ img,svg,video{max-width:100%}
       <p id="opsNote" role="status"></p>
       <h4>Live now</h4><div class="scroll" id="opsLive"></div>
       <h4>Module users, load and updates</h4><div class="scroll" id="opsMods"></div>
+      <h4>Registration requests</h4><p class="note">Approve records the decision only. Create the user's account and share the password separately.</p><div class="scroll tall" id="opsReg"></div><div class="msg ok" id="opsRegOut" role="status"></div>
       <h4>Errors</h4><div class="scroll tall" id="opsErrs"></div>
       <h4>Software updates</h4><div class="scroll" id="opsRel"></div>
     </div>
@@ -1280,6 +1353,9 @@ function makeDb(){
     async userUpdate(id,name,role,perms){ ok(await sb.rpc('admin_update_user',{p_id:id,p_user_name:name,p_role:role,p_permissions:perms})); },
     async userAct(id,action){ ok(await sb.rpc('admin_set_account',{p_id:id,p_action:action})); },
     async logs(kind){ return ok(await sb.from(kind==='login'?'login_log':'activity_log').select('*').order('id',{ascending:false}).limit(500)); },
+    async register(o){ ok(await sb.from('fsr_access_requests').insert(o)); },
+    async regList(){ return ok(await sb.from('fsr_access_requests').select('*').order('created_at',{ascending:false}).limit(200))||[]; },
+    async regSet(id,status,by){ ok(await sb.from('fsr_access_requests').update({status,decided_by:by||'',decided_at:new Date().toISOString()}).eq('id',id)); },
     async logActivity(module,action,record,details){ ok(await sb.rpc('log_activity',{p_module:module,p_action:action,p_record:record||'',p_details:details||''})); },
   };
 }
@@ -1388,6 +1464,11 @@ function makeTokenDb(){
     async masterUpdate(table,id,o){ ok(await sb.from(table).update(o).eq('id',id)); actLog('Updated master row',table+' #'+id); },
     async masterDelete(table,id){ ok(await sb.from(table).delete().eq('id',id)); actLog('Deleted master row',table+' #'+id); },
     async logActivity(module,action,record,details){ actLog(action,[module,record,details].filter(Boolean).join(' | ')); },
+    async register(o){ ok(await sb.from('fsr_access_requests').insert(o)); },
+    async regList(){ return ok(await sb.from('fsr_access_requests').select('*').order('created_at',{ascending:false}).limit(200))||[]; },
+    async regSet(id,status,by){ ok(await sb.from('fsr_access_requests').update({status,decided_by:by||'',decided_at:new Date().toISOString()}).eq('id',id)); },
+    async resetEmail(email){ ok(await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]})); },
+    async setPassword(pw){ ok(await sb.auth.updateUser({password:pw})); },
     track(action,details,status){ sb.from('activity_log').insert({ts:new Date().toISOString(),identity:S(who.identity),name:S(who.name),module:'FSR Estimate',action,details:clip(details,900),status:status||'Success'}).then(()=>{},()=>{}); },
     async opsRows(from,to){ let out=[]; for(let i=0;i<20000;i+=1000){ const r=ok(await sb.from('activity_log').select('ts,name,identity,action,details,status').eq('module','FSR Estimate').gte('ts',from).lte('ts',to).order('ts',{ascending:false}).range(i,i+999))||[]; out=out.concat(r); if(r.length<1000) break; } return out; },
     presence(me,onChange){ const ch=sb.channel('mestimate-live',{config:{presence:{key:me.tab}}}); ch.on('presence',{event:'sync'},()=>onChange(Object.values(ch.presenceState()).map(a=>a[a.length-1]))).subscribe(st=>{ if(st==='SUBSCRIBED') ch.track(me); }); return {set(m){ me.module=m; ch.track(me); },stop(){ sb.removeChannel(ch); }}; },
@@ -1475,7 +1556,7 @@ function showLogin(){
   opsStop(); $('opsModal').hidden=true; $('opsBtn').hidden=true; user=null; $('app').hidden=true; $('login').hidden=false; $('welcome').hidden=true;
   ['userChip','logoutBtn','mstBtn'].forEach(i=>$(i).hidden=true);
   $('repBtn').disabled=true; $('navAbs').disabled=true; $('absPanel').hidden=true; $('mstModal').hidden=true; $('repModal').hidden=true; $('modal').hidden=true; setView('new');
-  $('lUser').value=''; $('lPass').value=''; $('lPass').type='password'; $('lShow').checked=false; $('lMsg').className='msg err';
+  authView('login'); $('lUser').value=''; $('lPass').value=''; $('lPass').type='password'; $('lShow').checked=false; $('lMsg').className='msg err';
 }
 async function signOut(){ try{ sessionStorage.setItem('fsrManualSignOut','1'); }catch(e){} try{ await db.signOut(); }catch(e){} $('officeWrap').hidden=true; showLogin(); $('lUser').focus(); }
 function applyRole(){
@@ -1543,7 +1624,7 @@ setInterval(opsTick,1000); opsTick();
 function opsTable(id,heads,rows){ const t=document.createElement('table'); [heads,...(rows.length?rows:[['No records']])].forEach((r,i)=>{ const tr=t.insertRow(); r.forEach(v=>{ const c=document.createElement(i?'td':'th'); c.textContent=v; tr.append(c); }); }); $(id).replaceChildren(t); }
 function opsShowLive(){ opsTable('opsLive',['User','Module'],opsPeople.map(p=>[p.name,p.module])); }
 function opsTrack(v){ const m=MODS[v]; if(!m||!user||!db||!db.track||m===opsMod) return; opsMod=m; db.track('Open',m); if(opsLive) opsLive.set(m); }
-function opsStart(){ if(!db||!db.presence||opsLive) return; opsLive=db.presence({tab:opsTab,name:user.name,module:'New estimate'},l=>{ opsPeople=l; opsShowLive(); }); opsTrack($('app').dataset.view); }
+function opsStart(){ if(db&&user&&user.role==='Admin') opsRegCount(); if(!db||!db.presence||opsLive) return; opsLive=db.presence({tab:opsTab,name:user.name,module:'New estimate'},l=>{ opsPeople=l; opsShowLive(); }); opsTrack($('app').dataset.view); }
 function opsStop(){ if(opsLive) opsLive.stop(); opsLive=null; opsMod=''; opsPeople=[]; }
 function opsError(kind,msg){ if(user&&db&&db.track&&opsErrCount++<20) db.track(kind+' error',(opsMod||'Sign in')+' | '+msg,'Failed'); }
 window.addEventListener('error',e=>opsError('Application',e.message));
@@ -1564,8 +1645,68 @@ async function opsLoad(){
   }catch(e){ note.textContent='Could not load: '+(e.message||e); }
 }
 const opsDay=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
-$('opsBtn').onclick=()=>{ $('opsModal').hidden=false; $('opsSince').textContent=new Date(GO_LIVE).toLocaleDateString('en-IN',{dateStyle:'long'}); $('opsFrom').value=opsDay(new Date(GO_LIVE)); $('opsTo').value=opsDay(new Date()); opsShowLive(); opsTable('opsRel',['Date','Module','Change'],RELEASES); opsLoad(); };
+$('opsBtn').onclick=()=>{ $('opsModal').hidden=false; $('opsSince').textContent=new Date(GO_LIVE).toLocaleDateString('en-IN',{dateStyle:'long'}); $('opsFrom').value=opsDay(new Date(GO_LIVE)); $('opsTo').value=opsDay(new Date()); opsShowLive(); opsTable('opsRel',['Date','Module','Change'],RELEASES); opsLoad(); opsRegLoad(); };
 $('opsGo').onclick=opsLoad;
+/* ---------- registration of new users (request access) ---------- */
+const AUTHV={login:['Sign in','Use the account given by your administrator.'],reg:['Request access','Fill in your details. An administrator will review the request and create your account.'],fp:['Reset password','Enter your email address and we will send you a reset link.'],np:['Set new password','Choose a new password of at least 8 characters.']};
+function authView(v){ const f={login:'loginForm',reg:'regForm',fp:'fpForm',np:'npForm'}; Object.keys(f).forEach(k=>{ $(f[k]).hidden=k!==v; });
+  $('regLinkP').hidden=v!=='login'; $('fpLinkP').hidden=v!=='login'||!db.resetEmail;
+  const h=document.querySelector('.auth-form h2'), p=document.querySelector('.auth-form>p'); h.textContent=AUTHV[v][0]; p.textContent=AUTHV[v][1];
+  ['rMsg','fpMsg','npMsg'].forEach(i=>{ $(i).textContent=''; $(i).className='msg err'; }); }
+function regShow(on){ authView(on?'reg':'login'); }
+function authMsg(id,text,good){ const m=$(id); m.className='msg '+(good?'ok':'err')+' show'; m.textContent=text; }
+$('fpOpen').onclick=()=>authView('fp'); $('fpBack').onclick=()=>authView('login');
+$('fpForm').onsubmit=async e=>{ e.preventDefault(); const em=$('fpEmail').value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return authMsg('fpMsg','Enter a valid email address.');
+  if(location.protocol==='file:') return authMsg('fpMsg','Password reset works only when the page is opened from its web address, not from a file on your computer.');
+  const b=$('fpGo'); b.disabled=true;
+  try{ await db.resetEmail(em); }catch(err){ if(/rate|seconds|too many/i.test(String((err&&err.message)||err))){ b.disabled=false; return authMsg('fpMsg','Please wait a minute before asking for another link.'); } }
+  authMsg('fpMsg','If this email is registered, a reset link has been sent. Open it on this device, then choose a new password.',true); b.disabled=false; };
+$('npForm').onsubmit=async e=>{ e.preventDefault(); const a=$('npPass').value;
+  if(a.length<8) return authMsg('npMsg','Use at least 8 characters.');
+  if(a!==$('npPass2').value) return authMsg('npMsg','The two passwords do not match.');
+  const b=$('npGo'); b.disabled=true;
+  try{ await db.setPassword(a); try{ await db.signOut(); }catch(_){} $('npForm').reset(); authView('login'); loginOk('Password changed. Sign in with your new password.'); }
+  catch(err){ authMsg('npMsg','Could not change the password: '+((err&&err.message)||err)); }
+  b.disabled=false; };
+function loginOk(t){ const m=$('lMsg'); m.className='msg ok show'; m.textContent=t; }
+$('regOpen').onclick=()=>regShow(true); $('rBack').onclick=()=>regShow(false);
+$('rMobile').oninput=e=>{ e.target.value=e.target.value.replace(/\D/g,'').slice(0,10); };
+$('regForm').onsubmit=async e=>{ e.preventDefault(); const m=$('rMsg'); m.className='msg err show';
+  const o={name:$('rName').value.trim(),email:$('rEmail').value.trim().toLowerCase(),mobile:$('rMobile').value.trim(),designation:$('rDesig').value.trim(),office:$('rOffice').value.trim(),reason:$('rReason').value.trim()};
+  if(o.name.length<3) return m.textContent='Enter your full name.';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)) return m.textContent='Enter a valid email address.';
+  if(!/^[6-9]\d{9}$/.test(o.mobile)) return m.textContent='Enter a valid 10-digit mobile number.';
+  if(!o.office) return m.textContent='Enter your office, division or range.';
+  const b=$('rGo'); b.disabled=true;
+  try{ if(!$('rWeb').value) await db.register(o);
+    $('regForm').reset(); m.className='msg ok show'; m.textContent='Request submitted. After an administrator creates your account you can sign in with the email and password given to you.'; }
+  catch(err){ const t=String((err&&err.message)||err); m.textContent=/duplicate|unique/i.test(t)?'A request for this email is already pending.':/relation|does not exist|schema cache/i.test(t)?'Registration is not set up yet. Please contact your administrator.':'Could not submit the request. Please try again.'; }
+  b.disabled=false; };
+var opsRegFilter='All';
+async function opsRegLoad(){
+  const box=$('opsReg'); if(!db.regList){ box.textContent='Not available with this backend.'; return; }
+  try{ const all=await db.regList(), rows=opsRegFilter==='All'?all:all.filter(r=>r.status===opsRegFilter); const bar=document.createElement('div'); bar.className='regf'; ['All','Pending','Approved','Created','Rejected'].forEach(f=>{ const b=document.createElement('button'); b.type='button'; b.className='btn small'+(f===opsRegFilter?' on':''); b.textContent=f+' ('+(f==='All'?all.length:all.filter(r=>r.status===f).length)+')'; b.onclick=()=>{ opsRegFilter=f; opsRegLoad(); }; bar.append(b); }); const t=document.createElement('table'); const h=t.insertRow(); ['Date','Name','Email','Mobile','Designation','Office','Status',''].forEach(x=>{ const c=document.createElement('th'); c.textContent=x; h.append(c); });
+    if(!rows.length){ t.insertRow().insertCell().textContent='No '+(opsRegFilter==='All'?'':opsRegFilter.toLowerCase()+' ')+'requests'; }
+    rows.forEach(r=>{ const tr=t.insertRow(); [new Date(r.created_at).toLocaleDateString('en-IN'),r.name,r.email,r.mobile,r.designation,r.office,r.status+(r.decided_by?' by '+r.decided_by:'')].forEach(v=>{ tr.insertCell().textContent=v||''; });
+      const td=tr.insertCell(); if(r.status==='Approved'||(r.status==='Created'&&!db.userCreate)){ const b=document.createElement('button'); b.className='btn small'; b.type='button'; b.textContent=db.userCreate?'Create account':'Account details'; b.onclick=()=>db.userCreate?regCreate(r,b):regManual(r,b); td.append(b); } if(r.status==='Pending') [['Approve','Approved'],['Reject','Rejected']].forEach(([l,st])=>{ const b=document.createElement('button'); b.className='btn small'; b.type='button'; b.textContent=l; b.onclick=async()=>{ b.disabled=true; try{ await db.regSet(r.id,st,user.name); }catch(_){} opsRegLoad(); opsRegCount(); }; td.append(b); }); });
+    box.replaceChildren(bar,t);
+  }catch(e){ box.textContent='Could not load: '+(e.message||e); } }
+async function regManual(r,b){ const out=$('opsRegOut'); b.disabled=true;
+  const txt='Name: '+r.name+'\nEmail: '+r.email+'\nMobile: '+r.mobile+'\nDesignation: '+(r.designation||'-')+'\nOffice: '+r.office;
+  try{ if(r.status==='Approved') await db.regSet(r.id,'Created',user.name);
+    out.className='msg ok show'; out.style.whiteSpace='pre-line';
+    out.textContent='Details for the Token board login:\n'+txt+(r.status==='Approved'?'\nThe request is now marked Created.':'');
+    try{ await navigator.clipboard.writeText(txt); out.textContent+='\nCopied to the clipboard.'; }catch(_){}
+    if(r.status==='Approved'){ opsRegLoad(); opsRegCount(); } else b.disabled=false; }
+  catch(e){ b.disabled=false; out.className='msg err show'; out.textContent='Could not update the request: '+((e&&e.message)||e); } }
+function regPw(){ const c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', a=new Uint32Array(10); crypto.getRandomValues(a); return Array.from(a,x=>c[x%c.length]).join(''); }
+async function regCreate(r,b){ const out=$('opsRegOut'); b.disabled=true; out.className='msg err show'; out.textContent=''; const pw=regPw();
+  try{ await db.userCreate({user_name:r.email,password:pw,role:'User',permissions:['read','write']}); await db.regSet(r.id,'Created',user.name);
+    out.className='msg ok show'; out.textContent='Account created for '+r.name+'. User name: '+r.email+'   Password: '+pw+'   Share it now. It is not shown again. Change permissions in Users if needed.'; opsRegLoad(); opsRegCount(); }
+  catch(e){ b.disabled=false; out.textContent='Could not create the account: '+((e&&e.message)||e); } }
+function opsRegCount(){ if(!db||!db.regList) return; db.regList().then(r=>{ const n=r.filter(x=>x.status==='Pending').length; $('opsBtn').firstElementChild.textContent='Operations'+(n?' ('+n+' new)':''); }).catch(()=>{}); }
+
 $('opsClose').onclick=()=>{ $('opsModal').hidden=true; };
 /* change these two lines with every release */
 const APP_VERSION='1.0.0', APP_DATE='21 December 2026';
@@ -1583,11 +1724,12 @@ $('lShow').onchange=e=>{ $('lPass').type=e.target.checked?'text':'password'; };
 if(FSR_BACKEND==='tokenboard'){ document.querySelector('label[for="lUser"]').textContent='Email address'; }
 async function boot(){
   if(!db){ $('welcome').hidden=false; $('login').hidden=true; return; }
+  if(window.__FSR_RECOV&&db.setPassword){ showLogin(); authView('np'); return; }
   let p=null; try{ p=await db.restore(); }catch(e){}
   /* optional: sign in silently with the account named in FSR_CONFIG.autoLogin = { email:'..', password:'..' } */
   const al=(window.FSR_CONFIG||{}).autoLogin;
   if(!p&&al&&al.email&&al.password&&(window.FSR_CONFIG||{}).alwaysSignIn===false&&!(()=>{ try{ return sessionStorage.getItem('fsrManualSignOut'); }catch(e){ return ''; } })()){ try{ p=await db.signIn(al.email,al.password); }catch(e){ p=null; } }
-  if(p){ user=mkUser(p); await startApp(); } else showLogin();
+  if(p){ user=mkUser(p); await startApp(); } else { showLogin(); if(window.__FSR_LINKERR){ authView('fp'); authMsg('fpMsg','This reset link is invalid or has expired. Request a new one.'); } }
 }
 
 /* ---------- Masters window ---------- */

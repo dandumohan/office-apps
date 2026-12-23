@@ -1350,6 +1350,45 @@
     }
     @media (max-width: 380px) { .card { padding: 12px 10px; } .lg-right .login-card { padding: 22px 16px 18px; } }
     @media print { .side-nav, .app-header { display: none !important; } .screen table { display: table; overflow: visible; } }
+
+    /* ===== Estimates grouped by month: soft alternating bands with a month summary line ===== */
+    .est-month-grp { border-left: 3px solid transparent; }
+    .est-month-grp.mg-a { background: #F5F8FD; border-left-color: #8FA8D8; }
+    .est-month-grp.mg-b { background: #FBF7EE; border-left-color: #D8B66A; }
+    .est-month-grp .est-row { background: transparent; border-bottom-color: rgba(31, 36, 48, .07); }
+    .est-month-grp .est-row:hover { background: rgba(255, 255, 255, .75); }
+    .est-month-grp .est-row.expanded { background: #FFF9EC; }
+    .est-month-head { display: flex; align-items: center; gap: 18px; min-width: 960px; padding: 8px 12px; font-size: 11px; color: #4a566e; white-space: nowrap;
+      background: linear-gradient(90deg, rgba(31, 36, 48, .06), rgba(31, 36, 48, 0)); border-bottom: 1px solid rgba(31, 36, 48, .08); }
+    .est-month-head .mh-name { font: 700 12px Georgia, 'Times New Roman', serif; letter-spacing: .09em; text-transform: uppercase; color: #232b3e; }
+    .est-month-head .mh-chip { font-size: 10px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #fff; border: 1px solid rgba(31, 36, 48, .14); color: #4a566e; }
+    .est-month-head .mh-fig { color: #6a7490; }
+    .est-month-head .mh-fig b { color: #232b3e; font-weight: 700; margin-left: 3px; font-variant-numeric: tabular-nums; }
+    .est-month-head .mh-types { display: inline-flex; gap: 6px; }
+    .est-month-head .mh-type { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: rgba(35, 43, 62, .07); color: #4a566e; letter-spacing: .03em; }
+    .est-month-head .mh-type b { color: #232b3e; margin-left: 2px; }
+    .est-month-head .mh-type.zero { opacity: .45; }
+    .est-month-head .mh-types + .mh-fig { margin-left: auto; }
+
+    /* ===== Estimate Records: refined buttons ===== */
+    .est-tools { flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .est-tools button.action { background: #fff; color: #263149; border: 1px solid #D3D9E4; border-radius: 9px; padding: 7px 15px; font-size: 12.5px; font-weight: 600; letter-spacing: .015em;
+      box-shadow: 0 1px 2px rgba(20, 28, 45, .07), inset 0 -1px 0 rgba(20, 28, 45, .04); transition: border-color .15s, box-shadow .15s, transform .1s, background-color .15s; }
+    .est-tools button.action:hover { background: #F6F8FC; border-color: #9AA7C2; box-shadow: 0 4px 10px rgba(20, 28, 45, .12); transform: translateY(-1px); }
+    .est-tools button.action:active { transform: translateY(0); box-shadow: 0 1px 2px rgba(20, 28, 45, .12); }
+    .est-tools button.action.primary { background: linear-gradient(145deg, #1B2336, #2E3B5B); color: #fff; border: 1px solid #1B2336; border-bottom: 2px solid #C9A24A; padding-bottom: 6px;
+      box-shadow: 0 3px 8px rgba(27, 35, 54, .28); }
+    .est-tools button.action.primary:hover { background: linear-gradient(145deg, #222C44, #38486D); border-color: #222C44; border-bottom-color: #D8B45A; opacity: 1; box-shadow: 0 6px 14px rgba(27, 35, 54, .34); }
+    .est-tools .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #D3D9E4; background: #fff; color: #263149; box-shadow: 0 1px 2px rgba(20, 28, 45, .07); transition: transform .35s, border-color .15s, box-shadow .15s; }
+    .est-tools .icon-btn:hover { border-color: #9AA7C2; box-shadow: 0 4px 10px rgba(20, 28, 45, .12); transform: rotate(120deg); }
+    /* the per-row action button and the scheme-band buttons */
+    .est-row button.action.primary { background: linear-gradient(145deg, #1B2336, #2E3B5B) !important; color: #fff !important; border: 0 !important; border-radius: 8px !important; padding: 5px 11px !important;
+      font-size: 11px !important; font-weight: 600 !important; letter-spacing: .02em; text-align: center !important; box-shadow: 0 1px 3px rgba(27, 35, 54, .3); white-space: nowrap; transition: box-shadow .15s, transform .1s; }
+    .est-row button.action.primary:hover { box-shadow: 0 4px 9px rgba(27, 35, 54, .35); transform: translateY(-1px); opacity: 1; }
+    .scheme-strip .strip-title-row button.action { background: rgba(255, 255, 255, .85) !important; color: #263149 !important; border: 1px solid #C9A24A !important; border-radius: 999px !important; padding: 4px 13px !important;
+      font-size: 11px !important; font-weight: 600 !important; letter-spacing: .02em; box-shadow: 0 1px 2px rgba(20, 28, 45, .08); transition: background-color .15s, box-shadow .15s; }
+    .scheme-strip .strip-title-row button.action:hover { background: #FFF8E6 !important; box-shadow: 0 3px 8px rgba(201, 162, 74, .3); }
+    @media (max-width: 720px) { .est-tools { justify-content: flex-start; } .est-tools button.action { padding: 8px 12px; } }
   </style>
 </head>
 <body>
@@ -1422,6 +1461,7 @@
           <input type="password" id="login_password" placeholder="********" autocomplete="current-password">
         </div>
         <button class="btn-primary" id="loginBtn" onclick="doPasswordLogin()">Sign In</button>
+        <div class="login-links" style="justify-content:center;"><button type="button" onclick="fpOpen_()">Forgot password?</button></div>
       </div>
 
       <!-- Option 3: personal QR code (camera, picture or typed code) -->
@@ -1469,6 +1509,9 @@
           <button type="button" onclick="loginChangeNumber()">Change number</button>
         </div>
       </div>
+      </div>
+      <div class="login-links" style="justify-content:center; margin-top:18px; border-top:1px solid var(--border); padding-top:14px;">
+        <span style="color:var(--muted);">New user?&nbsp;</span><button type="button" onclick="regOpen_()" style="font-weight:700;">Request an account</button>
       </div>
     </div>
       </section>
@@ -2237,7 +2280,6 @@
 
     <!-- ===================== ESTIMATE SCREEN ===================== -->
     <div class="screen active" id="screen-estimate">
-      <div id="lu_bar" style="min-height:1px;margin-bottom:8px"><button class="action" id="lu_manage" style="width:auto;display:none" onclick="luManage_()">Manage login-screen updates</button></div>
       
 
       <div class="card" id="est_form_card">
@@ -2317,7 +2359,7 @@
       <div class="card" data-chip-src="est_stat_count,est_stat_cost,est_stat_adv,est_stat_exp">
         <div class="card-head">
           <h2 class="section-title">Estimate Records</h2>
-          <span style="display:flex; gap:8px; align-items:center;"><button class="action primary" style="width:auto;" onclick="estNewOpen_()" title="Enter a new estimate (opens in Estimate Management)">+ New Estimate</button>
+          <span class="est-tools" style="display:flex; gap:8px; align-items:center;"><button class="action primary" style="width:auto;" onclick="estNewOpen_()" title="Enter a new estimate (opens in Estimate Management)">+ New Estimate</button>
           <button class="action" style="width:auto;" onclick="esOpen_()" title="Stats, expenditure and month-wise tables of the estimates">&#128202; Estimate Stats</button>
           <button class="action" style="width:auto;" data-go-acc="tokens" onclick="showAccTab('tokens')" title="Advance, Expenditure and Adjustment tokens">Tokens</button>
           <button class="action" style="width:auto;" data-go-acc="mbook" onclick="showAccTab('mbook')" title="Measurement books">Mbook</button>
@@ -7372,6 +7414,7 @@
 
         <div class="login-tabs" style="margin-bottom:12px;">
           <button type="button" id="um_tab_users" class="active" onclick="umShowTab('users')">Users</button>
+          <button type="button" id="um_tab_regs" onclick="umShowTab('regs')">Registrations<span id="um_reg_badge" style="display:none;margin-left:6px;background:#C62828;color:#fff;border-radius:999px;font-size:10px;font-weight:700;padding:1px 7px;"></span></button>
           <button type="button" id="um_tab_login" onclick="umShowTab('login')">Login &amp; Logout Log</button>
           <button type="button" id="um_tab_activity" onclick="umShowTab('activity')">Activity Log</button>
           <button type="button" id="um_tab_actcal" onclick="umShowTab('actcal')">Activity Calendar</button>
@@ -7391,6 +7434,7 @@
           </select>
           <button class="action primary" style="width:auto; flex:0 0 auto;" onclick="umShowForm('')">+ Add User</button>
           <button class="action" style="width:auto; flex:0 0 auto;" onclick="qrBulkOpen_()" title="Generate a personal QR login code for every active user and print the cards">QR cards for all users</button>
+          <button class="action" style="width:auto; flex:0 0 auto;" onclick="luManage_()" title="Add, edit or delete the Latest Updates shown on the login screen">Manage login-screen updates</button>
         </div>
         <div style="border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px; margin-bottom:10px; background:#FAFAFC;">
           <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:center;">
@@ -7415,6 +7459,7 @@
         <div id="um_msg" style="font-size:12px; margin-top:8px; min-height:16px;"></div>
         </div>
         <div id="um_pane_login" style="display:none;"></div>
+        <div id="um_pane_regs" style="display:none;"></div>
         <div id="um_pane_activity" style="display:none;"></div>
         <div id="um_pane_actcal" style="display:none;">
           <div class="ac-bar">
@@ -7476,6 +7521,7 @@
   }
 
   function umLoad() {
+    if (typeof regBadge_ === 'function') regBadge_();
     gsr()
       .withSuccessHandler(rows => { umUsers = rows || []; umRender(); if (window.qrLoadStatus_) qrLoadStatus_(); })
       .withFailureHandler(err => {
@@ -7620,6 +7666,7 @@
   }
 
   function umHideForm() {
+    umRegId_ = null;
     const box = document.getElementById('um_form');
     if (box) { box.style.display = 'none'; box.innerHTML = ''; }
     umEditingId = null;
@@ -7654,6 +7701,7 @@
     gsr()
       .withSuccessHandler(res => {
         if (!res || !res.success) { umMsg((res && res.message) || 'The changes could not be saved. Please try again.', true); return; }
+        const regId = umRegId_; umRegId_ = null; if (regId) regReview_(regId, 'approved', '');
         umHideForm();
         umMsg('Saved.');
         umLoad();
@@ -7961,12 +8009,16 @@
   let hierarchyBuilt = false;
 
   function umShowTab(tab) {
-    ['users', 'login', 'activity', 'actcal', 'ops', 'hierarchy', 'orgchart', 'masters'].forEach(t => {
+    ['users', 'regs', 'login', 'activity', 'actcal', 'ops', 'hierarchy', 'orgchart', 'masters'].forEach(t => {
       const pane = document.getElementById('um_pane_' + t);
       const btn = document.getElementById('um_tab_' + t);
       if (pane) pane.style.display = t === tab ? 'block' : 'none';
       if (btn) btn.classList.toggle('active', t === tab);
     });
+    if (tab === 'regs') {
+      regLoad_();
+      return;
+    }
     if (tab === 'hierarchy') {
       loadHierarchyInfo();
       return;
@@ -8859,11 +8911,11 @@
     let o = document.getElementById('lu_overlay');
     if (!o) {
       o = document.createElement('div'); o.id = 'lu_overlay';
-      o.style.cssText = 'position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+      o.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
       o.innerHTML = '<div style="width:100%;max-width:620px;max-height:100%;overflow:auto;background:linear-gradient(155deg,#072D23,#0D4838 46%,#16694F);border-radius:16px;padding:16px"><div style="text-align:right"><button class="action" style="width:auto" onclick="luManageClose_()">Close</button></div><div id="lu_slot"></div></div>';
       document.body.appendChild(o);
     }
-    o.style.display = 'flex'; card.style.display = ''; document.getElementById('lu_slot').appendChild(card); luDraw_();
+    o.style.display = 'flex'; card.style.display = ''; document.getElementById('lu_slot').appendChild(card); luDraw_(); luLoad_();
   }
   function luManageClose_() {
     const card = document.getElementById('ov_updates_card'), o = document.getElementById('lu_overlay');
@@ -8901,9 +8953,175 @@
   (function () {
     const card = document.getElementById('ov_updates_card'); if (!card) return;
     luLoad_();
-    const bar = document.getElementById('lu_bar');
-    if (bar) new IntersectionObserver(() => { const b = document.getElementById('lu_manage'); if (b) b.style.display = luAdmin_() ? '' : 'none'; }).observe(bar);
   })();
+
+  /* ===== New-user registration: request on the login screen, administrator approves in Administration > Registrations ===== */
+  let umRegId_ = null, regList_ = [];
+  const regDigits_ = v => String(v || '').replace(/\D/g, '').slice(-10);
+
+  function regOpen_() {
+    let o = document.getElementById('reg_overlay');
+    if (o) o.remove();
+    o = document.createElement('div'); o.id = 'reg_overlay';
+    o.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto';
+    o.innerHTML = '<div style="background:#fff;color:#1f2430;border-radius:14px;width:100%;max-width:440px;max-height:100%;overflow:auto;padding:22px 22px 18px;box-shadow:0 14px 44px rgba(0,0,0,.35)">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font:700 18px Georgia,serif">Request an account</div><div style="font-size:12px;color:#6b7285;margin-top:3px">An administrator reviews every request and will contact you.</div></div>' +
+      '<button type="button" onclick="document.getElementById(\'reg_overlay\').remove()" style="background:none;border:0;font-size:24px;line-height:1;cursor:pointer;color:#6b7285" aria-label="Close">&times;</button></div>' +
+      '<div class="login-error" id="reg_err" style="margin-top:12px"></div><div class="login-info" id="reg_ok" style="margin-top:12px"></div>' +
+      '<div id="reg_form" style="margin-top:12px">' +
+      '<div class="login-field"><label>Full name *</label><input id="reg_name" maxlength="80" autocomplete="name"></div>' +
+      '<div class="login-field"><label>Mobile number *</label><div class="login-phone"><span class="login-prefix">+91</span><input id="reg_mobile" type="tel" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number" autocomplete="tel-national"></div></div>' +
+      '<div class="login-field"><label>Email *</label><input id="reg_email" type="email" maxlength="120" autocomplete="email"></div>' +
+      '<div class="login-field"><label>Office / Division</label><input id="reg_office" maxlength="120"></div>' +
+      '<div class="login-field"><label>Designation</label><input id="reg_desig" maxlength="80"></div>' +
+      '<div class="login-field"><label>Reason for access</label><textarea id="reg_note" rows="2" maxlength="300" style="width:100%;padding:10px 12px"></textarea></div>' +
+      '<input id="reg_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0" aria-hidden="true">' +
+      '<button class="btn-primary" id="reg_btn" type="button" onclick="regSubmit_()">Submit request</button></div></div>';
+    document.body.appendChild(o);
+    document.getElementById('reg_name').focus();
+  }
+
+  async function regSubmit_() {
+    const v = id => document.getElementById(id).value.trim();
+    const err = document.getElementById('reg_err'), btn = document.getElementById('reg_btn');
+    err.style.display = 'none';
+    const m = regDigits_(v('reg_mobile'));
+    const bad = v('reg_name').length < 2 ? 'Please enter your full name.' : (m.length !== 10 ? 'Please enter a valid 10-digit mobile number.' :
+      (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('reg_email')) ? 'Please enter a valid email address.' : ''));
+    if (bad) { err.textContent = bad; err.style.display = 'block'; return; }
+    if (v('reg_hp')) { document.getElementById('reg_form').style.display = 'none'; return; }      // hidden field filled in: a bot
+    btn.disabled = true; btn.textContent = 'Submitting…';
+    try {
+      const r = await db().rpc('register_request', { p_name: v('reg_name'), p_mobile: m, p_email: v('reg_email').toLowerCase(), p_office: v('reg_office'), p_designation: v('reg_desig'), p_note: v('reg_note') });
+      if (r.error) throw r.error;
+      document.getElementById('reg_form').style.display = 'none';
+      const ok = document.getElementById('reg_ok'); ok.textContent = 'Thank you. Your request has been sent to the administrator. You will be contacted once your account is ready.'; ok.style.display = 'block';
+    } catch (e) {
+      err.textContent = 'Could not send your request: ' + (e.message || e); err.style.display = 'block'; btn.disabled = false; btn.textContent = 'Submit request';
+    }
+  }
+
+  async function regBadge_() {
+    const b = document.getElementById('um_reg_badge'); if (!b) return;
+    try { const r = await db().rpc('registration_list', { p_status: 'pending' }); const n = (r.data || []).length; b.textContent = n; b.style.display = n ? '' : 'none'; } catch (e) { b.style.display = 'none'; }
+  }
+
+  async function regLoad_() {
+    const pane = document.getElementById('um_pane_regs');
+    if (!pane.dataset.built) {
+      pane.dataset.built = '1';
+      pane.innerHTML = '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap"><select id="reg_filter" onchange="regLoad_()" style="width:auto"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All</option></select>' +
+        '<span style="font-size:12px;color:var(--muted)">Approve opens the Add User form with these details filled in. The request is marked approved once you save the user.</span></div>' +
+        '<div class="list-wrap"><table class="grid"><thead><tr><th>Received</th><th>Name</th><th>Mobile</th><th>Email</th><th>Office / Designation</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody id="reg_tbody"></tbody></table></div>';
+    }
+    const tb = document.getElementById('reg_tbody'); tb.innerHTML = '<tr><td colspan="8" class="linked-empty">Loading...</td></tr>';
+    const r = await db().rpc('registration_list', { p_status: document.getElementById('reg_filter').value });
+    if (r.error) { tb.innerHTML = '<tr><td colspan="8" class="linked-empty">' + ntEsc_(r.error.message) + '</td></tr>'; return; }
+    regList_ = r.data || [];
+    tb.innerHTML = regList_.map((x, i) => '<tr><td>' + ntEsc_(new Date(x.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })) + '</td><td>' + ntEsc_(x.name) + '</td><td>' + ntEsc_(x.mobile) + '</td><td>' + ntEsc_(x.email) +
+      '</td><td>' + ntEsc_([x.office, x.designation].filter(Boolean).join(' / ')) + '</td><td>' + ntEsc_(x.note || '') + '</td><td>' + ntEsc_(x.status) + '</td><td class="um-actions">' +
+      (x.status === 'pending' ? '<button onclick="regApprove_(' + i + ')">Approve</button> <button class="danger" onclick="regReject_(' + i + ')">Reject</button>' : '<button class="danger" onclick="regDelete_(' + i + ')">Delete</button>') + '</td></tr>').join('') ||
+      '<tr><td colspan="8" class="linked-empty">No requests.</td></tr>';
+    regBadge_();
+  }
+
+  function regApprove_(i) {
+    const x = regList_[i]; if (!x) return;
+    umShowTab('users'); umShowForm('');
+    document.getElementById('um_f_name').value = x.name; document.getElementById('um_f_mobile').value = x.mobile; document.getElementById('um_f_email').value = x.email;
+    umRegId_ = x.id;
+    umMsg('Set the office, sign-in method and permissions for ' + x.name + ', then click Add user.');
+  }
+  async function regReview_(id, status, note) {
+    const r = await db().rpc('registration_review', { p_id: id, p_status: status, p_note: note || '' });
+    if (r.error) { umMsg('Could not update the request: ' + r.error.message, true); return false; }
+    regBadge_(); return true;
+  }
+  async function regReject_(i) {
+    const x = regList_[i]; if (!x) return;
+    const note = prompt('Reason for rejecting ' + x.name + ' (optional):'); if (note === null) return;
+    if (await regReview_(x.id, 'rejected', note)) regLoad_();
+  }
+  async function regDelete_(i) {
+    const x = regList_[i]; if (!x || !confirm('Delete this request?')) return;
+    if (await regReview_(x.id, 'deleted', '')) regLoad_();
+  }
+
+  /* ===== Forgot password: e-mail a reset link, then set a new password when the link is opened ===== */
+  function fpModal_(title, sub, body) {
+    let o = document.getElementById('fp_overlay'); if (o) o.remove();
+    o = document.createElement('div'); o.id = 'fp_overlay';
+    o.style.cssText = 'position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto';
+    o.innerHTML = '<div style="background:#fff;color:#1f2430;border-radius:14px;width:100%;max-width:400px;padding:22px;box-shadow:0 14px 44px rgba(0,0,0,.35)">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font:700 18px Georgia,serif">' + title + '</div><div style="font-size:12px;color:#6b7285;margin-top:3px">' + sub + '</div></div>' +
+      '<button type="button" onclick="document.getElementById(\'fp_overlay\').remove()" style="background:none;border:0;font-size:24px;line-height:1;cursor:pointer;color:#6b7285" aria-label="Close">&times;</button></div>' +
+      '<div class="login-error" id="fp_err" style="margin-top:12px"></div><div class="login-info" id="fp_ok" style="margin-top:12px"></div><div id="fp_body" style="margin-top:12px">' + body + '</div></div>';
+    document.body.appendChild(o);
+    return o;
+  }
+  const fpMsg_ = (id, t) => { const e = document.getElementById(id); e.textContent = t; e.style.display = t ? 'block' : 'none'; };
+
+  function fpOpen_() {
+    fpModal_('Forgot password', 'Enter your sign-in email. We will send you a link to set a new password.',
+      '<div class="login-field"><label>Email</label><input id="fp_email" type="email" autocomplete="username"></div><button class="btn-primary" id="fp_btn" type="button" onclick="fpSend_()">Send reset link</button>');
+    const typed = document.getElementById('login_email').value.trim(); if (typed) document.getElementById('fp_email').value = typed;
+    document.getElementById('fp_email').focus();
+  }
+
+  async function fpSend_() {
+    const email = document.getElementById('fp_email').value.trim().toLowerCase(), btn = document.getElementById('fp_btn');
+    fpMsg_('fp_err', '');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { fpMsg_('fp_err', 'Please enter a valid email address.'); return; }
+    btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      const r = await db().auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      if (r.error && !/not found|invalid/i.test(r.error.message)) throw r.error;
+      document.getElementById('fp_body').style.display = 'none';
+      fpMsg_('fp_ok', 'If an account exists for ' + email + ', a reset link has been sent. Please check your inbox (and spam folder). The link works once and expires soon.');
+    } catch (e) {
+      fpMsg_('fp_err', /rate|seconds|too many/i.test(e.message || '') ? 'A reset link was requested a moment ago. Please wait a minute and try again.' : 'Could not send the reset link: ' + (e.message || e));
+      btn.disabled = false; btn.textContent = 'Send reset link';
+    }
+  }
+
+  // The e-mailed link brings the person back here with the reset token in the address
+  function fpCheckHash_() {
+    const h = new URLSearchParams(location.hash.replace(/^#/, ''));
+    if (h.get('type') !== 'recovery' && !h.get('error_description')) return;
+    const clean = () => history.replaceState(null, '', location.pathname + location.search);
+    if (h.get('error_description')) {
+      clean();
+      fpModal_('Reset link problem', 'This reset link is no longer valid.', '<button class="btn-primary" type="button" onclick="fpOpen_()">Send a new link</button>');
+      fpMsg_('fp_err', /expired|invalid/i.test(h.get('error_description')) ? 'The link has expired or was already used.' : h.get('error_description'));
+      return;
+    }
+    const at = h.get('access_token'), rt = h.get('refresh_token');
+    clean();
+    if (!at || !rt) return;
+    fpModal_('Set a new password', 'Choose a password with at least 8 characters, including a letter and a number.',
+      '<div class="login-field"><label>New password</label><input id="fp_p1" type="password" autocomplete="new-password"></div>' +
+      '<div class="login-field"><label>Confirm new password</label><input id="fp_p2" type="password" autocomplete="new-password"></div>' +
+      '<button class="btn-primary" id="fp_btn" type="button">Save password</button>');
+    document.getElementById('fp_btn').onclick = async function () {
+      const p1 = document.getElementById('fp_p1').value, p2 = document.getElementById('fp_p2').value, btn = this;
+      fpMsg_('fp_err', '');
+      if (p1.length < 8 || !/[A-Za-z]/.test(p1) || !/\d/.test(p1)) { fpMsg_('fp_err', 'Use at least 8 characters, with a letter and a number.'); return; }
+      if (p1 !== p2) { fpMsg_('fp_err', 'The two passwords do not match.'); return; }
+      btn.disabled = true; btn.textContent = 'Saving…';
+      try {
+        let r = await db().auth.setSession({ access_token: at, refresh_token: rt }); if (r.error) throw r.error;
+        r = await db().auth.updateUser({ password: p1 }); if (r.error) throw r.error;
+        await db().auth.signOut();
+        document.getElementById('fp_body').style.display = 'none';
+        fpMsg_('fp_ok', 'Your password has been changed. Please sign in with the new password.');
+        setTimeout(() => { const o = document.getElementById('fp_overlay'); if (o) o.remove(); }, 2500);
+      } catch (e) {
+        fpMsg_('fp_err', /expired|invalid|session/i.test(e.message || '') ? 'This link has expired or was already used. Please request a new one.' : 'Could not change the password: ' + (e.message || e));
+        btn.disabled = false; btn.textContent = 'Save password';
+      }
+    };
+  }
+  setTimeout(fpCheckHash_, 0);
 
   function showReportTab(name) {
     currentReport = name;
@@ -13680,6 +13898,18 @@
 
   let expandedSchemes = new Set(); // default: all Scheme bands start collapsed ("drilled up")
 
+  // Estimates of a scheme grouped by the month of their date, newest month first (estimates without a date go last)
+  function estMonthGroups_(items) {
+    const map = new Map();
+    items.forEach(r => {
+      const d = new Date(r.Est_date), ok = !isNaN(d.getTime());
+      const key = ok ? d.getFullYear() * 100 + d.getMonth() : 0;
+      if (!map.has(key)) map.set(key, { key: key, label: ok ? d.toLocaleString('default', { month: 'long', year: 'numeric' }) : 'No date', list: [] });
+      map.get(key).list.push(r);
+    });
+    return [...map.values()].sort((a, b) => (b.key || -1) - (a.key || -1));
+  }
+
   function renderEstimateTable(rows) {
     const container = document.getElementById('est_cards_container');
     container.innerHTML = '';
@@ -13767,7 +13997,20 @@
 
       const body = card.querySelector('.scheme-band-body');
 
-      items.forEach(r => {
+      estMonthGroups_(items).forEach((g, gi) => {
+        const grp = document.createElement('div');
+        grp.className = 'est-month-grp ' + (gi % 2 ? 'mg-b' : 'mg-a');
+        const mCost = g.list.reduce((t, r) => t + (Number(r.Est_cost) || 0), 0);
+        const mCred = g.list.reduce((t, r) => t + computeEstimateAdvCredited(r.Esti_no), 0);
+        const mExp = g.list.reduce((t, r) => t + computeEstimateExpenditure(r.Esti_no), 0);
+        const mBal = mCred - mExp;
+        const mTypes = { DSO: 0, RSO: 0, CSO: 0 };
+        g.list.forEach(r => { const t = String(r.Esti_no || '').trim().slice(0, 3).toUpperCase() || 'Other'; mTypes[t] = (mTypes[t] || 0) + 1; });
+        const mTypeHtml = Object.keys(mTypes).map(t => `<span class="mh-type${mTypes[t] ? '' : ' zero'}" title="${mTypes[t]} ${ntEsc_(t)} estimate(s)">${ntEsc_(t)} <b>${mTypes[t]}</b></span>`).join('');
+        grp.innerHTML = `<div class="est-month-head"><span class="mh-name">${ntEsc_(g.label)}</span><span class="mh-chip">${g.list.length} estimate${g.list.length === 1 ? '' : 's'}</span><span class="mh-types">${mTypeHtml}</span>` +
+          `<span class="mh-fig">Est Cost <b>${eInr(mCost)}</b></span><span class="mh-fig">Adv Cred <b>${eInr(mCred)}</b></span><span class="mh-fig">Exp <b>${eInr(mExp)}</b></span>` +
+          `<span class="mh-fig">Exp To Incur <b style="color:${mBal < 0 ? 'var(--danger)' : (mBal > 0 ? 'var(--success)' : 'inherit')}">${eInr(mBal)}</b></span></div>`;
+        g.list.forEach(r => {
         const rowWrap = document.createElement('div');
 
         const rowCredited = computeEstimateAdvCredited(r.Esti_no);
@@ -13799,7 +14042,9 @@
 
         rowWrap.appendChild(row);
         rowWrap.appendChild(panel);
-        body.appendChild(rowWrap);
+        grp.appendChild(rowWrap);
+        });
+        body.appendChild(grp);
       });
 
       container.appendChild(card);

@@ -1340,6 +1340,7 @@ async function sendAction(action, p) {
                 if (pRes.error) throw pRes.error;
                 allData = pRes.data.map(r => ({ id: r.id, department: r.department, date: r.plant_date, area_ha: r.area_ha,
                     no_of_plants: r.no_of_plants, source_of_plants: r.source_of_plants, land_type: r.land_type || '', cdt: r.locked }));
+                if (me.depts) { const mineD = new Set(me.depts.map(entKey)); allData = allData.filter(r => mineD.has(entKey(r.department))); }      // a department login sees only its own departments
                 try { const t = await sb.from('plantation_targets').select('department').order('sl_no', { ascending: true }); if (!t.error) hodNames = [...new Set((t.data || []).map(x => x.department).filter(Boolean))]; } catch (e) { /* targets not set up */ }
                 fillDepartments(dRes.data.map(d => d.name));
                 await loadSources();
@@ -3038,7 +3039,7 @@ const nbSfDepts = () => [...document.getElementById('dept').options].map(o => o.
 /* show the import button only for S.F. departments, and only to users who may add entries */
 function nbSync() {
     const box = document.getElementById('nbBox'); if (!box) return;
-    box.classList.toggle('hidden', !(me && me.can && me.can.A && nbSfDepts().length));
+    box.classList.toggle('hidden', !(me && me.admin && me.can && me.can.A && nbSfDepts().length));      // administrators only
 }
 (function () {
     const d = document.getElementById('dept'); if (!d) return;
@@ -3047,6 +3048,7 @@ function nbSync() {
 })();
 
 function nbOpen() {
+    if (!(me && me.admin)) return;
     nbClose();
     const sf = nbSfDepts(), cur = document.getElementById('dept').value;
     const back = document.createElement('div'); back.id = 'nbModal';
@@ -3144,6 +3146,7 @@ function nbUse(i) {
     areaTyped = false; calcArea(); nbClose();
 }
 async function nbImport() {
+    if (!(me && me.admin)) return;
     const dept = nbEl('nbDept').value, land = nbEl('nbLand').value, todo = nbRows.filter(r => r.sel && !r.dup);
     if (!dept || !todo.length) return;
     const bad = todo.find(r => !r.date || !(r.plants > 0));
@@ -4853,6 +4856,7 @@ async function tgtLoad() {
     tgtFailed = !!r.error;
     if (r.error) { tgtData = []; tgtEl('tgtTable').tHead.innerHTML = ''; tgtEl('tgtTable').tBodies[0].innerHTML = `<tr><td>Could not load targets (${rptEsc(r.error.message)}). Run <b>plantation_targets.sql</b> once in the Supabase SQL Editor.</td></tr>`; return; }
     tgtData = (r.data || []).slice().sort((a, b) => a.sl_no - b.sl_no || a.id - b.id);
+    if (me.depts) { const mineT = new Set(me.depts.map(entKey)); tgtData = tgtData.filter(x => mineT.has(entKey(x.department))); }
     const sel = tgtEl('tgtDept'), keep = sel.value, names = [...new Set(tgtData.map(x => x.department))];
     sel.innerHTML = '<option value="">All departments</option>' + catOptions(names);
     if (names.includes(keep)) sel.value = keep;
@@ -5377,8 +5381,10 @@ mSync();
     const nav = document.createElement('div'); nav.id = 'kpNav';
     nav.innerHTML = '<button type="button" id="kpPrev" aria-label="Move cards up">&#9650;</button><span id="kpDots"></span><button type="button" id="kpNext" aria-label="Move cards down">&#9660;</button><button type="button" id="kpPlay" aria-label="Pause rotation" title="Pause / play">&#10074;&#10074;</button>';
     title.insertAdjacentElement('afterend', nav); nav.insertAdjacentElement('afterend', stack);
-    const gather = () => { col.querySelectorAll('.kp-card').forEach(c => { if (c.parentNode !== stack) stack.appendChild(c); }); if (row) row.style.display = 'none'; };
-    const cards = () => [...stack.children];
+    const gather = () => { col.querySelectorAll('.kp-card').forEach(c => { if (c.parentNode !== stack) stack.appendChild(c); }); if (row) row.style.display = 'none';
+        let deptOnly = false; try { deptOnly = !!me.depts; } catch (x) { /* not signed in */ }
+        stack.querySelectorAll('.kp-card').forEach(c => { const skip = deptOnly && c.id !== 'dcCard'; c.classList.toggle('kp-skip', skip); c.style.display = skip ? 'none' : ''; }); };
+    const cards = () => [...stack.children].filter(c => !c.classList.contains('kp-skip'));
     function draw(rev) {
         gather(); const c = cards(), n = c.length; if (!n) return; s = ((s % n) + n) % n;
         stack.classList.toggle('kp-rev', !!rev);
@@ -5756,6 +5762,76 @@ async function laReset() {
     const r = await sb.rpc('plantation_devices_reset', { p_email: em });
     admSay('laAdmMsg', r.error ? r.error.message : r.data + ' trusted device(s) removed for ' + em + '.', !!r.error);
 }
+</script>
+<style id="mtabCss">
+.mt-bar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px;padding-bottom:8px;border-bottom:2px solid #e5e7eb}
+.mt-tab{border:1px solid var(--ma,#15803d);background:var(--ml,#f0fdf4);color:var(--ma,#15803d);font-weight:600;font-size:.8rem;padding:6px 12px;border-radius:999px 999px 8px 8px;cursor:pointer;white-space:nowrap;line-height:1.2}
+.mt-tab small{opacity:.8;font-weight:600;margin-left:4px}
+.mt-tab:hover{background:var(--mb,#dcfce7)}
+.mt-tab.on{background:var(--ma,#15803d);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.mt-tab.all{--ma:#14532d;--ml:#ecfdf5;--mb:#d1fae5}
+.mt-panel{display:none}.mt-panel.on{display:block;animation:mtIn .25s ease}
+@keyframes mtIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-width:767px){.mt-bar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.mt-tab{flex:none}}
+</style>
+<script>
+/* Entries of each department: one tab per month (plus "All months"); the choice is remembered while the page is open */
+const entTabSel = {};
+const mtEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function entTabs(rows, html) {
+    const months = entMonths(rows); if (months.length < 2) return html;
+    const dept = String((rows[0] && rows[0].department) || ''), tmp = document.createElement('div'); tmp.innerHTML = html;
+    const panels = [];           // node per month, in the order of "months"
+    let anchor, allNode;
+    if (entLayout === 'row') {
+        const table = tmp.querySelector('.ent-tbl'); if (!table) return html;
+        const tb = table.querySelector('tbody'), groups = []; [...tb.children].forEach(tr => { if (tr.classList.contains('mon-h')) groups.push([]); if (groups.length) groups[groups.length - 1].push(tr); });
+        if (groups.length !== months.length) return html;
+        groups.forEach(g => { const t = table.cloneNode(false), th = table.querySelector('thead'), b = document.createElement('tbody');
+            if (th) t.appendChild(th.cloneNode(true)); g.forEach(tr => b.appendChild(tr.cloneNode(true))); t.appendChild(b); panels.push(t); });
+        anchor = table; allNode = table.cloneNode(true);
+    } else {
+        const blocks = [...tmp.querySelectorAll('.ent-mon')]; if (blocks.length !== months.length) return html;
+        const box = document.createElement('div'); blocks.forEach(b => box.appendChild(b.cloneNode(true)));
+        blocks.forEach(b => panels.push(b.cloneNode(true)));
+        anchor = blocks[0]; blocks.slice(1).forEach(b => b.remove()); allNode = box;
+    }
+    const latest = months.map(m => m.key).sort().pop(), nowKey = new Date().toISOString().slice(0, 7);
+    let sel = entTabSel[dept]; if (sel === undefined || (sel !== 'all' && !months.some(m => m.key === sel))) sel = months.some(m => m.key === nowKey) ? nowKey : latest;
+    const wrap = document.createElement('div'); wrap.className = 'mt-wrap'; wrap.dataset.dept = dept;
+    const bar = document.createElement('div'); bar.className = 'mt-bar'; bar.setAttribute('role', 'tablist');
+    const tab = (key, cls, label, n) => `<button type="button" role="tab" class="mt-tab ${cls}${sel === key ? ' on' : ''}" data-k="${mtEsc(key)}" onclick="entTabGo(this)">${label}<small>${n}</small></button>`;
+    bar.innerHTML = tab('all', 'all', 'All months', rows.length) + months.slice().reverse().map(m => tab(m.key, 'mc' + monIdx(m.key), mtEsc(new Date(Number(m.key.slice(0, 4)), Number(m.key.slice(5, 7)) - 1, 1).toLocaleString('en-GB', { month: 'short', year: 'numeric' })), m.rows.length)).join('');
+    wrap.appendChild(bar);
+    const add = (key, node) => { const d = document.createElement('div'); d.className = 'mt-panel' + (sel === key ? ' on' : ''); d.dataset.k = key; d.appendChild(node); wrap.appendChild(d); };
+    add('all', allNode); months.forEach((m, i) => add(m.key, panels[i]));
+    anchor.replaceWith(wrap);
+    return tmp.innerHTML;
+}
+function entTabGo(btn) {
+    const wrap = btn.closest('.mt-wrap'), k = btn.dataset.k; entTabSel[wrap.dataset.dept] = k;
+    wrap.querySelectorAll(':scope > .mt-bar > .mt-tab').forEach(b => b.classList.toggle('on', b === btn));
+    wrap.querySelectorAll(':scope > .mt-panel').forEach(p => p.classList.toggle('on', p.dataset.k === k));
+}
+{ const e1 = entDeptBody; entDeptBody = function (rows) { const html = e1.apply(this, arguments); try { return entTabs(rows, html); } catch (e) { console.warn(e); return html; } }; }
+</script>
+<script>
+/* ===== Reliable sign-out =====
+   - signs out this device only (default 'global' also ended the person's sessions on every other device, e.g. the one that approves sign-ins)
+   - never stops half way: a failing log or usage call can no longer leave the saved session behind
+   - removes the saved session from this browser, so reloading cannot sign the person in again */
+{ const so = sb.auth.signOut.bind(sb.auth); sb.auth.signOut = o => so(o || { scope: 'local' }); }
+function lgPurge() {
+    [localStorage, sessionStorage].forEach(st => { try { Object.keys(st).filter(k => /^sb-.*-auth-token/.test(k) || k === 'supabase.auth.token').forEach(k => st.removeItem(k)); } catch (e) { /* storage blocked */ } });
+}
+logout = async function () {
+    const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => { }), new Promise(r => setTimeout(r, ms))]);
+    await within(logLogin('Logout'), 1500);
+    await within(usgStop(), 1500);
+    await within(sb.auth.signOut(), 3000);
+    lgPurge();
+    location.reload();
+};
 </script>
 </body>
 

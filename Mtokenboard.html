@@ -578,15 +578,15 @@
     }
     .scheme-card-header .num { font-weight: 700; color: var(--ink); font-size: 13px; }
     .scheme-col-labels {
-      display: grid; grid-template-columns: 1.2fr 0.75fr 0.85fr 1.5fr 1.1fr 1.1fr 0.95fr 0.8fr 0.9fr 0.6fr 0.95fr 0.6fr;
-      min-width: 960px; white-space: nowrap;
+      display: grid; grid-template-columns: 1.2fr 0.75fr 0.85fr 1.5fr 1.1fr 1.75fr 0.95fr 0.8fr 0.9fr 0.6fr 0.95fr 0.6fr;
+      min-width: 1080px; white-space: nowrap;
       padding: 6px 12px; gap: 4px;
       font-size: 9.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em;
       border-bottom: 1px solid var(--border);
     }
     .est-row {
-      display: grid; grid-template-columns: 1.2fr 0.75fr 0.85fr 1.5fr 1.1fr 1.1fr 0.95fr 0.8fr 0.9fr 0.6fr 0.95fr 0.6fr;
-      min-width: 960px; white-space: nowrap;
+      display: grid; grid-template-columns: 1.2fr 0.75fr 0.85fr 1.5fr 1.1fr 1.75fr 0.95fr 0.8fr 0.9fr 0.6fr 0.95fr 0.6fr;
+      min-width: 1080px; white-space: nowrap;
       padding: 9px 12px; gap: 4px;
       font-size: 12px; cursor: pointer;
       border-bottom: 1px solid #F0F1F4;
@@ -1358,7 +1358,7 @@
     .est-month-grp .est-row { background: transparent; border-bottom-color: rgba(31, 36, 48, .07); }
     .est-month-grp .est-row:hover { background: rgba(255, 255, 255, .75); }
     .est-month-grp .est-row.expanded { background: #FFF9EC; }
-    .est-month-head { display: flex; align-items: center; gap: 18px; min-width: 960px; padding: 8px 12px; font-size: 11px; color: #4a566e; white-space: nowrap;
+    .est-month-head { display: flex; align-items: center; gap: 18px; min-width: 1080px; padding: 8px 12px; font-size: 11px; color: #4a566e; white-space: nowrap;
       background: linear-gradient(90deg, rgba(31, 36, 48, .06), rgba(31, 36, 48, 0)); border-bottom: 1px solid rgba(31, 36, 48, .08); }
     .est-month-head .mh-name { font: 700 12px Georgia, 'Times New Roman', serif; letter-spacing: .09em; text-transform: uppercase; color: #232b3e; }
     .est-month-head .mh-chip { font-size: 10px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #fff; border: 1px solid rgba(31, 36, 48, .14); color: #4a566e; }
@@ -1389,6 +1389,10 @@
       font-size: 11px !important; font-weight: 600 !important; letter-spacing: .02em; box-shadow: 0 1px 2px rgba(20, 28, 45, .08); transition: background-color .15s, box-shadow .15s; }
     .scheme-strip .strip-title-row button.action:hover { background: #FFF8E6 !important; box-shadow: 0 3px 8px rgba(201, 162, 74, .3); }
     @media (max-width: 720px) { .est-tools { justify-content: flex-start; } .est-tools button.action { padding: 8px 12px; } }
+
+    .est-row > .est-stage-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; white-space: normal; overflow: visible; line-height: 1.25; }
+    .est-stage-sub { font-size: 10.5px; color: #8a6d1d; font-weight: 600; letter-spacing: .01em; padding-left: 14px; white-space: normal; overflow: visible; }
+    .est-stage-sub span { display: inline-block; margin-right: 4px; }
   </style>
 </head>
 <body>
@@ -2365,6 +2369,7 @@
           <button class="action" style="width:auto;" data-go-acc="mbook" onclick="showAccTab('mbook')" title="Measurement books">Mbook</button>
           <button class="action" style="width:auto;" data-go-acc="mreports" onclick="showAccTab('mreports')" title="Mreports">Mreports</button>
           <button class="action" style="width:auto;" onclick="tbcOpen_()" title="Works charged and still to be charged, scheme-wise">To be Charged</button>
+          <button class="action" style="width:auto;" onclick="stsOpen_()" title="Set every estimate's Status from the stage it has reached">Sync Status</button>
           <button class="action" style="width:auto;" data-go-acc="fsrest" onclick="showAccTab('fsrest')" title="FSR estimate entry">FSR Estimate</button>
           <button class="icon-btn" title="Refresh" onclick="refreshEstimateTable(true)">&#8635;</button></span>
         </div>
@@ -5590,7 +5595,7 @@
   };
 
   /* ---------- Estimate Workflow Activity list (Submission, Technical Approval ...) ---------- */
-  const DEFAULT_EST_WORKFLOW_ = ['Draft', 'Submission', 'Technical Approval', 'Administrative Approval', 'Sanctioned', 'Returned for Correction', 'Rejected'];
+  const DEFAULT_EST_WORKFLOW_ = ['Draft', 'Submission', 'Technical Approval', 'Administrative Approval', 'Sanctioned', 'Not Grounded', 'Grounded', 'Returned for Correction', 'Rejected'];
   API_.getEstimateWorkflowOptions = async () => {
     let a = await getSetting_('estimate_workflow_list');
     if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = null; } }
@@ -7267,7 +7272,7 @@
   /* ===== FSR Estimate screen (embedded) — runs on this app's login, permissions and tables ===== */
   const FSR_SCREEN_HTML = /*@@FSR_HTML@@*/ null;
 
-  function loadFsrFrame() { const f = document.getElementById('fsrFrame'); if (f && (!f.dataset.loaded || window.__FSR_FAILED__)) { f.dataset.loaded = '1'; window.__FSR_FAILED__ = false; if (FSR_SCREEN_HTML) f.srcdoc = __withSorter(FSR_SCREEN_HTML); else { f.onload = function () { __sorterIntoFrame(f); }; f.src = 'Mestimate.html?v=' + Date.now(); } } }
+  function loadFsrFrame() { const f = document.getElementById('fsrFrame'); if (f && (!f.dataset.loaded || window.__FSR_FAILED__)) { f.dataset.loaded = '1'; window.__FSR_FAILED__ = false; if (FSR_SCREEN_HTML) f.srcdoc = __withSorter(FSR_SCREEN_HTML); else { f.onload = function () { if (__embedGuard_(f, 'Mestimate.html', function (w) { return !!w.__FSR_DB__; })) __sorterIntoFrame(f); }; f.src = 'Mestimate.html?v=' + Date.now(); } } }
   function fsrLog_(action, details) { logActivityRow_(_who.identity, _who.name, 'FSR Estimate', action, details, 'Success'); }
   function fsrParse_(label) {   // "DSO 08/2026-27" -> type / number / year
     const m = /^(.+?)\s+(\d+)\/(\d{4})-(\d{2})$/.exec(S_(label).trim());
@@ -7314,8 +7319,22 @@
   };
 
   /* ===== Nursery > Planting (the Plantation Tracker, embedded; uses this app's login and the "Plantation" permission) ===== */
+  // An embedded page must run on THIS app's sign-in. If the file on the server is an older/standalone copy it would use its own saved
+  // login (possibly another user's), so it is hidden and the person is told what to do instead.
+  function __embedGuard_(f, name, isEmbedded) {
+    let ok = false; try { ok = isEmbedded(f.contentWindow); } catch (e) { ok = false; }
+    let w = f.parentNode.querySelector('.embed-warn'); if (w) w.remove();
+    f.style.display = ok ? '' : 'none';
+    if (!ok) {
+      w = document.createElement('div'); w.className = 'embed-warn';
+      w.style.cssText = 'margin:16px;padding:16px 18px;border:1px solid #E0B4B4;background:#FDF2F2;color:#7A1F1F;border-radius:10px;font-size:14px;line-height:1.5';
+      w.innerHTML = '<b>' + ntEsc_(name) + ' on the server is not the version made for this board.</b><br>It would sign in on its own, possibly as a different user, so it has been blocked. Ask the administrator to upload the latest ' + ntEsc_(name) + ' next to Mtokenboard.html.';
+      f.parentNode.insertBefore(w, f);
+    }
+    return ok;
+  }
   const PLANT_SCREEN_HTML = /*@@PLANT_HTML@@*/ null;
-  function loadPlantFrame() { const f = document.getElementById('plantFrame'); if (!f || f.dataset.loaded) return; f.dataset.loaded = '1'; if (PLANT_SCREEN_HTML) f.srcdoc = __withSorter(PLANT_SCREEN_HTML); else { f.onload = function () { __sorterIntoFrame(f); }; f.src = 'Mplantation.html'; } }
+  function loadPlantFrame() { const f = document.getElementById('plantFrame'); if (!f || f.dataset.loaded) return; f.dataset.loaded = '1'; if (PLANT_SCREEN_HTML) f.srcdoc = __withSorter(PLANT_SCREEN_HTML); else { f.onload = function () { if (__embedGuard_(f, 'Mplantation.html', function (w) { return w.__EMBED__ === true; })) __sorterIntoFrame(f); }; f.src = 'Mplantation.html?v=' + Date.now(); } }
   window.__PLANT__ = {
     sb: () => db(),
     me: () => ({ id: '', name: _who.name || _who.identity, email: _who.identity,
@@ -7362,9 +7381,15 @@
     if (nurBtn) nurBtn.style.display = permCan('Plantation', 'V') ? '' : 'none';
     const exp = document.getElementById('voucherSuiteExportBtn');
     if (exp) exp.style.display = (canReports && (authIsAdmin || !COPY_GUARD.hideWorkbookExport)) ? '' : 'none';
-    // if the tab currently open is now hidden, move to one that is visible
+    // Accounts itself disappears when none of its modules (APOs, Budget, Estimate...) is permitted
+    const accTopBtn = document.querySelector('#topNav .tab-btn[data-top="accounts"]');
+    if (accTopBtn) accTopBtn.style.display = accBtns.some(b => b.style.display !== 'none') ? '' : 'none';
+    // if the tab currently open is now hidden, move to the first one the user may use
     const activeTop = document.querySelector('#topNav .tab-btn.active');
-    if (activeTop && activeTop.style.display === 'none') showTopTab('accounts');
+    if (activeTop && activeTop.style.display === 'none') {
+      const firstTop = Array.from(document.querySelectorAll('#topNav .tab-btn')).find(b => b.style.display !== 'none');
+      if (firstTop) { showTopTab(firstTop.dataset.top); if (firstTop.dataset.top === 'nursery' && typeof showNurseryTab === 'function') showNurseryTab('planting'); }
+    }
     const activeAcc = document.querySelector('#acctNav .tab-btn.active');
     if (activeAcc && activeAcc.style.display === 'none') {
       const first = accBtns.find(b => b.style.display !== 'none');
@@ -9122,6 +9147,54 @@
     };
   }
   setTimeout(fpCheckHash_, 0);
+
+  /* ===== Status follows the stage: Pending until the work is grounded, In Progress while it runs, Completed once closed ===== */
+  const STS_FINAL_ = ['completed', 'completed-crs filed', 'closed-not executed', 'cancelled'];      // set by hand: never overwritten
+  function stsFor_(r) {
+    const cur = String(r.status || '').trim();
+    if (cur && !['pending', 'in progress'].includes(cur.toLowerCase())) return cur;
+    const st = estStage_(r).name, l = String(estWfValue_(r) || '').toLowerCase();
+    if (st === 'Closed') return 'Completed';
+    if (!stsEarly_(st) && !/reject/.test(l)) return 'In Progress';
+    if (/reject/.test(l) && st === 'Rejected') return 'Cancelled';
+    return 'Pending';
+  }
+  const stsEarly_ = n => !['Grounded', 'Fund appl.', 'Adv. token', 'Adv. credited', 'Vouchers', 'Withdrawn', 'Expenditure', 'Closed'].includes(n);
+
+  async function stsOpen_() {
+    if (!permCan('Estimate', 'E')) { alert('You do not have permission to edit estimates.'); return; }
+    let o = document.getElementById('sts_overlay'); if (o) o.remove();
+    o = document.createElement('div'); o.id = 'sts_overlay';
+    o.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px';
+    o.innerHTML = '<div style="background:#fff;color:#1f2430;border-radius:14px;width:100%;max-width:860px;max-height:100%;display:flex;flex-direction:column;box-shadow:0 14px 44px rgba(0,0,0,.35)">' +
+      '<div style="padding:16px 20px 8px;display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font:700 18px Georgia,serif">Sync Status with Stage</div>' +
+      '<div style="font-size:12px;color:#6b7285;margin-top:4px;line-height:1.5">Pending: prepared, approval stages, sanctioned, not grounded &nbsp;&middot;&nbsp; In Progress: grounded, fund application, tokens, vouchers, expenditure &nbsp;&middot;&nbsp; Completed: closed.<br>Statuses you set by hand (Completed, Completed-CRs Filed, Closed-Not Executed, Cancelled) are never changed.</div></div>' +
+      '<button type="button" onclick="document.getElementById(\'sts_overlay\').remove()" style="background:none;border:0;font-size:24px;cursor:pointer;color:#6b7285" aria-label="Close">&times;</button></div>' +
+      '<div id="sts_body" style="padding:6px 20px 12px;overflow:auto;flex:1">Loading…</div>' +
+      '<div style="padding:12px 20px;border-top:1px solid #e6e9f0;display:flex;gap:8px;justify-content:flex-end"><span id="sts_msg" style="margin-right:auto;font-size:13px"></span>' +
+      '<button class="action" style="width:auto" onclick="document.getElementById(\'sts_overlay\').remove()">Close</button><button class="action primary" id="sts_apply" style="width:auto" disabled onclick="stsApply_()">Apply</button></div></div>';
+    document.body.appendChild(o);
+    try { await loadStageData_(false); for (let k = 0; k < 50 && stageLoading_; k++) await new Promise(r => setTimeout(r, 200)); } catch (e) { }
+    stsRows_ = estimateCache.map(r => ({ r: r, now: String(r.status || ''), next: stsFor_(r) })).filter(x => x.now !== x.next);
+    const body = document.getElementById('sts_body');
+    if (!stsRows_.length) { body.innerHTML = '<p style="padding:14px 0">Every estimate already has the status that matches its stage.</p>'; return; }
+    body.innerHTML = '<table class="grid" style="width:100%"><thead><tr><th><input type="checkbox" id="sts_all" checked onchange="document.querySelectorAll(\'.sts_ck\').forEach(c=>c.checked=this.checked);stsCount_()"></th><th>Estimate</th><th>Scheme</th><th>Stage</th><th>Status now</th><th>Becomes</th></tr></thead><tbody>' +
+      stsRows_.map((x, i) => '<tr><td><input type="checkbox" class="sts_ck" data-i="' + i + '" checked onchange="stsCount_()"></td><td>' + ntEsc_(x.r.Esti_no) + '</td><td>' + ntEsc_(x.r.Scheme) + '</td><td>' + ntEsc_(estStage_(x.r).name) + '</td><td>' + ntEsc_(x.now || '(blank)') + '</td><td><b>' + ntEsc_(x.next) + '</b></td></tr>').join('') + '</tbody></table>';
+    stsCount_();
+  }
+  let stsRows_ = [];
+  function stsCount_() { const n = document.querySelectorAll('.sts_ck:checked').length, b = document.getElementById('sts_apply'); b.disabled = !n; b.textContent = n ? 'Apply to ' + n + ' estimate' + (n === 1 ? '' : 's') : 'Apply'; }
+  async function stsApply_() {
+    const picked = [...document.querySelectorAll('.sts_ck:checked')].map(c => stsRows_[Number(c.dataset.i)]), btn = document.getElementById('sts_apply'), msg = document.getElementById('sts_msg');
+    btn.disabled = true; let done = 0, fail = 0;
+    for (const x of picked) {
+      msg.textContent = 'Updating ' + (done + fail + 1) + ' of ' + picked.length + '…';
+      try { const r = await updateRow_('estimate', 'est_id', x.r.Est_id, { status: x.next }); if (r.success) done++; else fail++; } catch (e) { fail++; }
+    }
+    msg.textContent = done + ' updated' + (fail ? ', ' + fail + ' failed' : '') + '.'; msg.style.color = fail ? '#B42318' : '#1E7B45';
+    refreshEstimateTable(true);
+    if (!fail) setTimeout(() => { const o = document.getElementById('sts_overlay'); if (o) o.remove(); }, 1200); else btn.disabled = false;
+  }
 
   function showReportTab(name) {
     currentReport = name;
@@ -11380,12 +11453,27 @@
     edRender_();
   }
   /* ----- derived: checklist and errors ----- */
+  // where an estimate stands: prepared -> components entered -> stage of approval -> sanctioned -> not grounded / grounded
+  function edLife_(d) {
+    const r = d.r, wf = String(estWfValue_(r) || '').trim(), l = wf.toLowerCase();
+    const worked = d.vouchers.length > 0 || d.exp > 0;        // vouchers or expenditure: work is on the ground (a credited advance alone is not)
+    const sanctioned = l === 'sanctioned' || l === 'grounded' || l === 'not grounded' || worked || d.fa.length > 0 || d.adv.length > 0;
+    const grounded = l === 'grounded' || worked;
+    return { wf: wf, prepared: d.cost > 0 && !!r.Est_date, tasks: d.tasks.length > 0, sanctioned: sanctioned, grounded: grounded, notGrounded: sanctioned && !grounded,
+      approvalOk: !!wf && !/reject|return/.test(l) };
+  }
   function edChecks_(d) {
     const r = d.r, v = d.vouchers, all = (f) => v.length > 0 && v.every(x => String(x[f] == null ? '' : x[f]).trim() !== '');
     const items = [];
     const add = (ok, label, detail) => items.push({ ok: ok, label: label, detail: detail || '' });
-    add(d.cost > 0 && !!r.Est_date, 'Estimate sanctioned', 'Cost Rs. ' + edNum_(d.cost) + ' dated ' + edDate_(r.Est_date));
-    add(d.tasks.length > 0, 'Task components entered', d.tasks.length + ' task(s), total Rs. ' + edNum_(d.taskTotal));
+    const L = edLife_(d);
+    add(L.prepared, 'Estimate prepared', 'Cost Rs. ' + edNum_(d.cost) + ' dated ' + edDate_(r.Est_date));
+    add(L.tasks, 'Task components entered', d.tasks.length + ' task(s), total Rs. ' + edNum_(d.taskTotal));
+    add(L.approvalOk, 'Stage of approval', L.wf ? 'Current stage: ' + L.wf : 'No approval stage recorded yet (set it on the Workflow tab)');
+    add(L.sanctioned, 'Sanctioned', L.sanctioned ? 'Sanctioned' : 'Not yet sanctioned');
+    const ca = estCreditAge_(d.adv);
+    add(L.notGrounded, 'Not grounded', L.notGrounded ? 'Sanctioned, work not yet taken up on the ground' + (ca ? '. Advance credited ' + ca.label + ', ' + ca.age + ' ago' : '') : (L.grounded ? 'Work has been grounded' : 'Applies once sanctioned'));
+    add(L.grounded, 'Grounded', L.grounded ? 'Work is under way: ' + (d.vouchers.length ? 'vouchers prepared' : (d.exp > 0 ? 'expenditure booked' : 'marked Grounded')) : 'Not yet');
     add(!!String(r.VSS || '').trim(), 'VSS assigned', r.VSS || 'No VSS chosen for this estimate');
     add(d.fa.length > 0, 'Fund application filed', d.fa.length + ' line(s)');
     add(d.adv.length > 0, 'Advance token raised', d.adv.length + ' token(s), Rs. ' + edNum_(d.issued));
@@ -11539,8 +11627,13 @@
   }
   function edWorkflow_(d) {
     const r = d.r, mn = (a, f) => a.map(x => x[f]).filter(Boolean).sort()[0], mx = (a, f) => a.map(x => x[f]).filter(Boolean).sort().slice(-1)[0];
+    const L = edLife_(d);
     const steps = [
-      [d.cost > 0, 'Estimate sanctioned', edDate_(r.Est_date), 'Rs. ' + edNum_(d.cost)],
+      [L.prepared, 'Estimate prepared', edDate_(r.Est_date), 'Rs. ' + edNum_(d.cost)],
+      [L.tasks, 'Task components entered', '', d.tasks.length + ' task(s), Rs. ' + edNum_(d.taskTotal)],
+      [L.approvalOk, 'Stage of approval', '', L.wf || ''],
+      [L.sanctioned, 'Sanctioned', '', ''],
+      [L.grounded, L.grounded ? 'Grounded' : 'Not grounded', '', L.grounded ? 'Work under way' : (L.sanctioned ? 'Sanctioned, work not started' : '')],
       [d.fa.length > 0, 'Fund application filed', edDate_(mn(d.fa, 'application_date')), d.fa.length + ' line(s)'],
       [d.adv.length > 0, 'Advance token raised', edDate_(mn(d.adv, 'Dt')), d.adv.length + ' token(s), Rs. ' + edNum_(d.issued)],
       [d.issued > 0 && d.credited > 0, 'Advance credited', edDate_(mx(d.adv.filter(a => String(a.Credited || '').toLowerCase() === 'yes'), 'Credited_Date')), 'Rs. ' + edNum_(d.credited)],
@@ -11554,7 +11647,7 @@
     let h0 = '<h4>Approval workflow</h4><div style="font-size:13px;margin:4px 0 8px">Current stage: ' + estWfPill_(estWfValue_(r)) + (estWfValue_(r) ? '' : ' <span style="color:#6A6D70">not set</span>') + '</div>' +
       (tblRows.length ? '<table><thead><tr><th>When</th><th>Stage</th>' + (wc.by ? '<th>By</th>' : '') + (wc.note ? '<th>Remarks</th>' : '') + '</tr></thead><tbody>' + tblRows.map(x => '<tr><td style="white-space:nowrap">' + umEsc(wc.order ? wdate(x[wc.order]) : '') + '</td><td><b>' + umEsc(x[wc.stage] == null ? '' : x[wc.stage]) + '</b></td>' + (wc.by ? '<td>' + umEsc(x[wc.by] == null ? '' : x[wc.by]) + '</td>' : '') + (wc.note ? '<td>' + umEsc(x[wc.note] == null ? '' : x[wc.note]) + '</td>' : '') + '</tr>').join('') + '</tbody></table>' : wfRows.length ? '<table><thead><tr><th>When</th><th>By</th><th>Activity</th><th>Earlier activity</th></tr></thead><tbody>' + wfRows.map(x => '<tr><td style="white-space:nowrap">' + edDate_(String(x.changed_at).slice(0, 10)) + ' ' + new Date(x.changed_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false }) + '</td><td>' + umEsc(x.changed_by_name || '') + '</td><td><b>' + umEsc(x.new_value || '\u2014') + '</b></td><td>' + umEsc(x.old_value || '\u2014') + '</td></tr>').join('') + '</tbody></table>' : '<div class="ed-empty">No changes recorded yet. Each change of the activity is listed here with who made it and when.</div>') +
       '<h4>Progress of the work</h4>';
-    let h = h0 + '<div class="ed-wf">' + steps.map(s => '<div class="s' + (s[0] ? ' done' : '') + '"><b>' + umEsc(s[1]) + '</b><small>' + (s[0] ? umEsc(s[2] + (s[3] ? ' \u00b7 ' + s[3] : '')) : 'Pending') + '</small></div>').join('') + '</div>';
+    let h = h0 + '<div class="ed-wf">' + steps.map(s => '<div class="s' + (s[0] ? ' done' : '') + '"><b>' + umEsc(s[1]) + '</b><small>' + (s[0] ? umEsc([s[2], s[3]].filter(Boolean).join(' \u00b7 ')) : 'Pending') + '</small></div>').join('') + '</div>';
     return h;
   }
   /* ---------- Estimate Management > Notes & Documents: formatted notes and uploaded documents ---------- */
@@ -13718,13 +13811,13 @@
     finally { stageLoading_ = false; }
   }
   // how far the estimate has got: the last step reached (same steps as the Workflow tab of Estimate Management)
-  const EST_STAGES = [['Sanctioned', '#6A6D70'], ['Fund appl.', '#1D4ED8'], ['Adv. token', '#0E7490'], ['Adv. credited', '#0F766E'],
+  const EST_STAGES = [['Not grounded', '#6A6D70'], ['Fund appl.', '#1D4ED8'], ['Adv. token', '#0E7490'], ['Adv. credited', '#0F766E'],
     ['Vouchers', '#7C3AED'], ['Withdrawn', '#B45309'], ['Expenditure', '#15803D'], ['Closed', '#14532D']];
   function estStage_(r) {
     const no = String(r.Esti_no), adv = advanceCache.filter(a => String(a.Trans_id) === no);
     const fa = faCache.filter(f => String(f.Esti_no) === no), faProc = fa.some(f => faIsProcessed(f));
     const vch = stageVch_[no] || 0, wd = stageWd_[no] || 0, exp = computeEstimateExpenditure(no), cred = computeEstimateAdvCredited(no);
-    let i = 0, why = 'Estimate sanctioned';
+    let i = 0, why = 'Sanctioned; work not yet grounded';
     if (fa.length) { i = 1; why = fa.length + ' fund application line(s)'; }
     if (adv.length) { i = 2; why = adv.length + ' advance token(s)'; }
     if (cred > 0) { i = 3; why = 'Advance credited: Rs. ' + cred.toLocaleString('en-IN'); }
@@ -13732,11 +13825,37 @@
     if (wd > 0) { i = 5; why = wd + ' withdrawal(s) recorded'; }
     if (exp > 0) { i = 6; why = 'Expenditure booked: Rs. ' + exp.toLocaleString('en-IN'); }
     if (r.Est_closed_status === 'Yes') { i = 7; why = 'Estimate closed'; }
+    // Advance credited / withdrawn is only money in hand. The work is grounded when marked Grounded, or once vouchers / expenditure exist.
+    const hadMoney = i > 0 && i < 7;
+    const grounded = String(estWfValue_(r) || '').toLowerCase() === 'grounded' || vch > 0 || faProc || exp > 0 || r.Est_closed_status === 'Yes';
+    if (!grounded && hadMoney) { why = 'Work not yet grounded. ' + why; i = 0; }
+    if (i === 0) {
+      const wf = estWfValue_(r), wfl = wf.toLowerCase();
+      if (wfl === 'grounded') return { name: 'Grounded', color: '#15803D', why: 'Sanctioned and the work has been grounded' };
+      if (!hadMoney && wf && wfl !== 'sanctioned' && wfl !== 'not grounded') {
+        const bad = /reject|return/.test(wfl);
+        return { name: wf, color: bad ? '#B42318' : '#B7791F', why: 'Not yet sanctioned. Latest workflow step: ' + wf };
+      }
+      if (!hadMoney && !wf && String(r.status || '').toLowerCase() === 'pending') return { name: 'Pending', color: '#B7791F', why: 'Not yet sanctioned (estimate status is Pending)' };
+    }
     return { name: EST_STAGES[i][0], color: EST_STAGES[i][1], why: why };
+  }
+  // "Dec 2026 · 2 months 5 days": when the (first) advance was credited and how long ago that is
+  function estCreditAge_(rows) {
+    const ds = rows.filter(a => String(a.Credited || '').toLowerCase() === 'yes' && a.Credited_Date).map(a => String(a.Credited_Date).slice(0, 10)).sort();
+    if (!ds.length) return null;
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ds[0]); if (!m) return null;
+    const from = new Date(+m[1], +m[2] - 1, +m[3]), now = new Date(), t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let mo = (t.getFullYear() - from.getFullYear()) * 12 + t.getMonth() - from.getMonth(); if (t.getDate() < from.getDate()) mo--;
+    const base = new Date(from.getFullYear(), from.getMonth() + mo, from.getDate()), dd = Math.max(0, Math.round((t - base) / 86400000));
+    const parts = []; if (mo >= 12) { parts.push(Math.floor(mo / 12) + ' yr'); mo %= 12; } if (mo) parts.push(mo + ' month' + (mo === 1 ? '' : 's')); if (dd || !parts.length) parts.push(dd ? dd + ' day' + (dd === 1 ? '' : 's') : 'today');
+    return { label: from.toLocaleString('en-IN', { month: 'short', year: 'numeric' }), age: parts.join(' ') };
   }
   function estStageHtml_(r) {
     const s = estStage_(r);
-    return '<span class="est-stage" title="Stage: ' + s.name + ' \u2014 ' + s.why.replace(/"/g, '&quot;') + '"><i style="background:' + s.color + '"></i><b style="color:' + s.color + '">' + s.name + '</b></span>';
+    const ca = estCreditAge_(advanceCache.filter(a => String(a.Trans_id) === String(r.Esti_no)));
+    const sub = ca && (s.name === 'Not grounded' || s.name === 'Pending') ? '<small class="est-stage-sub" title="Advance credited in ' + ca.label + '; time passed since then"><span>Credited: ' + ca.label + '</span><span>\u00b7 ' + ca.age + '</span></small>' : '';
+    return '<span class="est-stage-wrap"><span class="est-stage" title="Stage: ' + s.name + ' \u2014 ' + s.why.replace(/"/g, '&quot;') + '"><i style="background:' + s.color + '"></i><b style="color:' + s.color + '">' + s.name + '</b></span>' + sub + '</span>';
   }
 
   function applyEstimateFilters() {

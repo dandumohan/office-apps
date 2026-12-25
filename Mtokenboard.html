@@ -7089,7 +7089,12 @@
   // Supabase Auth applies its own rate limits and clears them automatically.
   API_.adminUnlockUser = async () => { requireAdmin_(); return { success: true }; };
 
+  const SHARED_SETTINGS_ = ['login_config', 'countdown_banner', 'ops_golive', 'latest_updates'];       // one copy for all offices
   async function getSetting_(key) {
+    if (SHARED_SETTINGS_.includes(key)) {                       // the shared copy always wins over any older per-office copy
+      const g = await db().from('app_settings').select('value').eq('key', key).is('office_id', null).limit(1);
+      if (g.data && g.data.length) return g.data[0].value;
+    }
     const res = await db().from('app_settings').select('value, office_id').eq('key', key)
       .order('office_id', { ascending: false, nullsFirst: false }).limit(1);
     return res.data && res.data.length ? res.data[0].value : null;
@@ -7097,8 +7102,9 @@
   API_.getLatestUpdates = async () => (await getSetting_('latest_updates')) || [];
   API_.saveLatestUpdates = async (token, list) => { requireAdmin_(); await setSetting_('latest_updates', list); return { success: true }; };
   async function setSetting_(key, value) {
-    const office = (key === 'login_config' || key === 'countdown_banner' || key === 'ops_golive' || key === 'latest_updates') ? null : ACTIVE_OFFICE_;   // these settings are shared by all offices
+    const shared = SHARED_SETTINGS_.includes(key), office = shared ? null : ACTIVE_OFFICE_;   // shared settings are one copy for all offices
     ck_(await db().from('app_settings').upsert({ office_id: office, key: key, value: value }, { onConflict: 'office_id,key' }));
+    if (shared) { try { await db().from('app_settings').delete().eq('key', key).not('office_id', 'is', null); } catch (e) { } }       // drop stale per-office copies
   }
 
   API_.adminGetLoginSettings = async () => { requireAdmin_(); const c = await API_.getLoginConfig(); return { password: c.password, otp: c.otp, qr: c.qr, timezone: SUPABASE_CONFIG.timezone }; };

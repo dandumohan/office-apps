@@ -725,6 +725,50 @@ img,svg,video{max-width:100%}
 .auth-form .f textarea{width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);font:inherit;resize:vertical}
 #regForm .btn:not(.primary){margin-top:-4px}
 .regf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.regf .btn.small{border-radius:999px}.regf .btn.on{background:#1f5c43;border-color:#1f5c43;color:#fff}
+/* sign-in approval */
+.apanel{text-align:center;padding:8px 0}
+.apcode{width:104px;height:104px;margin:8px auto 16px;border:2px solid #1f5c43;border-radius:50%;display:grid;place-items:center;font:500 48px system-ui,sans-serif;color:#1f5c43;font-variant-numeric:tabular-nums}
+.apdev{margin:0 0 8px;font-weight:600}.apwait{margin:0 0 18px;color:var(--muted);font-size:13px}
+#apModal .sheet{max-width:420px}
+.apbody{padding:24px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.apt{font:500 22px var(--serif);margin:0}
+.apwho{margin:0;font-weight:600;color:var(--muted)}.apsub{margin:0;color:var(--muted);font-size:13px}
+.aprow{text-align:left;display:flex;flex-direction:column;padding:6px 0}.aprow b{font-size:14px}.aprow span{color:var(--muted)}
+.apinfo{display:flex;flex-direction:column;gap:2px;text-align:left;padding:14px;border-radius:12px;background:var(--accent-soft);color:var(--fg);margin:6px 0}
+.apnums{display:flex;gap:14px;justify-content:center;margin:14px 0}
+.apnum{width:72px;height:72px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:#1f5c43;font:500 28px system-ui,sans-serif;cursor:pointer}
+.apnum:hover{background:var(--accent-soft)}.apnum:disabled{opacity:.5}
+/* workflow: notes and documents */
+.ndgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media (max-width:760px){.ndgrid{grid-template-columns:minmax(0,1fr)}}
+.ndh{font-size:15px;margin:0 0 8px;font-weight:600}.ndh small{color:var(--muted);font-weight:400}
+.nbar{display:flex;gap:4px;flex-wrap:wrap;padding:6px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--surface2)}
+.nbar button{min-width:30px;height:28px;padding:0 8px;border:1px solid transparent;border-radius:6px;background:none;color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
+.nbar button:hover{background:var(--accent-soft)}.nsep{width:1px;background:var(--line);margin:2px 4px}
+.ned{min-height:110px;max-height:240px;overflow:auto;padding:10px 12px;border:1px solid var(--line);border-radius:0 0 8px 8px;background:var(--surface);color:var(--fg);outline:0}
+.ned:focus{border-color:#1f5c43;box-shadow:0 0 0 2px color-mix(in srgb,#1f5c43 25%,transparent)}
+.ned:empty::before{content:"Write a note…";color:var(--muted)}
+.nact{display:flex;justify-content:flex-end;gap:8px;margin:10px 0 14px}
+.nnote{border-top:1px solid var(--line);padding:14px 4px}
+.nnote h4{margin:0 0 6px;font-size:14px;font-weight:600}.nnote h4 small{font-weight:400;color:var(--muted)}
+.nnote .nb{padding-left:10px;word-break:break-word}.nnote .nb ul,.nnote .nb ol{margin:4px 0;padding-left:20px}
+.nedit{background:none;border:0;color:#1f5c43;cursor:pointer;padding:4px;margin-top:4px}
+.dup{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.dup select{height:30px}.dup label.btn{cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.ddoc{display:flex;gap:10px;align-items:flex-start;padding:12px 2px;border-bottom:1px solid var(--line)}
+.ddoc .di{flex:none;color:var(--muted);margin-top:2px}.ddoc .dm{flex:1;min-width:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.ddoc a{display:block;color:#1f5c43;font-size:14px;font-weight:600;word-break:break-all;cursor:pointer;text-decoration:none}.ddoc a:hover{text-decoration:underline}
+.ddel{flex:none;background:none;border:0;color:var(--muted);cursor:pointer;padding:4px}.ddel:hover{color:#c0392b}
+.nnone{color:var(--muted);padding:12px 2px;font-size:13px}
+/* revision requisition */
+.rvpick{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-bottom:12px}
+.rvpick label{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.rvpick label:last-child{border-bottom:0}.rvpick label:hover{background:var(--accent-soft)}.rvpick small{color:var(--muted);display:block}
+.rvpick .nnone{padding:12px}
+.rvst{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--muted) 15%,transparent)}
+.rvst.Granted{background:color-mix(in srgb,#1f7a52 18%,transparent);color:#1f7a52}.rvst.Rejected{background:color-mix(in srgb,#c0392b 14%,transparent);color:#c0392b}.rvst.Pending{background:color-mix(in srgb,#d97757 20%,transparent);color:#b85f40}
+.rvact{display:flex;gap:6px;flex-wrap:wrap}.rvno{width:100%;margin-top:6px}
+.row-actions .btn.small[data-rev]{background:#f9e6df;border-color:#e8b3a0;background:color-mix(in srgb,#d97757 14%,transparent);border-color:color-mix(in srgb,#d97757 45%,transparent);color:#b85f40;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5'/%3E%3C/svg%3E")}
 </style>
 
 </head>
@@ -747,6 +791,7 @@ img,svg,video{max-width:100%}
     <button class="navitem" id="repBtn" type="button" disabled><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16V9M10 16V4M16 16v-5"/></svg><span>Reports</span></button>
     <button class="navitem" id="mstBtn" type="button" disabled hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6M14 6h2M4 14h2M10 14h6"/><circle cx="12" cy="6" r="1.8"/><circle cx="8" cy="14" r="1.8"/></svg><span>Masters</span></button>
     <button class="navitem" id="opsBtn" type="button" hidden><span>Operations</span></button>
+    <button class="navitem" id="revBtn" type="button" hidden><span>Revisions</span></button>
     <div class="navgroup">
       <button class="grouphead" id="recHead" type="button" aria-expanded="true"><span>Recent estimates</span><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button>
       <div id="recList"></div>
@@ -814,6 +859,12 @@ img,svg,video{max-width:100%}
     <div class="msg err" id="npMsg" role="alert"></div>
     <button class="btn primary" id="npGo" type="submit">Set new password</button>
   </form>
+  <div id="apPanel" class="apanel" hidden>
+    <div class="apcode" id="apCode"></div>
+    <p class="apdev" id="apDev"></p>
+    <p class="apwait">Waiting for approval. Open the app on your other device and tap this number.</p>
+    <button class="btn" id="apCancel" type="button">Cancel</button>
+  </div>
   <form id="regForm" class="loginbox" autocomplete="off" hidden>
     <div class="f"><label for="rName">Full name</label><input id="rName" autocomplete="name" maxlength="80"></div>
     <div class="f"><label for="rEmail">Email address</label><input id="rEmail" type="email" autocomplete="email" maxlength="120"></div>
@@ -840,6 +891,27 @@ img,svg,video{max-width:100%}
 </div>
 
 <button class="cart" id="cart" type="button" title="Go to picked tasks" aria-label="Picked tasks cart"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2 10h10.3l1.8-7.5H6.3"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg><span class="cbadge" id="cartN">0</span><span class="cinfo"><small>Picked tasks</small><b id="cartV">0</b></span></button>
+
+<div class="modal" id="revModal" hidden>
+  <div class="sheet" style="max-width:880px">
+    <div class="wfhead"><div><h2>Revision of approved estimates</h2><small>Requisition with the permission letter, decided by an administrator</small></div></div>
+    <div class="wtabs" id="rvTabs"><button type="button" data-rv="n" class="on">New requisition</button><button type="button" data-rv="l">Requests <span id="rvCount"></span></button></div>
+    <div id="rvPaneN">
+      <div class="f"><label for="rvFind">Estimates to revise (approved only)</label><input id="rvFind" placeholder="Search by number or description" autocomplete="off"></div>
+      <div class="rvpick" id="rvPick"></div>
+      <div class="f"><label for="rvReason">Reason for revision</label><textarea id="rvReason" maxlength="2000" placeholder="Why the approved estimate must be revised (at least 15 characters)"></textarea></div>
+      <div class="rgrid" style="grid-template-columns:1fr 1fr;padding:0">
+        <div class="f"><label for="rvAuth">Permission given by (higher or concerned authority)</label><input id="rvAuth" maxlength="150" placeholder="Name and designation"></div>
+        <div class="f"><label for="rvRef">Letter number and date</label><input id="rvRef" maxlength="150" placeholder="e.g. Rc.No. 123/2026-A, dt. 20.12.2026"></div>
+      </div>
+      <div class="f"><label for="rvFile">Scanned permission letter (PDF or image, up to 10 MB)</label><input id="rvFile" type="file" accept=".pdf,.png,.jpg,.jpeg"></div>
+    </div>
+    <div id="rvPaneL" hidden><div class="scroll tall" id="rvList"></div></div>
+    <div class="rsum" id="rvMsg" role="status"></div>
+    <div class="foot"><button class="btn" id="rvClose" type="button">Close</button><button class="btn primary" id="rvSubmit" type="button">Send requisition</button></div>
+  </div>
+</div>
+<div class="modal" id="apModal" hidden><div class="sheet"><div class="apbody" id="apBody"></div></div></div>
 
 <div class="modal" id="opsModal" hidden>
   <div class="sheet">
@@ -1009,7 +1081,7 @@ img,svg,video{max-width:100%}
 <div class="modal" id="wfModal" hidden>
   <div class="sheet" style="max-width:920px">
     <div class="wfhead"><div><h2 id="wTitle">Workflow</h2><small id="wSub"></small></div><div id="wBig" class="wbig"></div></div>
-    <div class="wtabs" id="wTabs"><button type="button" data-wt="b">Basic Information</button><button type="button" data-wt="w" class="on">Workflow</button><button type="button" data-wt="s">Sanction</button></div>
+    <div class="wtabs" id="wTabs"><button type="button" data-wt="b">Basic Information</button><button type="button" data-wt="w" class="on">Workflow</button><button type="button" data-wt="s">Sanction</button><button type="button" data-wt="n">Notes and Documents</button></div>
     <div id="wPaneB" hidden><div id="wBasic" class="wgrid"></div></div>
     <div id="wPaneW">
       <div class="wbar"><button class="btn small primary" id="wProcBtn" type="button">Processor List</button></div>
@@ -1017,8 +1089,25 @@ img,svg,video{max-width:100%}
       <div class="scroll"><table class="wtab"><thead><tr><th class="wsel"></th><th>Processors</th><th>Activity</th><th>Action</th><th>Start Date</th><th>End Date</th><th>Status</th></tr></thead><tbody id="wHist"></tbody></table></div>
     <div id="wActBox" hidden>
       <div class="f" id="wToBox"><label for="wTo" id="wToLbl">Send to</label><select id="wTo"></select></div>
-      <div class="f"><label for="wRem">Remarks</label><textarea id="wRem" placeholder="Optional (required when returning)"></textarea></div>
+      <div class="f"><label for="wRem">Noting <span style="color:var(--bad)">(required)</span></label><textarea id="wRem" maxlength="1000" placeholder="Record the noting for this action (at least 10 characters). It is kept in the history and under Notes."></textarea></div>
     </div>
+    </div>
+    <div id="wPaneN" hidden>
+      <div class="ndgrid">
+        <section class="ndcol">
+          <h3 class="ndh">Notes</h3>
+          <div class="nbar" id="nBar"><button type="button" data-cmd="bold" title="Bold"><b>B</b></button><button type="button" data-cmd="italic" title="Italic"><i>I</i></button><button type="button" data-cmd="underline" title="Underline"><u>U</u></button><button type="button" data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button><span class="nsep"></span><button type="button" data-cmd="insertUnorderedList" title="Bulleted list">&bull; List</button><button type="button" data-cmd="insertOrderedList" title="Numbered list">1. List</button></div>
+          <div id="nEd" class="ned" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note"></div>
+          <div class="nact"><button class="btn small" id="nClear" type="button">Clear</button><button class="btn small primary" id="nPost" type="button">Post</button></div>
+          <div id="nList"></div>
+        </section>
+        <section class="ndcol">
+          <h3 class="ndh">Documents <small id="dCount"></small></h3>
+          <div class="dup"><select id="dType" aria-label="Document type"><option>Correspondence</option><option>File</option><option>Estimate</option><option>Other</option></select><label class="btn small" for="dFile" id="dAttach"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3"/></svg> Attach file</label><input id="dFile" type="file" hidden accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.txt,.csv"></div>
+          <div id="dList"></div>
+        </section>
+      </div>
+      <div class="rsum" id="nMsg" role="status"></div>
     </div>
     <div id="wPaneS" hidden>
       <div class="sn-status"><span class="sn-lbl">Current status</span><span id="wStat"></span></div>
@@ -1290,6 +1379,24 @@ function officeDb(sb,ok,all){
     async setDetails(id,sanction,chapter){ ok(await sb.rpc('set_fsr_estimate_details',{p_id:id,p_sanction:sanction||null,p_chapter:chapter||''})); },
     async wfList(){ return ok(await sb.from('estimate_workflow').select('*')); },
     async wfLog(id){ return ok(await sb.from('estimate_workflow_log').select('*').eq('est_id',id).order('at',{ascending:true})); },
+    async notesList(id){ return ok(await sb.from('fsr_wf_notes').select('*').eq('est_id',String(id)).order('created_at',{ascending:true}))||[]; },
+    async noteAdd(id,note,name){ ok(await sb.from('fsr_wf_notes').insert({est_id:String(id),note,by_name:name||''})); },
+    async noteEdit(nid,note){ ok(await sb.from('fsr_wf_notes').update({note,edited_at:new Date().toISOString()}).eq('id',nid)); },
+    async docsList(id){ return ok(await sb.from('fsr_wf_docs').select('*').eq('est_id',String(id)).order('created_at',{ascending:false}))||[]; },
+    async docAdd(id,file,type,name){ const safe=file.name.replace(/[^A-Za-z0-9._-]+/g,'_').slice(-80), path=String(id)+'/'+crypto.randomUUID()+'-'+safe;
+      const up=await sb.storage.from('fsr-docs').upload(path,file,{contentType:file.type||'application/octet-stream'}); if(up.error) throw new Error(up.error.message);
+      const r=await sb.from('fsr_wf_docs').insert({est_id:String(id),name:file.name,doc_type:type,size_bytes:file.size,path,by_name:name||''});
+      if(r.error){ await sb.storage.from('fsr-docs').remove([path]); throw new Error(r.error.message); } },
+    async docUrl(path){ const r=await sb.storage.from('fsr-docs').createSignedUrl(path,300); if(r.error) throw new Error(r.error.message); return r.data.signedUrl; },
+    async docDel(d){ await sb.storage.from('fsr-docs').remove([d.path]); ok(await sb.from('fsr_wf_docs').delete().eq('id',d.id)); },
+    async revList(){ return ok(await sb.from('fsr_revision_requests').select('*').order('created_at',{ascending:false}).limit(200))||[]; },
+    async revsAll(){ return ok(await sb.from('fsr_revisions').select('*').order('rev_no',{ascending:true}))||[]; },
+    async revRequest(o,file){ const safe=file.name.replace(/[^A-Za-z0-9._-]+/g,'_').slice(-80), path='revision/'+crypto.randomUUID()+'-'+safe;
+      const up=await sb.storage.from('fsr-docs').upload(path,file,{contentType:file.type||'application/octet-stream'}); if(up.error) throw new Error(up.error.message);
+      const r=await sb.rpc('fsr_rev_request',{p_ests:o.ests,p_labels:o.labels,p_reason:o.reason,p_authority:o.authority,p_letter_ref:o.letterRef,p_letter_path:path,p_letter_name:file.name,p_by_name:o.by||''});
+      if(r.error){ await sb.storage.from('fsr-docs').remove([path]); throw new Error(r.error.message); } return r.data; },
+    async revDecide(id,grant,remarks,by){ return ok(await sb.rpc('fsr_rev_decide',{p_id:id,p_grant:grant,p_remarks:remarks||'',p_by_name:by||''})); },
+    async revWithdraw(id){ ok(await sb.rpc('fsr_rev_withdraw',{p_id:id})); },
     async wfApprovers(){ return ok(await sb.from('fsr_user_scope').select('user_id,user_name,wf_role').not('wf_role','is',null)); },
     async subList(){ return ok(await sb.from('fsr_substitute').select('*').order('created_at',{ascending:false})); },
     async subSet(o){ ok(await sb.rpc('sub_set',{p_substitute:o.to,p_substitute_name:o.toName,p_from:o.from,p_to:o.until,p_by_name:o.byName||''})); },
@@ -1468,6 +1575,13 @@ function makeTokenDb(){
     async regList(){ return ok(await sb.from('fsr_access_requests').select('*').order('created_at',{ascending:false}).limit(200))||[]; },
     async regSet(id,status,by){ ok(await sb.from('fsr_access_requests').update({status,decided_by:by||'',decided_at:new Date().toISOString()}).eq('id',id)); },
     async resetEmail(email){ ok(await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]})); },
+    async approvalState(){ const r=await sb.rpc('fsr_trust_session'); if(r.error){ if(/could not find|schema cache|does not exist|PGRST202/i.test(r.error.message+' '+(r.error.code||''))) return 'trusted'; throw new Error(r.error.message); } return r.data; },
+    async approvalRequest(code,device,place,kind){ const d=ok(await sb.from('fsr_login_requests').insert({code,device,place,kind:kind||'signin'}).select('id').single()); return d.id; },
+    async approvalStatus(id){ const r=await sb.from('fsr_login_requests').select('status').eq('id',id).maybeSingle(); return r.data&&r.data.status; },
+    async approvalPending(){ const r=await sb.rpc('fsr_login_pending'); return r.error?[]:(r.data||[]); },
+    async approvalOptions(id){ return ok(await sb.rpc('fsr_login_options',{req:id}))||[]; },
+    async approvalAnswer(id,n){ return ok(await sb.rpc('fsr_login_answer',{req:id,picked:n})); },
+    async approvalDeny(id){ ok(await sb.rpc('fsr_login_deny',{req:id})); },
     async setPassword(pw){ ok(await sb.auth.updateUser({password:pw})); },
     track(action,details,status){ sb.from('activity_log').insert({ts:new Date().toISOString(),identity:S(who.identity),name:S(who.name),module:'FSR Estimate',action,details:clip(details,900),status:status||'Success'}).then(()=>{},()=>{}); },
     async opsRows(from,to){ let out=[]; for(let i=0;i<20000;i+=1000){ const r=ok(await sb.from('activity_log').select('ts,name,identity,action,details,status').eq('module','FSR Estimate').gte('ts',from).lte('ts',to).order('ts',{ascending:false}).range(i,i+999))||[]; out=out.concat(r); if(r.length<1000) break; } return out; },
@@ -1553,7 +1667,7 @@ const mkUser=p=>({id:p.id,name:p.user_name,role:p.role,perms:p.permissions||[]})
 function deny(p,inModal){ const t='You do not have '+PL[p]+' permission.'; if(inModal) mMsg(t,true); else say(t,'err'); return false; }
 function logAct(module,action,record,details){ if(db&&user) Promise.resolve(db.logActivity(module,action,record,details)).catch(()=>{}); }   // Read / Report entries; everything else is logged by the database itself
 function showLogin(){
-  opsStop(); $('opsModal').hidden=true; $('opsBtn').hidden=true; user=null; $('app').hidden=true; $('login').hidden=false; $('welcome').hidden=true;
+  apStop(); opsStop(); $('opsModal').hidden=true; $('opsBtn').hidden=true; user=null; $('app').hidden=true; $('login').hidden=false; $('welcome').hidden=true;
   ['userChip','logoutBtn','mstBtn'].forEach(i=>$(i).hidden=true);
   $('repBtn').disabled=true; $('navAbs').disabled=true; $('absPanel').hidden=true; $('mstModal').hidden=true; $('repModal').hidden=true; $('modal').hidden=true; setView('new');
   authView('login'); $('lUser').value=''; $('lPass').value=''; $('lPass').type='password'; $('lShow').checked=false; $('lMsg').className='msg err';
@@ -1563,7 +1677,7 @@ function applyRole(){
   const admin=user.role==='Admin';
   $('login').hidden=true; $('app').hidden=false; $('repBtn').disabled=!can('read'); $('navAbs').disabled=!can('read'); $('navBox').disabled=!can('read'); $('navTk').disabled=!user;
   [$('fSanc'),$('fEChap')].forEach(el=>{ el.disabled=!isAdministrator(); el.title=isAdministrator()?'':'Entered by the administrator when the estimate is approved'; }); $('navImp').disabled=!can('write'); $('navFsrImp').hidden=!admin; $('navFsrImp').disabled=!(admin&&can('write')); $('newBtn').disabled=!can('write'); $('navNew').disabled=!can('write');
-  $('mstBtn').hidden=!admin; $('mstBtn').disabled=!admin; $('opsBtn').hidden=!admin; opsStart();
+  $('mstBtn').hidden=!admin; $('mstBtn').disabled=!admin; $('opsBtn').hidden=!admin; opsStart(); apStart(); revInit();
   $('userChip').hidden=false; $('userChip').textContent=user.name+' ('+user.role+(MYSCOPE.level!=='State'?' · '+scopeText(MYSCOPE):'')+')'; $('avatar').textContent=(String(user.name||'?').trim().charAt(0)||'?').toUpperCase(); $('logoutBtn').hidden=false;
   renderList();
 }
@@ -1577,7 +1691,9 @@ $('loginForm').onsubmit=async e=>{
   e.preventDefault(); const n=$('lUser').value.trim(), pw=$('lPass').value;
   if(!n||!pw){ loginFail((FSR_BACKEND==='tokenboard'?'Enter your email address and password.':'Enter user name and password.')); return; }
   $('lGo').disabled=true;
-  try{ const p=await db.signIn(n,pw); user=mkUser(p); await startApp(); $('lPass').value=''; }
+  try{ const p=await db.signIn(n,pw); let g; try{ g=await approvalGate(); }catch(ge){ try{ await db.signOut(); }catch(_){} throw ge; }
+    if(!g.ok){ authView('login'); loginFail(g.msg||'Sign-in was not approved.'); return; }
+    user=mkUser(p); await startApp(); $('lPass').value=''; }
   catch(err){ loginFail(err.message||'Sign-in failed.'); }
   finally{ $('lGo').disabled=false; }
 };
@@ -1615,7 +1731,7 @@ cartPlace($('app').dataset.view);
 $('cart').onclick=()=>{ if($('app').dataset.view==='pick'){ setFsr(false); setView('new'); } $('pickPanel').scrollIntoView({behavior:'smooth',block:'start'}); };
 /* ---------- operations: counter, live users, module load, errors, updates ---------- */
 const GO_LIVE='2026-12-21T00:00:00+05:30';   /* set to the real go-live date */
-const RELEASES=[['21-12-2026','Login screen','New design, features, version and latest updates'],['21-12-2026','Side bar','Green theme'],['21-12-2026','Operations','Usage, load and error screen']];
+const RELEASES=[['24-12-2026','Sign in','Approval from another device (match the number)'],['21-12-2026','Login screen','New design, features, version and latest updates'],['21-12-2026','Side bar','Green theme'],['21-12-2026','Operations','Usage, load and error screen']];
 const MODS={new:'New estimate',est:'Estimates',pick:'Picked tasks',rep:'Reports',mst:'Masters',abs:'Abstract',imp:'Imports',fimp:'Imports',box:'Inbox / Outbox',tk:'Tickets'};
 var opsMod='', opsLive=null, opsPeople=[], opsErrCount=0;
 const opsTab=Math.random().toString(36).slice(2);
@@ -1648,13 +1764,50 @@ const opsDay=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10
 $('opsBtn').onclick=()=>{ $('opsModal').hidden=false; $('opsSince').textContent=new Date(GO_LIVE).toLocaleDateString('en-IN',{dateStyle:'long'}); $('opsFrom').value=opsDay(new Date(GO_LIVE)); $('opsTo').value=opsDay(new Date()); opsShowLive(); opsTable('opsRel',['Date','Module','Change'],RELEASES); opsLoad(); opsRegLoad(); };
 $('opsGo').onclick=opsLoad;
 /* ---------- registration of new users (request access) ---------- */
-const AUTHV={login:['Sign in','Use the account given by your administrator.'],reg:['Request access','Fill in your details. An administrator will review the request and create your account.'],fp:['Reset password','Enter your email address and we will send you a reset link.'],np:['Set new password','Choose a new password of at least 8 characters.']};
-function authView(v){ const f={login:'loginForm',reg:'regForm',fp:'fpForm',np:'npForm'}; Object.keys(f).forEach(k=>{ $(f[k]).hidden=k!==v; });
+const AUTHV={ap:['Check your other device','Confirm it is you from a device that is already signed in.'],login:['Sign in','Use the account given by your administrator.'],reg:['Request access','Fill in your details. An administrator will review the request and create your account.'],fp:['Reset password','Enter your email address and we will send you a reset link.'],np:['Set new password','Choose a new password of at least 8 characters.']};
+function authView(v){ const f={login:'loginForm',reg:'regForm',fp:'fpForm',np:'npForm',ap:'apPanel'}; Object.keys(f).forEach(k=>{ $(f[k]).hidden=k!==v; });
   $('regLinkP').hidden=v!=='login'; $('fpLinkP').hidden=v!=='login'||!db.resetEmail;
   const h=document.querySelector('.auth-form h2'), p=document.querySelector('.auth-form>p'); h.textContent=AUTHV[v][0]; p.textContent=AUTHV[v][1];
   ['rMsg','fpMsg','npMsg'].forEach(i=>{ $(i).textContent=''; $(i).className='msg err'; }); }
 function regShow(on){ authView(on?'reg':'login'); }
 function authMsg(id,text,good){ const m=$(id); m.className='msg '+(good?'ok':'err')+' show'; m.textContent=text; }
+/* ---------- sign-in approval from another device (match the number) ---------- */
+const APPROVAL_ON=(window.FSR_CONFIG||{}).loginApproval!==false;
+var apTimer=null, apBusy=false, apSeen={};
+function apDevice(){ const u=navigator.userAgent; return (/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Browser')+' on '+(/Windows/.test(u)?'Windows':/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iOS':/Mac OS/.test(u)?'macOS':/Linux/.test(u)?'Linux':'an unknown system'); }
+function apPlace(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(_){ return ''; } }
+function apAgo(t){ const m=Math.floor((Date.now()-new Date(t))/60000); return m<1?'Just now':m+' min ago'; }
+async function approvalGate(kind){
+  if(!APPROVAL_ON||!db.approvalState) return {ok:true};
+  const st=await db.approvalState(); if(st!=='approval') return {ok:true};
+  const a=new Uint32Array(1); crypto.getRandomValues(a); const code=10+a[0]%90;
+  let id; try{ id=await db.approvalRequest(code,apDevice(),apPlace(),kind||'signin'); }catch(e){ throw new Error('Could not ask your other device for approval. Please try again.'); }
+  $('apCode').textContent=code; $('apDev').textContent=(kind==='password'?'Changing the password on ':'Signing in on ')+apDevice(); authView('ap');
+  return new Promise(res=>{ const t0=Date.now(); let done=false, iv;
+    const end=async(ok,msg)=>{ if(done) return; done=true; clearInterval(iv); if(!ok){ try{ await db.signOut(); }catch(_){} } res({ok,msg}); };
+    iv=setInterval(async()=>{ if(Date.now()-t0>180000) return end(false,'The request expired. Please sign in again.'); let s; try{ s=await db.approvalStatus(id); }catch(_){ return; } if(s==='approved') end(true); else if(s==='denied') end(false,'The request was not approved from your other device.'); },2000);
+    $('apCancel').onclick=()=>end(false,'Sign-in cancelled.'); });
+}
+function apEl(tag,cls,text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
+function apClose(){ $('apModal').hidden=true; apBusy=false; }
+function apStart(){ if(!APPROVAL_ON||!db.approvalPending||apTimer) return; apTimer=setInterval(apPoll,6000); setTimeout(apPoll,1500); }
+function apStop(){ clearInterval(apTimer); apTimer=null; apClose(); apSeen={}; }
+async function apPoll(){ if(apBusy||document.hidden||!user) return; let rows=[]; try{ rows=await db.approvalPending(); }catch(_){ return; } const r=rows.find(x=>!apSeen[x.id]); if(r){ apBusy=true; apAsk(r); } }
+function apShow(...nodes){ const b=$('apBody'); b.replaceChildren(...nodes); $('apModal').hidden=false; }
+function apAsk(r){
+  const rows=[['Device',r.device||'Unknown'],['Time zone',r.place||'Unknown'],['Time',apAgo(r.created_at)]].map(([k,v])=>{ const d=apEl('div','aprow'); d.append(apEl('b','',k),apEl('span','',v)); return d; });
+  const info=apEl('div','apinfo'); info.append(apEl('b','','One more step to go'),apEl('span','','Match a number on the next screen to verify it\u2019s you'));
+  const yes=apEl('button','btn primary','\u2713  Yes, match number'), no=apEl('button','btn','\u2715  No, don\u2019t allow'); yes.type=no.type='button';
+  no.onclick=async()=>{ apSeen[r.id]=1; try{ await db.approvalDeny(r.id); }catch(_){} apClose(); };
+  yes.onclick=async()=>{ yes.disabled=true; let opts=[]; try{ opts=await db.approvalOptions(r.id); }catch(_){} if(!opts.length){ apSeen[r.id]=1; apShow(apEl('h3','apt','This request is no longer valid.')); return setTimeout(apClose,2200); } apMatch(r,opts); };
+  apShow(apEl('h3','apt',r.kind==='password'?'Trying to change your password?':'Trying to sign in?'),apEl('p','apwho',user.name||''),...rows,info,yes,no);
+}
+function apMatch(r,opts){
+  const wrap=apEl('div','apnums'), cancel=apEl('button','linkbtn','Cancel'); cancel.type='button'; cancel.onclick=()=>{ apSeen[r.id]=1; apClose(); };
+  opts.forEach(n=>{ const b=apEl('button','apnum',String(n)); b.type='button'; b.onclick=async()=>{ wrap.querySelectorAll('button').forEach(x=>x.disabled=true); let res='denied'; try{ res=await db.approvalAnswer(r.id,n); }catch(_){} apSeen[r.id]=1;
+    apShow(apEl('h3','apt',res==='approved'?'Approved':'Not approved'),apEl('p','apwho',res==='approved'?'The other device is signing in.':'That number did not match. The request was denied.')); setTimeout(apClose,2400); }; wrap.append(b); });
+  apShow(apEl('h3','apt','Match the number'),apEl('p','apwho',user.name||''),apEl('p','apsub','Tap the number shown on your other device to verify it\u2019s you.'),wrap,cancel);
+}
 $('fpOpen').onclick=()=>authView('fp'); $('fpBack').onclick=()=>authView('login');
 $('fpForm').onsubmit=async e=>{ e.preventDefault(); const em=$('fpEmail').value.trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return authMsg('fpMsg','Enter a valid email address.');
@@ -1712,6 +1865,7 @@ $('opsClose').onclick=()=>{ $('opsModal').hidden=true; };
 const APP_VERSION='1.0.0', APP_DATE='21 December 2026';
 /* edit these lists to publish news; isNew:true shows the blinking badge */
 const UPDATES=[
+  {isNew:true,text:'24-12-2026: Sign-in approval. Confirm a new sign-in from your other device by matching a number.'},
   {isNew:true,text:'21-12-2026: New login screen with application features and version number.'},
   {isNew:true,text:'21-12-2026: Home side bar now matches the green of the login screen.'},
   {isNew:false,text:'You can now show your password while signing in.'}
@@ -1724,12 +1878,15 @@ $('lShow').onchange=e=>{ $('lPass').type=e.target.checked?'text':'password'; };
 if(FSR_BACKEND==='tokenboard'){ document.querySelector('label[for="lUser"]').textContent='Email address'; }
 async function boot(){
   if(!db){ $('welcome').hidden=false; $('login').hidden=true; return; }
-  if(window.__FSR_RECOV&&db.setPassword){ showLogin(); authView('np'); return; }
+  if(window.__FSR_RECOV&&db.setPassword){ showLogin(); let g={ok:true}; try{ g=await approvalGate('password'); }catch(ge){ g={ok:false,msg:ge.message}; try{ await db.signOut(); }catch(_){} }
+    if(!g.ok){ authView('login'); if(g.msg) loginFail(g.msg); return; } authView('np'); return; }
   let p=null; try{ p=await db.restore(); }catch(e){}
   /* optional: sign in silently with the account named in FSR_CONFIG.autoLogin = { email:'..', password:'..' } */
   const al=(window.FSR_CONFIG||{}).autoLogin;
   if(!p&&al&&al.email&&al.password&&(window.FSR_CONFIG||{}).alwaysSignIn===false&&!(()=>{ try{ return sessionStorage.getItem('fsrManualSignOut'); }catch(e){ return ''; } })()){ try{ p=await db.signIn(al.email,al.password); }catch(e){ p=null; } }
-  if(p){ user=mkUser(p); await startApp(); } else { showLogin(); if(window.__FSR_LINKERR){ authView('fp'); authMsg('fpMsg','This reset link is invalid or has expired. Request a new one.'); } }
+  if(p){ let g={ok:true}; try{ g=await approvalGate(); }catch(ge){ g={ok:false,msg:ge.message}; try{ await db.signOut(); }catch(_){} }
+    if(!g.ok){ showLogin(); authView('login'); if(g.msg) loginFail(g.msg); return; }
+    user=mkUser(p); await startApp(); } else { showLogin(); if(window.__FSR_LINKERR){ authView('fp'); authMsg('fpMsg','This reset link is invalid or has expired. Request a new one.'); } }
 }
 
 /* ---------- Masters window ---------- */
@@ -2083,7 +2240,7 @@ function estRow(m){
   return '<div class="erow'+(cur.mode==='edit'&&cur.key===k?' active':'')+'">'+
     '<div class="ebar" data-etog="'+esc(k)+'" role="button" tabindex="0" aria-expanded="'+isOpen+'"><span class="caret" aria-hidden="true">'+(isOpen?'▾':'▸')+'</span>'+
     '<div class="bandtxt"><span><b>'+esc(estiLabel(m))+'</b>'+wfChip(m)+'</span><small>'+esc((m.desc||'').slice(0,80))+(m.desc&&m.desc.length>80?'…':'')+'</small>'+(m.date?'<small>Date: '+esc(fmtDate(m.date))+'</small>':'')+(m.sdate?'<small>Sanctioned: '+esc(fmtDate(m.sdate))+'</small>':'')+'<small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+'</small></div>'+
-    '<div class="row-actions"><button class="btn small" data-open="'+esc(k)+'" type="button">Open</button><button class="btn small" data-wf="'+esc(k)+'" type="button">Workflow</button>'+(isAdministrator()?'<button class="btn small" data-det="'+esc(k)+'" type="button">Sanction / chapter</button>':'')+'<button class="btn small danger" data-ask="'+esc(k)+'" type="button">Delete</button></div></div>'+
+    '<div class="row-actions"><button class="btn small" data-open="'+esc(k)+'" type="button">Open</button><button class="btn small" data-wf="'+esc(k)+'" type="button">Workflow</button>'+revBtn(k)+(isAdministrator()?'<button class="btn small" data-det="'+esc(k)+'" type="button">Sanction / chapter</button>':'')+'<button class="btn small danger" data-ask="'+esc(k)+'" type="button">Delete</button></div></div>'+
     '<div class="ebody"'+(isOpen?'':' hidden')+'>'+(isOpen?taskTable(k):'')+'</div></div>';
 }
 function lastNo(type,year){
@@ -2236,7 +2393,7 @@ $('prevBtn').onclick=()=>{
 };
 $('pvBack').onclick=()=>{$('modal').hidden=true;};
 $('pvSave').onclick=async()=>{
-  { const need=cur.mode==='edit'?'update':'write'; if(!can(need)){ $('modal').hidden=true; return deny(need); } }
+  { const need=cur.mode==='edit'?'update':'write', rm=cur.mode==='edit'?masters.find(x=>mKey(x)===cur.key):null; if(!can(need)&&!revEditable(rm)){ $('modal').hidden=true; return deny(need); } }
   { const om=cur.mode==='edit'?masters.find(x=>mKey(x)===cur.key):null; if(om&&!canModify(om)){ $('modal').hidden=true; say(wfWhyNot(om,false),'err'); return; } }
   const err=validate(); if(err){ $('modal').hidden=true; say(err,'err'); return; }
   const no=$('fNo').value.trim(), type=$('fType').value, year=$('fYear').value, k=keyOf(type,no,year), old=cur.mode==='edit'?cur.key:null;
@@ -2822,7 +2979,7 @@ function estSel(){
   else if(so==='date_asc') a=a.slice().sort((x,y)=>String(x.date||'~').localeCompare(String(y.date||'~')));
   return a;
 }
-const estActs=k=>'<div class="row-actions"><button class="btn small" data-open="'+esc(k)+'" type="button">Open</button><button class="btn small" data-wf="'+esc(k)+'" type="button">Workflow</button>'+(isAdministrator()?'<button class="btn small" data-det="'+esc(k)+'" type="button">Sanction / chapter</button>':'')+'<button class="btn small danger" data-ask="'+esc(k)+'" type="button">Delete</button></div>';
+const estActs=k=>'<div class="row-actions"><button class="btn small" data-open="'+esc(k)+'" type="button">Open</button><button class="btn small" data-wf="'+esc(k)+'" type="button">Workflow</button>'+revBtn(k)+(isAdministrator()?'<button class="btn small" data-det="'+esc(k)+'" type="button">Sanction / chapter</button>':'')+'<button class="btn small danger" data-ask="'+esc(k)+'" type="button">Delete</button></div>';
 const estCard=m=>{ const k=mKey(m), n=tasks.filter(t=>tKey(t)===k).length;
   return '<div class="ecard'+(cur.mode==='edit'&&cur.key===k?' active':'')+'"><div class="ecard-top"><b>'+esc(estiLabel(m))+'</b>'+wfChip(m)+'<span class="tag">'+esc(m.year)+'</span></div><p class="ecard-desc">'+esc(m.desc||'No description')+'</p><small>'+esc(chapName(m.chapter||''))+'</small><small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+'</small>'+estActs(k)+'</div>'; };
 const estFull=m=>{ const k=mKey(m);
@@ -3164,7 +3321,100 @@ function wfInbox(){ const n=WF_OK?masters.filter(wfMine).length:0; { const ni=WF
 $('eInbox').onclick=()=>{ $('eFWf').value=$('eFWf').value==='me'?'':'me'; renderList(); };
 const fdots=v=>{ if(!v) return ''; const d=new Date(v); if(isNaN(d)) return ''; const p=n=>String(n).padStart(2,'0'); return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()); };
 const PROC_ICON='<svg width="22" height="18" viewBox="0 0 26 20" fill="none" aria-hidden="true" style="vertical-align:middle;margin-right:4px"><path d="M4 2v10M1 9l3 3 3-3" stroke="#4a7ff0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="6" r="3" stroke="#2f9e44" stroke-width="1.5"/><path d="M8.5 16c.6-3 2.7-4.5 5.5-4.5s4.9 1.5 5.5 4.5" stroke="#2f9e44" stroke-width="1.5" stroke-linecap="round"/><path d="M19 4l1.8 1.8L24 2.5" stroke="#2f9e44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function wfTab(t){ ['b','w','s'].forEach(k=>{ $('wPane'+k.toUpperCase()).hidden=k!==t; }); $('wTabs').querySelectorAll('[data-wt]').forEach(b=>b.classList.toggle('on',b.dataset.wt===t)); }
+function wfTab(t){ if(t==='n') ndOpen(); ['b','w','s','n'].forEach(k=>{ $('wPane'+k.toUpperCase()).hidden=k!==t; }); $('wTabs').querySelectorAll('[data-wt]').forEach(b=>b.classList.toggle('on',b.dataset.wt===t)); }
+/* ---------- workflow: notes and documents ---------- */
+const NOTE_OK={B:1,STRONG:1,I:1,EM:1,U:1,S:1,STRIKE:1,UL:1,OL:1,LI:1,BR:1,P:1,DIV:1};
+function cleanHtml(h){ const d=new DOMParser().parseFromString('<body>'+h+'</body>','text/html');
+  const walk=n=>{ [...n.childNodes].forEach(c=>{ if(c.nodeType===3) return; if(c.nodeType!==1||/^(SCRIPT|STYLE)$/.test(c.tagName)){ c.remove(); return; }
+    if(!NOTE_OK[c.tagName]){ walk(c); c.replaceWith(...c.childNodes); return; } [...c.attributes].forEach(a=>c.removeAttribute(a.name)); walk(c); }); };
+  walk(d.body); return d.body.innerHTML.trim(); }
+const ndDate=t=>{ const d=new Date(t), z=n=>String(n).padStart(2,'0'); return z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()); };
+var ndEditId=null, ndEst=null;
+function ndMsg(t,bad){ const m=$('nMsg'); m.textContent=t||''; m.className='rsum'+(bad?' bad':''); }
+function ndReset(){ ndEditId=null; $('nEd').innerHTML=''; $('nPost').textContent='Post'; }
+async function ndOpen(){ const m=masters.find(x=>mKey(x)===wfKey); if(!m) return; ndEst=m; ndMsg(''); ndReset();
+  const off=!db.notesList; $('nPost').disabled=off; $('dFile').disabled=off;
+  if(off){ $('nList').innerHTML=''; $('dList').innerHTML=''; ndMsg('Notes and documents are available with the default (Token board) backend.',true); return; }
+  await ndLoad(); }
+async function ndLoad(){ const m=ndEst; try{ const [notes,docs]=await Promise.all([db.notesList(m.id),db.docsList(m.id)]); ndRender(notes,docs); }
+  catch(e){ ndMsg((/fsr_wf_notes|fsr_wf_docs|schema cache|does not exist/i.test(e.message||'')?'Run fsr_notes_docs_setup.sql first. ':'Could not load: ')+(e.message||e),true); } }
+function ndRender(notes,docs){
+  const nl=$('nList'); nl.replaceChildren(); if(!notes.length) nl.append(apEl('div','nnone','No notes yet.'));
+  notes.forEach((n,i)=>{ const box=apEl('div','nnote'), h=apEl('h4','',String(i+1).padStart(3,'0')+' '+(n.by_name||'')+' '+ndDate(n.created_at)); if(n.edited_at) h.append(apEl('small','','  (edited)'));
+    const b=apEl('div','nb'); b.innerHTML=cleanHtml(n.note); box.append(h,b);
+    if(n.by_id===user.id){ const e=apEl('button','nedit'); e.type='button'; e.title='Edit note'; e.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'; e.onclick=()=>{ ndEditId=n.id; $('nEd').innerHTML=cleanHtml(n.note); $('nPost').textContent='Update'; $('nEd').focus(); }; box.append(e); }
+    nl.append(box); });
+  $('dCount').textContent='('+docs.length+')'; const dl=$('dList'); dl.replaceChildren(); if(!docs.length) dl.append(apEl('div','nnone','No documents attached.'));
+  docs.forEach(d=>{ const row=apEl('div','ddoc'), ic=apEl('span','di'); ic.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5"/></svg>';
+    const m=apEl('div','dm'), a=apEl('a','',d.name); a.tabIndex=0; a.onclick=async()=>{ const w=window.open('','_blank'); try{ const u=await db.docUrl(d.path); if(w) w.location=u; }catch(e){ if(w) w.close(); ndMsg('Could not open the document: '+(e.message||e),true); } };
+    m.append(a,apEl('div','','Uploaded By - '+(d.by_name||'')+' ; Uploaded On - '+ndDate(d.created_at)),apEl('div','','Document Type - '+d.doc_type+(d.size_bytes?'  ·  '+(d.size_bytes>1048576?(d.size_bytes/1048576).toFixed(1)+' MB':Math.max(1,Math.round(d.size_bytes/1024))+' KB'):'')));
+    row.append(ic,m);
+    if(d.by_id===user.id||isAdministrator()){ const x=apEl('button','ddel'); x.type='button'; x.title='Delete document'; x.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+      x.onclick=async()=>{ if(!confirm('Delete "'+d.name+'"?')) return; x.disabled=true; try{ await db.docDel(d); ndMsg('Document deleted.'); ndLoad(); }catch(e){ x.disabled=false; ndMsg('Could not delete: '+(e.message||e),true); } }; row.append(x); }
+    dl.append(row); }); }
+$('nBar').onmousedown=e=>{ if(e.target.closest('[data-cmd]')) e.preventDefault(); };
+$('nBar').onclick=e=>{ const b=e.target.closest('[data-cmd]'); if(b){ $('nEd').focus(); document.execCommand(b.dataset.cmd,false,null); } };
+$('nEd').addEventListener('paste',e=>{ e.preventDefault(); document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text')); });
+$('nClear').onclick=()=>{ ndReset(); ndMsg(''); };
+$('nPost').onclick=async()=>{ if(!ndEst) return; const html=cleanHtml($('nEd').innerHTML);
+  if(!$('nEd').textContent.trim()) return ndMsg('Write a note first.',true);
+  if(html.length>20000) return ndMsg('The note is too long.',true);
+  const b=$('nPost'); b.disabled=true;
+  try{ if(ndEditId) await db.noteEdit(ndEditId,html); else await db.noteAdd(ndEst.id,html,user.name); ndReset(); ndMsg('Note saved.'); await ndLoad(); }
+  catch(e){ ndMsg('Could not save the note: '+(e.message||e),true); } b.disabled=false; };
+$('dFile').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!ndEst) return;
+  if(f.size>10485760) return ndMsg('The file is larger than 10 MB.',true);
+  if(!/\.(pdf|png|jpe?g|docx?|xlsx?|txt|csv)$/i.test(f.name)) return ndMsg('This file type is not allowed. Use PDF, image, Word, Excel, text or CSV.',true);
+  ndMsg('Uploading…'); try{ await db.docAdd(ndEst.id,f,$('dType').value,user.name); ndMsg('Document uploaded.'); await ndLoad(); }
+  catch(err){ ndMsg('Could not upload: '+(err.message||err),true); } };
+/* ---------- revision of approved estimates: requisition, permission letter, administrator decision ---------- */
+var REVS={}, rvReqs=[], rvPre='';
+const revBtn=k=>{ if(!db.revList||!WF_OK) return ''; const m=masters.find(x=>mKey(x)===k), w=m&&wfOf(m); return w&&w.stage==='Approved'?'<button class="btn small" data-rev="'+esc(k)+'" type="button">Request revision</button>':''; };
+const revEditable=m=>{ if(!m||!user||!REVS) return false; const w=wfOf(m); return !!(w&&w.holder===user.id&&(w.stage==='Returned'||w.stage==='Draft')&&(REVS[m.id]||[]).length); };   // a granted revision held by this user may be edited without the general Edit permission
+function revTag(m){ const a=REVS[m.id]; if(a&&a.length){ const r=a[a.length-1]; $('wSub').textContent='Revision '+r.rev_no+' \u00b7 permission: '+r.authority+', '+r.letter_ref; } }
+function rvMsg(t,bad){ const m=$('rvMsg'); m.textContent=t||''; m.className='rsum'+(bad?' bad':''); }
+async function revInit(){ if(!db.revList||!user){ $('revBtn').hidden=true; return; } $('revBtn').hidden=false;
+  try{ const [rows,revs]=await Promise.all([db.revList(),db.revsAll()]); rvReqs=rows; REVS={}; revs.forEach(r=>{ (REVS[r.est_id]=REVS[r.est_id]||[]).push(r); });
+    const n=rows.filter(r=>r.status==='Pending'&&(isAdministrator()||r.requested_by===user.id)).length; $('revBtn').firstElementChild.textContent='Revisions'+(n?' ('+n+')':''); $('rvCount').textContent=n?'('+n+')':''; }
+  catch(e){ rvReqs=[]; } }
+function rvTab(t){ $('rvPaneN').hidden=t!=='n'; $('rvPaneL').hidden=t!=='l'; $('rvSubmit').hidden=t!=='n'; $('rvTabs').querySelectorAll('[data-rv]').forEach(b=>b.classList.toggle('on',b.dataset.rv===t)); rvMsg(''); if(t==='l') rvRender(); }
+function rvPickRender(){ const q=$('rvFind').value.trim().toLowerCase(), box=$('rvPick'), keep=new Set([...box.querySelectorAll('input:checked')].map(i=>i.value));
+  const busy=new Set(); rvReqs.filter(r=>r.status==='Pending').forEach(r=>r.est_ids.forEach(i=>busy.add(i)));
+  const list=masters.filter(m=>{ const w=wfOf(m); return w&&w.stage==='Approved'&&!busy.has(String(m.id))&&(!q||(estiLabel(m)+' '+(m.desc||'')).toLowerCase().includes(q)); }).slice(0,200);
+  box.replaceChildren(); if(!list.length){ box.append(apEl('div','nnone','No approved estimate available for revision.')); return; }
+  list.forEach(m=>{ const l=document.createElement('label'), c=document.createElement('input'); c.type='checkbox'; c.value=String(m.id); c.dataset.label=estiLabel(m); c.checked=keep.has(c.value)||mKey(m)===rvPre;
+    const t=document.createElement('span'); t.append(estiLabel(m)); t.append(apEl('small','',String(m.desc||'').slice(0,110))); l.append(c,t); box.append(l); }); }
+function revOpen(key){ rvPre=key||''; $('rvReason').value=''; $('rvAuth').value=''; $('rvRef').value=''; $('rvFile').value=''; $('rvFind').value=''; rvTab('n'); rvPickRender(); $('revModal').hidden=false; revInit().then(()=>{ rvPickRender(); }); }
+$('rvFind').oninput=rvPickRender;
+$('rvTabs').onclick=e=>{ const b=e.target.closest('[data-rv]'); if(b) rvTab(b.dataset.rv); };
+$('rvClose').onclick=()=>{ $('revModal').hidden=true; };
+$('revBtn').onclick=()=>{ revOpen(''); rvTab(isAdministrator()?'l':'n'); };
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-rev]'); if(b) revOpen(b.dataset.rev); });
+$('rvSubmit').onclick=async()=>{
+  const ids=[...$('rvPick').querySelectorAll('input:checked')], reason=$('rvReason').value.trim(), au=$('rvAuth').value.trim(), ref=$('rvRef').value.trim(), f=$('rvFile').files[0];
+  if(!ids.length) return rvMsg('Choose at least one approved estimate.',true);
+  if(reason.length<15) return rvMsg('Give the reason for revision (at least 15 characters).',true);
+  if(!au||!ref) return rvMsg('Enter who gave the permission and the letter number and date.',true);
+  if(!f) return rvMsg('Attach the scanned permission letter.',true);
+  if(f.size>10485760) return rvMsg('The letter is larger than 10 MB.',true);
+  if(!/\.(pdf|png|jpe?g)$/i.test(f.name)) return rvMsg('Attach the letter as PDF or an image.',true);
+  const b=$('rvSubmit'); b.disabled=true; rvMsg('Sending…');
+  try{ await db.revRequest({ests:ids.map(i=>i.value),labels:ids.map(i=>i.dataset.label),reason,authority:au,letterRef:ref,by:user.name},f);
+    await revInit(); rvTab('l'); rvMsg('Requisition sent to the administrator.'); }
+  catch(err){ rvMsg((/fsr_rev_request|schema cache|does not exist/i.test(err.message||'')?'Run fsr_revision_setup.sql first. ':'')+(err.message||err),true); } b.disabled=false; };
+function rvRender(){ const box=$('rvList'), t=document.createElement('table'), h=t.insertRow(); ['Estimates','Reason','Permission','Requested','Status',''].forEach(x=>{ const c=document.createElement('th'); c.textContent=x; h.append(c); });
+  const rows=rvReqs.filter(r=>isAdministrator()||r.requested_by===user.id); if(!rows.length) t.insertRow().insertCell().textContent='No requests yet.';
+  rows.forEach(r=>{ const tr=t.insertRow(); tr.insertCell().textContent=r.est_labels.join(', '); tr.insertCell().textContent=r.reason;
+    const pc=tr.insertCell(); pc.append(apEl('div','',r.authority),apEl('div','',r.letter_ref)); const a=apEl('a','linkbtn','View letter'); a.href='#'; a.onclick=async ev=>{ ev.preventDefault(); const w=window.open('','_blank'); try{ const u=await db.docUrl(r.letter_path); if(w) w.location=u; }catch(er){ if(w) w.close(); rvMsg('Could not open the letter: '+(er.message||er),true); } }; pc.append(a);
+    tr.insertCell().textContent=(r.requested_by_name||'')+', '+ndDate(r.created_at);
+    const sc=tr.insertCell(); sc.append(apEl('span','rvst '+r.status,r.status)); if(r.decided_by_name) sc.append(apEl('div','nnone',r.decided_by_name+(r.decision_remarks?': '+r.decision_remarks:'')));
+    const ac=tr.insertCell(), box2=apEl('div','rvact'); ac.append(box2);
+    if(r.status==='Pending'&&isAdministrator()){ const rem=apEl('input','rvno'); rem.placeholder='Noting (required)'; rem.maxLength=300;
+      const g=apEl('button','btn small primary','Grant'), x=apEl('button','btn small','Reject'); g.type=x.type='button';
+      const go=async grant=>{ if(rem.value.trim().length<5){ rvMsg('Noting is required. Record the remarks for your decision (at least 5 characters).',true); rem.focus(); return; } g.disabled=x.disabled=true; try{ await db.revDecide(r.id,grant,rem.value,user.name); if(db.noteAdd) for(const e of r.est_ids){ try{ await db.noteAdd(e,'<b>Revision requisition '+(grant?'granted':'rejected')+'</b><br>'+esc(rem.value.trim()),user.name); }catch(_){} } await reloadEstimates(); renderList(); await revInit(); rvRender(); rvMsg(grant?'Granted. The estimates are back with the requester as Returned for changes, to edit and send again for approval.':'Request rejected.'); }catch(er){ g.disabled=x.disabled=false; rvMsg(er.message||String(er),true); } };
+      g.onclick=()=>go(true); x.onclick=()=>go(false); box2.append(g,x); ac.append(rem); }
+    if(r.status==='Pending'&&r.requested_by===user.id){ const w=apEl('button','btn small','Withdraw'); w.type='button'; w.onclick=async()=>{ w.disabled=true; try{ await db.revWithdraw(r.id); await revInit(); rvRender(); }catch(er){ w.disabled=false; rvMsg(er.message||String(er),true); } }; box2.append(w); } });
+  box.replaceChildren(t); }
 $('wTabs').onclick=e=>{ const b=e.target.closest('[data-wt]'); if(b) wfTab(b.dataset.wt); };
 $('wCode').onclick=e=>{ const b=e.target.closest('[data-copy]'); if(!b) return; try{ navigator.clipboard.writeText(b.dataset.copy).then(()=>{ b.textContent='Copied'; setTimeout(()=>{ b.textContent='Copy'; },1500); }); }catch(_){} };
 $('wProcBtn').onclick=()=>{ $('wProc').hidden=!$('wProc').hidden; };
@@ -3207,7 +3457,7 @@ async function openWf(k){
   $('wTitle').textContent=estiLabel(m); $('wSub').textContent=''; $('wBig').textContent=''; $('wMsg').textContent=''; $('wMsg').className='rsum'; $('wRem').value='';
   $('wHist').innerHTML='<tr><td class="wsel"></td><td colspan="6">Loading...</td></tr>'; $('wProc').hidden=true; wfTab('w'); $('wfModal').hidden=false;
   let log=[]; try{ [log,wfApp]=await Promise.all([db.wfLog(m.id),db.wfApprovers()]); await loadSigns([m]); }catch(e){ log=[]; wfApp=[]; }
-  wfRender(m,log);
+  wfRender(m,log); revTag(m);
 }
 function wfRender(m,log){
   const w=wfOf(m), st=w?w.stage:'Draft', admin=user.role==='Admin', sbs=w&&w.holder!==user.id?subFor(w.holder):null, mine=!w||w.holder===user.id||admin||!!sbs;
@@ -3234,10 +3484,11 @@ $('wBtns').onclick=async e=>{
   const need={send:'Technical',forward:'Administrative'}[act], rem=$('wRem').value.trim(); let to=null;
   const bad=t=>{ $('wMsg').className='rsum bad'; $('wMsg').textContent=t; };
   if(need){ to=$('wTo').value; if(!to){ bad('Choose the approver.'); return; } }
-  if(act==='return'&&!rem){ bad('Write the reason for returning it.'); return; }
+  if(rem.length<10){ bad('Noting is required. Record the reason or remarks for this action (at least 10 characters).'); $('wRem').focus(); return; }
   const toName=to?($('wTo').options[$('wTo').selectedIndex]||{}).text:'';
   [...$('wBtns').querySelectorAll('button')].forEach(x=>x.disabled=true);
   try{ await db.wfMove(m.id,act,to,rem,user.name+(subFor((wfOf(m)||{}).holder)&&(wfOf(m)||{}).holder!==user.id?' (substitute for '+((wfOf(m)||{}).holder_name||'')+')':'')); await reloadEstimates(); renderList();
+    if(db.noteAdd){ const lab={send:'Sent to '+toName+' for technical approval',forward:'Forwarded to '+toName+' for administrative approval',approve:'Approved and sent back to the creator',return:'Returned to the creator'}[act]; try{ await db.noteAdd(m.id,'<b>'+esc(lab)+'</b><br>'+esc(rem).replace(/\n/g,'<br>'),user.name); }catch(_){} }
     $('wfModal').hidden=true; if($('app').dataset.view==='box') refreshBox(); say({send:'Sent to '+toName+' for technical approval.',forward:'Forwarded to '+toName+' for administrative approval.',approve:'Approved. It is back with its creator.',return:'Returned to its creator.'}[act]); }
   catch(err){ [...$('wBtns').querySelectorAll('button')].forEach(x=>x.disabled=false); bad((/wf_move|estimate_workflow|schema cache|does not exist/i.test(err.message||'')?'Run fsr_workflow_approval.sql in Supabase first. ':'')+(err.message||err)); }
 };

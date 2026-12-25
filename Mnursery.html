@@ -7024,5 +7024,126 @@ function opsRender(d){
 })();
 </script>
 
+<style id="laCss">
+.la-back{position:fixed;inset:0;background:#202124;z-index:200;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 16px;color:#e8eaed;font-family:inherit}
+.la-back.on{display:flex}
+.la-box{width:100%;max-width:440px;text-align:center;margin:auto}
+.la-box,.la-box button,.la-box h2{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Arial,sans-serif}
+.la-box h2{font-size:1.7rem;font-weight:500;line-height:1.25;margin:8px 0 14px;color:#fff}
+.la-who{display:inline-flex;align-items:center;gap:10px;font-size:1rem;margin-bottom:22px}
+.la-who i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#5f9e2f;color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem}
+.la-lead{font-size:1.15rem;text-align:left;color:#e8eaed;margin:6px 4px}
+.la-sub{font-size:.95rem;text-align:left;color:#9aa0a6;margin:4px 4px 18px}
+.la-nums{display:flex;gap:16px;justify-content:center;margin:26px 0}
+.la-nums button,.la-big{width:84px;height:84px;border-radius:50%;border:1px solid #5f6368;background:transparent;color:#8ab4f8;font-size:2rem;display:flex;align-items:center;justify-content:center}
+.la-nums button:hover,.la-nums button:focus{background:rgba(138,180,248,.15)}
+.la-big{width:120px;height:120px;font-size:3rem;margin:22px auto;cursor:default}
+.la-dl{text-align:left;margin:0 4px 16px}.la-dl b{display:block;font-size:1.05rem;color:#fff;margin-top:14px}.la-dl span{color:#9aa0a6;font-size:1.05rem}
+.la-info{background:#e8f0fe;color:#1f1f1f;border-radius:14px;padding:14px 16px;text-align:left;margin:10px 0 22px}.la-info b{font-size:1.05rem}.la-info p{margin:4px 0 0;font-size:.95rem;color:#3c4043}
+.la-btn{display:block;width:84%;margin:8px auto;padding:11px;border:1px solid #5f6368;border-radius:6px;background:transparent;color:#8ab4f8;font-size:1.05rem}
+.la-btn.yes{background:#2a3347;border-color:#8ab4f8;color:#e8eaed}.la-btn.yes:before{content:"\2713  ";color:#81c995}.la-btn.no:before{content:"\2715  ";color:#f28b82}
+.la-link{background:none;border:0;color:#8ab4f8;font-size:1.05rem;padding:10px;margin-top:6px;text-align:left;display:block}
+.la-msg{min-height:1.3em;color:#f28b82;font-size:.95rem;margin-top:8px}
+.la-spin{width:22px;height:22px;border:3px solid #5f6368;border-top-color:#8ab4f8;border-radius:50%;margin:8px auto;animation:laSp 1s linear infinite}
+@keyframes laSp{to{transform:rotate(360deg)}}
+</style>
+<div id="laBack" class="la-back" role="dialog" aria-modal="true"><div id="laBox" class="la-box"></div></div>
+<script>
+/* ===== Sign-in approval by number matching (same service as the Plantation application) ===== */
+
+/* ===== Sign-in approval by number matching =====
+   New device: shows a number and waits. Trusted device: "Trying to sign in?" - Yes, match number - tap the same number among three. */
+const LA_ID = (() => { try { let d = localStorage.getItem('plantDeviceId'); if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : 'd' + Date.now() + Math.random().toString(36).slice(2)); localStorage.setItem('plantDeviceId', d); } return d; } catch (e) { return 'nols-' + Math.random().toString(36).slice(2, 12); } })();
+function laLabel() {
+    const u = navigator.userAgent, b = /Edg\//.test(u) ? 'Edge' : /OPR\/|Opera/.test(u) ? 'Opera' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Browser';
+    const o = /Android/.test(u) ? 'Android' : /iPhone|iPad|iPod/.test(u) ? 'iPhone / iPad' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'device';
+    return b + ' on ' + o + ' (Seedling Portal)';
+}
+const laZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } };
+const laEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const laSleep = ms => new Promise(r => setTimeout(r, ms));
+function laShow(html) { document.getElementById('laBox').innerHTML = html; document.getElementById('laBack').classList.add('on'); }
+function laHide() { document.getElementById('laBack').classList.remove('on'); document.getElementById('laBox').innerHTML = ''; }
+const laEmail = () => { let e = laUserEmail || ''; try { e = e || (currentUser && currentUser.email) || ''; } catch (x) { /* not signed in */ } return e || (document.getElementById('inp-user').value || '').trim(); };
+const laWho = () => `<div class="la-who"><i>${laEsc((laEmail() || '?')[0].toUpperCase())}</i>${laEsc(laEmail())}</div>`;
+const laMissing = e => e && /could not find the function|schema cache|does not exist|PGRST202|404/i.test((e.message || '') + (e.code || ''));
+
+/* ---- the device that is signing in ---- */
+let laCancelled = false, laMsgOut = '';
+async function laGate() {
+    laMsgOut = '';
+    const r = await sb.rpc('plantation_device_check', { p_device: LA_ID, p_label: laLabel(), p_near: laZone() });
+    if (r.error) { if (laMissing(r.error)) { console.warn('Login approval is not installed (plantation_login_approval.sql).'); return true; } throw new Error(r.error.message); }
+    const d = r.data || {}; if (d.state !== 'challenge') return true;
+    laCancelled = false;
+    laShow(`<h2>Check your other device</h2>${laWho()}
+        <p class="la-lead">Open this application on a device where you are already signed in and tap this number</p>
+        <div class="la-big">${laEsc(d.number)}</div><div class="la-spin"></div><p class="la-sub" style="text-align:center">Waiting for approval...</p><p class="la-msg" id="laMsg"></p>
+        <button type="button" class="la-link" onclick="laCancelled=true">Cancel</button>
+        <p class="la-sub">No other device? Ask the administrator to reset your trusted devices, then sign in again.</p>`);
+    for (let i = 0; i < 90 && !laCancelled; i++) {          // up to 3 minutes
+        await laSleep(2000);
+        const s = await sb.rpc('plantation_challenge_status', { p_id: d.id });
+        if (s.error) continue;
+        if (s.data === 'approved') { laHide(); return true; }
+        if (s.data === 'denied') { laHide(); laMsgOut = 'Sign-in was blocked from your other device.'; return false; }
+        if (s.data === 'expired') break;
+    }
+    await sb.rpc('plantation_challenge_cancel', { p_id: d.id }); laHide();
+    laMsgOut = laCancelled ? 'Sign-in cancelled.' : 'The sign-in request timed out. Please try again.';
+    return false;
+}
+/* hook: only a typed e-mail + password sign-in is checked (QR card and phone approval are already their own proof of identity) */
+let laPwd = false, laUserEmail = '';
+{ const s0 = submitCredentials; submitCredentials = async function () { laPwd = true; try { return await s0.apply(this, arguments); } finally { laPwd = false; } }; }
+{ const e0 = enterAsStaff; enterAsStaff = async function (user) {
+    if (laPwd) {
+        laUserEmail = (user && user.email) || ''; let ok = false;
+        try { ok = await laGate(); } catch (e) { laHide(); const m = document.getElementById('cred-err'); m.textContent = 'Could not verify this device: ' + ((e && e.message) || e); m.style.display = 'block'; }
+        laUserEmail = '';
+        if (!ok) {
+            try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* ignore */ }
+            const m = document.getElementById('cred-err'); if (!m.textContent || /Could not verify/.test(m.textContent) === false) m.textContent = laMsgOut || 'Sign-in was not approved on your other device.';
+            m.style.display = 'block'; return true;        // true: the caller must not print "no portal access"; the message above is already shown
+        }
+    }
+    return e0.apply(this, arguments);
+}; }
+{ const sh0 = showApp; showApp = function () { const r = sh0.apply(this, arguments); if (currentUser) laStartWatch(); return r; }; }
+
+/* ---- the trusted device that approves ---- */
+let laShown = null, laTimer = null;
+function laStartWatch() { if (laTimer) return; laTimer = setInterval(laPoll, 4000); laPoll(); }
+async function laPoll() {
+    const app = document.getElementById('app-screen');
+    if (laShown || document.hidden || !currentUser || !app || app.style.display === 'none') return;
+    const r = await sb.rpc('plantation_challenges_pending', { p_device: LA_ID });
+    if (r.error || !Array.isArray(r.data) || !r.data.length) return;
+    const c = r.data[0]; laShown = c.id; laAsk(c);
+}
+const laAgo = t => { const s = Math.max(0, Math.round((Date.now() - new Date(t)) / 1000)); return s < 60 ? 'Just now' : Math.round(s / 60) + ' min ago'; };
+function laAsk(c) {
+    laShow(`<h2>Trying to sign in to your account?</h2>${laWho()}
+        <div class="la-dl"><b>Device</b><span>${laEsc(c.label || 'Unknown device')}</span><b>Time zone</b><span>${laEsc(c.near || '-')}</span><b>Time</b><span>${laAgo(c.created_at)}</span></div>
+        <div class="la-info"><b>One more step to go</b><p>Match a number on the next screen to verify it's you</p></div>
+        <button type="button" class="la-btn yes" id="laYes">Yes, match number</button><button type="button" class="la-btn no" id="laNo">No, don't allow</button>`);
+    document.getElementById('laNo').onclick = () => laAnswer(c, 0, false);
+    document.getElementById('laYes').onclick = () => {
+        laShow(`<h2>Match the number</h2>${laWho()}<p class="la-lead">Tap the number shown on your other device</p><p class="la-sub">Make sure it's really you signing in</p>
+            <div class="la-nums">${c.options.map(n => `<button type="button" data-n="${laEsc(n)}">${laEsc(n)}</button>`).join('')}</div><p class="la-msg" id="laMsg"></p><button type="button" class="la-link" id="laCancel">Cancel</button>`);
+        document.querySelectorAll('.la-nums button').forEach(b => b.onclick = () => laAnswer(c, Number(b.dataset.n), true));
+        document.getElementById('laCancel').onclick = () => laAnswer(c, 0, false);
+    };
+}
+async function laAnswer(c, choice, allow) {
+    const r = await sb.rpc('plantation_challenge_answer', { p_id: c.id, p_device: LA_ID, p_choice: choice, p_allow: allow });
+    const m = document.getElementById('laMsg');
+    if (r.error) { if (m) m.textContent = r.error.message; setTimeout(() => { laHide(); laShown = null; }, 2500); return; }
+    laShow(`<h2>${r.data === 'approved' ? 'Sign-in approved' : r.data === 'denied' ? 'Sign-in blocked' : 'Request expired'}</h2><p class="la-lead" style="text-align:center">${r.data === 'approved' ? 'The other device can now continue.' : r.data === 'denied' ? 'The other device was not allowed in. If this was not you, change your password.' : 'This sign-in request is no longer active.'}</p>`);
+    setTimeout(() => { laHide(); laShown = null; }, 2200);
+}
+
+
+</script>
 </body>
 </html>

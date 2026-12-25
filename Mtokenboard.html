@@ -1351,24 +1351,40 @@
     @media (max-width: 380px) { .card { padding: 12px 10px; } .lg-right .login-card { padding: 22px 16px 18px; } }
     @media print { .side-nav, .app-header { display: none !important; } .screen table { display: table; overflow: visible; } }
 
-    /* ===== Estimates grouped by month: soft alternating bands with a month summary line ===== */
+    /* ===== Estimates grouped by month: soft alternating bands, each with a summary header ===== */
     .est-month-grp { border-left: 3px solid transparent; }
+    .est-month-grp + .est-month-grp { border-top: 1px solid rgba(31, 36, 48, .09); }
     .est-month-grp.mg-a { background: #F5F8FD; border-left-color: #8FA8D8; }
     .est-month-grp.mg-b { background: #FBF7EE; border-left-color: #D8B66A; }
     .est-month-grp .est-row { background: transparent; border-bottom-color: rgba(31, 36, 48, .07); }
     .est-month-grp .est-row:hover { background: rgba(255, 255, 255, .75); }
     .est-month-grp .est-row.expanded { background: #FFF9EC; }
-    .est-month-head { display: flex; align-items: center; gap: 18px; min-width: 1080px; padding: 8px 12px; font-size: 11px; color: #4a566e; white-space: nowrap;
-      background: linear-gradient(90deg, rgba(31, 36, 48, .06), rgba(31, 36, 48, 0)); border-bottom: 1px solid rgba(31, 36, 48, .08); }
-    .est-month-head .mh-name { font: 700 12px Georgia, 'Times New Roman', serif; letter-spacing: .09em; text-transform: uppercase; color: #232b3e; }
-    .est-month-head .mh-chip { font-size: 10px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #fff; border: 1px solid rgba(31, 36, 48, .14); color: #4a566e; }
-    .est-month-head .mh-fig { color: #6a7490; }
-    .est-month-head .mh-fig b { color: #232b3e; font-weight: 700; margin-left: 3px; font-variant-numeric: tabular-nums; }
-    .est-month-head .mh-types { display: inline-flex; gap: 6px; }
-    .est-month-head .mh-type { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: rgba(35, 43, 62, .07); color: #4a566e; letter-spacing: .03em; }
-    .est-month-head .mh-type b { color: #232b3e; margin-left: 2px; }
-    .est-month-head .mh-type.zero { opacity: .45; }
-    .est-month-head .mh-types + .mh-fig { margin-left: auto; }
+    .est-month-grp.collapsed > :not(.est-month-head) { display: none; }
+    .est-month-head { display: flex; align-items: center; gap: 16px; min-width: 1080px; padding: 9px 14px 9px 10px; cursor: pointer; user-select: none; white-space: nowrap;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, .45)); border-bottom: 1px solid rgba(31, 36, 48, .08); transition: background-color .15s; }
+    .est-month-head:hover { background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .7)); }
+    .est-month-head .mh-cal { flex: 0 0 auto; width: 46px; padding: 5px 0 4px; border-radius: 8px; text-align: center; color: #fff; line-height: 1.1;
+      background: linear-gradient(160deg, #1B2336, #2E3B5B); border-bottom: 2px solid #C9A24A; box-shadow: 0 2px 5px rgba(27, 35, 54, .25); }
+    .est-month-head .mh-cal b { display: block; font-size: 12px; letter-spacing: .14em; }
+    .est-month-head .mh-cal i { display: block; font-style: normal; font-size: 9.5px; letter-spacing: .06em; color: #E3C27A; margin-top: 1px; }
+    .est-month-head .mh-title { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .est-month-head .mh-name { font: 700 15px Georgia, 'Times New Roman', serif; letter-spacing: .02em; color: #1B2336; }
+    .est-month-head .mh-meta { display: flex; align-items: center; gap: 7px; }
+    .est-month-head .mh-chip { font-size: 10px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #1B2336; color: #fff; letter-spacing: .03em; }
+    .est-month-head .mh-types { display: inline-flex; gap: 5px; }
+    .est-month-head .mh-type { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: #fff; border: 1px solid rgba(31, 36, 48, .13); color: #4a566e; letter-spacing: .03em; }
+    .est-month-head .mh-type b { color: #1B2336; margin-left: 2px; }
+    .est-month-head .mh-type.zero { opacity: .4; }
+    .est-month-head .mh-stats { display: flex; gap: 6px; margin-left: auto; }
+    .est-month-head .mh-stat { display: flex; flex-direction: column; align-items: flex-end; min-width: 104px; padding: 3px 12px; border-left: 1px solid rgba(31, 36, 48, .1); }
+    .est-month-head .mh-stat small { font-size: 9px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #8590a8; }
+    .est-month-head .mh-stat b { font-size: 13.5px; font-weight: 700; color: #1B2336; font-variant-numeric: tabular-nums; }
+    .est-month-head .mh-prog { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; }
+    .est-month-head .mh-track { width: 74px; height: 6px; border-radius: 99px; background: rgba(31, 36, 48, .12); overflow: hidden; }
+    .est-month-head .mh-track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2E3B5B, #C9A24A); }
+    .est-month-head .mh-prog em { font-style: normal; font-size: 11px; font-weight: 700; color: #4a566e; min-width: 32px; }
+    .est-month-head .mh-chev { flex: 0 0 auto; width: 8px; height: 8px; margin: 0 4px 3px 2px; border-right: 2px solid #6a7490; border-bottom: 2px solid #6a7490; transform: rotate(45deg); transition: transform .2s; }
+    .est-month-grp.collapsed .mh-chev { transform: rotate(-45deg); margin-bottom: 0; }
 
     /* ===== Estimate Records: refined buttons ===== */
     .est-tools { flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
@@ -6899,6 +6915,8 @@
     const u = toUser_(res.data);
     const problem = accessProblem_(u, method, await API_.getLoginConfig());
     if (problem) { await db().auth.signOut(); return { success: false, message: problem }; }
+    const gate = await deviceGate_();
+    if (!gate.ok) { await db().auth.signOut(); return { success: false, message: gate.message }; }
     const identity = (u.email || u.mobile || fallbackIdentity || '').toLowerCase();
     _who = { identity: identity, name: u.name || identity, method: method === 'password' ? 'Email & Password' : (method === 'qr' ? 'QR Code' : 'Mobile OTP') };
     return { success: true, token: 'sb:' + u.id, name: u.name || identity, isAdmin: u.isAdmin, identity: identity, permissions: userPerms_(u) };
@@ -7586,6 +7604,7 @@
           '<button onclick="umToggle(\'' + id + '\',' + (u.Active ? 'false' : 'true') + ')">' + (u.Active ? 'Deactivate' : 'Activate') + '</button>') +
         (u.Is_Admin || !u.Email ? '' : '<button onclick="qrAdminOpen_(\'' + id + '\')" title="Create, print or revoke this user\'s QR login code">QR</button>') +
         '<button onclick="umUnlock(\'' + id + '\')" title="Clear the login lock / OTP limits for this user">Unlock</button>' +
+        (u.Is_Admin ? '' : '<button onclick="devReset_(\'' + id + '\')" title="Forget this user\'s trusted devices: the next sign-in trusts the new device automatically">Reset devices</button>') +
         (u.Is_Admin ? '' : '<button class="danger" onclick="umDelete(\'' + id + '\')">Delete</button>');
       return '<tr class="' + (u.Active ? '' : 'um-inactive') + '">' +
         '<td>' + umEsc(u.Name) + (u.Is_Admin ? ' <span class="um-badge um-admin">Admin</span>' : '') + '</td>' +
@@ -9194,6 +9213,108 @@
     msg.textContent = done + ' updated' + (fail ? ', ' + fail + ' failed' : '') + '.'; msg.style.color = fail ? '#B42318' : '#1E7B45';
     refreshEstimateTable(true);
     if (!fail) setTimeout(() => { const o = document.getElementById('sts_overlay'); if (o) o.remove(); }, 1200); else btn.disabled = false;
+  }
+
+  /* ===== Number-match approval for sign-ins from a new device (the Google "Match the number" idea) ===== */
+  const devId_ = () => { let v = ''; try { v = localStorage.getItem('td_device_id') || ''; if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); localStorage.setItem('td_device_id', v); } } catch (e) { v = v || 'session-' + Math.random().toString(16).slice(2); } return v; };
+  function devLabel_() {
+    const u = navigator.userAgent;
+    const os = /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'Unknown device';
+    const br = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Browser';
+    return br + ' on ' + os;
+  }
+  async function devPlace_() {                                   // approximate place from the network address; blank if unavailable
+    try {
+      const c = sessionStorage.getItem('td_place'); if (c) return c;
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 3000);
+      const j = await (await fetch('https://ipapi.co/json/', { signal: ctl.signal })).json(); clearTimeout(t);
+      const v = [j.city, j.region, j.country_name].filter(Boolean).join(', '); if (v) sessionStorage.setItem('td_place', v); return v;
+    } catch (e) { return ''; }
+  }
+  const DEV_CARD_ = 'background:#202124;color:#e8eaed;border-radius:24px;width:100%;max-width:420px;padding:28px 24px 24px;box-shadow:0 14px 44px rgba(0,0,0,.5);font-family:Roboto,Arial,sans-serif';
+  function devOverlay_(id, inner) {
+    let o = document.getElementById(id); if (o) o.remove();
+    o = document.createElement('div'); o.id = id;
+    o.style.cssText = 'position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto';
+    o.innerHTML = '<div style="' + DEV_CARD_ + '">' + inner + '</div>'; document.body.appendChild(o); return o;
+  }
+  const devBtn_ = (id, label, main) => '<button type="button" id="' + id + '" style="display:block;width:100%;margin-top:10px;padding:12px;border-radius:6px;font-size:16px;cursor:pointer;' +
+    (main ? 'background:#2d3548;color:#e8eaed;border:1px solid #8ab4f8' : 'background:transparent;color:#8ab4f8;border:1px solid #5f6368') + '">' + label + '</button>';
+
+  // ---- on the NEW device: shows the number and waits for the other device to approve ----
+  async function deviceGate_() {
+    const dev = devId_(), label = devLabel_();
+    const c = await db().rpc('device_check', { p_device: dev, p_label: label });
+    if (c.error) return /does not exist|could not find|PGRST202|42883/i.test((c.error.code || '') + ' ' + (c.error.message || '')) ? { ok: true } : { ok: false, message: 'Could not verify this device: ' + c.error.message };
+    if (c.data === 'trusted') return { ok: true };
+    const place = await devPlace_();
+    const ch = await db().rpc('signin_challenge_create', { p_device: dev, p_label: label, p_place: place });
+    if (ch.error) return { ok: false, message: ch.error.message };
+    const id = ch.data.id, num = ch.data.number;
+    return new Promise(resolve => {
+      const o = devOverlay_('dev_gate', '<div style="text-align:center"><div style="font-size:26px;line-height:1.3">Approve this sign-in</div>' +
+        '<p style="color:#9aa0a6;margin:10px 0 18px;line-height:1.5">Open the Token Dashboard on your other signed-in device. When it asks, tap this number:</p>' +
+        '<div style="display:inline-flex;align-items:center;justify-content:center;width:112px;height:112px;border:1px solid #5f6368;border-radius:50%;font-size:52px;color:#8ab4f8">' + num + '</div>' +
+        '<p id="dev_state" style="color:#9aa0a6;margin:18px 0 0">Waiting for approval… <span id="dev_left"></span></p>' +
+        '<p style="color:#9aa0a6;font-size:12px;margin:14px 0 0">No other device? Ask your administrator to reset your devices.</p>' + devBtn_('dev_cancel', 'Cancel', false) + '</div>');
+      const t0 = Date.now(); let done = false;
+      const finish = (ok, msg) => { if (done) return; done = true; clearInterval(iv); o.remove(); resolve(ok ? { ok: true } : { ok: false, message: msg }); };
+      document.getElementById('dev_cancel').onclick = () => finish(false, 'Sign-in cancelled.');
+      const iv = setInterval(async () => {
+        const left = 300 - Math.floor((Date.now() - t0) / 1000), m = document.getElementById('dev_left');
+        if (m) m.textContent = Math.max(0, Math.floor(left / 60)) + ':' + String(Math.max(0, left % 60)).padStart(2, '0');
+        if (left <= 0) return finish(false, 'The approval request expired. Please sign in again.');
+        const r = await db().rpc('signin_challenge_status', { p_id: id, p_device: dev });
+        if (r.error) return;
+        if (r.data === 'approved') finish(true); else if (r.data === 'denied') finish(false, 'Sign-in was not approved on your other device.'); else if (r.data === 'expired') finish(false, 'The approval request expired. Please sign in again.');
+      }, 2000);
+    });
+  }
+
+  // ---- on the TRUSTED device (already signed in): asks "Trying to sign in?" then "Match the number" ----
+  let devWatch_ = null, devShown_ = '';
+  function devWatchStart_() {
+    if (devWatch_) return;
+    devWatch_ = setInterval(devWatchTick_, 6000); setTimeout(devWatchTick_, 1500);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) devWatchTick_(); });
+  }
+  async function devWatchTick_() {
+    if (!authToken) return;
+    if (document.getElementById('dev_ask')) return;
+    const r = await db().rpc('signin_challenge_pending', { p_device: devId_() });
+    const c = r.data && r.data[0]; if (!c || c.id === devShown_) return;
+    devShown_ = c.id; devAsk_(c);
+  }
+  const devAgo_ = iso => { const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000); return m < 1 ? 'Just now' : m + ' minute' + (m === 1 ? '' : 's') + ' ago'; };
+  function devAsk_(c) {
+    const dev = devId_(), who = ntEsc_(authEmail || authIdentity || '');
+    const row = (k, v) => '<div style="margin-top:18px"><div style="font-size:19px;font-weight:600">' + k + '</div><div style="color:#9aa0a6;font-size:19px">' + ntEsc_(v) + '</div></div>';
+    const o = devOverlay_('dev_ask', '<div style="text-align:center"><div style="font-size:26px;line-height:1.3">Trying to sign in?</div><div style="color:#bdc1c6;margin-top:8px">' + who + '</div></div>' +
+      '<div style="text-align:left;margin-top:6px">' + row('Device', c.label || 'Unknown device') + row('Near', c.place || 'Location unavailable') + row('Time', devAgo_(c.created_at)) + '</div>' +
+      '<div style="margin-top:22px;background:#e8f0fe;color:#202124;border-radius:12px;padding:14px 16px"><b style="font-size:17px">One more step to go</b><div style="margin-top:4px;color:#3c4043">Match a number on the next screen to verify it\'s you</div></div>' +
+      devBtn_('dev_yes', '&#10003;&nbsp; Yes, match number', true) + devBtn_('dev_no', '&#10005;&nbsp; No, don\'t allow', false));
+    document.getElementById('dev_no').onclick = async () => { await db().rpc('signin_challenge_deny', { p_id: c.id, p_device: dev }); o.remove(); };
+    document.getElementById('dev_yes').onclick = async () => {
+      const r = await db().rpc('signin_challenge_options', { p_id: c.id, p_device: dev });
+      if (r.error || !r.data) { o.remove(); alert('This sign-in request is no longer active.'); return; }
+      o.firstChild.innerHTML = '<div style="text-align:center"><div style="font-size:26px">Match the number</div><div style="color:#bdc1c6;margin-top:8px">' + who + '</div></div>' +
+        '<div style="font-size:21px;line-height:1.5;margin-top:26px">Tap the number shown on your other device</div><div style="color:#9aa0a6;margin-top:6px">Make sure it is really you</div>' +
+        '<div style="display:flex;gap:14px;justify-content:center;margin-top:28px">' + r.data.map(n => '<button type="button" data-n="' + n + '" style="width:84px;height:84px;border-radius:50%;background:transparent;border:1px solid #5f6368;color:#8ab4f8;font-size:36px;cursor:pointer">' + n + '</button>').join('') + '</div>' +
+        '<div style="margin-top:30px"><button type="button" id="dev_x" style="background:none;border:0;color:#8ab4f8;font-size:17px;cursor:pointer">Cancel</button></div>';
+      document.getElementById('dev_x').onclick = () => o.remove();
+      o.querySelectorAll('button[data-n]').forEach(b => b.onclick = async () => {
+        const a = await db().rpc('signin_challenge_answer', { p_id: c.id, p_device: dev, p_choice: Number(b.dataset.n) });
+        o.firstChild.innerHTML = '<div style="text-align:center;padding:24px 0"><div style="font-size:24px">' + (a.data === 'approved' ? 'Sign-in approved' : 'Sign-in blocked') + '</div><div style="color:#9aa0a6;margin-top:10px">' +
+          (a.data === 'approved' ? 'Your other device can continue.' : 'That number did not match, so the sign-in was blocked.') + '</div>' + devBtn_('dev_ok', 'OK', true) + '</div>';
+        document.getElementById('dev_ok').onclick = () => o.remove();
+      });
+    };
+  }
+
+  async function devReset_(userId) {
+    if (!confirm('Forget all trusted devices of this user? Their next sign-in will trust the device they use then, without approval.')) return;
+    const r = await db().rpc('devices_reset', { p_user: userId });
+    umMsg(r.error ? 'Could not reset devices: ' + r.error.message : 'Trusted devices reset. The next sign-in will trust the new device.', !!r.error);
   }
 
   function showReportTab(name) {
@@ -12163,7 +12284,7 @@
   }
   window.addEventListener('load', () => { officeResume_().catch(e => console.warn('office resume', e)); });
 
-  function bootApp() { officeInit_().then(bootApp0_, bootApp0_); }
+  function bootApp() { devWatchStart_(); officeInit_().then(bootApp0_, bootApp0_); }
   /* ---------- VSS master of the active Range (Range -> VSS) ---------- */
   var vssMaster_ = [];
   async function loadVssMaster_() {
@@ -14018,6 +14139,8 @@
   let expandedSchemes = new Set(); // default: all Scheme bands start collapsed ("drilled up")
 
   // Estimates of a scheme grouped by the month of their date, newest month first (estimates without a date go last)
+  const estMonthCollapsed_ = new Set();
+  function estMonthToggle_(head) { const g = head.parentElement, k = head.dataset.k; g.classList.toggle('collapsed'); if (g.classList.contains('collapsed')) estMonthCollapsed_.add(k); else estMonthCollapsed_.delete(k); }
   function estMonthGroups_(items) {
     const map = new Map();
     items.forEach(r => {
@@ -14126,9 +14249,15 @@
         const mTypes = { DSO: 0, RSO: 0, CSO: 0 };
         g.list.forEach(r => { const t = String(r.Esti_no || '').trim().slice(0, 3).toUpperCase() || 'Other'; mTypes[t] = (mTypes[t] || 0) + 1; });
         const mTypeHtml = Object.keys(mTypes).map(t => `<span class="mh-type${mTypes[t] ? '' : ' zero'}" title="${mTypes[t]} ${ntEsc_(t)} estimate(s)">${ntEsc_(t)} <b>${mTypes[t]}</b></span>`).join('');
-        grp.innerHTML = `<div class="est-month-head"><span class="mh-name">${ntEsc_(g.label)}</span><span class="mh-chip">${g.list.length} estimate${g.list.length === 1 ? '' : 's'}</span><span class="mh-types">${mTypeHtml}</span>` +
-          `<span class="mh-fig">Est Cost <b>${eInr(mCost)}</b></span><span class="mh-fig">Adv Cred <b>${eInr(mCred)}</b></span><span class="mh-fig">Exp <b>${eInr(mExp)}</b></span>` +
-          `<span class="mh-fig">Exp To Incur <b style="color:${mBal < 0 ? 'var(--danger)' : (mBal > 0 ? 'var(--success)' : 'inherit')}">${eInr(mBal)}</b></span></div>`;
+        const mp = g.key ? [new Date(Math.floor(g.key / 100), g.key % 100, 1).toLocaleString('default', { month: 'short' }).toUpperCase(), String(Math.floor(g.key / 100))] : ['N/A', ''];
+        const pct = mCost > 0 ? Math.min(100, Math.round(mExp / mCost * 100)) : 0, mkey = scheme + '|' + g.key;
+        if (estMonthCollapsed_.has(mkey)) grp.classList.add('collapsed');
+        const stat = (k, v, col) => `<span class="mh-stat"><small>${k}</small><b${col ? ` style="color:${col}"` : ''}>${v}</b></span>`;
+        grp.innerHTML = `<div class="est-month-head" data-k="${ntEsc_(mkey)}" onclick="estMonthToggle_(this)" title="Click to fold or unfold this month">` +
+          `<span class="mh-cal"><b>${mp[0]}</b><i>${mp[1]}</i></span>` +
+          `<span class="mh-title"><span class="mh-name">${ntEsc_(g.label)}</span><span class="mh-meta"><span class="mh-chip">${g.list.length} estimate${g.list.length === 1 ? '' : 's'}</span><span class="mh-types">${mTypeHtml}</span></span></span>` +
+          `<span class="mh-stats">${stat('Est Cost', eInr(mCost))}${stat('Adv Cred', eInr(mCred))}${stat('Exp', eInr(mExp))}${stat('Exp To Incur', eInr(mBal), mBal < 0 ? 'var(--danger)' : (mBal > 0 ? 'var(--success)' : ''))}</span>` +
+          `<span class="mh-prog" title="Expenditure as a share of estimate cost"><span class="mh-track"><i style="width:${pct}%"></i></span><em>${pct}%</em></span><span class="mh-chev"></span></div>`;
         g.list.forEach(r => {
         const rowWrap = document.createElement('div');
 

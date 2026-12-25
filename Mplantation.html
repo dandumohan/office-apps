@@ -5672,7 +5672,7 @@ const LA_ID = (() => { try { let d = localStorage.getItem('plantDeviceId'); if (
 function laLabel() {
     const u = navigator.userAgent, b = /Edg\//.test(u) ? 'Edge' : /OPR\/|Opera/.test(u) ? 'Opera' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Browser';
     const o = /Android/.test(u) ? 'Android' : /iPhone|iPad|iPod/.test(u) ? 'iPhone / iPad' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'device';
-    return b + ' on ' + o;
+    return b + ' on ' + o + ' (Plantation)';
 }
 const laZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } };
 const laEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -5728,7 +5728,7 @@ async function laPoll() {
 }
 const laAgo = t => { const s = Math.max(0, Math.round((Date.now() - new Date(t)) / 1000)); return s < 60 ? 'Just now' : Math.round(s / 60) + ' min ago'; };
 function laAsk(c) {
-    laShow(`<h2>Trying to sign in to the Plantation application?</h2>${laWho()}
+    laShow(`<h2>Trying to sign in to your account?</h2>${laWho()}
         <div class="la-dl"><b>Device</b><span>${laEsc(c.label || 'Unknown device')}</span><b>Time zone</b><span>${laEsc(c.near || '-')}</span><b>Time</b><span>${laAgo(c.created_at)}</span></div>
         <div class="la-info"><b>One more step to go</b><p>Match a number on the next screen to verify it's you</p></div>
         <button type="button" class="la-btn yes" id="laYes">Yes, match number</button><button type="button" class="la-btn no" id="laNo">No, don't allow</button>`);
@@ -5764,15 +5764,20 @@ async function laReset() {
 }
 </script>
 <style id="mtabCss">
-.mt-bar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px;padding-bottom:8px;border-bottom:2px solid #e5e7eb}
-.mt-tab{border:1px solid var(--ma,#15803d);background:var(--ml,#f0fdf4);color:var(--ma,#15803d);font-weight:600;font-size:.8rem;padding:6px 12px;border-radius:999px 999px 8px 8px;cursor:pointer;white-space:nowrap;line-height:1.2}
-.mt-tab small{opacity:.8;font-weight:600;margin-left:4px}
-.mt-tab:hover{background:var(--mb,#dcfce7)}
-.mt-tab.on{background:var(--ma,#15803d);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.mt-wrap{--ma:#14532d;--ml:#f0fdf4;--mb:#d1fae5}
+.mt-bar{display:flex;align-items:flex-end;gap:5px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0 0;padding:0 6px;border-bottom:3px solid var(--ma);scrollbar-width:thin}
+.mt-tab{position:relative;flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px 7px;margin-bottom:-3px;border:1px solid #e5e7eb;border-bottom:0;border-top:4px solid var(--ma);border-radius:10px 10px 0 0;background:var(--ml);color:#374151;font-size:.84rem;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;transition:background .15s,transform .15s}
+.mt-tab .mt-y{font-weight:500;opacity:.7;font-size:.74rem;margin-left:-3px}
+.mt-tab .mt-n{min-width:20px;text-align:center;background:var(--ma);color:#fff;border-radius:999px;font-size:.7rem;font-weight:700;padding:1px 7px}
+.mt-tab:hover{background:var(--mb);transform:translateY(-1px)}
+.mt-tab.on{background:var(--ma);color:#fff;border-color:var(--ma);padding-top:10px;box-shadow:0 -3px 8px rgba(0,0,0,.12);z-index:1}
+.mt-tab.on .mt-y{opacity:.85}
+.mt-tab.on .mt-n{background:rgba(255,255,255,.28)}
 .mt-tab.all{--ma:#14532d;--ml:#ecfdf5;--mb:#d1fae5}
-.mt-panel{display:none}.mt-panel.on{display:block;animation:mtIn .25s ease}
+.mt-panel{display:none}
+.mt-panel.on{display:block;animation:mtIn .25s ease;border:2px solid var(--ma);border-top:0;border-radius:0 0 12px 12px;padding:12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.05)}
 @keyframes mtIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media (max-width:767px){.mt-bar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.mt-tab{flex:none}}
+@media (max-width:767px){.mt-tab{padding:7px 11px 6px;font-size:.8rem}.mt-panel.on{padding:8px}}
 </style>
 <script>
 /* Entries of each department: one tab per month (plus "All months"); the choice is remembered while the page is open */
@@ -5800,8 +5805,9 @@ function entTabs(rows, html) {
     let sel = entTabSel[dept]; if (sel === undefined || (sel !== 'all' && !months.some(m => m.key === sel))) sel = months.some(m => m.key === nowKey) ? nowKey : latest;
     const wrap = document.createElement('div'); wrap.className = 'mt-wrap'; wrap.dataset.dept = dept;
     const bar = document.createElement('div'); bar.className = 'mt-bar'; bar.setAttribute('role', 'tablist');
-    const tab = (key, cls, label, n) => `<button type="button" role="tab" class="mt-tab ${cls}${sel === key ? ' on' : ''}" data-k="${mtEsc(key)}" onclick="entTabGo(this)">${label}<small>${n}</small></button>`;
-    bar.innerHTML = tab('all', 'all', 'All months', rows.length) + months.slice().reverse().map(m => tab(m.key, 'mc' + monIdx(m.key), mtEsc(new Date(Number(m.key.slice(0, 4)), Number(m.key.slice(5, 7)) - 1, 1).toLocaleString('en-GB', { month: 'short', year: 'numeric' })), m.rows.length)).join('');
+    const tab = (key, cls, label, n, yr) => `<button type="button" role="tab" class="mt-tab ${cls}${sel === key ? ' on' : ''}" data-k="${mtEsc(key)}" onclick="entTabGo(this)"><span>${label}</span>${yr ? `<span class="mt-y">${yr}</span>` : ''}<span class="mt-n">${n}</span></button>`;
+    bar.innerHTML = tab('all', 'all', 'All months', rows.length) + months.slice().reverse().map(m => tab(m.key, 'mc' + monIdx(m.key), mtEsc(new Date(Number(m.key.slice(0, 4)), Number(m.key.slice(5, 7)) - 1, 1).toLocaleString('en-GB', { month: 'long' })), m.rows.length, mtEsc(m.key.slice(0, 4)))).join('');
+    wrap.className = 'mt-wrap ' + (sel === 'all' ? '' : 'mc' + monIdx(sel));      // the box around the entries takes the colour of the selected month
     wrap.appendChild(bar);
     const add = (key, node) => { const d = document.createElement('div'); d.className = 'mt-panel' + (sel === key ? ' on' : ''); d.dataset.k = key; d.appendChild(node); wrap.appendChild(d); };
     add('all', allNode); months.forEach((m, i) => add(m.key, panels[i]));
@@ -5810,6 +5816,7 @@ function entTabs(rows, html) {
 }
 function entTabGo(btn) {
     const wrap = btn.closest('.mt-wrap'), k = btn.dataset.k; entTabSel[wrap.dataset.dept] = k;
+    wrap.className = 'mt-wrap ' + (k === 'all' ? '' : 'mc' + monIdx(k));
     wrap.querySelectorAll(':scope > .mt-bar > .mt-tab').forEach(b => b.classList.toggle('on', b === btn));
     wrap.querySelectorAll(':scope > .mt-panel').forEach(p => p.classList.toggle('on', p.dataset.k === k));
 }

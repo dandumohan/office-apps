@@ -4887,8 +4887,16 @@
      To release a new version: (1) raise `version` and `build` below, (2) add an entry at the TOP of
      APP_CHANGELOG, (3) upload the file. Open sessions then show "A new version is available".
      Numbering:  MAJOR.MINOR.PATCH  (new features -> MINOR, fixes -> PATCH, big redesign -> MAJOR). */
-  const APP_VERSION = { version: '1.0.0', build: '2026-12-20' };
+  const APP_VERSION = { version: '1.1.0', build: '2026-12-25' };
   const APP_CHANGELOG = [
+    { version: '1.1.0', date: '2026-12-25', title: 'Sign-in security, estimates and reports', items: [
+      'Number-match approval when signing in from a new device, and a Reset devices button for administrators',
+      'Request an account on the login screen (administrator approves) and Forgot password by email',
+      'Latest Updates card on the login screen, managed by administrators under Administration > Users',
+      'Estimate Records: estimates grouped by month with summaries, honest stage line (Not grounded / Grounded) with time since the advance was credited, Sync Status, and refined buttons',
+      'To be Charged report with Word, PDF, Excel, CSV and Markdown export',
+      'Planting, FSR Estimate and Nursery screens now load from their own files',
+      'Better layout on phones, and the banner refreshes when you return to the login screen' ] },
     { version: '1.0.0', date: '2026-12-20', title: 'First versioned release', items: [
       'Sign in with Password, Mobile OTP or a personal QR code (administrators can issue, print and revoke QR cards)',
       'New login screen with the department details and an overview of the application',
@@ -9003,6 +9011,11 @@
   (function () {
     const card = document.getElementById('ov_updates_card'); if (!card) return;
     luLoad_();
+    // a phone keeps the page alive in the background for hours: fetch the list again whenever the login screen is shown again
+    const loginShown = () => { const l = document.getElementById('loginScreen'); return l && l.style.display !== 'none'; };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && loginShown()) luLoad_(); });
+    window.addEventListener('pageshow', e => { if (e.persisted && loginShown()) luLoad_(); });
+    setInterval(() => { if (!document.hidden && loginShown()) luLoad_(); }, 300000);
   })();
 
   /* ===== New-user registration: request on the login screen, administrator approves in Administration > Registrations ===== */

@@ -374,7 +374,7 @@
         .ci-office summary { cursor: pointer; font-weight: 600; }
         .ci-office .att-group { margin-top: 10px; }
         .ci-office .input { width: 150px; height: 32px; font-size: 13px; }
-        @media (max-width: 560px) { .att-group .ci-who, #ciBtn { width: 100%; height: 46px; } }
+        @media (max-width: 560px) { .att-group .ci-who, #ciBtn, #coBtn { width: 100%; height: 46px; } }
         .att-hol { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 12.5px; color: var(--ink-2); }
         .att thead button { display: block; width: 100%; border: 0; padding: 0; background: none; color: inherit; font: inherit; }
         .att thead button:hover { background: var(--accent-soft); }
@@ -630,6 +630,7 @@
             <div class="att-group">
                 <select id="ciWho" class="input ci-who" aria-label="Your name" onchange="rememberMe(this.value)"></select>
                 <button id="ciBtn" class="btn btn-primary" onclick="checkIn()">📍 Check in now</button>
+                <button id="coBtn" class="btn btn-ghost" onclick="checkOut()">Check out</button>
             </div>
             <p id="ciRule" class="att-key"></p>
             <p id="ciMsg" class="status" aria-live="polite"></p>
@@ -2288,10 +2289,37 @@
             });
         }
 
+        const IN_COLS = 'person,day,at,lat,lng,accuracy,distance';
+        const OUT_COLS = IN_COLS + ',out_at,out_lat,out_lng,out_accuracy,out_distance';
+        const noColumn = e => e && ['42703', 'PGRST204'].includes(e.code);
+        // reads check-ins, also from a table that does not have the check-out columns yet
+        async function fetchCheckins(filter) {
+            let res = await filter(sb.from('attendance_checkins').select(OUT_COLS));
+            if (noColumn(res.error)) res = await filter(sb.from('attendance_checkins').select(IN_COLS));
+            return res;
+        }
+        const hoursBetween = c => {
+            if (!c.out_at) return '';
+            const min = Math.floor((new Date(c.out_at) - new Date(c.at)) / 60000);
+            return `${Math.floor(min / 60)} h ${pad2(min % 60)} m`;
+        };
+        const outPlace = c => ({ lat: c.out_lat, lng: c.out_lng });
+        // the phone's position, refused when an office is set and it is too far or too vague
+        async function placeNow(verb) {
+            const c = await getPosition(), o = officeLocation();
+            let distance = null;
+            if (o) {
+                distance = metresBetween(o.lat, o.lng, c.latitude, c.longitude);
+                if (c.accuracy > Math.max(o.radius, 100)) throw new Error(`Location is not accurate enough (± ${Math.round(c.accuracy)} m). Turn on precise location and try again.`);
+                if (distance > o.radius) throw new Error(`Not ${verb}. You are ${distance} m from the office; the limit is ${o.radius} m.`);
+            }
+            return { c, distance };
+        }
+
         async function loadCheckins() {
             const owner = aOwner;
             if (!owner) return;
-            const { data: rows, error } = await sb.from('attendance_checkins').select('person,day,at,lat,lng,accuracy,distance').eq('user_id', owner).eq('day', todayKey()).order('at');
+            const { data: rows, error } = await fetchCheckins(q => q.eq('user_id', owner).eq('day', todayKey()).order('at'));
             if (owner !== aOwner) return;
             aCheckins = error ? [] : rows;
             if (error) ciMsg(aNoTable(error) ? CHECKIN_SETUP : 'Check-ins load failed: ' + error.message, true);
@@ -2307,8 +2335,12 @@
             document.getElementById('ciRule').textContent = o
                 ? `Allowed within ${o.radius} m of the office (${o.lat}, ${o.lng}).`
                 : 'Office location is not set: check-ins are recorded from anywhere.';
-            document.getElementById('ciToday').innerHTML = !aCheckins.length ? '' : `<table class="rp-table"><thead><tr><th>Checked in today</th><th>Time</th><th>Location</th><th>From office</th></tr></thead>
-                <tbody>${aCheckins.map(c => `<tr><td>${esc(c.person)}</td><td>${clock(c.at)}</td><td>${mapLink(c)}<br><small>± ${Math.round(c.accuracy)} m</small></td><td>${c.distance === null ? '-' : c.distance + ' m'}</td></tr>`).join('')}</tbody></table>`;
+            const place = (c, accuracy, distance) => `${mapLink(c)}<br><small>± ${Math.round(accuracy)} m${distance === null ? '' : ` · ${distance} m from office`}</small>`;
+            document.getElementById('ciToday').innerHTML = !aCheckins.length ? '' : `<table class="rp-table"><thead><tr><th>Name</th><th>Check in</th><th>Check out</th><th>Hours</th></tr></thead>
+                <tbody>${aCheckins.map(c => `<tr><td>${esc(c.person)}</td>
+                    <td><b>${clock(c.at)}</b><br>${place(c, c.accuracy, c.distance)}</td>
+                    <td>${c.out_at ? `<b>${clock(c.out_at)}</b><br>${place(outPlace(c), c.out_accuracy, c.out_distance)}` : '-'}</td>
+                    <td>${hoursBetween(c) || '-'}</td></tr>`).join('')}</tbody></table>`;
         }
 
         function rememberMe(name) { try { localStorage.setItem(meKey(), name); } catch (e) {} ciMsg(''); }
@@ -2321,15 +2353,8 @@
             aChecking = true; button.disabled = true;
             try {
                 ciMsg('Getting your location...');
-                const c = await getPosition();
+                const { c, distance } = await placeNow('marked');
                 if (owner !== aOwner) return;
-                const o = officeLocation();
-                let distance = null;
-                if (o) {
-                    distance = metresBetween(o.lat, o.lng, c.latitude, c.longitude);
-                    if (c.accuracy > Math.max(o.radius, 100)) { ciMsg(`Location is not accurate enough (± ${Math.round(c.accuracy)} m). Turn on precise location and try again.`, true); return; }
-                    if (distance > o.radius) { ciMsg(`Not marked. You are ${distance} m from the office; the limit is ${o.radius} m.`, true); return; }
-                }
                 // the database fills in the date and time itself
                 const { error } = await sb.from('attendance_checkins').insert({ user_id: owner, person, lat: c.latitude, lng: c.longitude, accuracy: c.accuracy, distance });
                 if (error) {
@@ -2352,6 +2377,35 @@
                     ciMsg(`${person} checked in at ${clock(mine.at)}.${kept}`);
                     logActivity('Checked in with location');
                 }
+            } catch (e) {
+                ciMsg(e.message, true);
+            } finally { aChecking = false; button.disabled = false; }
+        }
+
+        async function checkOut() {
+            const person = document.getElementById('ciWho').value, owner = aOwner, button = document.getElementById('coBtn');
+            if (aChecking) return;
+            if (!person) { ciMsg('Select your name first.', true); return; }
+            if (!aReady || aLocal) { ciMsg(CHECKIN_SETUP, true); return; }
+            aChecking = true; button.disabled = true;
+            try {
+                await loadCheckins();
+                const mine = aCheckins.find(x => x.person === person);
+                if (!mine) { ciMsg(`${person} has not checked in today. Check in first.`, true); return; }
+                if (mine.out_at) { ciMsg(`${person} already checked out at ${clock(mine.out_at)}.`, true); return; }
+                ciMsg('Getting your location...');
+                const { c, distance } = await placeNow('checked out');
+                if (owner !== aOwner) return;
+                // the database fills in the time itself
+                const { data: rows, error } = await sb.from('attendance_checkins')
+                    .update({ out_lat: c.latitude, out_lng: c.longitude, out_accuracy: c.accuracy, out_distance: distance })
+                    .eq('user_id', owner).eq('person', person).eq('day', mine.day).select('person');
+                if (error) { ciMsg(noColumn(error) ? 'Check-out needs a database update. Run the new checkin.sql in Supabase.' : 'Check-out failed: ' + error.message, true); return; }
+                if (!rows.length) { ciMsg('Check-out was not saved. Run the new checkin.sql in Supabase.', true); return; }
+                await loadCheckins();
+                const done = aCheckins.find(x => x.person === person);
+                if (done && done.out_at) ciMsg(`${person} checked out at ${clock(done.out_at)}. Hours: ${hoursBetween(done)}.`);
+                logActivity('Checked out with location');
             } catch (e) {
                 ciMsg(e.message, true);
             } finally { aChecking = false; button.disabled = false; }
@@ -2513,7 +2567,7 @@
                     const detail = Object.keys(marks).filter(k => people.includes(aName(k)))
                         .sort((a, b) => aDay(a).localeCompare(aDay(b)) || people.indexOf(aName(a)) - people.indexOf(aName(b)))
                         .map(k => [toDMY(aDay(k)), weekday(aDay(k)), aName(k), flags[marks[k]].label]);
-                    const log = await sb.from('attendance_checkins').select('person,day,at,lat,lng,accuracy,distance').eq('user_id', aOwner).gte('day', from).lte('day', to).order('at');
+                    const log = await fetchCheckins(q => q.eq('user_id', aOwner).gte('day', from).lte('day', to).order('at'));
                     if (seq !== rpSeq) return;
                     if (log.error && !aNoTable(log.error)) throw log.error;
                     const visits = (log.data || []).filter(c => people.includes(c.person) && c.day >= from && c.day <= to);
@@ -2521,8 +2575,9 @@
                     rp.head = ['Name', ...codes.map(c => flags[c].label), 'Total marked'];
                     rp.rows = summary;
                     rp.detail = [['Date', 'Day', 'Name', 'Status'], ...detail];
-                    const logHead = ['Date', 'Name', 'Time', 'Latitude', 'Longitude', 'Accuracy (m)', 'From office (m)'];
-                    const logRows = visits.map(c => [toDMY(c.day), c.person, clock(c.at), c.lat, c.lng, Math.round(c.accuracy), c.distance === null ? '' : c.distance]);
+                    const logHead = ['Date', 'Name', 'In', 'In location', 'Out', 'Out location', 'Hours'];
+                    const spot = (lat, lng, d) => `${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}` + (d === null ? '' : ` (${d} m)`);
+                    const logRows = visits.map(c => [toDMY(c.day), c.person, clock(c.at), spot(c.lat, c.lng, c.distance), c.out_at ? clock(c.out_at) : '', c.out_at ? spot(c.out_lat, c.out_lng, c.out_distance) : '', hoursBetween(c)]);
                     if (logRows.length) rp.detail.push([], logHead, ...logRows);
                     html = !people.length ? '<p class="empty">No persons added yet.</p>'
                         : `<h3>Summary</h3>${rpTable(rp.head, summary)}

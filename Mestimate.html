@@ -769,6 +769,9 @@ img,svg,video{max-width:100%}
 .rvst.Granted{background:color-mix(in srgb,#1f7a52 18%,transparent);color:#1f7a52}.rvst.Rejected{background:color-mix(in srgb,#c0392b 14%,transparent);color:#c0392b}.rvst.Pending{background:color-mix(in srgb,#d97757 20%,transparent);color:#b85f40}
 .rvact{display:flex;gap:6px;flex-wrap:wrap}.rvno{width:100%;margin-top:6px}
 .row-actions .btn.small[data-rev]{background:#f9e6df;border-color:#e8b3a0;background:color-mix(in srgb,#d97757 14%,transparent);border-color:color-mix(in srgb,#d97757 45%,transparent);color:#b85f40;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5'/%3E%3C/svg%3E")}
+.rvest{margin-bottom:6px}.rvest small{display:block;color:var(--muted);font-weight:400;max-width:260px}
+.wrev{margin-top:4px;font-size:12.5px;font-weight:600;color:#b85f40}
+.dlgin{width:100%;min-width:90px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);font:inherit}
 </style>
 
 </head>
@@ -792,6 +795,7 @@ img,svg,video{max-width:100%}
     <button class="navitem" id="mstBtn" type="button" disabled hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6M14 6h2M4 14h2M10 14h6"/><circle cx="12" cy="6" r="1.8"/><circle cx="8" cy="14" r="1.8"/></svg><span>Masters</span></button>
     <button class="navitem" id="opsBtn" type="button" hidden><span>Operations</span></button>
     <button class="navitem" id="revBtn" type="button" hidden><span>Revisions</span></button>
+    <button class="navitem" id="dlgBtn" type="button" hidden><span>Delegation of powers</span></button>
     <div class="navgroup">
       <button class="grouphead" id="recHead" type="button" aria-expanded="true"><span>Recent estimates</span><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button>
       <div id="recList"></div>
@@ -892,6 +896,21 @@ img,svg,video{max-width:100%}
 
 <button class="cart" id="cart" type="button" title="Go to picked tasks" aria-label="Picked tasks cart"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2 10h10.3l1.8-7.5H6.3"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg><span class="cbadge" id="cartN">0</span><span class="cinfo"><small>Picked tasks</small><b id="cartV">0</b></span></button>
 
+<div class="modal" id="dlgModal" hidden>
+  <div class="sheet" style="max-width:820px">
+    <div class="wfhead"><div><h2>Delegation of powers</h2><small>Who may give administrative approval, by estimate amount</small></div></div>
+    <div class="opsbody">
+      <h4>1. Power of each designation</h4>
+      <p class="note">An estimate whose amount is equal to or below the limit can go to that designation. Leave the limit empty for no limit (Designated Officer).</p>
+      <div class="scroll" id="dlgDes"></div>
+      <h4>2. Administrative approvers and their designation</h4>
+      <p class="note">Only approvers listed here can receive an estimate once delegation is set up. Roles are set in Masters, Office access, Workflow role.</p>
+      <div class="scroll" id="dlgUsers"></div>
+      <div class="rsum" id="dlgMsg" role="status"></div>
+    </div>
+    <div class="foot"><button class="btn" id="dlgClose" type="button">Close</button></div>
+  </div>
+</div>
 <div class="modal" id="revModal" hidden>
   <div class="sheet" style="max-width:880px">
     <div class="wfhead"><div><h2>Revision of approved estimates</h2><small>Requisition with the permission letter, decided by an administrator</small></div></div>
@@ -1080,7 +1099,7 @@ img,svg,video{max-width:100%}
 </div>
 <div class="modal" id="wfModal" hidden>
   <div class="sheet" style="max-width:920px">
-    <div class="wfhead"><div><h2 id="wTitle">Workflow</h2><small id="wSub"></small></div><div id="wBig" class="wbig"></div></div>
+    <div class="wfhead"><div><h2 id="wTitle">Workflow</h2><small id="wSub"></small><div id="wRev" class="wrev" hidden></div></div><div id="wBig" class="wbig"></div></div>
     <div class="wtabs" id="wTabs"><button type="button" data-wt="b">Basic Information</button><button type="button" data-wt="w" class="on">Workflow</button><button type="button" data-wt="s">Sanction</button><button type="button" data-wt="n">Notes and Documents</button></div>
     <div id="wPaneB" hidden><div id="wBasic" class="wgrid"></div></div>
     <div id="wPaneW">
@@ -1388,7 +1407,7 @@ function officeDb(sb,ok,all){
       const r=await sb.from('fsr_wf_docs').insert({est_id:String(id),name:file.name,doc_type:type,size_bytes:file.size,path,by_name:name||''});
       if(r.error){ await sb.storage.from('fsr-docs').remove([path]); throw new Error(r.error.message); } },
     async docUrl(path){ const r=await sb.storage.from('fsr-docs').createSignedUrl(path,300); if(r.error) throw new Error(r.error.message); return r.data.signedUrl; },
-    async docDel(d){ await sb.storage.from('fsr-docs').remove([d.path]); ok(await sb.from('fsr_wf_docs').delete().eq('id',d.id)); },
+    async docDel(d){ const r=await sb.from('fsr_wf_docs').delete().eq('id',d.id).select('id'); if(r.error) throw new Error(r.error.message); if(!(r.data||[]).length) throw new Error('This document cannot be deleted.'); await sb.storage.from('fsr-docs').remove([d.path]); },
     async revList(){ return ok(await sb.from('fsr_revision_requests').select('*').order('created_at',{ascending:false}).limit(200))||[]; },
     async revsAll(){ return ok(await sb.from('fsr_revisions').select('*').order('rev_no',{ascending:true}))||[]; },
     async revRequest(o,file){ const safe=file.name.replace(/[^A-Za-z0-9._-]+/g,'_').slice(-80), path='revision/'+crypto.randomUUID()+'-'+safe;
@@ -1397,6 +1416,10 @@ function officeDb(sb,ok,all){
       if(r.error){ await sb.storage.from('fsr-docs').remove([path]); throw new Error(r.error.message); } return r.data; },
     async revDecide(id,grant,remarks,by){ return ok(await sb.rpc('fsr_rev_decide',{p_id:id,p_grant:grant,p_remarks:remarks||'',p_by_name:by||''})); },
     async revWithdraw(id){ ok(await sb.rpc('fsr_rev_withdraw',{p_id:id})); },
+    async dlgLoad(){ const [d,m]=await Promise.all([sb.from('fsr_designations').select('*').order('sort_no'),sb.from('fsr_delegation').select('user_id,designation')]);
+      if(d.error) throw new Error(d.error.message); const map={}; (m.data||[]).forEach(r=>{ map[r.user_id]=r.designation; }); return {des:d.data||[],map}; },
+    async dlgSaveDes(o){ ok(await sb.from('fsr_designations').upsert({code:o.code,label:o.label,max_amount:o.max_amount,active:o.active,sort_no:o.sort_no||100})); },
+    async dlgSetUser(uid,code){ if(code) ok(await sb.from('fsr_delegation').upsert({user_id:uid,designation:code,updated_at:new Date().toISOString()})); else ok(await sb.from('fsr_delegation').delete().eq('user_id',uid)); },
     async wfApprovers(){ return ok(await sb.from('fsr_user_scope').select('user_id,user_name,wf_role').not('wf_role','is',null)); },
     async subList(){ return ok(await sb.from('fsr_substitute').select('*').order('created_at',{ascending:false})); },
     async subSet(o){ ok(await sb.rpc('sub_set',{p_substitute:o.to,p_substitute_name:o.toName,p_from:o.from,p_to:o.until,p_by_name:o.byName||''})); },
@@ -1677,7 +1700,7 @@ function applyRole(){
   const admin=user.role==='Admin';
   $('login').hidden=true; $('app').hidden=false; $('repBtn').disabled=!can('read'); $('navAbs').disabled=!can('read'); $('navBox').disabled=!can('read'); $('navTk').disabled=!user;
   [$('fSanc'),$('fEChap')].forEach(el=>{ el.disabled=!isAdministrator(); el.title=isAdministrator()?'':'Entered by the administrator when the estimate is approved'; }); $('navImp').disabled=!can('write'); $('navFsrImp').hidden=!admin; $('navFsrImp').disabled=!(admin&&can('write')); $('newBtn').disabled=!can('write'); $('navNew').disabled=!can('write');
-  $('mstBtn').hidden=!admin; $('mstBtn').disabled=!admin; $('opsBtn').hidden=!admin; opsStart(); apStart(); revInit();
+  $('mstBtn').hidden=!admin; $('mstBtn').disabled=!admin; $('opsBtn').hidden=!admin; opsStart(); apStart(); revInit(); dlgInit();
   $('userChip').hidden=false; $('userChip').textContent=user.name+' ('+user.role+(MYSCOPE.level!=='State'?' · '+scopeText(MYSCOPE):'')+')'; $('avatar').textContent=(String(user.name||'?').trim().charAt(0)||'?').toUpperCase(); $('logoutBtn').hidden=false;
   renderList();
 }
@@ -3330,6 +3353,7 @@ function cleanHtml(h){ const d=new DOMParser().parseFromString('<body>'+h+'</bod
   walk(d.body); return d.body.innerHTML.trim(); }
 const ndDate=t=>{ const d=new Date(t), z=n=>String(n).padStart(2,'0'); return z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()); };
 var ndEditId=null, ndEst=null;
+const ndLocked=()=>{ const w=ndEst&&wfOf(ndEst); return !!w&&w.stage==='Approved'; };
 function ndMsg(t,bad){ const m=$('nMsg'); m.textContent=t||''; m.className='rsum'+(bad?' bad':''); }
 function ndReset(){ ndEditId=null; $('nEd').innerHTML=''; $('nPost').textContent='Post'; }
 async function ndOpen(){ const m=masters.find(x=>mKey(x)===wfKey); if(!m) return; ndEst=m; ndMsg(''); ndReset();
@@ -3339,30 +3363,32 @@ async function ndOpen(){ const m=masters.find(x=>mKey(x)===wfKey); if(!m) return
 async function ndLoad(){ const m=ndEst; try{ const [notes,docs]=await Promise.all([db.notesList(m.id),db.docsList(m.id)]); ndRender(notes,docs); }
   catch(e){ ndMsg((/fsr_wf_notes|fsr_wf_docs|schema cache|does not exist/i.test(e.message||'')?'Run fsr_notes_docs_setup.sql first. ':'Could not load: ')+(e.message||e),true); } }
 function ndRender(notes,docs){
+  const lock=ndLocked(); ['nBar','nEd'].forEach(i=>{ $(i).hidden=lock; }); document.querySelector('#wPaneN .nact').hidden=lock; document.querySelector('#wPaneN .dup').hidden=lock;
+  if(lock) ndMsg('This estimate is approved. Notes and documents are read-only.');
   const nl=$('nList'); nl.replaceChildren(); if(!notes.length) nl.append(apEl('div','nnone','No notes yet.'));
   notes.forEach((n,i)=>{ const box=apEl('div','nnote'), h=apEl('h4','',String(i+1).padStart(3,'0')+' '+(n.by_name||'')+' '+ndDate(n.created_at)); if(n.edited_at) h.append(apEl('small','','  (edited)'));
     const b=apEl('div','nb'); b.innerHTML=cleanHtml(n.note); box.append(h,b);
-    if(n.by_id===user.id){ const e=apEl('button','nedit'); e.type='button'; e.title='Edit note'; e.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'; e.onclick=()=>{ ndEditId=n.id; $('nEd').innerHTML=cleanHtml(n.note); $('nPost').textContent='Update'; $('nEd').focus(); }; box.append(e); }
+    if(n.by_id===user.id&&!lock){ const e=apEl('button','nedit'); e.type='button'; e.title='Edit note'; e.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'; e.onclick=()=>{ ndEditId=n.id; $('nEd').innerHTML=cleanHtml(n.note); $('nPost').textContent='Update'; $('nEd').focus(); }; box.append(e); }
     nl.append(box); });
   $('dCount').textContent='('+docs.length+')'; const dl=$('dList'); dl.replaceChildren(); if(!docs.length) dl.append(apEl('div','nnone','No documents attached.'));
   docs.forEach(d=>{ const row=apEl('div','ddoc'), ic=apEl('span','di'); ic.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5"/></svg>';
     const m=apEl('div','dm'), a=apEl('a','',d.name); a.tabIndex=0; a.onclick=async()=>{ const w=window.open('','_blank'); try{ const u=await db.docUrl(d.path); if(w) w.location=u; }catch(e){ if(w) w.close(); ndMsg('Could not open the document: '+(e.message||e),true); } };
     m.append(a,apEl('div','','Uploaded By - '+(d.by_name||'')+' ; Uploaded On - '+ndDate(d.created_at)),apEl('div','','Document Type - '+d.doc_type+(d.size_bytes?'  ·  '+(d.size_bytes>1048576?(d.size_bytes/1048576).toFixed(1)+' MB':Math.max(1,Math.round(d.size_bytes/1024))+' KB'):'')));
     row.append(ic,m);
-    if(d.by_id===user.id||isAdministrator()){ const x=apEl('button','ddel'); x.type='button'; x.title='Delete document'; x.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+    if(!lock&&(d.by_id===user.id||isAdministrator())){ const x=apEl('button','ddel'); x.type='button'; x.title='Delete document'; x.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
       x.onclick=async()=>{ if(!confirm('Delete "'+d.name+'"?')) return; x.disabled=true; try{ await db.docDel(d); ndMsg('Document deleted.'); ndLoad(); }catch(e){ x.disabled=false; ndMsg('Could not delete: '+(e.message||e),true); } }; row.append(x); }
     dl.append(row); }); }
 $('nBar').onmousedown=e=>{ if(e.target.closest('[data-cmd]')) e.preventDefault(); };
 $('nBar').onclick=e=>{ const b=e.target.closest('[data-cmd]'); if(b){ $('nEd').focus(); document.execCommand(b.dataset.cmd,false,null); } };
 $('nEd').addEventListener('paste',e=>{ e.preventDefault(); document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text')); });
 $('nClear').onclick=()=>{ ndReset(); ndMsg(''); };
-$('nPost').onclick=async()=>{ if(!ndEst) return; const html=cleanHtml($('nEd').innerHTML);
+$('nPost').onclick=async()=>{ if(!ndEst) return; if(ndLocked()) return ndMsg('This estimate is approved. Notes are read-only.',true); const html=cleanHtml($('nEd').innerHTML);
   if(!$('nEd').textContent.trim()) return ndMsg('Write a note first.',true);
   if(html.length>20000) return ndMsg('The note is too long.',true);
   const b=$('nPost'); b.disabled=true;
   try{ if(ndEditId) await db.noteEdit(ndEditId,html); else await db.noteAdd(ndEst.id,html,user.name); ndReset(); ndMsg('Note saved.'); await ndLoad(); }
   catch(e){ ndMsg('Could not save the note: '+(e.message||e),true); } b.disabled=false; };
-$('dFile').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!ndEst) return;
+$('dFile').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!ndEst) return; if(ndLocked()) return ndMsg('This estimate is approved. Documents are read-only.',true);
   if(f.size>10485760) return ndMsg('The file is larger than 10 MB.',true);
   if(!/\.(pdf|png|jpe?g|docx?|xlsx?|txt|csv)$/i.test(f.name)) return ndMsg('This file type is not allowed. Use PDF, image, Word, Excel, text or CSV.',true);
   ndMsg('Uploading…'); try{ await db.docAdd(ndEst.id,f,$('dType').value,user.name); ndMsg('Document uploaded.'); await ndLoad(); }
@@ -3371,7 +3397,7 @@ $('dFile').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(
 var REVS={}, rvReqs=[], rvPre='';
 const revBtn=k=>{ if(!db.revList||!WF_OK) return ''; const m=masters.find(x=>mKey(x)===k), w=m&&wfOf(m); return w&&w.stage==='Approved'?'<button class="btn small" data-rev="'+esc(k)+'" type="button">Request revision</button>':''; };
 const revEditable=m=>{ if(!m||!user||!REVS) return false; const w=wfOf(m); return !!(w&&w.holder===user.id&&(w.stage==='Returned'||w.stage==='Draft')&&(REVS[m.id]||[]).length); };   // a granted revision held by this user may be edited without the general Edit permission
-function revTag(m){ const a=REVS[m.id]; if(a&&a.length){ const r=a[a.length-1]; $('wSub').textContent='Revision '+r.rev_no+' \u00b7 permission: '+r.authority+', '+r.letter_ref; } }
+function revTag(m){ const a=REVS[m.id], el=$('wRev'); if(a&&a.length){ const r=a[a.length-1]; el.textContent='Revision '+r.rev_no+' \u00b7 permission: '+r.authority+', '+r.letter_ref; el.hidden=false; } else el.hidden=true; }
 function rvMsg(t,bad){ const m=$('rvMsg'); m.textContent=t||''; m.className='rsum'+(bad?' bad':''); }
 async function revInit(){ if(!db.revList||!user){ $('revBtn').hidden=true; return; } $('revBtn').hidden=false;
   try{ const [rows,revs]=await Promise.all([db.revList(),db.revsAll()]); rvReqs=rows; REVS={}; revs.forEach(r=>{ (REVS[r.est_id]=REVS[r.est_id]||[]).push(r); });
@@ -3404,7 +3430,7 @@ $('rvSubmit').onclick=async()=>{
   catch(err){ rvMsg((/fsr_rev_request|schema cache|does not exist/i.test(err.message||'')?'Run fsr_revision_setup.sql first. ':'')+(err.message||err),true); } b.disabled=false; };
 function rvRender(){ const box=$('rvList'), t=document.createElement('table'), h=t.insertRow(); ['Estimates','Reason','Permission','Requested','Status',''].forEach(x=>{ const c=document.createElement('th'); c.textContent=x; h.append(c); });
   const rows=rvReqs.filter(r=>isAdministrator()||r.requested_by===user.id); if(!rows.length) t.insertRow().insertCell().textContent='No requests yet.';
-  rows.forEach(r=>{ const tr=t.insertRow(); tr.insertCell().textContent=r.est_labels.join(', '); tr.insertCell().textContent=r.reason;
+  rows.forEach(r=>{ const tr=t.insertRow(); const ec=tr.insertCell(); r.est_ids.forEach((id,i)=>{ const m=masters.find(x=>String(x.id)===String(id)), d=apEl('div','rvest'); d.append(apEl('b','',r.est_labels[i]||'')); if(m&&m.desc) d.append(apEl('small','',m.desc)); ec.append(d); }); tr.insertCell().textContent=r.reason;
     const pc=tr.insertCell(); pc.append(apEl('div','',r.authority),apEl('div','',r.letter_ref)); const a=apEl('a','linkbtn','View letter'); a.href='#'; a.onclick=async ev=>{ ev.preventDefault(); const w=window.open('','_blank'); try{ const u=await db.docUrl(r.letter_path); if(w) w.location=u; }catch(er){ if(w) w.close(); rvMsg('Could not open the letter: '+(er.message||er),true); } }; pc.append(a);
     tr.insertCell().textContent=(r.requested_by_name||'')+', '+ndDate(r.created_at);
     const sc=tr.insertCell(); sc.append(apEl('span','rvst '+r.status,r.status)); if(r.decided_by_name) sc.append(apEl('div','nnone',r.decided_by_name+(r.decision_remarks?': '+r.decision_remarks:'')));
@@ -3415,6 +3441,31 @@ function rvRender(){ const box=$('rvList'), t=document.createElement('table'), h
       g.onclick=()=>go(true); x.onclick=()=>go(false); box2.append(g,x); ac.append(rem); }
     if(r.status==='Pending'&&r.requested_by===user.id){ const w=apEl('button','btn small','Withdraw'); w.type='button'; w.onclick=async()=>{ w.disabled=true; try{ await db.revWithdraw(r.id); await revInit(); rvRender(); }catch(er){ w.disabled=false; rvMsg(er.message||String(er),true); } }; box2.append(w); } });
   box.replaceChildren(t); }
+/* ---------- delegation of powers by estimate amount ---------- */
+var DLG={des:[],map:{}};
+const dlgOn=()=>DLG.des.length>0&&Object.keys(DLG.map).length>0;
+function dlgEligible(uid,amt){ if(!dlgOn()) return true; const c=DLG.map[uid], d=c&&DLG.des.find(x=>x.code===c&&x.active!==false); if(!d) return false; return d.max_amount==null||Number(amt||0)<=Number(d.max_amount); }
+const dlgCodes=amt=>DLG.des.filter(d=>d.active!==false&&(d.max_amount==null||Number(amt||0)<=Number(d.max_amount))).map(d=>d.code);
+async function dlgInit(){ if(!db.dlgLoad||!user){ $('dlgBtn').hidden=true; return; } $('dlgBtn').hidden=user.role!=='Admin'; try{ DLG=await db.dlgLoad(); }catch(e){ DLG={des:[],map:{}}; } }
+function dlgMsg(t,bad){ const m=$('dlgMsg'); m.textContent=t||''; m.className='rsum'+(bad?' bad':''); }
+function dlgRender(){
+  const t=document.createElement('table'), h=t.insertRow(); ['Designation','Name','Limit (Rs, empty = no limit)','Active',''].forEach(x=>{ const c=document.createElement('th'); c.textContent=x; h.append(c); });
+  const rowFor=d=>{ const tr=t.insertRow(), code=tr.insertCell(), lab=tr.insertCell(), lim=tr.insertCell(), act=tr.insertCell(), sv=tr.insertCell();
+    const ci=d?null:apEl('input','dlgin'), li=apEl('input','dlgin'), ni=apEl('input','dlgin'), ai=apEl('input'); ai.type='checkbox'; ai.checked=d?d.active!==false:true;
+    if(d) code.textContent=d.code; else { ci.placeholder='Code'; ci.maxLength=12; code.append(ci); }
+    ni.value=d?d.label:''; ni.placeholder='Name'; ni.maxLength=60; lab.append(ni); li.type='number'; li.min='0'; li.step='1000'; li.placeholder='No limit'; li.value=d&&d.max_amount!=null?d.max_amount:''; lim.append(li); act.append(ai);
+    const b=apEl('button','btn small',d?'Save':'Add'); b.type='button'; sv.append(b);
+    b.onclick=async()=>{ const c=(d?d.code:ci.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'')); if(!c||!ni.value.trim()) return dlgMsg('Enter a code and a name.',true); b.disabled=true;
+      try{ await db.dlgSaveDes({code:c,label:ni.value.trim(),max_amount:li.value===''?null:Math.max(0,Number(li.value)),active:ai.checked,sort_no:d?d.sort_no:100}); await dlgInit(); dlgRender(); dlgMsg('Saved.'); }catch(e){ b.disabled=false; dlgMsg(e.message||String(e),true); } }; };
+  DLG.des.forEach(rowFor); rowFor(null); $('dlgDes').replaceChildren(t);
+  const u=document.createElement('table'), uh=u.insertRow(); ['Approver','Designation'].forEach(x=>{ const c=document.createElement('th'); c.textContent=x; uh.append(c); });
+  const apps=wfApp.filter(a=>a.wf_role==='Administrative'); if(!apps.length) u.insertRow().insertCell().textContent='No administrative approver is set yet (Masters, Office access, Workflow role).';
+  apps.forEach(a=>{ const tr=u.insertRow(); tr.insertCell().textContent=a.user_name||a.user_id; const sel=apEl('select'); sel.append(new Option('- none -',''));
+    DLG.des.filter(d=>d.active!==false||DLG.map[a.user_id]===d.code).forEach(d=>sel.append(new Option(d.code+(d.max_amount!=null?' (up to Rs '+fmt0(d.max_amount)+')':' (no limit)'),d.code))); sel.value=DLG.map[a.user_id]||'';
+    sel.onchange=async()=>{ sel.disabled=true; try{ await db.dlgSetUser(a.user_id,sel.value); await dlgInit(); dlgMsg('Saved.'); }catch(e){ dlgMsg(e.message||String(e),true); } sel.disabled=false; }; tr.insertCell().append(sel); });
+  $('dlgUsers').replaceChildren(u); }
+$('dlgBtn').onclick=async()=>{ $('dlgModal').hidden=false; dlgMsg('Loading…'); try{ wfApp=await db.wfApprovers(); await dlgInit(); dlgRender(); dlgMsg(DLG.des.length?'':'Run fsr_delegation_setup.sql first.',!DLG.des.length); }catch(e){ dlgMsg((/fsr_designations|schema cache|does not exist/i.test(e.message||'')?'Run fsr_delegation_setup.sql first. ':'')+(e.message||e),true); } };
+$('dlgClose').onclick=()=>{ $('dlgModal').hidden=true; };
 $('wTabs').onclick=e=>{ const b=e.target.closest('[data-wt]'); if(b) wfTab(b.dataset.wt); };
 $('wCode').onclick=e=>{ const b=e.target.closest('[data-copy]'); if(!b) return; try{ navigator.clipboard.writeText(b.dataset.copy).then(()=>{ b.textContent='Copied'; setTimeout(()=>{ b.textContent='Copy'; },1500); }); }catch(_){} };
 $('wProcBtn').onclick=()=>{ $('wProc').hidden=!$('wProc').hidden; };
@@ -3444,7 +3495,7 @@ function wfPanes(m,log){
   const ap=g=>wfApp.filter(a=>a.wf_role===g).map(a=>esc(a.user_name||a.user_id)).join('<br>')||'<span style="color:var(--muted)">none set</span>';
   $('wProc').innerHTML='<div><b>Creator</b>'+esc((w&&w.created_by_name)||(steps[0]&&steps[0].who)||'-')+'</div><div><b>Technical approvers</b>'+ap('Technical')+'</div><div><b>Administrative approvers</b>'+ap('Administrative')+'</div>';
   const rupee=n=>'Rs. '+rupees(n), kv=(k,v,c)=>'<div'+(c?' class="'+c+'"':'')+'><span>'+k+'</span>'+(esc(v)||'&nbsp;')+'</div>';
-  $('wBasic').innerHTML=kv('Estimate',estiLabel(m))+kv('Esti_type',m.type)+kv('Year',m.year)+kv('Scheme',m.scheme)+kv('Chapter',chapName(m.chapter))+kv('Estimate date',m.date)+kv('Sanction date',m.sdate)+kv('Amount',rupee(m.amount))+kv('Circle',m.circle)+kv('Division',m.division)+kv('Range',m.range)+kv('Beat',m.beat)+kv('VSS',m.vss)+kv('Description',m.desc,'wide');
+  $('wBasic').innerHTML=kv('Estimate',estiLabel(m))+kv('Esti_type',m.type)+kv('Year',m.year)+kv('Scheme',m.scheme)+kv('Chapter',chapName(m.chapter))+kv('Estimate date',m.date)+kv('Sanction date',m.sdate)+kv('Amount',rupee(m.amount))+kv('Circle',m.circle)+kv('Division',m.division)+kv('Range',m.range)+kv('Beat',m.beat)+kv('VSS',m.vss)+kv('Description',m.desc||'-','wide');
   $('wSan').innerHTML=sg.map(x=>{
     const sig=x.signed?'<div class="sn-sigbox">'+(x.img?'<img src="'+x.img+'" alt="Signature">':'<span class="sn-typed">'+esc(x.name)+'</span>')+'</div>':'<div class="sn-sigbox"><span class="sn-pending">Awaiting sanction</span></div>';
     return '<div class="sn-card'+(x.signed?' ok':'')+'"><div class="sn-h"><b>'+esc(x.level)+'</b><span class="sn-pill'+(x.signed?' ok':'')+'">'+(x.signed?'\u2714 Signed':'Pending')+'</span></div><div class="sn-body">'+sig+
@@ -3466,15 +3517,18 @@ function wfRender(m,log){
   const acts=[];
   if(mine&&(st==='Draft'||st==='Returned')) acts.push(['send','Send to technical approver','Technical',true]);
   if(mine&&st==='Technical'){ acts.push(['forward','Forward to administrative approver','Administrative',true]); acts.push(['return','Return to creator',null,false]); }
-  if(mine&&st==='Administrative'){ acts.push(['approve','Approve and send back to creator',null,true]); acts.push(['return','Return to creator',null,false]); }
+  if(mine&&st==='Administrative'){ const holder=sbs?w.holder:user.id, over=!admin&&dlgOn()&&!dlgEligible(holder,m.amount);
+    if(!over) acts.push(['approve','Approve and send back to creator',null,true]);
+    else { $('wMsg').className='rsum bad'; $('wMsg').textContent='This estimate (Rs '+fmt0(m.amount)+') is beyond the delegated power of the approver. It needs a Designated Officer or a designation with power up to this amount ('+dlgCodes(m.amount).join(', ')+'). Return it to the creator to route it correctly.'; }
+    acts.push(['return','Return to creator',null,false]); }
   const role=(acts.find(a=>a[2])||[])[2];
   $('wActBox').hidden=!acts.length; $('wToBox').hidden=!role;
   { const code=estCode(m,tasks.filter(t=>tKey(t)===mKey(m)).sort((a,b)=>a.slno-b.slno));
     $('wCode').innerHTML='<span class="sn-ico"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span><div class="sn-info"><div class="sn-lbl">Genuineness verification code (printed on reports)</div><div class="sn-code">'+esc(code)+'</div></div><button class="btn small" type="button" data-copy="'+esc(code)+'">Copy</button>'; }
   $('wAdminBox').hidden=!isAdministrator(); $('wSanc2').value=m.sdate||''; $('wChap2').value=m.chapter||'';
-  if(role){ const list=wfApp.filter(a=>a.wf_role===role&&a.user_id!==user.id); $('wToLbl').textContent=(role==='Technical'?'Technical approver':'Administrative approver');
+  if(role){ const dl=role==='Administrative'&&dlgOn(); const list=wfApp.filter(a=>a.wf_role===role&&a.user_id!==user.id&&(!dl||dlgEligible(a.user_id,m.amount))); $('wToLbl').textContent=(role==='Technical'?'Technical approver':'Administrative approver'+(dl?' (power for Rs '+fmt0(m.amount)+': '+dlgCodes(m.amount).join(', ')+')':''));
     $('wTo').innerHTML=list.map(a=>'<option value="'+esc(a.user_id)+'">'+esc(a.user_name||a.user_id)+'</option>').join('')||'<option value="">- none set -</option>';
-    if(!list.length){ $('wMsg').className='rsum bad'; $('wMsg').textContent='No '+role.toLowerCase()+' approver is set. An admin can set one in Masters > Office access > Workflow role.'; } }
+    if(!list.length){ $('wMsg').className='rsum bad'; $('wMsg').textContent=dl?'No administrative approver has delegated power for an estimate of Rs '+fmt0(m.amount)+'. Allowed designations: '+dlgCodes(m.amount).join(', ')+'. An administrator can map approvers under Delegation of powers.':'No '+role.toLowerCase()+' approver is set. An admin can set one in Masters > Office access > Workflow role.'; } }
   if(acts.some(a=>a[0]==='forward'||a[0]==='approve')&&!MYSIG&&!$('wMsg').textContent){ $('wMsg').className='rsum'; $('wMsg').textContent='You have no e-signature saved. Add one under your name menu > My e-signature, otherwise your name is printed as a typed signature.'; }
   $('wBtns').innerHTML=acts.map(a=>'<button class="btn'+(a[3]?' primary':'')+'" type="button" data-wact="'+a[0]+'">'+a[1]+'</button>').join('');
 }

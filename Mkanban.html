@@ -122,10 +122,11 @@
         .empty { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 
         /* ---------- Noting slips ---------- */
-        .slip-form { display: flex; gap: 10px; }
+        .slip-form { display: flex; gap: 10px; align-items: flex-start; }
+        .slip-input { flex: 1; min-width: 0; height: 38px; max-height: 220px; padding: 7px 12px; line-height: 22px; resize: none; }
         .slip-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
         @media (max-width: 980px) { .slip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        @media (max-width: 560px) { .slip-grid { grid-template-columns: 1fr; } .slip-form { flex-direction: column; } }
+        @media (max-width: 560px) { .slip-grid { grid-template-columns: 1fr; } .slip-form { flex-direction: column; align-items: stretch; } .slip-input { flex: none; } }
         .slip { --sl-bg: #fff8d2; --sl-bd: #eedd8c; --sl-tx: #4a3b00; --sl-act: #7a5f00; --sl-rule: #e4d27a; --sl-shadow: rgba(80, 60, 0, .08);
                 background: var(--sl-bg); border: 1px solid var(--sl-bd); border-radius: 8px; padding: 12px; box-shadow: 0 1px 2px var(--sl-shadow); }
         .slip.sl-general { /* yellow: defaults above */ }
@@ -134,7 +135,7 @@
         /* Ruled paper: lined text area with a red margin line */
         body.slips-ruled .slip-text { line-height: 22px; padding-left: 10px; border-left: 2px solid #e9a3a3;
             background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 21px, var(--sl-rule) 21px, var(--sl-rule) 22px); }
-        .paper-opt { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12.5px; color: var(--ink-2); }
+        .paper-opt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 12.5px; color: var(--ink-2); }
         .paper-opt .seg { display: inline-flex; padding: 3px; background: var(--col); border-radius: 8px; gap: 2px; }
         .paper-opt .seg button { border: 0; background: none; padding: 5px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
         .paper-opt .seg button[aria-pressed="true"] { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(23, 32, 51, .12); }
@@ -285,6 +286,136 @@
         .login-card .btn + .btn { margin-top: 8px; }
         .login-msg { margin: 16px 0 0; min-height: 18px; text-align: center; font-size: 13px; color: var(--muted); }
 
+        /* ---------- Daily notes ---------- */
+        .d-panel { padding: 0; overflow: hidden; }
+        .d-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+        .d-title { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+        .d-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+        .d-year { display: flex; align-items: center; gap: 8px; }
+        .d-step { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+        .d-step button { width: 32px; height: 30px; border: 0; background: #fff; color: var(--ink-2); }
+        .d-step button:hover { background: #f3f5f8; }
+        .d-step b { min-width: 56px; text-align: center; line-height: 30px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+        .m-strip { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; padding: 10px 22px; background: #f7f8fa; border-bottom: 1px solid var(--line); }
+        .m-tab { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 0 6px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--ink-2); font-size: 13px; font-weight: 600; }
+        .m-tab small { font-size: 11px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 16px; }
+        .m-tab:hover { background: #fff; border-color: var(--line); }
+        .m-tab.now { border-color: #b9c3ee; }
+        .m-tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+        .m-tab[aria-pressed="true"] small { color: #c5ccda; }
+        @media (max-width: 860px) { .m-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 10px 14px; } .m-tab.all { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 8px; } }
+        .d-body { padding: 16px 22px 22px; }
+        .d-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 14px; }
+        .d-tools .paper-opt { margin: 0; }
+        .t-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line-2); }
+        .t-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .chip { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-2); font-size: 12.5px; font-weight: 600; max-width: 100%; overflow-wrap: anywhere; }
+        .chip:hover { border-color: #c3cad6; }
+        .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--tc, var(--muted)); flex-shrink: 0; }
+        .chip span { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .chip[aria-pressed="true"] { border-color: var(--tc, var(--ink)); background: color-mix(in srgb, var(--tc, var(--ink)) 9%, #fff); color: var(--ink); }
+        .t-add { display: flex; gap: 6px; }
+        .t-add .input { width: 160px; height: 32px; font-size: 13px; }
+        .d-body > .status { margin: 6px 0; font-size: 12px; }
+        .group { margin-bottom: 22px; }
+        .group-head { display: flex; align-items: center; gap: 9px; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 2px solid var(--ink); font-size: 14px; font-weight: 600; }
+        .group-head i { width: 10px; height: 10px; border-radius: 3px; background: var(--tc, var(--ink)); }
+        .group-head span { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--muted); }
+        .day { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 14px; align-items: start; margin-bottom: 8px; padding: 10px 12px 10px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+        .day:focus-within { border-color: #b9c3ee; box-shadow: 0 2px 10px rgba(23, 32, 51, .07); }
+        .day-date { display: flex; flex-direction: column; align-items: center; padding: 6px 0; border-radius: 8px; background: #f2f4f7; line-height: 1.2; }
+        .day-date span { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+        .day-date b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .day.sunday .day-date { background: #fbeceb; } .day.sunday .day-date * { color: #a1281c; }
+        .day.today { border-color: var(--accent); }
+        .day.today .day-date { background: var(--accent); } .day.today .day-date * { color: #fff; }
+        .entry { min-width: 0; }
+        .entry + .entry { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+        .entry-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .tag { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); overflow-wrap: anywhere; }
+        .tag::before { content: ''; width: 3px; height: 12px; border-radius: 2px; background: var(--tc, var(--muted)); }
+        .entry-head .text-btn { color: var(--muted); white-space: nowrap; }
+        .entry-head .text-btn:hover { color: var(--accent); }
+        .note-area { display: block; height: auto; min-height: 42px; padding: 8px 10px; line-height: 24px; resize: none; overflow: hidden; }
+        .day .note-area { border-color: transparent; background-color: #fafbfc; }
+        .day .note-area:hover { border-color: var(--line); }
+        .day .note-area:focus { border-color: var(--accent); background-color: #fff; }
+        .ruled .note-area { min-height: 72px; padding-top: 0; padding-bottom: 0; border-left: 2px solid #e9a3a3;
+            background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 23px, #d5ddea 23px, #d5ddea 24px); }
+        .ruled .day .note-area { border-left-color: #e9a3a3; border-radius: 0 6px 6px 0; }
+        .add-topic { margin-top: 6px; height: 24px; border: 0; border-radius: 6px; background: none; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .add-topic:hover { color: var(--accent); background: var(--accent-soft); }
+        @media (max-width: 560px) { .d-top, .d-body { padding-left: 14px; padding-right: 14px; } .day { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; padding: 8px; } .day-date b { font-size: 18px; } }
+
+        /* ---------- Attendance ---------- */
+        .att-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+        .att-top .input { width: 200px; height: 32px; font-size: 13px; }
+        .att-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .att-period { min-width: 140px; text-align: center; font-size: 16px; }
+        .att-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+        .att { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+        .att th, .att td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0; text-align: center; height: 34px; min-width: 25px; }
+        .att thead th { padding: 6px 1px; font-weight: 600; color: var(--ink-2); background: #fff; }
+        .att thead small { display: block; font-size: 10.5px; font-weight: 400; color: var(--muted); }
+        .att .name { position: sticky; left: 0; z-index: 2; min-width: 96px; max-width: 160px; padding: 4px 10px; text-align: left; background: #fff; overflow-wrap: anywhere; }
+        .att th.sun, .att td.sun { background: #f3f1f8; }
+        .att th.now { box-shadow: inset 0 -3px 0 var(--accent); }
+        .att td.none { background: #eef0f4; }
+        .att .tot { min-width: 24px; font-weight: 600; background: #f7f8fa; }
+        .mark { font-weight: 700; font-size: 15px; }
+        button.mark { width: 100%; height: 34px; border: 0; padding: 0; background: none; }
+        button.mark:hover { background: var(--accent-soft); }
+        .att .P { color: var(--done); } .att .A { color: var(--high); } .att .L { color: var(--prog); } .att .H { color: #7c3aed; }
+        .att thead button { display: block; width: 100%; border: 0; padding: 0; background: none; color: inherit; font: inherit; }
+        .att thead button:hover { background: var(--accent-soft); }
+        .att.year th, .att.year td { height: 28px; min-width: 22px; } .att.year .name { min-width: 96px; }
+        .att .who { display: flex; align-items: center; gap: 8px; }
+        .movers { display: inline-flex; flex-direction: column; flex-shrink: 0; }
+        .movers button { width: 20px; height: 15px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 9px; line-height: 1; }
+        .movers button:hover { background: var(--accent-soft); color: var(--accent); }
+        .movers button:disabled { opacity: .25; cursor: default; background: none; }
+        .att-sub { margin: 22px 0 10px; font-size: 14px; font-weight: 600; }
+        .att-flags { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 10px; }
+        .att-flags .input { width: 180px; height: 32px; font-size: 13px; }
+        .att-flags .chip { cursor: default; }
+        .att-flags .chip button { border: 0; background: none; padding: 0 2px; color: var(--muted); font-size: 16px; }
+        .att-flags .mark { font-size: 13px; } .att-flags .P { color: var(--done); } .att-flags .A { color: var(--high); } .att-flags .L { color: var(--prog); } .att-flags .H { color: #7c3aed; }
+        .att .mark { white-space: nowrap; }
+        .att-key { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+
+        /* ---------- Date bar and reports ---------- */
+        .d-datebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 12px; }
+        .d-datebar .input { width: 170px; height: 32px; font-size: 13px; }
+        .d-datebar label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+        button.group-head { width: 100%; border: 0; border-bottom: 2px solid var(--ink); background: none; color: var(--ink); font-family: inherit; text-align: left; }
+        #report { position: fixed; inset: 0; z-index: 150; overflow: auto; padding: 20px 12px; background: rgba(23, 32, 51, .55); }
+        .rp-sheet { max-width: 900px; margin: 0 auto; padding: 22px; border-radius: 12px; background: #fff; }
+        .rp-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+        .rp-controls label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+        .rp-controls .input { display: block; width: 150px; height: 32px; margin-top: 4px; font-size: 13px; }
+        .rp-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+        .rp-head { margin-bottom: 16px; text-align: center; }
+        .rp-head h2 { margin: 0 0 4px; font-size: 19px; font-weight: 600; }
+        .rp-head p, .rp-line { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+        #rpBody h3 { margin: 20px 0 8px; font-size: 14px; font-weight: 600; }
+        #rpBody { overflow-x: auto; }
+        .rp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        .rp-table th, .rp-table td { padding: 6px 8px; border: 1px solid #c9cfd9; text-align: left; vertical-align: top; }
+        .rp-table th { background: #f2f4f7; font-weight: 600; }
+        .rp-short { width: auto; min-width: 240px; margin-top: 10px; }
+        .rp-notes td:last-child { width: 60%; white-space: pre-wrap; overflow-wrap: anywhere; }
+        @media print {
+            body { background: #fff; }
+            body.report-open > *:not(#report) { display: none !important; }
+            #report { position: static; overflow: visible; padding: 0; background: none; }
+            .rp-sheet { max-width: none; padding: 0; }
+            .rp-controls { display: none; }
+            #rpBody { overflow: visible; }
+            .rp-table { font-size: 11px; }
+            .rp-table tr { break-inside: avoid; }
+            .rp-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     </style>
 </head>
@@ -335,6 +466,8 @@
             <button id="tabbtn-dashboard" role="tab" onclick="setTab('dashboard')" class="tab"></button>
             <button id="tabbtn-tasks" role="tab" onclick="setTab('tasks')" class="tab"></button>
             <button id="tabbtn-slips" role="tab" onclick="setTab('slips')" class="tab"></button>
+            <button id="tabbtn-diary" role="tab" onclick="setTab('diary')" class="tab"></button>
+            <button id="tabbtn-attendance" role="tab" onclick="setTab('attendance')" class="tab"></button>
         </nav>
 
         <!-- Pinned slips: stay on top of the screen while scrolling -->
@@ -395,8 +528,9 @@
         <section class="panel">
             <div id="notesHead"></div>
             <div id="notesBody">
-                <div class="slip-form">
-                    <input id="noteText" class="input" placeholder="Jot something down..." onkeydown="if(event.key==='Enter')addNote()">
+                <div class="slip-form bullet-wrap">
+                    <textarea id="noteText" class="input slip-input" rows="1" placeholder="Jot something down..." oninput="grow(this)" onkeydown="slipKeys(event)"></textarea>
+                    <button type="button" class="btn btn-ghost" onclick="toggleBullets(this)">• Bullets</button>
                     <select id="noteSection" class="input" style="width:140px;flex-shrink:0" aria-label="Section">
                         <option value="office">Office</option>
                         <option value="general" selected>General</option>
@@ -421,6 +555,104 @@
             </div>
         </section>
 
+        </div>
+
+        <div id="tab-diary" class="tabpane hidden">
+        <section class="panel d-panel">
+            <div class="d-top">
+                <div>
+                    <h2 class="d-title">Daily notes</h2>
+                    <p class="d-sub" id="dStaff"></p>
+                </div>
+                <div class="d-year">
+                    <div class="d-step">
+                        <button onclick="stepYear(-1)" aria-label="Previous year">‹</button>
+                        <b id="dYear"></b>
+                        <button onclick="stepYear(1)" aria-label="Next year">›</button>
+                    </div>
+                    <button class="btn btn-ghost btn-sm" onclick="goToday()">Today</button>
+                    <button class="btn btn-primary btn-sm" onclick="openReport('notes')">Report</button>
+                </div>
+            </div>
+            <div id="monthStrip" class="m-strip"></div>
+            <div class="d-body">
+                <div class="d-tools">
+                    <div class="paper-opt">
+                        <span class="seg" role="group" aria-label="Arrange notes">
+                            <button id="view-day" onclick="setView('day')">Day wise</button>
+                            <button id="view-month" onclick="setView('month')">Month wise</button>
+                            <button id="view-topic" onclick="setView('topic')">Topic wise</button>
+                        </span>
+                    </div>
+                    <div class="paper-opt">
+                        <span>Paper</span>
+                        <span class="seg" role="group" aria-label="Note paper style">
+                            <button id="dPlain" onclick="setDailyRuled(false)">Unruled</button>
+                            <button id="dRuledBtn" onclick="setDailyRuled(true)">Ruled</button>
+                        </span>
+                    </div>
+                </div>
+                <div class="t-row">
+                    <div class="t-chips">
+                        <div id="dTopicBar" class="t-chips" role="group" aria-label="Show topic"></div>
+                        <button id="dRename" class="text-btn hidden" onclick="openRename()">Rename topic</button>
+                        <button id="dRemove" class="text-btn hidden" style="color:var(--high)" onclick="removeTopic()">Remove topic</button>
+                    </div>
+                    <div class="t-add">
+                        <input id="dNewTopic" class="input" maxlength="40" placeholder="New topic" aria-label="New topic" onkeydown="if(event.key==='Enter')addTopic()">
+                        <button class="btn btn-primary btn-sm" onclick="addTopic()">Add topic</button>
+                    </div>
+                </div>
+                <p id="dMsg" class="status" aria-live="polite"></p>
+                <div id="dDateBar" class="d-datebar">
+                    <label for="dPick">Date</label>
+                    <input id="dPick" type="date" class="input" onchange="showDate(this.value)">
+                    <button id="dExpand" class="btn btn-ghost btn-sm" onclick="toggleExpand()"></button>
+                </div>
+                <div id="dayList"></div>
+            </div>
+        </section>
+        </div>
+
+        <div id="tab-attendance" class="tabpane hidden">
+        <section class="panel">
+            <div class="att-top">
+                <div class="att-group">
+                    <label class="lbl" for="aWho" style="margin:0">Person</label>
+                    <select id="aWho" class="input" onchange="pickPerson(Number(this.value))"></select>
+                    <button id="aRename" class="text-btn hidden" onclick="openPersonRename()">Rename</button>
+                    <button id="aRemove" class="text-btn hidden" style="color:var(--high)" onclick="removePerson()">Remove</button>
+                </div>
+                <div class="att-group">
+                    <input id="aNew" class="input" maxlength="60" placeholder="New person name" aria-label="New person name" onkeydown="if(event.key==='Enter')addPerson()">
+                    <button class="btn btn-primary btn-sm" onclick="addPerson()">Add person</button>
+                </div>
+            </div>
+            <div class="att-top">
+                <div class="att-group">
+                    <button class="icon-btn" onclick="stepAttMonth(-1)" aria-label="Previous month">‹</button>
+                    <b id="aPeriod" class="att-period"></b>
+                    <button class="icon-btn" onclick="stepAttMonth(1)" aria-label="Next month">›</button>
+                </div>
+                <div class="att-group">
+                    <button id="aFill" class="btn btn-ghost btn-sm hidden" onclick="fillPresent()">✓ Mark all present</button>
+                    <button class="btn btn-ghost btn-sm" onclick="downloadAttendance()">Download CSV</button>
+                    <button class="btn btn-primary btn-sm" onclick="openReport('attendance')">Report</button>
+                </div>
+            </div>
+            <p id="aMsg" class="status" aria-live="polite"></p>
+            <div id="aSheet" class="att-wrap"></div>
+            <p class="att-key">Click a box to step through the flags below, then back to blank. Click a date at the top to mark it as a Public Holiday for all persons.</p>
+            <div class="att-flags">
+                <div id="aKey" class="att-group"></div>
+                <div class="att-group">
+                    <input id="aFlagCode" class="input" maxlength="3" placeholder="Code (HD)" aria-label="New flag code" style="width:100px" onkeydown="if(event.key==='Enter')addFlag()">
+                    <input id="aFlagName" class="input" maxlength="30" placeholder="Flag name (Half Day)" aria-label="New flag name" onkeydown="if(event.key==='Enter')addFlag()">
+                    <button class="btn btn-primary btn-sm" onclick="addFlag()">Add flag</button>
+                </div>
+            </div>
+            <div id="aYearSheet"></div>
+        </section>
         </div>
 
         <div id="tab-dashboard" class="tabpane">
@@ -510,17 +742,18 @@
 
         async function addNote() {
             const el = document.getElementById('noteText');
-            if (!el.value.trim()) return;
+            const text = el.value.replace(/(^|\n)•\s*$/, '').trim();
+            if (!hasText(text)) return;
             const sec = secOf(document.getElementById('noteSection').value);
-            let res = await sb.from('notes').insert({ text: el.value.trim(), pinned: false, section: sec }).select('id');
+            let res = await sb.from('notes').insert({ text, pinned: false, section: sec }).select('id');
             if (res.error) {
                 // "section" column missing: save the slip without it and remember the section locally
-                res = await sb.from('notes').insert({ text: el.value.trim(), pinned: false }).select('id');
+                res = await sb.from('notes').insert({ text, pinned: false }).select('id');
                 if (res.error) { setStatus('Add slip failed: ' + res.error.message, true); noteMsg('Add slip failed: ' + res.error.message, true); return; }
                 noteMsg(NOTE_SYNC_HINT, true);
             }
             if (res.data && res.data[0]) saveNoteSec(res.data[0].id, sec);
-            el.value = '';
+            el.value = ''; el.style.height = '';
             loadNotes();
         }
 
@@ -595,13 +828,31 @@
             if (error) { setStatus('Pin failed: ' + error.message, true); return; }
             loadNotes();
         }
-        async function editNote(id) {
-            const n = notes.find(x => x.id === id); if (!n) return;
-            const t = prompt('Edit slip:', n.text);
-            if (!t || !t.trim()) return;
-            const { error } = await sb.from('notes').update({ text: t.trim() }).eq('id', id);
-            if (error) { setStatus('Edit slip failed: ' + error.message, true); return; }
-            loadNotes();
+        function slipKeys(e) {
+            noteKeys(e);
+            if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !e.defaultPrevented) { e.preventDefault(); addNote(); }
+        }
+        function editNote(id) {
+            const n = notes.find(x => String(x.id) === String(id)); if (!n) return;
+            openModal(`<h2>Edit slip</h2>
+                <form onsubmit="saveSlipEdit(event, '${n.id}')">
+                    <div class="bullet-wrap">
+                        <button type="button" class="text-btn" onclick="toggleBullets(this)">• Bullets</button>
+                        <textarea id="slipEdit" class="input note-area" rows="4" aria-label="Slip text" oninput="grow(this)" onkeydown="noteKeys(event)">${esc(n.text)}</textarea>
+                    </div>
+                    <p id="modalMsg" class="login-msg" style="margin:0;text-align:left"></p>
+                    <div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+                </form>`);
+            const el = document.getElementById('slipEdit');
+            grow(el); el.focus(); el.setSelectionRange(el.value.length, el.value.length);
+        }
+        async function saveSlipEdit(e, id) {
+            e.preventDefault();
+            const text = document.getElementById('slipEdit').value.replace(/(^|\n)•\s*$/, '').trim();
+            if (!hasText(text)) { modalMsg('A slip cannot be empty.', true); return; }
+            const { error } = await sb.from('notes').update({ text }).eq('id', id);
+            if (error) { modalMsg('Edit slip failed: ' + error.message, true); return; }
+            logActivity('Edited a slip'); closeModal(); loadNotes();
         }
         async function delNote(id) {
             const { error } = await sb.from('notes').delete().eq('id', id);
@@ -656,13 +907,19 @@
         show.notes = true; show.dashboard = true;   // always open inside their tabs
 
         // ---------- Tabs: Tasks / Slips / Dashboard ----------
-        const TABS = ['dashboard', 'tasks', 'slips'];
+        const TABS = ['dashboard', 'tasks', 'slips', 'diary', 'attendance'];
         let tab = 'dashboard';
         try { const t = localStorage.getItem('kanban_tab'); if (TABS.includes(t)) tab = t; } catch (e) {}
 
         function setTab(t) {
             tab = t;
             try { localStorage.setItem('kanban_tab', t); } catch (e) {}
+            if (t === 'diary') {
+                // collapsed on today: follow the calendar if the page was left open
+                if (!dExpanded && !dPicked) { dMonth = new Date().getMonth(); if (dYear !== new Date().getFullYear()) loadYear(new Date().getFullYear()); }
+                loadDiary();
+            }
+            if (t === 'attendance') loadAttendance();
             renderTabs();
             window.scrollTo({ top: 0 });
         }
@@ -671,9 +928,11 @@
             const counts = {
                 tasks: data.filter(i => i.s !== 'completed').length,
                 slips: notes.length,
-                dashboard: undefined
+                dashboard: undefined,
+                diary: undefined,
+                attendance: undefined
             };
-            const labels = { tasks: 'Tasks', slips: 'Slips', dashboard: 'Dashboard' };
+            const labels = { tasks: 'Tasks', slips: 'Slips', dashboard: 'Dashboard', diary: 'Daily notes', attendance: 'Attendance' };
             TABS.forEach(t => {
                 const b = document.getElementById('tabbtn-' + t);
                 b.setAttribute('aria-selected', t === tab);
@@ -1133,6 +1392,870 @@
             reader.readAsText(file);
         }
 
+        // ---------- Daily notes: per staff member, per day, per topic ----------
+        let dYear = new Date().getFullYear();
+        let dMonth = new Date().getMonth();   // 0-11, or 'all'
+        let dView = 'day';                    // 'day' | 'month' | 'topic'
+        let dExpanded = false;                // false: only one date is shown
+        let dPicked = null;                   // the date chosen for entry; null = today
+        let dClosed = {};                     // collapsed headings in Month wise / Topic wise
+        let dTopic = null;                    // null = all topics, '' = General
+        let diary = {};                       // { 'yyyy-mm-dd|topic': text }
+        let dOpen = {};                       // empty boxes opened with "Add topic"
+        let dDirty = {};                      // typed but not yet saved
+        let dTimers = {};
+        let dQueue = Promise.resolve();       // saves run one at a time, in order
+        let dOwner = null;
+        let dLocalOnly = false;               // true until the Supabase table is ready
+        let dRuled = false;
+        try { dRuled = localStorage.getItem('kanban_daily_ruled') === '1'; } catch (e) {}
+
+        const pad2 = n => String(n).padStart(2, '0');
+        const dayKey = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
+        const noteKey = (day, topic) => day + '|' + topic;
+        const keyDay = k => k.slice(0, 10), keyTopic = k => k.slice(11);
+        const topicName = t => t || 'General';
+        const hasText = v => !!v && v.replace(/[•\s]/g, '') !== '';
+        const diaryStoreKey = () => 'kanban_daily_' + dOwner;
+        function readLocal() {
+            try {
+                const m = JSON.parse(localStorage.getItem(diaryStoreKey())) || {};
+                // notes kept by the earlier version had no topic: they become General
+                Object.keys(m).filter(k => !k.includes('|')).forEach(k => { m[k + '|'] = m[k]; delete m[k]; });
+                return m;
+            } catch (e) { return {}; }
+        }
+        const writeLocal = m => { try { localStorage.setItem(diaryStoreKey(), JSON.stringify(m)); return true; } catch (e) { return false; } };
+        const notReady = e => e && ['42P01', 'PGRST205', '42703', 'PGRST204'].includes(e.code);
+        const LOCAL_HINT = 'Notes are saved in this browser only. Run daily_notes.sql in Supabase to save them to each staff account.';
+
+        function dMsg(msg, isError) {
+            const el = document.getElementById('dMsg');
+            el.textContent = msg || ''; el.className = 'status' + (isError ? ' is-error' : '');
+        }
+
+        function diaryUser(user) {
+            const id = user ? user.id : null;
+            if (id !== dOwner) {
+                Object.values(dTimers).forEach(clearTimeout);
+                dOwner = id; diary = {}; dOpen = {}; dDirty = {}; dTimers = {}; dTopic = null; dLocalOnly = false; dPicked = null; dExpanded = false; dClosed = {}; closeReport();
+                document.getElementById('dayList').innerHTML = '';
+                dMsg('');
+            }
+            if (user) { document.getElementById('dStaff').textContent = profileOf(user).name; loadDiary(); }
+        }
+
+        async function loadDiary() {
+            const owner = dOwner, year = dYear;
+            if (!owner) return;
+            const query = cols => sb.from('daily_notes').select(cols).eq('user_id', owner).gte('day', `${year}-01-01`).lte('day', `${year}-12-31`);
+            // fetch in pages: several topics a day can pass the 1000-row limit
+            let rows = [], error = null;
+            for (let from = 0; ; from += 1000) {
+                const res = await query('day,topic,note').order('day').order('topic').range(from, from + 999);
+                if (res.error) { error = res.error; break; }
+                rows = rows.concat(res.data);
+                if (res.data.length < 1000) break;
+            }
+            let local_ = false;
+            if (notReady(error)) {
+                local_ = true;
+                const old = await query('day,note');   // table from the first version: still show its notes
+                rows = old.error ? [] : old.data;
+                error = null;
+            }
+            if (owner !== dOwner || year !== dYear) return;
+            if (error) { dMsg('Daily notes load failed: ' + error.message, true); renderDiary(); return; }
+            dLocalOnly = local_;
+            const fresh = {};
+            rows.forEach(r => { fresh[noteKey(r.day, r.topic || '')] = r.note; });
+            // Notes still held in this browser (table not ready, or an earlier save failed)
+            const local = readLocal();
+            Object.keys(local).filter(k => k.startsWith(year + '-')).forEach(k => {
+                const a = fresh[k], b = local[k];
+                fresh[k] = !a || b.includes(a) ? b : a.includes(b) ? a : a + '\n' + b;
+                if (!dLocalOnly) { dDirty[k] = true; setTimeout(() => saveNote(k)); }
+            });
+            Object.keys(dDirty).forEach(k => { if (diary[k] !== undefined) fresh[k] = diary[k]; });
+            diary = fresh;
+            dMsg(dLocalOnly ? LOCAL_HINT : '', dLocalOnly);
+            renderDiary();
+        }
+
+        function typeNote(key, value) {
+            diary[key] = value; dDirty[key] = true;
+            clearTimeout(dTimers[key]);
+            dTimers[key] = setTimeout(() => saveNote(key), 900);
+            renderMonthStrip();
+        }
+
+        function saveNote(key) {
+            clearTimeout(dTimers[key]); delete dTimers[key];
+            const owner = dOwner, day = keyDay(key), topic = keyTopic(key);
+            dQueue = dQueue.then(async () => {
+                if (owner !== dOwner || !dDirty[key]) return;
+                const text = diary[key] || '';
+                const keepLocal = () => { const m = readLocal(); if (hasText(text)) m[key] = text; else delete m[key]; return writeLocal(m); };
+                let error = null;
+                if (!dLocalOnly) {
+                    const res = hasText(text)
+                        ? await sb.from('daily_notes').upsert({ user_id: owner, day, topic, note: text }, { onConflict: 'user_id,day,topic' })
+                        : await sb.from('daily_notes').delete().eq('user_id', owner).eq('day', day).eq('topic', topic);
+                    error = res.error;
+                    if (owner !== dOwner) return;
+                    if (notReady(error) || (error && error.code === '42P10')) { dLocalOnly = true; error = null; }
+                }
+                if (dLocalOnly || error) {
+                    const kept = keepLocal();
+                    if (error) { dMsg('Save failed: ' + error.message + (kept ? ' (a copy is kept in this browser)' : ''), true); return; }
+                    if (!kept) { dMsg('Save failed: this browser is not allowing storage.', true); return; }
+                    dMsg(LOCAL_HINT, true);
+                } else {
+                    const m = readLocal(); if (key in m) { delete m[key]; writeLocal(m); }
+                    dMsg('Saved ' + toDMY(day) + ' · ' + topicName(topic));
+                }
+                if ((diary[key] || '') === text) delete dDirty[key];
+            }).catch(e => dMsg('Save failed: ' + e.message, true));
+            return dQueue;
+        }
+        const flushDiary = () => Promise.all(Object.keys(dDirty).map(saveNote));
+        window.addEventListener('beforeunload', e => { if (Object.keys(dDirty).length) { flushDiary(); e.preventDefault(); e.returnValue = ''; } });
+
+        // ----- Topics (the list is kept on the staff account) -----
+        const savedTopics = () => (currentUser && currentUser.user_metadata && currentUser.user_metadata.topics) || [];
+        function allTopics() {
+            const used = Object.keys(diary).filter(k => hasText(diary[k])).map(keyTopic);
+            return [...new Set(['', ...savedTopics(), ...used])];
+        }
+        async function storeTopics(list) {
+            const { data: res, error } = await sb.auth.updateUser({ data: { topics: list } });
+            if (error) { dMsg('Topic not saved: ' + error.message, true); return false; }
+            currentUser = res.user; return true;
+        }
+        async function addTopic() {
+            const el = document.getElementById('dNewTopic');
+            const name = el.value.trim().replace(/\s+/g, ' ');
+            if (!name) return;
+            const same = allTopics().find(t => topicName(t).toLowerCase() === name.toLowerCase());
+            if (same === undefined && !(await storeTopics([...savedTopics(), name]))) return;
+            el.value = ''; dTopic = same === undefined ? name : same; dView = 'day';
+            renderDiary();
+        }
+        async function removeTopic() {
+            if (!dTopic) return;
+            if (Object.keys(diary).some(k => keyTopic(k) === dTopic && hasText(diary[k]))) { dMsg('This topic has notes. Clear them first, then remove it.', true); return; }
+            if (!(await storeTopics(savedTopics().filter(t => t !== dTopic)))) return;
+            dTopic = null; renderDiary();
+        }
+
+        function openRename() {
+            if (!dTopic) return;
+            openModal(`<h2>Rename topic</h2>
+                <form onsubmit="renameTopic(event)">
+                    <div class="field"><label class="lbl" for="rnName">Topic name</label><input id="rnName" class="input" maxlength="40" required value="${esc(dTopic)}"></div>
+                    <p id="modalMsg" class="login-msg" style="margin:0;text-align:left"></p>
+                    <div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button><button id="rnSave" type="submit" class="btn btn-primary">Rename</button></div>
+                </form>`);
+            document.getElementById('rnName').select();
+        }
+        // Renames the topic and moves its notes (all years) to the new name
+        async function renameTopic(e) {
+            e.preventDefault();
+            const old = dTopic, owner = dOwner;
+            const name = document.getElementById('rnName').value.trim().replace(/\s+/g, ' ');
+            if (!old || !name) return;
+            if (name === old) { closeModal(); return; }
+            const lower = name.toLowerCase();
+            if (allTopics().some(t => t !== old && topicName(t).toLowerCase() === lower)) { modalMsg('A topic with this name already exists.', true); return; }
+            const button = document.getElementById('rnSave');
+            button.disabled = true;
+            const fail = msg => { button.disabled = false; modalMsg(msg, true); };
+
+            await flushDiary(); await dQueue;
+            if (Object.keys(dDirty).some(k => keyTopic(k) === old)) return fail('Some notes are not saved yet. Try again after they save.');
+            if (!dLocalOnly) {
+                const { error } = await sb.from('daily_notes').update({ topic: name }).eq('user_id', owner).eq('topic', old);
+                if (error) return fail(error.code === '23505' ? 'Notes already exist under this name. Choose another name.' : 'Rename failed: ' + error.message);
+            }
+            if (owner !== dOwner) return;
+
+            // browser copies and the notes on screen follow the new name
+            const move = map => Object.keys(map).filter(k => keyTopic(k) === old).forEach(k => {
+                const to = noteKey(keyDay(k), name);
+                map[to] = typeof map[k] === 'string' && map[to] ? map[to] + '\n' + map[k] : map[k];
+                delete map[k];
+            });
+            const local = readLocal(); move(local); writeLocal(local);
+            move(diary); move(dOpen);
+            const list = savedTopics().filter(t => t !== name);
+            const saved = await storeTopics(list.includes(old) ? list.map(t => t === old ? name : t) : [...list, name]);
+            dTopic = name;
+            logActivity('Renamed a topic');
+            closeModal(); renderDiary();
+            if (saved) dMsg(`Renamed "${old}" to "${name}"`);
+        }
+
+        // ----- Bullets and paper -----
+        function grow(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
+        function setText(el, value, caret) {
+            el.value = value; el.setSelectionRange(caret, caret);
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        function toggleBullets(btn) {
+            const el = btn.closest('.entry, .bullet-wrap').querySelector('textarea');
+            const lines = el.value.split('\n');
+            const all = lines.filter(l => l.trim()).length && lines.filter(l => l.trim()).every(l => l.startsWith('•'));
+            const out = !el.value.trim() ? '• ' : lines.map(l => !l.trim() ? l : all ? l.replace(/^•\s*/, '') : l.startsWith('•') ? l : '• ' + l).join('\n');
+            el.focus(); setText(el, out, out.length);
+        }
+        // Enter continues a bulleted line; Enter on an empty bullet ends the list
+        function noteKeys(e) {
+            const el = e.target;
+            if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+            const v = el.value, s = el.selectionStart;
+            const start = v.lastIndexOf('\n', s - 1) + 1, line = v.slice(start, s);
+            if (!line.startsWith('•') || s !== el.selectionEnd) return;
+            e.preventDefault();
+            if (/^•\s*$/.test(line)) setText(el, v.slice(0, start) + v.slice(s), start);
+            else setText(el, v.slice(0, s) + '\n• ' + v.slice(s), s + 3);
+        }
+        function setDailyRuled(v) {
+            dRuled = v;
+            try { localStorage.setItem('kanban_daily_ruled', v ? '1' : '0'); } catch (e) {}
+            renderDiary();
+        }
+
+        // ----- Drawing -----
+        const inMonth = k => dMonth === 'all' || Number(k.slice(5, 7)) - 1 === dMonth;
+        const inTopic = k => dTopic === null || keyTopic(k) === dTopic;
+        const notedKeys = () => Object.keys(diary).filter(k => k.startsWith(dYear + '-') && inTopic(k) && hasText(diary[k])).sort();
+
+        const TOPIC_COLORS = ['#2a45c4', '#0f766e', '#b45309', '#7c3aed', '#be185d', '#15803d', '#0369a1', '#b91c1c'];
+        const topicColor = t => !t ? '#64748b' : TOPIC_COLORS[[...t].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 0) % TOPIC_COLORS.length];
+
+        // month bar and topic chips, with their note counts
+        function renderMonthStrip() {
+            const keys = notedKeys(), now = new Date();
+            const tabHtml = (val, label, count) => `<button class="m-tab ${val === 'all' ? 'all' : ''} ${val === now.getMonth() && dYear === now.getFullYear() ? 'now' : ''}" aria-pressed="${dMonth === val}" aria-label="${val === 'all' ? 'All months' : MONTHS[val] + ' ' + dYear}, ${count} notes" onclick="pickMonth(${val === 'all' ? "'all'" : val})">
+                ${label}<small>${count || '–'}</small></button>`;
+            document.getElementById('monthStrip').innerHTML = tabHtml('all', 'All', keys.length)
+                + MONTHS.map((m, i) => tabHtml(i, m.slice(0, 3), keys.filter(k => Number(k.slice(5, 7)) - 1 === i).length)).join('');
+
+            const written = Object.keys(diary).filter(k => k.startsWith(dYear + '-') && inMonth(k) && hasText(diary[k]));
+            const chip = (i, label, color, count, on) => `<button class="chip" style="${color ? '--tc:' + color : ''}" aria-pressed="${on}" onclick="pickTopic(${i})">${color ? '<i></i>' : ''}${esc(label)}<span>${count}</span></button>`;
+            document.getElementById('dTopicBar').innerHTML = chip(-1, 'All topics', '', written.length, dTopic === null)
+                + allTopics().map((t, i) => chip(i, topicName(t), topicColor(t), written.filter(k => keyTopic(k) === t).length, t === dTopic)).join('');
+        }
+
+        const weekday = day => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-IN', { weekday: 'long' }); };
+        const shortDate = day => `${Number(day.slice(8))} ${MONTHS[Number(day.slice(5, 7)) - 1].slice(0, 3)}`;
+
+        function entry(key, tag) {
+            return `<div class="entry">
+                <div class="entry-head"><span class="tag" style="--tc:${topicColor(keyTopic(key))}">${esc(tag)}</span><button class="text-btn" onclick="toggleBullets(this)">• Bullets</button></div>
+                <textarea class="input note-area" rows="1" data-key="${esc(key)}" aria-label="${esc(toDMY(keyDay(key)) + ' ' + topicName(keyTopic(key)))}" placeholder="Add a note..."
+                    oninput="typeNote(this.dataset.key, this.value); grow(this)" onkeydown="noteKeys(event)" onblur="saveNote(this.dataset.key)">${esc(diary[key] || '')}</textarea>
+            </div>`;
+        }
+
+        const dateTile = day => `<div class="day-date" title="${weekday(day)}, ${toDMY(day)}"><span>${weekday(day).slice(0, 3)}</span><b>${Number(day.slice(8))}</b><span>${MONTHS[Number(day.slice(5, 7)) - 1].slice(0, 3)}</span></div>`;
+        const groupHead = (title, count, color) => `<h4 class="group-head" style="${color ? '--tc:' + color : ''}"><i></i>${esc(title)}<span>${count} ${count === 1 ? 'note' : 'notes'}</span></h4>`;
+
+        function dayRow(day, keys, canAdd) {
+            const now = new Date();
+            const isToday = day === dayKey(now.getFullYear(), now.getMonth(), now.getDate());
+            const rest = canAdd ? allTopics().filter(t => !keys.includes(noteKey(day, t))) : [];
+            return `<div class="day ${weekday(day) === 'Sunday' ? 'sunday' : ''} ${isToday ? 'today' : ''}" data-day="${day}">
+                ${dateTile(day)}
+                <div style="min-width:0">${keys.map(k => entry(k, topicName(keyTopic(k)))).join('')}
+                    ${rest.length ? `<select class="add-topic" data-day="${day}" onchange="openTopic(this)" aria-label="Add another topic on ${toDMY(day)}">
+                        <option value="-1">+ Add topic</option>${rest.map(t => `<option value="${esc(t)}">${esc(topicName(t))}</option>`).join('')}
+                    </select>` : ''}
+                </div>
+            </div>`;
+        }
+
+        function openTopic(sel) {
+            const key = noteKey(sel.dataset.day, sel.value);
+            dOpen[key] = true; renderDiary();
+            const el = [...document.querySelectorAll('#dayList textarea')].find(x => x.dataset.key === key);
+            if (el) el.focus();
+        }
+
+        const shownDate = () => dPicked || todayKey();
+        function dayView() {
+            if (!dExpanded) {
+                const day = shownDate();
+                return dayRow(day, keysOn(day), dTopic === null);
+            }
+            if (dMonth === 'all') {
+                const days = [...new Set(notedKeys().map(keyDay))];
+                return days.map(day => dayRow(day, notedKeys().filter(k => keyDay(k) === day), false)).join('');
+            }
+            const head = groupHead(`${MONTHS[dMonth]} ${dYear}`, notedKeys().filter(inMonth).length);
+            return head + Array.from({ length: new Date(dYear, dMonth + 1, 0).getDate() }, (_, i) => {
+                const day = dayKey(dYear, dMonth, i + 1);
+                return dayRow(day, keysOn(day), dTopic === null);
+            }).join('');
+        }
+        // the boxes to show on one date: written notes, opened topics, else one blank box
+        function keysOn(day) {
+            const keys = [...new Set([
+                ...Object.keys(diary).filter(k => keyDay(k) === day && inTopic(k) && (hasText(diary[k]) || dDirty[k])),
+                ...Object.keys(dOpen).filter(k => keyDay(k) === day && inTopic(k))])];
+            return keys.length ? keys.sort() : [noteKey(day, dTopic || '')];
+        }
+
+        // Month wise and Topic wise: written notes only, under a heading for each group
+        function groupView(groupOf, titleOf, tagOf) {
+            const groups = new Map();
+            notedKeys().filter(inMonth).forEach(k => { const g = groupOf(k); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(k); });
+            return [...groups.keys()].sort().map(g => `<div class="group">
+                <button class="group-head" data-group="${esc(dView + g)}" aria-expanded="${!dClosed[dView + g]}" onclick="toggleGroup(this.dataset.group)" style="${dView === 'topic' ? '--tc:' + topicColor(keyTopic(groups.get(g)[0])) : ''}"><i></i>${dClosed[dView + g] ? '▸' : '▾'} ${esc(titleOf(g))}<span>${groups.get(g).length} ${groups.get(g).length === 1 ? 'note' : 'notes'}</span></button>
+                ${(dClosed[dView + g] ? [] : groups.get(g)).map(k => `<div class="day ${weekday(keyDay(k)) === 'Sunday' ? 'sunday' : ''}">${dateTile(keyDay(k))}${entry(k, tagOf(k))}</div>`).join('')}
+            </div>`).join('');
+        }
+
+        function renderDiary() {
+            document.getElementById('dYear').textContent = dYear;
+            const press = (id, on) => document.getElementById(id).setAttribute('aria-pressed', on);
+            ['day', 'month', 'topic'].forEach(v => press('view-' + v, dView === v));
+            press('dPlain', !dRuled); press('dRuledBtn', dRuled);
+            document.getElementById('dRemove').classList.toggle('hidden', !dTopic);
+            document.getElementById('dRename').classList.toggle('hidden', !dTopic);
+            renderMonthStrip();
+
+            const list = document.getElementById('dayList');
+            list.classList.toggle('ruled', dRuled);
+            // keep the cursor where it is if the list is redrawn while typing
+            const a = document.activeElement;
+            const keep = a && a.tagName === 'TEXTAREA' && list.contains(a) ? { key: a.dataset.key, s: a.selectionStart, e: a.selectionEnd } : null;
+            const html = dView === 'day' ? dayView()
+                : dView === 'month' ? groupView(k => k.slice(0, 7), g => `${MONTHS[Number(g.slice(5)) - 1]} ${g.slice(0, 4)}`, k => topicName(keyTopic(k)))
+                : groupView(k => topicName(keyTopic(k)), g => g, k => topicName(keyTopic(k)));
+            document.getElementById('dDateBar').classList.toggle('hidden', dView !== 'day');
+            document.getElementById('dPick').value = shownDate();
+            document.getElementById('dExpand').textContent = dExpanded ? '▴ Collapse to one date' : '▾ Expand whole month';
+            list.innerHTML = html || `<p class="empty">No notes here yet. Choose "Day wise" and a month to add one.</p>`;
+            list.querySelectorAll('textarea').forEach(grow);
+            const el = keep && [...list.querySelectorAll('textarea')].find(x => x.dataset.key === keep.key);
+            if (el) { el.focus({ preventScroll: true }); el.setSelectionRange(keep.s, keep.e); }
+        }
+
+        function pickTopic(i) { dTopic = i < 0 ? null : allTopics()[i]; dOpen = {}; renderDiary(); }
+        function setView(v) { dView = v; renderDiary(); }
+        function pickMonth(m) { dMonth = m; dExpanded = true; renderDiary(); }
+        function toggleGroup(g) { dClosed[g] = !dClosed[g]; renderDiary(); }
+        // moves the screen to another year, saving anything typed first
+        function loadYear(y) {
+            flushDiary();
+            return dQueue = dQueue.then(async () => {
+                if (y !== dYear) { dYear = y; diary = {}; dOpen = {}; dDirty = {}; renderDiary(); await loadDiary(); }
+            });
+        }
+        function stepYear(n) {
+            dExpanded = true;
+            loadYear(dYear + n).then(renderDiary);
+        }
+        // shows one date on its own, ready for typing
+        function showDate(day) {
+            if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(day)) return Promise.resolve();
+            dPicked = day === todayKey() ? null : day;
+            dExpanded = false; dView = 'day';
+            return loadYear(Number(day.slice(0, 4))).then(() => { dMonth = Number(day.slice(5, 7)) - 1; renderDiary(); });
+        }
+        function toggleExpand() {
+            if (dExpanded) return showDate(shownDate());
+            dExpanded = true; dMonth = Number(shownDate().slice(5, 7)) - 1; renderDiary();
+        }
+        function goToday() {
+            showDate(todayKey()).then(() => {
+                const box = document.querySelector('#dayList textarea');
+                if (box) box.focus();
+            });
+        }
+
+        // ---------- Attendance register (kept per login account) ----------
+        const ATT = { P: { sym: '✓', label: 'Present' }, A: { sym: '✕', label: 'Absent' }, L: { sym: 'L', label: 'Leave' }, H: { sym: 'H', label: 'Public Holiday' } };
+        const ATT_HINT = 'Attendance is saved in this browser only. Run attendance.sql in Supabase to save it to your account.';
+        let aYear = new Date().getFullYear(), aMonth = new Date().getMonth();
+        let aPersons = [], aMarks = {}, aWho = '';      // aWho '' = all persons; aMarks['name|yyyy-mm-dd'] = 'P' | 'A' | 'L' | 'H'
+        let aPending = {}, aOwner = null, aLocal = false, aReady = false;
+        let aQueue = Promise.resolve();
+
+        const aStoreKey = () => 'kanban_attendance_' + aOwner;
+        function aReadLocal() { try { const v = JSON.parse(localStorage.getItem(aStoreKey())); if (v) return v; } catch (e) {} return { persons: [], marks: {} }; }
+        function aWriteLocal(v) { try { localStorage.setItem(aStoreKey(), JSON.stringify(v)); return true; } catch (e) { return false; } }
+        const aSaveError = e => e.code === '23514' ? 'run the new attendance.sql in Supabase to allow this flag.' : e.message;
+        const aNoTable = e => e && ['42P01', 'PGRST205'].includes(e.code);
+        const aKey = (person, day) => person + '|' + day;
+        const aDay = k => k.slice(-10), aName = k => k.slice(0, -11);
+        function aMsg(msg, isError) { const el = document.getElementById('aMsg'); el.textContent = msg || ''; el.className = 'status' + (isError ? ' is-error' : ''); }
+
+        function attendanceUser(user) {
+            const id = user ? user.id : null;
+            if (id !== aOwner) {
+                aOwner = id; aPersons = []; aMarks = {}; aPending = {}; aWho = ''; aReady = false; aLocal = false; closeReport();
+                document.getElementById('aSheet').innerHTML = ''; document.getElementById('aYearSheet').innerHTML = ''; aMsg('');
+            }
+            if (user) loadAttendance();
+        }
+
+        async function aFetch(table, cols, filter, orders) {
+            let rows = [];
+            for (let from = 0; ; from += 1000) {
+                let q = filter(sb.from(table).select(cols));
+                orders.forEach(o => q = q.order(o));
+                const { data: page, error } = await q.range(from, from + 999);
+                if (error) return { error };
+                rows = rows.concat(page);
+                if (page.length < 1000) return { rows };
+            }
+        }
+
+        // Copies anything recorded in this browser (before the SQL was run) into the account
+        async function aUpload(owner) {
+            const v = aReadLocal();
+            if (!v.persons.length) return null;
+            let res = await sb.from('attendance_persons').upsert(v.persons.map(name => ({ user_id: owner, name })), { onConflict: 'user_id,name', ignoreDuplicates: true });
+            const rows = Object.keys(v.marks).map(k => ({ user_id: owner, person: aName(k), day: aDay(k), status: v.marks[k] }));
+            if (!res.error && rows.length) res = await sb.from('attendance').upsert(rows, { onConflict: 'user_id,person,day', ignoreDuplicates: true });
+            if (!res.error) { try { localStorage.removeItem(aStoreKey()); } catch (e) {} }
+            return res.error;
+        }
+
+        function loadAttendance() {
+            // runs after pending saves, so a reload never shows older marks
+            return aQueue = aQueue.then(async () => {
+                const owner = aOwner, year = aYear;
+                if (!owner) return;
+                const persons = () => aFetch('attendance_persons', 'name', q => q.eq('user_id', owner), ['name']);
+                let p = await persons();
+                let marks = { rows: [] };
+                if (!p.error) {
+                    const upErr = await aUpload(owner);
+                    if (upErr) { p = { error: upErr }; }
+                    else {
+                        p = await persons();
+                        marks = await aFetch('attendance', 'person,day,status', q => q.eq('user_id', owner).gte('day', `${year}-01-01`).lte('day', `${year}-12-31`), ['day', 'person']);
+                    }
+                }
+                if (owner !== aOwner || year !== aYear) return;
+                const error = p.error || marks.error;
+                if (error && !aNoTable(error)) { aReady = false; aMsg('Attendance load failed: ' + aSaveError(error), true); return; }
+                aLocal = !!error;
+                if (aLocal) { const v = aReadLocal(); aPersons = sortPersons(v.persons); aMarks = { ...v.marks }; }
+                else { aPersons = sortPersons(p.rows.map(r => r.name)); aMarks = {}; marks.rows.forEach(r => aMarks[aKey(r.person, r.day)] = r.status); }
+                if (!aPersons.includes(aWho)) aWho = '';
+                aReady = true;
+                if (aLocal) aMsg(ATT_HINT, true); else if (!document.getElementById('aMsg').textContent.startsWith('Save failed')) aMsg('');
+                renderAttendance();
+                const sheet = document.getElementById('aSheet'), th = sheet.querySelector('th.now');
+                if (th) sheet.scrollLeft = Math.max(0, th.offsetLeft + th.offsetWidth * 4 - sheet.clientWidth);
+            }).catch(e => aMsg('Attendance load failed: ' + e.message, true));
+        }
+
+        // Saves a set of marks ('' clears a mark)
+        function saveMarks(changes) {
+            const owner = aOwner;
+            Object.entries(changes).forEach(([k, v]) => { if (v) aMarks[k] = v; else delete aMarks[k]; });
+            renderAttendance();
+            aQueue = aQueue.then(async () => {
+                if (owner !== aOwner) return;
+                if (aLocal) {
+                    const v = aReadLocal();
+                    Object.entries(changes).forEach(([k, s]) => { if (s) v.marks[k] = s; else delete v.marks[k]; });
+                    aMsg(aWriteLocal(v) ? ATT_HINT : 'Save failed: this browser is not allowing storage.', true);
+                    return;
+                }
+                const set = Object.entries(changes).filter(([, s]) => s).map(([k, s]) => ({ user_id: owner, person: aName(k), day: aDay(k), status: s }));
+                let error = null;
+                if (set.length) error = (await sb.from('attendance').upsert(set, { onConflict: 'user_id,person,day' })).error;
+                for (const [k, s] of Object.entries(changes)) {
+                    if (!s && !error) error = (await sb.from('attendance').delete().eq('user_id', owner).eq('person', aName(k)).eq('day', aDay(k))).error;
+                }
+                if (error) { aMsg('Save failed: ' + aSaveError(error), true); setTimeout(loadAttendance); }
+                else aMsg('Saved');
+            }).catch(e => { aMsg('Save failed: ' + e.message, true); setTimeout(loadAttendance); });
+        }
+
+        // ----- Persons -----
+        // Your own order (kept on the account); names not in it yet go to the end, A to Z
+        const savedOrder = () => (currentUser && currentUser.user_metadata && currentUser.user_metadata.attendance_order) || [];
+        function sortPersons(list, order = savedOrder()) {
+            const rank = n => { const i = order.indexOf(n); return i < 0 ? order.length : i; };
+            return [...list].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+        }
+        function saveOrder(list) {
+            aQueue = aQueue.then(async () => {
+                const { data: res, error } = await sb.auth.updateUser({ data: { attendance_order: list } });
+                if (error) { aMsg('Order not saved: ' + error.message, true); return; }
+                currentUser = res.user; aMsg('Order saved');
+            }).catch(e => aMsg('Order not saved: ' + e.message, true));
+        }
+        function shiftPerson(i, step) {
+            const j = i + step;
+            if (j < 0 || j >= aPersons.length) return;
+            const list = [...aPersons];
+            [list[i], list[j]] = [list[j], list[i]];
+            aPersons = list; renderAttendance(); saveOrder(list);
+            // keep the keyboard on the same person's arrow
+            const again = document.querySelector(`#aSheet [data-move="${j}:${step}"]:not(:disabled)`) || document.querySelector(`#aSheet [data-move="${j}:${-step}"]`);
+            if (again) again.focus({ preventScroll: true });
+        }
+        const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
+        const cleanName = v => v.trim().replace(/\s+/g, ' ');
+        async function addPerson() {
+            const el = document.getElementById('aNew'), name = cleanName(el.value);
+            if (!name) return;
+            if (!aReady) { aMsg('The register has not loaded yet. Try again in a moment.', true); return; }
+            const same = aPersons.find(p => sameName(p, name));
+            if (!same) {
+                if (aLocal) {
+                    const v = aReadLocal(); v.persons.push(name);
+                    if (!aWriteLocal(v)) { aMsg('Not saved: this browser is not allowing storage.', true); return; }
+                } else {
+                    const { error } = await sb.from('attendance_persons').insert({ user_id: aOwner, name });
+                    if (error) { aMsg('Add person failed: ' + error.message, true); return; }
+                }
+                aPersons = [...aPersons, name];
+                logActivity('Added a person to attendance');
+            }
+            el.value = ''; aWho = same || name; renderAttendance();
+            aMsg(same ? `${same} is already in the list.` : `Added ${name}`);
+        }
+        function openPersonRename() {
+            if (!aWho) return;
+            openModal(`<h2>Rename person</h2>
+                <form onsubmit="renamePerson(event)">
+                    <div class="field"><label class="lbl" for="apName">Name</label><input id="apName" class="input" maxlength="60" required value="${esc(aWho)}"></div>
+                    <p id="modalMsg" class="login-msg" style="margin:0;text-align:left"></p>
+                    <div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Rename</button></div>
+                </form>`);
+            document.getElementById('apName').select();
+        }
+        async function renamePerson(e) {
+            e.preventDefault();
+            const old = aWho, name = cleanName(document.getElementById('apName').value);
+            if (!old || !name) return;
+            if (name === old) { closeModal(); return; }
+            if (aPersons.some(p => p !== old && sameName(p, name))) { modalMsg('This name is already in the list.', true); return; }
+            await aQueue;
+            const move = m => Object.keys(m).filter(k => aName(k) === old).forEach(k => { m[aKey(name, aDay(k))] = m[k]; delete m[k]; });
+            if (aLocal) {
+                const v = aReadLocal(); v.persons = v.persons.map(p => p === old ? name : p); move(v.marks);
+                if (!aWriteLocal(v)) { modalMsg('Not saved: this browser is not allowing storage.', true); return; }
+            } else {
+                const { error } = await sb.from('attendance_persons').update({ name }).eq('user_id', aOwner).eq('name', old);
+                if (error) { modalMsg('Rename failed: ' + error.message, true); return; }
+            }
+            move(aMarks); aPersons = aPersons.map(p => p === old ? name : p); aWho = name;
+            saveOrder([...aPersons]);
+            logActivity('Renamed a person in attendance'); closeModal(); renderAttendance();
+        }
+        async function removePerson() {
+            const name = aWho;
+            if (!name || !confirm(`Remove ${name}? All attendance recorded for this person, in every year, will be deleted.`)) return;
+            await aQueue;
+            if (aLocal) {
+                const v = aReadLocal(); v.persons = v.persons.filter(p => p !== name);
+                Object.keys(v.marks).filter(k => aName(k) === name).forEach(k => delete v.marks[k]);
+                aWriteLocal(v);
+            } else {
+                const { error } = await sb.from('attendance_persons').delete().eq('user_id', aOwner).eq('name', name);
+                if (error) { aMsg('Remove failed: ' + error.message, true); return; }
+            }
+            aPersons = aPersons.filter(p => p !== name);
+            Object.keys(aMarks).filter(k => aName(k) === name).forEach(k => delete aMarks[k]);
+            aWho = ''; logActivity('Removed a person from attendance'); renderAttendance();
+        }
+
+        // ----- Flags: the four built-in ones plus your own (the list is kept on the account) -----
+        const FLAG_COLORS = ['#0369a1', '#be185d', '#0f766e', '#a21caf', '#4d7c0f', '#9a3412'];
+        const savedFlags = () => (currentUser && currentUser.user_metadata && currentUser.user_metadata.attendance_flags) || [];
+        function allFlags() {
+            const f = { ...ATT };
+            const add = (code, label) => { if (!f[code]) f[code] = { sym: code, label, color: FLAG_COLORS[(Object.keys(f).length - 4) % FLAG_COLORS.length] }; };
+            savedFlags().forEach(x => add(x.code, x.name));
+            Object.values(aMarks).forEach(code => add(code, code));
+            return f;
+        }
+        const flagStyle = f => f.color ? ` style="color:${f.color}"` : '';
+        async function storeFlags(list) {
+            const { data: res, error } = await sb.auth.updateUser({ data: { attendance_flags: list } });
+            if (error) { aMsg('Flag not saved: ' + error.message, true); return false; }
+            currentUser = res.user; return true;
+        }
+        async function addFlag() {
+            const codeEl = document.getElementById('aFlagCode'), nameEl = document.getElementById('aFlagName');
+            const code = codeEl.value.trim().toUpperCase(), name = cleanName(nameEl.value);
+            if (!/^[A-Z0-9]{1,3}$/.test(code)) { aMsg('Enter a code of 1 to 3 letters or digits, such as HD.', true); return; }
+            if (!name) { aMsg('Enter a name for the flag, such as Half Day.', true); return; }
+            const flags = allFlags();
+            if (ATT[code] || savedFlags().some(x => x.code === code)) { aMsg(`Code ${code} is already used for ${flags[code].label}.`, true); return; }
+            if (!(await storeFlags([...savedFlags(), { code, name }]))) return;
+            codeEl.value = ''; nameEl.value = '';
+            logActivity('Added an attendance flag'); renderAttendance();
+            aMsg(`Added ${code} - ${name}`);
+        }
+        async function removeFlag(code) {
+            await aQueue;
+            let used = Object.values(aMarks).includes(code) || Object.values(aReadLocal().marks).includes(code);
+            if (!used && !aLocal) {
+                const { data: rows, error } = await sb.from('attendance').select('day').eq('user_id', aOwner).eq('status', code).range(0, 0);
+                if (error) { aMsg('Remove failed: ' + error.message, true); return; }
+                used = rows.length > 0;
+            }
+            if (used) { aMsg(`${code} is marked on some days. Clear those marks first, then remove the flag.`, true); return; }
+            if (await storeFlags(savedFlags().filter(x => x.code !== code))) { renderAttendance(); aMsg(`Removed ${code}`); }
+        }
+
+        // ----- Sheet -----
+        const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
+        const shownPersons = () => aWho ? [aWho] : aPersons;
+        const totals = (person, prefix) => {
+            const t = Object.fromEntries(Object.keys(allFlags()).map(c => [c, 0]));
+            Object.keys(aMarks).forEach(k => { if (aName(k) === person && aDay(k).startsWith(prefix)) t[aMarks[k]]++; });
+            return t;
+        };
+        const totalCells = t => Object.entries(allFlags()).map(([c, f]) => `<td class="tot ${c}"${flagStyle(f)}>${t[c]}</td>`).join('');
+        const totalHead = () => Object.entries(allFlags()).map(([c, f]) => `<th class="tot" title="${esc(f.label)}">${c}</th>`).join('');
+
+        function cycleMark(btn) {
+            const k = aKey(aPersons[Number(btn.dataset.p)], btn.dataset.day);
+            const order = ['', ...Object.keys(allFlags())];
+            saveMarks({ [k]: order[(order.indexOf(aMarks[k] || '') + 1) % order.length] });
+            const again = document.querySelector(`#aSheet button[data-p="${btn.dataset.p}"][data-day="${btn.dataset.day}"]`);
+            if (again) again.focus({ preventScroll: true });
+        }
+        // Marks a date H for everyone; on a date already H for everyone, clears it
+        function toggleHoliday(day) {
+            const keys = aPersons.map(p => aKey(p, day));
+            const clear = keys.every(k => aMarks[k] === 'H');
+            const replaced = keys.filter(k => aMarks[k] && aMarks[k] !== 'H').length;
+            const question = clear ? `Remove the Public Holiday on ${toDMY(day)} for all persons?`
+                : `Mark ${toDMY(day)} as a Public Holiday for all ${aPersons.length} person(s)?` + (replaced ? ` This replaces ${replaced} mark(s) already entered.` : '');
+            if (confirm(question)) saveMarks(Object.fromEntries(keys.map(k => [k, clear ? '' : 'H'])));
+        }
+        function fillPresent() {
+            const changes = {};
+            shownPersons().forEach(p => {
+                for (let d = 1; d <= daysIn(aYear, aMonth); d++) {
+                    const k = aKey(p, dayKey(aYear, aMonth, d));
+                    if (new Date(aYear, aMonth, d).getDay() !== 0 && !aMarks[k]) changes[k] = 'P';
+                }
+            });
+            const n = Object.keys(changes).length;
+            if (!n) { aMsg('No blank working days to mark.'); return; }
+            if (confirm(`Mark ${n} blank day(s) as Present for ${aWho || 'all persons'} in ${MONTHS[aMonth]} ${aYear}? Sundays are left blank.`)) saveMarks(changes);
+        }
+
+        function renderAttendance() {
+            document.getElementById('aPeriod').textContent = `${MONTHS[aMonth]} ${aYear}`;
+            document.getElementById('aWho').innerHTML = `<option value="-1">All persons (${aPersons.length})</option>`
+                + aPersons.map((p, i) => `<option value="${i}" ${p === aWho ? 'selected' : ''}>${esc(p)}</option>`).join('');
+            ['aRename', 'aRemove'].forEach(id => document.getElementById(id).classList.toggle('hidden', !aWho));
+            document.getElementById('aFill').classList.toggle('hidden', !aPersons.length);
+
+            const sheet = document.getElementById('aSheet'), left = sheet.scrollLeft;
+            const flags = allFlags();
+            const now = new Date(), today = dayKey(now.getFullYear(), now.getMonth(), now.getDate());
+            const days = Array.from({ length: daysIn(aYear, aMonth) }, (_, i) => {
+                const date = new Date(aYear, aMonth, i + 1), key = dayKey(aYear, aMonth, i + 1);
+                return { n: pad2(i + 1), key, wd: date.toLocaleDateString('en-IN', { weekday: 'short' }), cls: (date.getDay() === 0 ? 'sun ' : '') + (key === today ? 'now' : '') };
+            });
+            sheet.innerHTML = !aPersons.length ? '<p class="empty" style="padding:14px">No persons yet. Enter a name above and press "Add person".</p>'
+                : `<table class="att"><thead><tr><th class="name">Date &amp; Day</th>${days.map(d => `<th class="${d.cls}"><button onclick="toggleHoliday('${d.key}')" title="Public Holiday for all persons" aria-label="Public Holiday for all persons on ${toDMY(d.key)}">${d.n}<small>${d.wd}</small></button></th>`).join('')}${totalHead()}</tr></thead>
+                <tbody>${shownPersons().map(p => {
+                    const i = aPersons.indexOf(p);
+                    const arrow = (step, sym, word, off) => `<button data-move="${i}:${step}" onclick="shiftPerson(${i}, ${step})" title="Move ${word}" aria-label="Move ${esc(p)} ${word}" ${off ? 'disabled' : ''}>${sym}</button>`;
+                    const movers = aWho || aPersons.length < 2 ? '' : `<span class="movers">${arrow(-1, '▲', 'up', i === 0)}${arrow(1, '▼', 'down', i === aPersons.length - 1)}</span>`;
+                    return `<tr><th class="name" scope="row"><span class="who">${movers}<span>${esc(p)}</span></span></th>${days.map(d => {
+                        const v = aMarks[aKey(p, d.key)] || '';
+                        return `<td class="${d.cls}"><button class="mark ${v}"${v ? flagStyle(flags[v]) : ''} data-p="${i}" data-day="${d.key}" onclick="cycleMark(this)" aria-label="${esc(p)}, ${toDMY(d.key)}: ${v ? esc(flags[v].label) : 'not marked'}">${v ? flags[v].sym : ''}</button></td>`;
+                    }).join('')}${totalCells(totals(p, `${aYear}-${pad2(aMonth + 1)}-`))}</tr>`;
+                }).join('')}</tbody></table>`;
+            sheet.scrollLeft = left;
+
+            const own = new Set(savedFlags().map(x => x.code));
+            document.getElementById('aKey').innerHTML = Object.entries(flags).map(([c, f]) =>
+                `<span class="chip"><b class="mark ${c}"${flagStyle(f)}>${f.sym}</b>${esc(f.label)}${own.has(c) ? `<button onclick="removeFlag('${c}')" aria-label="Remove flag ${esc(f.label)}" title="Remove flag">×</button>` : ''}</span>`).join('');
+
+            // whole-year sheet for the person picked in the dropdown
+            const nums = Array.from({ length: 31 }, (_, i) => i + 1);
+            document.getElementById('aYearSheet').innerHTML = !aWho ? '' : `<h4 class="att-sub">${esc(aWho)} · ${aYear}</h4>
+                <div class="att-wrap"><table class="att year"><thead><tr><th class="name">Month</th>${nums.map(n => `<th>${n}</th>`).join('')}${totalHead()}</tr></thead>
+                <tbody>${MONTHS.map((m, i) => `<tr><th class="name" scope="row"><button class="text-btn" onclick="pickAttMonth(${i})">${m}</button></th>${nums.map(n => {
+                    if (n > daysIn(aYear, i)) return '<td class="none"></td>';
+                    const v = aMarks[aKey(aWho, dayKey(aYear, i, n))];
+                    return `<td class="${new Date(aYear, i, n).getDay() === 0 ? 'sun' : ''}">${v ? `<span class="mark ${v}"${flagStyle(flags[v])} title="${esc(flags[v].label)}">${flags[v].sym}</span>` : ''}</td>`;
+                }).join('')}${totalCells(totals(aWho, `${aYear}-${pad2(i + 1)}-`))}</tr>`).join('')}
+                <tr><th class="name" scope="row">Total</th><td colspan="31"></td>${totalCells(totals(aWho, `${aYear}-`))}</tr></tbody></table></div>`;
+        }
+
+        function pickPerson(i) { aWho = i < 0 ? '' : aPersons[i]; renderAttendance(); }
+        function pickAttMonth(m) { aMonth = m; renderAttendance(); document.getElementById('tab-attendance').scrollIntoView(); }
+        function stepAttMonth(n) {
+            const d = new Date(aYear, aMonth + n, 1), newYear = d.getFullYear() !== aYear;
+            aYear = d.getFullYear(); aMonth = d.getMonth();
+            if (newYear) { aMarks = {}; renderAttendance(); loadAttendance(); } else renderAttendance();
+        }
+        function downloadAttendance() {
+            if (!aPersons.length) return;
+            const n = daysIn(aYear, aMonth), q = v => `"${String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`;
+            const rows = [['Name', ...Array.from({ length: n }, (_, i) => toDMY(dayKey(aYear, aMonth, i + 1))), ...Object.values(allFlags()).map(f => f.label)]];
+            shownPersons().forEach(p => {
+                const t = totals(p, `${aYear}-${pad2(aMonth + 1)}-`);
+                rows.push([p, ...Array.from({ length: n }, (_, i) => aMarks[aKey(p, dayKey(aYear, aMonth, i + 1))] || ''), ...Object.keys(allFlags()).map(c => t[c])]);
+            });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' }));
+            a.download = `attendance-${aYear}-${pad2(aMonth + 1)}.csv`; a.click();
+        }
+
+        // ---------- Reports (Daily notes and Attendance) ----------
+        let rp = null, rpSeq = 0;
+        const todayKey = () => { const n = new Date(); return dayKey(n.getFullYear(), n.getMonth(), n.getDate()); };
+
+        function openReport(kind) {
+            closeReport(); closeUserMenu();
+            const y = kind === 'notes' ? dYear : aYear;
+            const m = kind === 'notes' ? (dMonth === 'all' ? null : dMonth) : aMonth;
+            rp = { kind, owner: kind === 'notes' ? dOwner : aOwner, head: [], rows: [] };
+            const el = document.createElement('div');
+            el.id = 'report';
+            el.innerHTML = `<div class="rp-sheet" role="dialog" aria-modal="true" aria-label="Report">
+                <div class="rp-controls">
+                    <label>From <input id="rpFrom" type="date" class="input" value="${dayKey(y, m === null ? 0 : m, 1)}" onchange="runReport()"></label>
+                    <label>To <input id="rpTo" type="date" class="input" value="${m === null ? y + '-12-31' : dayKey(y, m, daysIn(y, m))}" onchange="runReport()"></label>
+                    ${kind === 'notes'
+                        ? `<label>Topic <select id="rpFilter" class="input" onchange="runReport()"></select></label>
+                           <label>Arrange <select id="rpGroup" class="input" onchange="runReport()"><option value="date">Date wise</option><option value="topic">Topic wise</option></select></label>`
+                        : `<label>Person <select id="rpFilter" class="input" onchange="runReport()"><option value="-1">All persons</option>${aPersons.map((p, i) => `<option value="${i}" ${p === aWho ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>`}
+                    <span class="rp-buttons">
+                        <button class="btn btn-primary btn-sm" onclick="window.print()">Print / Save PDF</button>
+                        <button class="btn btn-ghost btn-sm" onclick="reportCSV()">Download CSV</button>
+                        <button class="btn btn-ghost btn-sm" onclick="closeReport()">Close</button>
+                    </span>
+                </div>
+                <div id="rpBody"></div>
+            </div>`;
+            document.body.appendChild(el);
+            document.body.classList.add('report-open');
+            if (kind === 'notes') {
+                const topics = allTopics();
+                rp.topics = topics;
+                document.getElementById('rpFilter').innerHTML = '<option value="-1">All topics</option>'
+                    + topics.map((t, i) => `<option value="${i}" ${t === dTopic ? 'selected' : ''}>${esc(topicName(t))}</option>`).join('');
+            } else rp.persons = [...aPersons];
+            runReport();
+        }
+        function closeReport() {
+            const el = document.getElementById('report'); if (el) el.remove();
+            document.body.classList.remove('report-open'); rp = null; rpSeq++;
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReport(); });
+
+        // All notes between two dates, including years not on screen: { 'day|topic': text }
+        async function notesBetween(from, to) {
+            await flushDiary();
+            const owner = dOwner;
+            const query = cols => sb.from('daily_notes').select(cols).eq('user_id', owner).gte('day', from).lte('day', to);
+            const found = {};
+            if (!dLocalOnly) {
+                for (let i = 0; ; i += 1000) {
+                    const { data: rows, error } = await query('day,topic,note').order('day').order('topic').range(i, i + 999);
+                    if (error) throw error;
+                    rows.forEach(r => found[noteKey(r.day, r.topic || '')] = r.note);
+                    if (rows.length < 1000) break;
+                }
+            } else {
+                const old = await query('day,note');
+                if (!old.error) old.data.forEach(r => found[noteKey(r.day, '')] = r.note);
+            }
+            Object.assign(found, readLocal());
+            Object.keys(dDirty).forEach(k => found[k] = diary[k] || '');
+            return Object.fromEntries(Object.entries(found).filter(([k, v]) => keyDay(k) >= from && keyDay(k) <= to && hasText(v)));
+        }
+        async function marksBetween(from, to) {
+            await aQueue;
+            let found = {};
+            if (aLocal) found = aReadLocal().marks;
+            else {
+                const res = await aFetch('attendance', 'person,day,status', q => q.eq('user_id', aOwner).gte('day', from).lte('day', to), ['day', 'person']);
+                if (res.error) throw res.error;
+                res.rows.forEach(r => found[aKey(r.person, r.day)] = r.status);
+            }
+            return Object.fromEntries(Object.entries(found).filter(([k]) => aDay(k) >= from && aDay(k) <= to));
+        }
+
+        const rpTable = (head, rows, cls) => `<table class="rp-table ${cls || ''}"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+            <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
+        async function runReport() {
+            if (!rp) return;
+            const seq = ++rpSeq, body = document.getElementById('rpBody');
+            const from = document.getElementById('rpFrom').value, to = document.getElementById('rpTo').value;
+            rp.head = []; rp.rows = [];
+            if (!from || !to || from > to) { body.innerHTML = '<p class="status is-error">Choose a From date that is not after the To date.</p>'; return; }
+            body.innerHTML = '<p class="status">Preparing report...</p>';
+            const pick = Number(document.getElementById('rpFilter').value);
+            try {
+                let title, html;
+                if (rp.kind === 'notes') {
+                    const notes = await notesBetween(from, to);
+                    if (seq !== rpSeq) return;
+                    const byTopic = document.getElementById('rpGroup').value === 'topic';
+                    const only = pick < 0 ? null : rp.topics[pick];
+                    const keys = Object.keys(notes).filter(k => only === null || keyTopic(k) === only)
+                        .sort((a, b) => (byTopic ? topicName(keyTopic(a)).localeCompare(topicName(keyTopic(b))) : 0) || a.localeCompare(b));
+                    title = 'Daily Notes Report';
+                    rp.head = ['Date', 'Day', 'Topic', 'Note'];
+                    rp.rows = keys.map(k => [toDMY(keyDay(k)), weekday(keyDay(k)), topicName(keyTopic(k)), notes[k]]);
+                    const count = {};
+                    keys.forEach(k => { const t = topicName(keyTopic(k)); count[t] = (count[t] || 0) + 1; });
+                    html = !keys.length ? '<p class="empty">No notes in this period.</p>'
+                        : `<p class="rp-line">Days with notes: <b>${new Set(keys.map(keyDay)).size}</b> · Notes: <b>${keys.length}</b></p>
+                           ${rpTable(['Topic', 'Notes'], Object.entries(count), 'rp-short')}
+                           <h3>Details</h3>${rpTable(rp.head, rp.rows, 'rp-notes')}`;
+                } else {
+                    const marks = await marksBetween(from, to);
+                    if (seq !== rpSeq) return;
+                    const people = pick < 0 ? rp.persons : [rp.persons[pick]];
+                    const flags = allFlags();
+                    Object.values(marks).forEach(c => { if (!flags[c]) flags[c] = { label: c }; });
+                    const codes = Object.keys(flags);
+                    const summary = people.map(p => {
+                        const mine = Object.keys(marks).filter(k => aName(k) === p);
+                        return [p, ...codes.map(c => mine.filter(k => marks[k] === c).length), mine.length];
+                    });
+                    const detail = Object.keys(marks).filter(k => people.includes(aName(k)))
+                        .sort((a, b) => aDay(a).localeCompare(aDay(b)) || people.indexOf(aName(a)) - people.indexOf(aName(b)))
+                        .map(k => [toDMY(aDay(k)), weekday(aDay(k)), aName(k), flags[marks[k]].label]);
+                    title = 'Attendance Report';
+                    rp.head = ['Name', ...codes.map(c => flags[c].label), 'Total marked'];
+                    rp.rows = summary;
+                    rp.detail = [['Date', 'Day', 'Name', 'Status'], ...detail];
+                    html = !people.length ? '<p class="empty">No persons added yet.</p>'
+                        : `<h3>Summary</h3>${rpTable(rp.head, summary)}
+                           <h3>Date wise details</h3>${detail.length ? rpTable(rp.detail[0], detail) : '<p class="empty">Nothing marked in this period.</p>'}`;
+                }
+                body.innerHTML = `<header class="rp-head"><h2>${title}</h2>
+                    <p>Period: ${toDMY(from)} to ${toDMY(to)}<br>Prepared by: ${esc(profileOf(currentUser).name)} · ${toDMY(todayKey())}</p></header>${html}`;
+            } catch (e) {
+                if (seq === rpSeq) body.innerHTML = `<p class="status is-error">Report failed: ${esc(e.message)}</p>`;
+            }
+        }
+
+        function reportCSV() {
+            if (!rp || !rp.head.length) return;
+            const q = v => `"${String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`;
+            const rows = [rp.head, ...rp.rows, ...(rp.kind === 'attendance' && rp.detail ? [[], ...rp.detail] : [])];
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' }));
+            a.download = `${rp.kind === 'notes' ? 'daily-notes' : 'attendance'}-report.csv`; a.click();
+        }
+
         // ---------- Authentication ----------
         let channel = null;
         let currentUser = null;
@@ -1227,7 +2350,7 @@
             const v = id => document.getElementById(id).value.trim();
             const { data: res, error } = await sb.auth.updateUser({ data: { name: v('stName'), emp_id: v('stId'), office: v('stOffice'), post: v('stPost') } });
             if (error) { modalMsg(error.message, true); return; }
-            currentUser = res.user; renderUserMenu(); logActivity('Updated profile settings'); closeModal();
+            currentUser = res.user; renderUserMenu(); document.getElementById('dStaff').textContent = profileOf(currentUser).name; logActivity('Updated profile settings'); closeModal();
         }
         function modalMsg(msg, isError) {
             const el = document.getElementById('modalMsg');
@@ -1287,6 +2410,8 @@
                 currentUser = session.user; renderUserMenu();
                 load();
                 loadNotes();
+                diaryUser(session.user);
+                attendanceUser(session.user);
                 if (!channel) {
                     channel = sb.channel('tasks-changes')
                         .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, () => load())
@@ -1295,6 +2420,8 @@
                 }
             } else {
                 data = [];
+                diaryUser(null);
+                attendanceUser(null);
                 renderProc();
                 notes = []; renderNotes();
                 if (channel) { sb.removeChannel(channel); channel = null; }
@@ -1321,12 +2448,12 @@
             if (!res.session) loginMsg('Account created. Check your email to confirm it, then log in.');
         }
 
-        async function signOut() { await sb.auth.signOut(); }
+        async function signOut() { await aQueue; await flushDiary(); await sb.auth.signOut(); }
 
         // Record board actions in the activity log
         [['add', 'Added a task'], ['edit', 'Edited a task'], ['move', 'Moved a task'], ['moveUp', 'Moved a task up'],
          ['box', 'Moved a task to or from the box'], ['del', 'Deleted a task'], ['addNote', 'Added a slip'],
-         ['editNote', 'Edited a slip'], ['pinNote', 'Pinned or unpinned a slip'], ['delNote', 'Deleted a slip'],
+         ['pinNote', 'Pinned or unpinned a slip'], ['delNote', 'Deleted a slip'],
          ['moveNote', 'Moved a slip to another section']].forEach(([fn, label]) => {
             const orig = window[fn];
             if (typeof orig !== 'function') return;

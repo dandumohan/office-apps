@@ -5232,16 +5232,16 @@ function dcDraw() {
     if (dcDept && !rows.some(r => dcKey(r.name) === dcKey(dcDept))) dcDept = '';
     const sel = dcDept ? rows.filter(r => dcKey(r.name) === dcKey(dcDept)) : rows;
     const t = sel.reduce((a, r) => ({ name: '', ta: a.ta + r.ta, tp: a.tp + r.tp, aa: a.aa + r.aa, ap: a.ap + r.ap }), { ta: 0, tp: 0, aa: 0, ap: 0 }), b = dcBal(t);
-    const cell = (v, neg) => `<b style="text-align:right;font-variant-numeric:tabular-nums;${neg && v < -0.0005 ? 'color:#fca5a5' : ''}">${dcF(v)}</b>`;
+    const cell = (v, neg) => `<b class="dc-v${neg && v < -0.0005 ? ' neg' : ''}">${dcF(v)}</b>`;
     c.innerHTML = `<div class="kp-h"><span class="kp-ic"><i class="fas fa-building"></i></span><span>Department / Agency</span></div>
       <div style="display:flex;gap:6px;margin:8px 0">
         <select id="dcDept" onchange="dcDept=this.value;dcDraw()" class="p-1 rounded text-xs" style="flex:1;min-width:0;color:#111">
           <option value="">${rows.length > 1 || !me.depts ? 'All departments' : ''}</option>${rows.map(r => `<option value="${rptEsc(r.name)}"${dcKey(r.name) === dcKey(dcDept) ? ' selected' : ''}>${rptEsc(r.name)}</option>`).join('')}</select>
         <select onchange="dcYear=this.value;dcDraw()" class="p-1 rounded text-xs" style="color:#111">${yearOpts}</select></div>
-      <div style="display:grid;grid-template-columns:3.4rem 1fr 1fr 1fr;gap:3px 6px;font-size:.8rem;align-items:baseline">
-        <span></span><span style="text-align:right;opacity:.75;font-size:.68rem">TARGET</span><span style="text-align:right;opacity:.75;font-size:.68rem">ACHIEVED</span><span style="text-align:right;opacity:.75;font-size:.68rem">BALANCE</span>
-        <span style="opacity:.75;font-size:.72rem">AREA (Ha)</span>${cell(t.ta)}${cell(t.aa)}${cell(b.a, 1)}
-        <span style="opacity:.75;font-size:.72rem">PLANTS (L)</span>${cell(t.tp / 1e5)}${cell(t.ap / 1e5)}${cell(b.p / 1e5, 1)}</div>
+      <div class="dc-g">
+        <span class="dc-h">Target</span><span class="dc-h">Achieved</span><span class="dc-h">Balance</span>
+        <span class="dc-l">Area <small>(Ha)</small></span>${cell(t.ta)}${cell(t.aa)}${cell(b.a, 1)}
+        <span class="dc-l">Plants <small>(Lakhs)</small></span>${cell(t.tp / 1e5)}${cell(t.ap / 1e5)}${cell(b.p / 1e5, 1)}</div>
       <div class="kp-cap">${dcDept ? rptEsc(dcDept) : 'Selected departments'} · ${dcYear === 'all' ? 'all years' : dcYears[Number(dcYear)]} target; achievement is all entries</div>
       <button type="button" onclick="dcAll()" class="ne-btn sm" style="margin-top:8px;width:100%;color:#14532d">All departments table</button>`;
 }
@@ -5840,6 +5840,192 @@ logout = async function () {
     location.reload();
 };
 </script>
+<style id="dpBandCss">
+/* Department bands: deep-green header, translucent stat chips, clear open / closed state */
+.dp-card{border:1px solid #cfe3d4;border-radius:14px;box-shadow:0 2px 8px rgba(20,83,45,.08);margin-bottom:14px;transition:box-shadow .2s,border-color .2s}
+.dp-card:hover{box-shadow:0 4px 14px rgba(20,83,45,.16)}
+.dp-card.open{border-color:#15803d;box-shadow:0 6px 18px rgba(20,83,45,.18)}
+.dp-head{position:relative;gap:14px;padding:12px 18px 12px 22px;color:#fff;background:linear-gradient(100deg,#14532d 0%,#166534 55%,#15803d 100%);border-bottom:0}
+.dp-head:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(#fbbf24,#f59e0b)}
+.dp-head:hover{background:linear-gradient(100deg,#124a28 0%,#14532d 55%,#166534 100%)}
+.dp-card.open .dp-head{background:linear-gradient(100deg,#0f3f22 0%,#14532d 55%,#166534 100%);border-bottom:2px solid #fbbf24}
+.dp-av{width:42px;height:42px;border-radius:12px;background:#fff;color:#14532d;font-size:1.1rem;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.dp-name b{color:#fff;font-size:1rem;font-weight:700;letter-spacing:.01em}
+.dp-name small{color:#bbf7d0;font-size:.76rem;margin-top:3px}
+.dp-st{min-width:104px;padding:6px 11px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:9px;backdrop-filter:blur(2px)}
+.dp-st i{color:#bbf7d0;font-weight:600} .dp-st b{color:#fff;font-size:.9rem} .dp-st em{color:#d1fae5}
+.dp-st.cum{background:#fff;border-color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.dp-st.cum i{color:#166534} .dp-st.cum b{color:#14532d} .dp-st.cum em{color:#4b5563}
+.dp-chev{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:inline-flex;align-items:center;justify-content:center;transition:background .15s}
+.dp-head:hover .dp-chev{background:rgba(255,255,255,.3)}
+.dp-body{padding:14px 18px 18px;background:#fff}
+@media (max-width:760px){
+  .dp-head{flex-wrap:wrap;padding:12px 14px 12px 18px;gap:10px}
+  .dp-chev{display:inline-flex;position:absolute;right:12px;top:12px;width:28px;height:28px}
+  .dp-name{min-width:0;padding-right:36px}
+  .dp-stats{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .dp-st{min-width:0;padding:5px 7px}.dp-st b{font-size:.78rem}
+  .dp-body{padding:10px}
+}
+</style>
+<style id="admProCss">
+/* Admin: every section is a card with a tinted header band, clear tables and consistent controls */
+#admScroll{background:#f1f5f2}
+#admScroll section.bg-white{position:relative;background:#fff;border:1px solid #d3e4d8;border-top:4px solid #15803d;border-radius:14px;box-shadow:0 2px 8px rgba(20,83,45,.07);padding:16px}
+#admScroll section.bg-white > h2:first-child,
+#admScroll section.bg-white > div:first-child:has(> h2){margin:-16px -16px 14px;padding:12px 18px;background:linear-gradient(90deg,#ecfdf5,#f7fcf8);border-bottom:1px solid #d3e4d8;border-radius:10px 10px 0 0}
+#admScroll section.bg-white > h2:first-child{display:flex;align-items:center;gap:10px}
+#admScroll section.bg-white > h2:first-child:before,
+#admScroll section.bg-white > div:first-child > h2:before{content:"";flex:none;display:inline-block;width:5px;height:20px;border-radius:3px;background:linear-gradient(#15803d,#14532d);margin-right:10px;vertical-align:-4px}
+#admScroll section.bg-white h2{color:#14532d;font-size:1.05rem;font-weight:700;letter-spacing:.01em}
+#admScroll section.bg-white > p.text-xs{margin-bottom:6px}
+/* controls */
+#admScroll input:not([type=checkbox]):not([type=radio]),#admScroll select,#admScroll textarea{border-color:#cfe0d4;border-radius:9px;transition:border-color .15s,box-shadow .15s}
+#admScroll input:focus,#admScroll select:focus,#admScroll textarea:focus{outline:0;border-color:#15803d;box-shadow:0 0 0 3px rgba(21,128,61,.18)}
+#admScroll input[type=checkbox]{accent-color:#15803d;width:15px;height:15px;vertical-align:-2px;margin-right:4px}
+#admScroll label.text-xs{letter-spacing:.02em}
+#admScroll button.rp-btn,#admScroll button.rm-btn{border-radius:9px;font-weight:600;transition:background .15s,box-shadow .15s}
+#admScroll button.rp-btn{background:#fff;border:1px solid #cfe0d4;padding:6px 12px;color:#14532d}
+#admScroll button.rp-btn:hover,#admScroll button.rm-btn:hover{background:#ecfdf5;box-shadow:0 1px 4px rgba(20,83,45,.15)}
+#admScroll button[type=submit]{border-radius:9px!important;background:linear-gradient(#16a34a,#15803d)!important;box-shadow:0 2px 6px rgba(21,128,61,.35)}
+#admScroll button[type=submit]:hover{filter:brightness(.95)}
+/* tables */
+#admScroll .rp-plain{border-collapse:separate;border-spacing:0;border:1px solid #e0ebe3;border-radius:10px;overflow:hidden;margin-top:8px}
+#admScroll .rp-plain th{background:#14532d;color:#fff;font-size:.7rem;letter-spacing:.05em;padding:10px 12px;border-bottom:0}
+#admScroll .rp-plain td{padding:9px 12px;border-top:1px solid #eef3ef;border-bottom:0}
+#admScroll .rp-plain tbody tr:nth-child(even) td{background:#f8fbf9}
+#admScroll .rp-plain tbody tr:hover td{background:#ecfdf5}
+#admScroll .rp-link{font-weight:600;color:#15803d}
+#admScroll .rp-link:hover{text-decoration:underline}
+#admScroll #admFormTitle{margin-top:0}
+@media (max-width:767px){
+  #admScroll section.bg-white{padding:12px;border-radius:12px}
+  #admScroll section.bg-white > h2:first-child,#admScroll section.bg-white > div:first-child:has(> h2){margin:-12px -12px 12px;padding:10px 14px}
+}
+</style>
+<style id="admSlCss">
+.as-bar{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d3e4d8;border-radius:14px;padding:8px 10px;box-shadow:0 2px 8px rgba(20,83,45,.07)}
+.as-bar button.as-nav{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid #cfe0d4;background:#f0fdf4;color:#14532d;font-size:1.1rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;transition:background .15s,transform .15s}
+.as-bar button.as-nav:hover:not(:disabled){background:#15803d;color:#fff;transform:scale(1.06)}
+.as-bar button.as-nav:disabled{opacity:.35;cursor:default}
+.as-mid{flex:1;min-width:0;text-align:center;line-height:1.25}
+.as-mid b{display:block;color:#14532d;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as-mid small{color:#6b7280;font-size:.74rem;font-weight:600;letter-spacing:.04em}
+.as-dots{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:8px 0 2px}
+.as-dots i{width:9px;height:9px;border-radius:50%;background:#cbd5d0;cursor:pointer;transition:all .2s}
+.as-dots i:hover{background:#86efac}
+.as-dots i.on{width:26px;border-radius:5px;background:linear-gradient(90deg,#15803d,#14532d)}
+.as-off{display:none!important}
+.as-in-r{animation:asR .35s ease}.as-in-l{animation:asL .35s ease}
+@keyframes asR{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes asL{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+</style>
+<script>
+/* Admin: sections are slides - one section at a time, with arrows, dots, swipe and the left menu */
+let asIdx = 0, asN = 0;
+const asSecs = () => [...document.querySelectorAll('#admScroll section')].filter(x => x.querySelector('h2'));
+const asTitle = s => { const h = s.querySelector('h2'); const t = (h.querySelector('.adm-t') || h).textContent.replace(/\(\d+ pending\)/, '').trim(); return /^(add|edit) user/i.test(t) ? 'Users' : t; };
+function asBuild() {
+    const secs = asSecs(); if (!secs.length) return;
+    let bar = document.getElementById('admSl');
+    if (!bar) {
+        const first = document.querySelector('#admScroll section'), host = first.parentNode; bar = document.createElement('div'); bar.id = 'admSl';
+        bar.innerHTML = '<div class="as-bar"><button type="button" class="as-nav" id="asPrev" aria-label="Previous section">&#8249;</button><div class="as-mid"><b id="asTitle"></b><small id="asCount"></small></div><button type="button" class="as-nav" id="asNext" aria-label="Next section">&#8250;</button></div><div class="as-dots" id="asDots"></div>';
+        host.insertBefore(bar, first);
+        document.getElementById('asPrev').onclick = () => asGo(asIdx - 1); document.getElementById('asNext').onclick = () => asGo(asIdx + 1);
+        document.getElementById('asDots').onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (k !== undefined) asGo(Number(k)); };
+        let sx = null; bar.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+        bar.addEventListener('touchend', e => { if (sx === null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 40) asGo(asIdx + (d < 0 ? 1 : -1)); });
+        document.addEventListener('keydown', e => { const v = document.getElementById('admView'); if (!v || v.classList.contains('hidden') || /INPUT|SELECT|TEXTAREA/.test((e.target.tagName || '')) || e.altKey || e.ctrlKey) return; if (e.key === 'ArrowRight') asGo(asIdx + 1); if (e.key === 'ArrowLeft') asGo(asIdx - 1); });
+    }
+    if (asN !== secs.length) { asN = secs.length; document.getElementById('asDots').innerHTML = secs.map((s, k) => `<i data-k="${k}" title="${asTitle(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}"></i>`).join(''); }
+    asGo(Math.min(asIdx, secs.length - 1), true);
+}
+function asGo(k, still) {
+    const secs = asSecs(); if (!secs.length) return; const prev = asIdx; k = Math.max(0, Math.min(secs.length - 1, k)); asIdx = k;
+    secs.forEach((s, i) => { s.classList.toggle('as-off', i !== k); s.classList.remove('as-in-r', 'as-in-l'); });
+    if (!still && k !== prev) { void secs[k].offsetWidth; secs[k].classList.add(k > prev ? 'as-in-r' : 'as-in-l'); }
+    document.getElementById('asTitle').textContent = asTitle(secs[k]); document.getElementById('asCount').textContent = (k + 1) + ' OF ' + secs.length;
+    document.getElementById('asPrev').disabled = k === 0; document.getElementById('asNext').disabled = k === secs.length - 1;
+    [...document.getElementById('asDots').children].forEach((d, i) => d.classList.toggle('on', i === k));
+    document.querySelectorAll('#admSide [data-k]').forEach(b => b.classList.toggle('on', Number(b.dataset.k) === k + 1));
+    if (!still) document.getElementById('admScroll').scrollTo({ top: 0, behavior: 'smooth' });
+}
+function asShowEl(el) { const s = el && el.closest && el.closest('#admScroll section'); if (!s) return; const i = asSecs().indexOf(s); if (i >= 0 && i !== asIdx) asGo(i, true); }
+{ const si = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function () { try { asShowEl(this); } catch (e) { /* ignore */ } return si.apply(this, arguments); }; }   // Edit / Approve jump to a section that may be hidden
+{ const nb = navBuildAdmin; navBuildAdmin = function () {
+    nb.apply(this, arguments); asBuild();
+    (window.nav_admSide || []).forEach((it, k) => { if (k > 0) it.go = () => asGo(k - 1); });          // left menu: slide to that section
+}; }
+</script>
+<style id="kpProCss">
+/* District summary cards: Target / Achievement / Balance / Department - one accent colour per card */
+#kpCol{background:linear-gradient(180deg,#0f3f22 0%,#14532d 45%,#166534 100%);border-right:1px solid #0b3019}
+#kpCol .kp-title{color:#bbf7d0;letter-spacing:.1em;font-size:.7rem;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:12px}
+.kp-card{--ac:#4ade80;position:relative;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);border-left:5px solid var(--ac);border-radius:14px;padding:12px 14px 11px;box-shadow:0 6px 16px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12);color:#fff}
+.kp-card:has(#targetStats){--ac:#38bdf8}
+.kp-card.ok{--ac:#4ade80}
+.kp-card.warn{--ac:#fbbf24}
+#dcCard{--ac:#c4b5fd}
+.kp-h{color:#fff;font-size:.78rem;font-weight:700;letter-spacing:.08em;gap:10px}
+.kp-ic{width:30px;height:30px;border-radius:10px;background:var(--ac);color:#052e16;font-size:.82rem;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.kp-line{padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.12)} .kp-line:last-child{border-bottom:0}
+.kp-line span{color:#d1fae5;opacity:.9;font-weight:600;font-size:.68rem;letter-spacing:.06em}
+.kp-line b,.kp-v b{color:#fff;font-size:1.55rem;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.kp-line i,.kp-v span{color:var(--ac);opacity:1;font-weight:700}
+.kp-neg b{color:#fecaca}
+.kp-bar{height:7px;border-radius:999px;background:rgba(0,0,0,.28);margin-top:10px;box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.kp-bar i{background:linear-gradient(90deg,var(--ac),#fff);box-shadow:0 0 8px var(--ac)}
+.kp-card.warn .kp-bar i{background:linear-gradient(90deg,#f59e0b,#fde68a)}
+.kp-cap{color:#d1fae5;opacity:.85;font-size:.7rem;margin-top:5px}
+.hdr-rf{margin-top:10px;padding:7px 9px;border:0;background:rgba(0,0,0,.2);border-radius:10px;font-size:.72rem}
+.rf-hd{color:#bbf7d0;opacity:1;border-bottom-color:rgba(255,255,255,.2)}
+.rf-row b{color:#fff}
+.hdr-rf-edit{border-radius:999px;padding:2px 12px;background:rgba(255,255,255,.1)}
+/* Department / Agency card */
+#dcCard .kp-h{color:#fff}
+#dcCard select{border:1px solid rgba(255,255,255,.35)!important;border-radius:9px!important;background:#fff!important;color:#14532d!important;font-weight:600;padding:5px 8px!important}
+#dcCard select:focus{outline:0;box-shadow:0 0 0 3px rgba(196,181,253,.5)}
+#dcCard [style*="grid-template-columns"]{background:rgba(0,0,0,.2);border-radius:10px;padding:9px 10px;gap:5px 8px!important}
+#dcCard [style*="grid-template-columns"] > span{color:#e0e7ff;opacity:.95!important;font-weight:700;letter-spacing:.05em}
+#dcCard [style*="grid-template-columns"] > b{color:#fff;font-size:.88rem}
+#dcCard .kp-cap{border-top:1px dashed rgba(255,255,255,.18);padding-top:6px}
+#dcCard .ne-btn{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.35)!important;color:#fff!important;border-radius:10px;font-weight:600;transition:background .15s}
+#dcCard .ne-btn:hover{background:rgba(255,255,255,.24)!important}
+/* rotation controls */
+#kpNav button{border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.1)}
+#kpDots i{background:rgba(255,255,255,.28)}
+#kpDots i.on{background:#fbbf24}
+
+.hdr-rf:empty{display:none!important}
+
+#dcCard .dc-g{display:grid;grid-template-columns:3rem repeat(3,minmax(0,1fr));gap:0;margin-top:2px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);border-radius:12px;overflow:hidden}
+#dcCard .dc-g>*{padding:7px 5px;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:flex-end;min-width:0}
+#dcCard .dc-g>:nth-child(-n+4){border-top:0;background:rgba(255,255,255,.08)}
+#dcCard .dc-h{font-size:.6rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ddd6fe}
+#dcCard .dc-l{justify-content:flex-start!important;flex-direction:column;align-items:flex-start!important;gap:0;padding-left:8px!important;font-size:.68rem;font-weight:600;color:#e5e7eb;line-height:1.15}
+#dcCard .dc-l small{font-size:.58rem;font-weight:500;color:#c4b5fd}
+#dcCard .dc-v{font-size:.8rem;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em}
+#dcCard .dc-v.neg{color:#fca5a5}
+
+#dcCard .dc-g{gap:5px;background:none;border:0;border-radius:0;overflow:visible}
+#dcCard .dc-g>*{border:1px solid rgba(255,255,255,.4)!important;border-radius:9px;background:rgba(0,0,0,.25)!important;padding:7px 6px}
+#dcCard .dc-g>:nth-child(1){border:0!important;background:none!important}
+#dcCard .dc-g>:nth-child(-n+4):not(:first-child){background:rgba(255,255,255,.14)!important;justify-content:center}
+#dcCard .dc-g>.dc-l{border:0!important;background:none!important;padding-left:2px!important}
+#dcCard .dc-v{justify-content:center;width:100%;text-align:center}
+#dcCard .dc-g>b{justify-content:center}
+
+#dcCard .dc-g{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px 5px}
+#dcCard .dc-g>:nth-child(1){border:1px solid rgba(255,255,255,.4)!important;background:rgba(255,255,255,.14)!important}
+#dcCard .dc-g>.dc-l{grid-column:1/-1;flex-direction:row;gap:5px;align-items:baseline!important;padding:4px 2px 0!important;text-transform:uppercase;letter-spacing:.05em;font-size:.62rem}
+#dcCard .dc-v{font-size:.86rem;padding:3px 0}
+
+#dcCard .dc-g>.dc-h{border:1px solid rgba(255,255,255,.4)!important;background:rgba(255,255,255,.14)!important;justify-content:center}
+#dcCard .dc-g>.dc-l{border:0!important;background:none!important;justify-content:flex-start!important}
+
+#dcCard .dc-g>span.dc-l:nth-child(n){border:0!important;background:none!important;box-shadow:none!important}
+</style>
 </body>
 
 </html>

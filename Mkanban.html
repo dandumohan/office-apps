@@ -365,7 +365,10 @@
         .mark { font-weight: 700; font-size: 15px; }
         button.mark { width: 100%; height: 34px; border: 0; padding: 0; background: none; }
         button.mark:hover { background: var(--accent-soft); }
-        .att .P { color: var(--done); } .att .A { color: var(--high); } .att .L { color: var(--prog); } .att .H { color: #7c3aed; }
+        .att .P { color: var(--done); } .att .A { color: var(--high); } .att .L { color: var(--prog); } .att .H { color: #7c3aed; } .att .OH, .att-flags .OH { color: #0e7490; }
+        .flag-in { display: inline-block; width: 18px; height: 12px; vertical-align: -1px; box-shadow: 0 0 0 1px rgba(23, 32, 51, .25); }
+        .att thead .flag-in, .day-date .flag-in { display: block; margin: 3px auto 0; }
+        .att-hol { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 12.5px; color: var(--ink-2); }
         .att thead button { display: block; width: 100%; border: 0; padding: 0; background: none; color: inherit; font: inherit; }
         .att thead button:hover { background: var(--accent-soft); }
         .att.year th, .att.year td { height: 28px; min-width: 22px; } .att.year .name { min-width: 96px; }
@@ -636,13 +639,15 @@
                 </div>
                 <div class="att-group">
                     <button id="aFill" class="btn btn-ghost btn-sm hidden" onclick="fillPresent()">✓ Mark all present</button>
+                    <button class="btn btn-ghost btn-sm" onclick="applyHolidays()">Apply 2027 holidays</button>
                     <button class="btn btn-ghost btn-sm" onclick="downloadAttendance()">Download CSV</button>
                     <button class="btn btn-primary btn-sm" onclick="openReport('attendance')">Report</button>
                 </div>
             </div>
             <p id="aMsg" class="status" aria-live="polite"></p>
             <div id="aSheet" class="att-wrap"></div>
-            <p class="att-key">Click a box to step through the flags below, then back to blank. Click a date at the top to mark it as a Public Holiday for all persons.</p>
+            <div id="aHolidays" class="att-hol"></div>
+            <p class="att-key">Sundays, second Saturdays, Republic Day and Independence Day are holidays by default. Click a box to step through the flags below, then back to the default. Click a date at the top to mark it as a Public Holiday for all persons.</p>
             <div class="att-flags">
                 <div id="aKey" class="att-group"></div>
                 <div class="att-group">
@@ -1658,7 +1663,7 @@
             </div>`;
         }
 
-        const dateTile = day => `<div class="day-date" title="${weekday(day)}, ${toDMY(day)}"><span>${weekday(day).slice(0, 3)}</span><b>${Number(day.slice(8))}</b><span>${MONTHS[Number(day.slice(5, 7)) - 1].slice(0, 3)}</span></div>`;
+        const dateTile = day => `<div class="day-date" title="${weekday(day)}, ${toDMY(day)}"><span>${weekday(day).slice(0, 3)}</span><b>${Number(day.slice(8))}</b><span>${MONTHS[Number(day.slice(5, 7)) - 1].slice(0, 3)}</span>${nationalDay(day) ? FLAG_IN : ''}</div>`;
         const groupHead = (title, count, color) => `<h4 class="group-head" style="${color ? '--tc:' + color : ''}"><i></i>${esc(title)}<span>${count} ${count === 1 ? 'note' : 'notes'}</span></h4>`;
 
         function dayRow(day, keys, canAdd) {
@@ -1776,7 +1781,7 @@
         }
 
         // ---------- Attendance register (kept per login account) ----------
-        const ATT = { P: { sym: '✓', label: 'Present' }, A: { sym: '✕', label: 'Absent' }, L: { sym: 'L', label: 'Leave' }, H: { sym: 'H', label: 'Public Holiday' } };
+        const ATT = { P: { sym: '✓', label: 'Present' }, A: { sym: '✕', label: 'Absent' }, L: { sym: 'L', label: 'Leave' }, H: { sym: 'H', label: 'Public Holiday' }, OH: { sym: 'OH', label: 'Optional Holiday' } };
         const ATT_HINT = 'Attendance is saved in this browser only. Run attendance.sql in Supabase to save it to your account.';
         let aYear = new Date().getFullYear(), aMonth = new Date().getMonth();
         let aPersons = [], aMarks = {}, aWho = '';      // aWho '' = all persons; aMarks['name|yyyy-mm-dd'] = 'P' | 'A' | 'L' | 'H'
@@ -1877,6 +1882,104 @@
                 if (error) { aMsg('Save failed: ' + aSaveError(error), true); setTimeout(loadAttendance); }
                 else aMsg('Saved');
             }).catch(e => { aMsg('Save failed: ' + e.message, true); setTimeout(loadAttendance); });
+        }
+
+        // ----- AP Government holidays 2027: G.O.Rt.No.2231, GA (Political.B) Dept., dated 30-11-2026 -----
+        const HOLIDAYS = {
+            "2027-01-14": "Bhogi",
+            "2027-01-15": "Makara Sankranti",
+            "2027-01-16": "Kanuma",
+            "2027-01-26": "Republic Day",
+            "2027-03-06": "Maha Shivaratri",
+            "2027-03-10": "Eid-ul-Fitr (Ramzan)",
+            "2027-03-22": "Holi",
+            "2027-03-26": "Good Friday",
+            "2027-04-05": "Babu Jagjivan Ram's Birthday",
+            "2027-04-07": "Ugadi",
+            "2027-04-14": "Dr. B.R. Ambedkar's Birthday",
+            "2027-04-15": "Sri Rama Navami",
+            "2027-05-17": "Eid-ul-Adha (Bakrid)",
+            "2027-06-16": "10th Moharram",
+            "2027-08-13": "Vara Lakshmi Vratham",
+            "2027-08-15": "Independence Day / Milad-un-Nabi",
+            "2027-08-24": "Sri Krishna Ashtami",
+            "2027-09-04": "Vinayaka Chavithi",
+            "2027-10-02": "Mahatma Gandhi Jayanti",
+            "2027-10-07": "Durgashtami",
+            "2027-10-09": "Vijayadasami / Dasara",
+            "2027-10-29": "Deepavali",
+            "2027-12-25": "Christmas"
+        };
+        const OPTIONAL = {
+            "2027-01-01": "New Year's Day",
+            "2027-01-06": "Shab-e-Meraj",
+            "2027-01-24": "Shab-e-Barath",
+            "2027-02-11": "Sree Panchami",
+            "2027-02-13": "Radha Sapthami",
+            "2027-02-17": "Bheeshma Ekadasi",
+            "2027-03-01": "Shahadat Hazrath Ali",
+            "2027-03-05": "Jamatul Veda",
+            "2027-03-07": "Shab-e-Qadr",
+            "2027-04-19": "Mahaveer Jayanthi",
+            "2027-05-09": "Basava Jayanthi",
+            "2027-05-11": "Sri Sankara Jayanthi",
+            "2027-05-18": "Narasimha Jayanthi",
+            "2027-05-20": "Buddha Purnima",
+            "2027-05-25": "Eid-e-Gadeer",
+            "2027-05-30": "Sri Hanuman Jayanthi",
+            "2027-06-15": "9th Moharram",
+            "2027-07-05": "Ratha Yathra",
+            "2027-07-14": "Tholi Ekadasi",
+            "2027-07-25": "Arbayeen",
+            "2027-08-17": "Rakhi Pournami",
+            "2027-09-13": "Yaz Dahum Shareef",
+            "2027-09-29": "Mahalaya Amavasya",
+            "2027-10-08": "Maharnavami",
+            "2027-10-15": "Hazrath Syed Mohammed Juvanpuri Mahdi-e-Ma'ood Birthday",
+            "2027-11-02": "Nagula Chavithi",
+            "2027-11-13": "Karthika Pournami / Guru Nanak Jayanthi",
+            "2027-12-04": "Subramanya Shasti",
+            "2027-12-09": "Vaikunta Ekadasi",
+            "2027-12-12": "Birthday of Hazrat Ali",
+            "2027-12-24": "Christmas Eve",
+            "2027-12-26": "Boxing Day"
+        };
+        const isSecondSaturday = date => date.getDay() === 6 && date.getDate() >= 8 && date.getDate() <= 14;
+        // Republic Day and Independence Day, every year, shown with the national flag
+        const NATIONAL = { '01-26': 'Republic Day', '08-15': 'Independence Day' };
+        const nationalDay = day => NATIONAL[day.slice(5)] || '';
+        const FLAG_IN = '<svg class="flag-in" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#ff9933"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#138808"/><g fill="none" stroke="#000080"><circle cx="9" cy="6" r="1.6" stroke-width=".45"/><path stroke-width=".2" d="M7.4 6h3.2M9 4.4v3.2M7.87 4.87l2.26 2.26M10.13 4.87 7.87 7.13"/></g></svg>';
+        // Sundays, second Saturdays and the two national days show H without being entered
+        const isWeeklyOff = day => { const [y, m, d] = day.split('-').map(Number), date = new Date(y, m - 1, d); return date.getDay() === 0 || isSecondSaturday(date) || !!nationalDay(day); };
+        const statusOf = (person, day) => aMarks[aKey(person, day)] || (isWeeklyOff(day) ? 'H' : '');
+        // H: general holidays, Sundays and second Saturdays. OH: optional holidays on other days
+        function holidayFlag(day) {
+            if (!day.startsWith('2027-')) return '';
+            const [y, m, d] = day.split('-').map(Number), date = new Date(y, m - 1, d);
+            if (HOLIDAYS[day] || date.getDay() === 0 || isSecondSaturday(date)) return 'H';
+            return OPTIONAL[day] ? 'OH' : '';
+        }
+        const holidayName = day => HOLIDAYS[day] || nationalDay(day) || (OPTIONAL[day] ? OPTIONAL[day] + ' (optional)' : holidayFlag(day) ? (new Date(day + 'T00:00').getDay() === 0 ? 'Sunday' : 'Second Saturday') : '');
+
+        // Fills blank days of 2027 for every person; marks already entered are kept
+        async function applyHolidays() {
+            if (!aReady) { aMsg('The register has not loaded yet. Try again in a moment.', true); return; }
+            if (!aPersons.length) { aMsg('Add the staff names first, then apply the holidays.', true); return; }
+            const owner = aOwner;
+            if (aYear !== 2027) { aYear = 2027; aMonth = 0; aMarks = {}; renderAttendance(); }
+            await loadAttendance();
+            if (owner !== aOwner || aYear !== 2027 || !aReady) return;
+            const changes = {};
+            let kept = 0;
+            for (let m = 0; m < 12; m++) for (let d = 1; d <= daysIn(2027, m); d++) {
+                const day = dayKey(2027, m, d), flag = holidayFlag(day);
+                if (flag && !isWeeklyOff(day)) aPersons.forEach(p => {
+                    const k = aKey(p, day);
+                    if (!aMarks[k]) changes[k] = flag; else if (aMarks[k] !== flag) kept++;
+                });
+            }
+            if (!Object.keys(changes).length) { aMsg('The 2027 holidays are already marked.' + (kept ? ` ${kept} other mark(s) were left as they are.` : '')); return; }
+            if (confirm(`Mark the 2027 holidays for all ${aPersons.length} person(s)?\n\nH: general holidays\nOH: optional holidays\n(Sundays, second Saturdays, 26 January and 15 August are H already)` + (kept ? `\n\n${kept} mark(s) already entered will be kept.` : ''))) saveMarks(changes);
         }
 
         // ----- Persons -----
@@ -2015,7 +2118,10 @@
         const shownPersons = () => aWho ? [aWho] : aPersons;
         const totals = (person, prefix) => {
             const t = Object.fromEntries(Object.keys(allFlags()).map(c => [c, 0]));
-            Object.keys(aMarks).forEach(k => { if (aName(k) === person && aDay(k).startsWith(prefix)) t[aMarks[k]]++; });
+            const [y, m] = prefix.split('-').map(Number);
+            (m ? [m - 1] : MONTHS.map((_, i) => i)).forEach(month => {
+                for (let d = 1; d <= daysIn(y, month); d++) { const v = statusOf(person, dayKey(y, month, d)); if (v) t[v]++; }
+            });
             return t;
         };
         const totalCells = t => Object.entries(allFlags()).map(([c, f]) => `<td class="tot ${c}"${flagStyle(f)}>${t[c]}</td>`).join('');
@@ -2023,14 +2129,23 @@
 
         function cycleMark(btn) {
             const k = aKey(aPersons[Number(btn.dataset.p)], btn.dataset.day);
-            const order = ['', ...Object.keys(allFlags())];
-            saveMarks({ [k]: order[(order.indexOf(aMarks[k] || '') + 1) % order.length] });
+            // on a Sunday or second Saturday, blank already means H
+            const off = isWeeklyOff(btn.dataset.day);
+            const order = ['', ...Object.keys(allFlags()).filter(c => !(off && c === 'H'))];
+            const now = off && aMarks[k] === 'H' ? '' : aMarks[k] || '';
+            saveMarks({ [k]: order[(order.indexOf(now) + 1) % order.length] });
             const again = document.querySelector(`#aSheet button[data-p="${btn.dataset.p}"][data-day="${btn.dataset.day}"]`);
             if (again) again.focus({ preventScroll: true });
         }
         // Marks a date H for everyone; on a date already H for everyone, clears it
         function toggleHoliday(day) {
             const keys = aPersons.map(p => aKey(p, day));
+            if (isWeeklyOff(day)) {
+                const other = keys.filter(k => aMarks[k] && aMarks[k] !== 'H');
+                if (!other.length) aMsg(`${toDMY(day)} is already H for all persons.`);
+                else if (confirm(`Change ${other.length} mark(s) on ${toDMY(day)} back to H?`)) saveMarks(Object.fromEntries(other.map(k => [k, ''])));
+                return;
+            }
             const clear = keys.every(k => aMarks[k] === 'H');
             const replaced = keys.filter(k => aMarks[k] && aMarks[k] !== 'H').length;
             const question = clear ? `Remove the Public Holiday on ${toDMY(day)} for all persons?`
@@ -2042,12 +2157,12 @@
             shownPersons().forEach(p => {
                 for (let d = 1; d <= daysIn(aYear, aMonth); d++) {
                     const k = aKey(p, dayKey(aYear, aMonth, d));
-                    if (new Date(aYear, aMonth, d).getDay() !== 0 && !aMarks[k]) changes[k] = 'P';
+                    if (!isWeeklyOff(dayKey(aYear, aMonth, d)) && !aMarks[k]) changes[k] = 'P';
                 }
             });
             const n = Object.keys(changes).length;
             if (!n) { aMsg('No blank working days to mark.'); return; }
-            if (confirm(`Mark ${n} blank day(s) as Present for ${aWho || 'all persons'} in ${MONTHS[aMonth]} ${aYear}? Sundays are left blank.`)) saveMarks(changes);
+            if (confirm(`Mark ${n} blank day(s) as Present for ${aWho || 'all persons'} in ${MONTHS[aMonth]} ${aYear}? Holidays already showing H stay as they are.`)) saveMarks(changes);
         }
 
         function renderAttendance() {
@@ -2065,19 +2180,23 @@
                 return { n: pad2(i + 1), key, wd: date.toLocaleDateString('en-IN', { weekday: 'short' }), cls: (date.getDay() === 0 ? 'sun ' : '') + (key === today ? 'now' : '') };
             });
             sheet.innerHTML = !aPersons.length ? '<p class="empty" style="padding:14px">No persons yet. Enter a name above and press "Add person".</p>'
-                : `<table class="att"><thead><tr><th class="name">Date &amp; Day</th>${days.map(d => `<th class="${d.cls}"><button onclick="toggleHoliday('${d.key}')" title="Public Holiday for all persons" aria-label="Public Holiday for all persons on ${toDMY(d.key)}">${d.n}<small>${d.wd}</small></button></th>`).join('')}${totalHead()}</tr></thead>
+                : `<table class="att"><thead><tr><th class="name">Date &amp; Day</th>${days.map(d => `<th class="${d.cls}"><button onclick="toggleHoliday('${d.key}')" title="${esc(holidayName(d.key) || 'Public Holiday for all persons')}" aria-label="Public Holiday for all persons on ${toDMY(d.key)}">${d.n}<small>${d.wd}</small>${nationalDay(d.key) ? FLAG_IN : ''}</button></th>`).join('')}${totalHead()}</tr></thead>
                 <tbody>${shownPersons().map(p => {
                     const i = aPersons.indexOf(p);
                     const arrow = (step, sym, word, off) => `<button data-move="${i}:${step}" onclick="shiftPerson(${i}, ${step})" title="Move ${word}" aria-label="Move ${esc(p)} ${word}" ${off ? 'disabled' : ''}>${sym}</button>`;
                     const movers = aWho || aPersons.length < 2 ? '' : `<span class="movers">${arrow(-1, '▲', 'up', i === 0)}${arrow(1, '▼', 'down', i === aPersons.length - 1)}</span>`;
                     return `<tr><th class="name" scope="row"><span class="who">${movers}<span>${esc(p)}</span></span></th>${days.map(d => {
-                        const v = aMarks[aKey(p, d.key)] || '';
-                        return `<td class="${d.cls}"><button class="mark ${v}"${v ? flagStyle(flags[v]) : ''} data-p="${i}" data-day="${d.key}" onclick="cycleMark(this)" aria-label="${esc(p)}, ${toDMY(d.key)}: ${v ? esc(flags[v].label) : 'not marked'}">${v ? flags[v].sym : ''}</button></td>`;
+                        const v = statusOf(p, d.key);
+                        return `<td class="${d.cls}"><button class="mark ${v}"${v ? flagStyle(flags[v]) : ''} data-p="${i}" data-day="${d.key}" onclick="cycleMark(this)" aria-label="${esc(p)}, ${toDMY(d.key)}: ${v ? esc(flags[v].label) : 'not marked'}${nationalDay(d.key) ? ', ' + nationalDay(d.key) : ''}">${v === 'H' && nationalDay(d.key) ? FLAG_IN : v ? flags[v].sym : ''}</button></td>`;
                     }).join('')}${totalCells(totals(p, `${aYear}-${pad2(aMonth + 1)}-`))}</tr>`;
                 }).join('')}</tbody></table>`;
             sheet.scrollLeft = left;
 
-            const own = new Set(savedFlags().map(x => x.code));
+            const named = days.filter(d => HOLIDAYS[d.key] || OPTIONAL[d.key] || nationalDay(d.key));
+            document.getElementById('aHolidays').innerHTML = !named.length ? ''
+                : `<b>Holidays this month:</b> ${named.map(d => `<span>${nationalDay(d.key) ? FLAG_IN + ' ' : ''}${d.n} ${d.wd} · ${esc(holidayName(d.key))}</span>`).join('')}`;
+
+            const own = new Set(savedFlags().map(x => x.code).filter(c => !ATT[c]));
             document.getElementById('aKey').innerHTML = Object.entries(flags).map(([c, f]) =>
                 `<span class="chip"><b class="mark ${c}"${flagStyle(f)}>${f.sym}</b>${esc(f.label)}${own.has(c) ? `<button onclick="removeFlag('${c}')" aria-label="Remove flag ${esc(f.label)}" title="Remove flag">×</button>` : ''}</span>`).join('');
 
@@ -2087,8 +2206,8 @@
                 <div class="att-wrap"><table class="att year"><thead><tr><th class="name">Month</th>${nums.map(n => `<th>${n}</th>`).join('')}${totalHead()}</tr></thead>
                 <tbody>${MONTHS.map((m, i) => `<tr><th class="name" scope="row"><button class="text-btn" onclick="pickAttMonth(${i})">${m}</button></th>${nums.map(n => {
                     if (n > daysIn(aYear, i)) return '<td class="none"></td>';
-                    const v = aMarks[aKey(aWho, dayKey(aYear, i, n))];
-                    return `<td class="${new Date(aYear, i, n).getDay() === 0 ? 'sun' : ''}">${v ? `<span class="mark ${v}"${flagStyle(flags[v])} title="${esc(flags[v].label)}">${flags[v].sym}</span>` : ''}</td>`;
+                    const v = statusOf(aWho, dayKey(aYear, i, n));
+                    return `<td class="${new Date(aYear, i, n).getDay() === 0 ? 'sun' : ''}">${v ? `<span class="mark ${v}"${flagStyle(flags[v])} title="${esc(nationalDay(dayKey(aYear, i, n)) || flags[v].label)}">${v === 'H' && nationalDay(dayKey(aYear, i, n)) ? FLAG_IN : flags[v].sym}</span>` : ''}</td>`;
                 }).join('')}${totalCells(totals(aWho, `${aYear}-${pad2(i + 1)}-`))}</tr>`).join('')}
                 <tr><th class="name" scope="row">Total</th><td colspan="31"></td>${totalCells(totals(aWho, `${aYear}-`))}</tr></tbody></table></div>`;
         }
@@ -2106,7 +2225,7 @@
             const rows = [['Name', ...Array.from({ length: n }, (_, i) => toDMY(dayKey(aYear, aMonth, i + 1))), ...Object.values(allFlags()).map(f => f.label)]];
             shownPersons().forEach(p => {
                 const t = totals(p, `${aYear}-${pad2(aMonth + 1)}-`);
-                rows.push([p, ...Array.from({ length: n }, (_, i) => aMarks[aKey(p, dayKey(aYear, aMonth, i + 1))] || ''), ...Object.keys(allFlags()).map(c => t[c])]);
+                rows.push([p, ...Array.from({ length: n }, (_, i) => statusOf(p, dayKey(aYear, aMonth, i + 1))), ...Object.keys(allFlags()).map(c => t[c])]);
             });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' }));
@@ -2222,6 +2341,12 @@
                     const marks = await marksBetween(from, to);
                     if (seq !== rpSeq) return;
                     const people = pick < 0 ? rp.persons : [rp.persons[pick]];
+                    // add the automatic H days of the period
+                    const last = new Date(to + 'T00:00');
+                    for (let date = new Date(from + 'T00:00'), n = 0; date <= last && n < 3660; date.setDate(date.getDate() + 1), n++) {
+                        const day = dayKey(date.getFullYear(), date.getMonth(), date.getDate());
+                        if (isWeeklyOff(day)) people.forEach(p => { if (!marks[aKey(p, day)]) marks[aKey(p, day)] = 'H'; });
+                    }
                     const flags = allFlags();
                     Object.values(marks).forEach(c => { if (!flags[c]) flags[c] = { label: c }; });
                     const codes = Object.keys(flags);

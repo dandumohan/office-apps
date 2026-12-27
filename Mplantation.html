@@ -398,6 +398,19 @@
                     <div class="kp-bar"><i id="balanceBar" style="width:0"></i></div><div class="kp-cap" id="balanceCap"></div>
                     <div id="balanceRf" class="hdr-rf"></div></div>
             </div>
+            
+            <div id="deptStats" aria-label="Plants and area entered, by department"></div>
+            <style>
+            #deptStats:empty{display:none}
+            #deptStats{margin-top:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px 12px;flex:none}
+            #deptStats h3{margin:0 0 6px;font-size:.76rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+            #deptStats table{width:100%;border-collapse:collapse;font-size:.74rem;font-variant-numeric:tabular-nums}
+            #deptStats th{color:#bbf7d0;font-size:.64rem;text-transform:uppercase;text-align:right;padding:2px 0 4px}
+            #deptStats td{text-align:right;padding:5px 0 5px 6px;border-top:1px dashed rgba(255,255,255,.14);vertical-align:top;white-space:nowrap}
+            #deptStats th:first-child,#deptStats td:first-child{text-align:left;padding-left:0;white-space:normal;overflow-wrap:anywhere}
+            #deptStats tfoot td{font-weight:800;border-top:1px solid rgba(255,255,255,.4)}
+            #deptStats em{display:inline-block;font-style:normal;font-size:.6rem;font-weight:700;background:#fbbf24;color:#422006;border-radius:6px;padding:0 5px;margin-left:4px}
+            </style>
         </aside>
         <div id="mainCol">
         <header class="bg-green-900 text-white p-3 shadow-lg flex-none">
@@ -412,6 +425,10 @@
                 <button id="tabTargets" onclick="showView('targets')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-bullseye mr-1"></i>Planting Targets</button>
                 <button id="tabTickets" onclick="showView('tickets')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-ticket-alt mr-1"></i>Tickets<span id="tktBadge"></span></button>
                 <button id="tabAdmin" onclick="showView('admin')" class="hidden px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700"><i class="fas fa-user-shield mr-1"></i>Admin</button>
+                <button type="button" id="neMenuBtn" onclick="neMenuClick()" onpointerenter="neMenuHover(event)" onpointerleave="neMenuLeave(event)" aria-expanded="true" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-green-800 text-green-100 hover:bg-green-700">&#171; Collapse New Entry</button>
+                <style>@media (max-width:767px){#neMenuBtn{display:none}}
+                @media (min-width:768px){#mainContent:has(#entryView:not(.hidden) #neSide:not(.collapsed) #plantForm:not(.hidden)) #kpCol,
+                #mainContent:has(#locView:not(.hidden) #locSide:not(.collapsed) #locForm:not(.hidden)) #kpCol{display:none}}   /* summary cards only while New Entry is collapsed */</style>
                 <button onclick="logout()" class="bg-red-500 text-white px-4 py-1.5 rounded-lg hover:bg-red-600 transition text-sm font-semibold" style="margin-left:auto"><i class="fas fa-right-from-bracket mr-1"></i>Logout</button>
             </div>
         </header>
@@ -482,13 +499,51 @@
                         <select id="landType" required onchange="calcArea()" class="ne-in">
                             <option value="">Select</option><option value="Outside RF">Outside RF (625 plants per Ha)</option><option value="Inside RF">Inside RF (1111 plants per Ha)</option>
                         </select></div>
-                    <div class="ne-f"><label for="plants">No. of plants<b>*</b></label><input type="number" id="plants" placeholder="e.g. 6250" required min="1" step="1" oninput="calcArea()" class="ne-in"></div>
-                    <div class="ne-f"><label>Area<b>*</b></label>
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-                            <div class="ne-unit"><input type="number" id="area" placeholder="0.000" aria-label="Area in hectares" step="any" min="0.001" required oninput="areaFromHa()" class="ne-in"><span>Ha</span></div>
-                            <div class="ne-unit"><input type="number" id="areaAc" placeholder="0.000" aria-label="Area in acres" step="any" min="0" oninput="areaFromAcres()" class="ne-in"><span>Acres</span></div>
+                    <div class="ne-f"><label for="viewDate">New entry, or correct a saved one</label>
+                        <select id="viewDate" class="ne-in"><option value="">New entry (cumulative)</option></select></div>
+                    <div class="ne-f"><label>Add or subtract</label>
+                        <div class="nx-seg" role="group" aria-label="Add or subtract">
+                            <button type="button" data-v="1">+ Add</button><button type="button" data-v="-1">&minus; Subtract</button><button type="button" data-v="d">Difference</button>
                         </div>
-                        <p class="ne-hint">Worked out from the number of plants. You can also type either area.</p></div>
+                        <select id="sign" class="hidden" aria-hidden="true" tabindex="-1"><option value="1">+ Add</option><option value="-1">&minus; Subtract</option><option value="d">Difference (type total to date)</option></select></div>
+
+                    <div class="nx-box nx-prev">
+                        <div class="nx-hd" id="prevTitle">Previous</div>
+                        <div class="nx-stats"><label class="nx-stat"><input type="text" id="prevPlants" readonly size="1" tabindex="-1" placeholder="-" aria-label="Previous number of plants"><span>Plants</span></label><label class="nx-stat"><input type="text" id="prevHa" readonly size="1" tabindex="-1" placeholder="-" aria-label="Previous area in hectares"><span>Hectares</span></label><label class="nx-stat"><input type="text" id="prevAc" readonly size="1" tabindex="-1" placeholder="-" aria-label="Previous area in acres"><span>Acres</span></label></div>
+                        <p class="nx-note" id="prevNote">Choose a department to see its previous total.</p>
+                    </div>
+
+                    <div class="nx-box nx-now">
+                        <div class="nx-hd" id="nowTitle">Now</div>
+                        <div class="ne-f"><label for="plants">No. of plants<b>*</b></label><input type="number" id="plants" placeholder="e.g. 6250" required min="1" step="1" oninput="calcArea()" class="ne-in"></div>
+                        <div class="ne-f"><label>Area<b>*</b></label>
+                            <div style="display:grid;grid-template-columns:1fr;gap:8px">
+                                <div class="ne-unit"><input type="number" id="area" placeholder="0.000" aria-label="Area in hectares" step="any" min="0.001" required oninput="areaFromHa()" class="ne-in"><span>Ha</span></div>
+                                <div class="ne-unit"><input type="number" id="areaAc" placeholder="0.000" aria-label="Area in acres" step="any" min="0" oninput="areaFromAcres()" class="ne-in"><span>Acres</span></div>
+                            </div></div>
+                        <p class="nx-note" id="areaHint">Area is worked out from the plants; you can also type it.</p>
+                    </div>
+
+                    <div class="nx-box nx-res">
+                        <div class="nx-hd" id="resTitle">New total</div>
+                        <div class="nx-stats"><label class="nx-stat"><input type="text" id="diffPlants" readonly size="1" tabindex="-1" placeholder="-" aria-label="Result number of plants"><span>Plants</span></label><label class="nx-stat"><input type="text" id="diffHa" readonly size="1" tabindex="-1" placeholder="-" aria-label="Result area in hectares"><span>Hectares</span></label><label class="nx-stat"><input type="text" id="diffAc" readonly size="1" tabindex="-1" placeholder="-" aria-label="Result area in acres"><span>Acres</span></label></div>
+                    </div>
+                    <style>
+                    .nx-box{border:1px solid #d1d5db;border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column;gap:10px;padding-bottom:12px;flex:none}
+                    .nx-hd{padding:8px 12px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+                    .nx-box>.ne-f,.nx-note{margin:0;padding:0 12px}
+                    .nx-note{font-size:.7rem;color:#6b7280}
+                    .nx-prev{background:#f8fafc}.nx-prev .nx-hd{background:#e5e7eb;color:#374151}
+                    .nx-now{border:2px solid #15803d}.nx-now .nx-hd{background:#15803d;color:#fff}
+                    .nx-res{border-color:#f59e0b;background:#fffbeb}.nx-res .nx-hd{background:#fef3c7;color:#92400e}
+                    .nx-stats{display:flex;flex-direction:column;padding:0 12px}
+                    .nx-stat{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin:0;padding:4px 0}.nx-stat+.nx-stat{border-top:1px solid #e5e7eb}
+                    .nx-stat input{flex:1;min-width:0;border:0;background:transparent;text-align:right;font-size:1.02rem;font-weight:700;color:#111827;font-variant-numeric:tabular-nums;outline:0;padding:0}
+                    .nx-stat span{font-size:.76rem;color:#4b5563}
+                    .nx-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:10px;padding:4px}
+                    .nx-seg button{border:0;background:transparent;border-radius:7px;padding:7px 2px;font-size:.78rem;font-weight:600;color:#4b5563;cursor:pointer}
+                    .nx-seg button.on{background:#15803d;color:#fff}.nx-seg button:disabled{opacity:.4;cursor:default}
+                    </style>
 
                     <div class="ne-sec">Source of plants</div>
                     <div class="ne-f"><label for="source">Nursery / source<b>*</b></label>
@@ -574,6 +629,8 @@ button.ne-rbtn:hover{background:rgba(255,255,255,.18)}
                         <input type="month" id="entMonth" onchange="entSyncYearStart(); render()" class="p-2 border rounded-lg bg-white text-sm"></div>
                     <div><label class="text-xs font-semibold text-green-800" style="display:block">Cumulative counted from</label>
                         <input type="date" id="entYearStart" onchange="entYsTouched = true; render()" class="p-2 border rounded-lg bg-white text-sm"></div>
+                    <div><span class="block text-xs font-bold text-green-900" style="margin-bottom:4px">Plants in</span>
+                        <div id="entUnitSw" role="group" aria-label="Show plants in" style="display:inline-flex;border:1px solid #86efac;border-radius:8px;overflow:hidden"><button type="button" data-u="lakhs" onclick="entSetUnit('lakhs')" class="px-4 py-2 text-sm font-semibold">Lakhs</button><button type="button" data-u="nos" onclick="entSetUnit('nos')" class="px-4 py-2 text-sm font-semibold">No.</button></div></div>
                 </div>
                 <div id="entrySummary" style="margin-bottom:14px"></div>
                 <div id="entLayoutBar" class="ent-bar">
@@ -1364,12 +1421,24 @@ async function rfLoad() {
         const v = m.data && m.data.value;
         if (!m.error && v && typeof v === 'object' && !Array.isArray(v) && v.inn) rfTarget = rfMake(v.inn.ha, v.inn.lk); } catch (e) { /* not set yet */ }
 }
+// Entries screen: plant figures in Lakhs or in numbers
+let entUnit = 'lakhs';
+try { if (localStorage.getItem('plantEntUnit') === 'nos') entUnit = 'nos'; } catch (e) {}
+const entNos = () => entUnit === 'nos';
+const entP = v => entNos() ? Math.round(v).toLocaleString('en-IN') : (v / 100000).toFixed(3);      // v = number of plants
+function entSetUnit(u) { entUnit = u; try { localStorage.setItem('plantEntUnit', u); } catch (e) {} render(); }
+function entUnitShow() {
+    document.querySelectorAll('#entUnitSw button').forEach(b => {
+        const on = b.dataset.u === entUnit;
+        b.style.background = on ? '#15803d' : '#fff'; b.style.color = on ? '#fff' : '#14532d'; b.setAttribute('aria-pressed', on);
+    });
+}
 function rfStats(totalA, totalP) {
     const sum = t => allData.filter(r => r.land_type === t).reduce((a, r) => ({ ha: a.ha + Number(r.area_ha || 0), lk: a.lk + Number(r.no_of_plants || 0) / 100000 }), { ha: 0, lk: 0 });
     const out = sum('Outside RF'), inn = sum('Inside RF');
     const none = { ha: totalA - out.ha - inn.ha, lk: (totalP - 0) / 100000 - out.lk - inn.lk };
-    const f = v => `<b class="${v.ha < -0.0005 ? 'neg' : ''}">${v.ha.toFixed(3)}</b><b class="${v.lk < -0.0005 ? 'neg' : ''}">${v.lk.toFixed(3)}</b>`;
-    const HD = '<div class="rf-row rf-hd"><span class="rf-n">Split</span><span>Area (Ha)</span><span>Plants (L)</span></div>';
+    const f = v => `<b class="${v.ha < -0.0005 ? 'neg' : ''}">${v.ha.toFixed(3)}</b><b class="${v.lk < -0.0005 ? 'neg' : ''}">${entP(v.lk * 100000)}</b>`;
+    const HD = `<div class="rf-row rf-hd"><span class="rf-n">Split</span><span>Area (Ha)</span><span>${entNos() ? 'Plants' : 'Plants (L)'}</span></div>`;
     const line = (name, v) => `<div class="rf-row"><span class="rf-n">${name}</span>${v}</div>`;
     const el = id => document.getElementById(id);
     const T = rfTarget, pend = '<em class="rf-na">not set</em>';
@@ -1508,8 +1577,26 @@ function entDeptBody(rows) {
     </div>`).join('') + gridTot;
 }
 
+// summary column: plants and area entered by each department; the last one saved is marked "Latest"
+function deptStats() {
+    const by = new Map(); let tP = 0, tA = 0;
+    allData.forEach(r => {          // oldest-saved first
+        const k = entKey(r.department), d = by.get(k) || { name: r.department, plants: 0, ha: 0 };
+        d.plants += Number(r.no_of_plants || 0); d.ha += Number(r.area_ha || 0); by.set(k, d);
+        tP += Number(r.no_of_plants || 0); tA += Number(r.area_ha || 0);
+    });
+    const last = allData.length ? entKey(allData[allData.length - 1].department) : '';
+    const rows = [...by].sort((a, b) => (b[0] === last) - (a[0] === last) || b[1].plants - a[1].plants);
+    const tds = (p, a) => `<td>${a.toFixed(3)}</td><td>${entP(p)}</td>`;
+    document.getElementById('deptStats').innerHTML = rows.length ? `<h3>Entered by department</h3><table><thead><tr><th>Dept</th><th>Area (Ha)</th><th>Plants${entNos() ? '' : ' (L)'}</th></tr></thead><tbody>${
+        rows.map(([k, d]) => `<tr><td>${rptEsc(d.name)}${k === last ? '<em>Latest</em>' : ''}</td>${tds(d.plants, d.ha)}</tr>`).join('')
+    }</tbody><tfoot><tr><td>Total</td>${tds(tP, tA)}</tr></tfoot></table>` : '';
+}
 function render() {
+    entUnitShow();
+    deptStats();
     entInitPeriod();
+    prevShow();      // entries were loaded or changed
     ['row', 'grid', 'text'].forEach(k => document.getElementById('entL_' + k).classList.toggle('on', entLayout === k));
     document.getElementById('entSizeBox').style.display = entLayout === 'grid' ? 'inline-flex' : 'none';
     document.getElementById('entSize').value = entSize; entSetSize(entSize);
@@ -1532,8 +1619,9 @@ function render() {
         ? 'No entries found for your department: <b>' + (me.depts.map(rptEsc).join(', ') || 'none assigned - ask the administrator') + '</b>.'
         : 'No entries could be read for this login.'}</div>`;
 
-    const kv = (ha, lk) => `<div class="kp-line${ha < 0 ? ' kp-neg' : ''}"><span>Area</span><b>${ha.toFixed(3)}</b><i>Ha</i></div><div class="kp-line${lk < 0 ? ' kp-neg' : ''}"><span>Plants</span><b>${lk.toFixed(3)}</b><i>Lakhs</i></div>`;
+    const kv = (ha, lk) => `<div class="kp-line${ha < 0 ? ' kp-neg' : ''}"><span>Area</span><b>${ha.toFixed(3)}</b><i>Ha</i></div><div class="kp-line${lk < 0 ? ' kp-neg' : ''}"><span>Plants</span><b>${entP(lk * 100000)}</b><i>${entNos() ? 'Nos' : 'Lakhs'}</i></div>`;
     const pa = Math.max(0, Math.min(100, totalA / 3443 * 100)), pp = Math.max(0, Math.min(100, totalP / 10570000 * 100));
+    document.getElementById('targetStats').innerHTML = kv(3443, 10570000 / 100000);
     document.getElementById('achieveStats').innerHTML = kv(totalA, totalP / 100000);
     document.getElementById('achieveBar').style.width = pa.toFixed(1) + '%'; document.getElementById('achieveCap').textContent = pa.toFixed(1) + '% of area target · ' + pp.toFixed(1) + '% of plants target';
     document.getElementById('balanceBar').style.width = (100 - pa).toFixed(1) + '%'; document.getElementById('balanceCap').textContent = (100 - pa).toFixed(1) + '% of area target · ' + (100 - pp).toFixed(1) + '% of plants target left';
@@ -1546,29 +1634,46 @@ function render() {
     const monName = ym ? new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1, 1).toLocaleString('en-GB', { month: 'long', year: 'numeric' }) : '';
     const fmtD = x => x ? x.split('-').reverse().join('-') : '';
     const tot = entBucket(shown, ys, mStart, mEnd);
-    const tile = (title, sub, a, p, bg) => `<div style="flex:1;min-width:150px;background:${bg};border:1px solid #bbf7d0;border-radius:12px;padding:10px 14px">
-        <div class="text-xs font-bold text-green-900">${title}</div><div style="font-size:.68rem;color:#4b5563;margin-bottom:4px">${sub}</div>
-        <div class="text-sm font-bold text-green-900">${a.toFixed(3)} Ha</div><div class="text-xs text-green-800">${(p / 100000).toFixed(3)} Lakhs plants</div></div>`;
-    document.getElementById('entrySummary').innerHTML = ym ? `<div style="display:flex;flex-wrap:wrap;gap:10px">
-        ${tile('Upto previous month', fmtD(ys) + ' to ' + fmtD(new Date(new Date(mStart + 'T00:00:00').getTime() - 864e5).toLocaleDateString('en-CA')), tot.upA, tot.upP, '#f8fafc')}
-        ${tile('During ' + monName, fmtD(mStart) + ' to ' + fmtD(mEnd), tot.duA, tot.duP, '#f0fdf4')}
-        ${tile('Cumulative', 'from ' + fmtD(ys) + ' to ' + fmtD(mEnd), tot.cuA, tot.cuP, '#dcfce7')}</div>` : '';
+    const tile = (title, sub, a, p, bg, more = '') => `<div style="flex:1;min-width:250px;background:${bg};border:1px solid #bbf7d0;border-radius:12px;padding:10px 14px">
+        <div><span style="display:inline-block;background:#14532d;color:#fff;border-radius:999px;padding:4px 12px;font-size:.74rem;font-weight:700">${title}</span></div>
+        <div style="font-size:.68rem;color:#4b5563;margin:5px 0 7px 2px">${sub}</div>
+        <div style="display:flex;flex-wrap:nowrap;gap:8px">${[[a.toFixed(3), 'Ha'], [entP(p), entNos() ? 'Plants' : 'Lakhs<br>plants']].map(([v, u]) =>
+            `<span style="display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #86efac;border-radius:999px;padding:5px 12px;box-shadow:0 1px 3px rgba(20,83,45,.14);white-space:nowrap"><b class="text-green-900" style="font-size:.95rem">${v}</b><span style="font-size:.66rem;line-height:1.1;color:#166534;font-weight:600">${u}</span></span>`).join('')}</div>${more}</div>`;
+    // department-wise figures shown inside each tile; 'k' picks the period: up (upto previous), du (during), cu (cumulative)
+    const cell = 'text-align:right;padding:4px 0 4px 8px;white-space:nowrap;vertical-align:top';
+    const deptList = (k, from, to, none) => {
+        const list = Object.values(grouped).map(g => {
+            const rows = g.rows.filter(r => { const x = String(r.date || '').substring(0, 10); return x >= from && x <= to; });
+            const t = entBucket(rows, ys, mStart, mEnd);
+            const last = rows.map(r => String(r.date || '').substring(0, 10)).sort().pop();
+            return { name: g.rows[0].department, last, n: rows.length, a: t[k + 'A'], p: t[k + 'P'] };
+        }).filter(d => d.n).sort((x, y) => y.p - x.p);
+        return `<table class="text-green-900" style="width:100%;border-collapse:collapse;font-size:.74rem;margin-top:8px;border-top:1px solid #86efac">${list.length
+            ? `<thead><tr style="font-size:.66rem;text-transform:uppercase"><th style="text-align:left;padding-top:5px">Dept${k === 'du' ? ' (last entry date)' : ''}</th><th style="${cell}">Area (Ha)</th><th style="${cell}">Plants${entNos() ? '' : ' (L)'}</th></tr></thead><tbody>${
+                list.map(d => `<tr style="border-top:1px dashed #bbf7d0"><td style="text-align:left;padding:4px 0;overflow-wrap:anywhere">${rptEsc(d.name)}${k === 'du' ? ` <span style="white-space:nowrap;color:#4b5563">(${entDMY(d.last)})</span>` : ''}</td><td style="${cell}">${d.a.toFixed(3)}</td><td style="${cell}">${entP(d.p)}</td></tr>`).join('')}</tbody>`
+            : `<tbody><tr><td style="padding-top:5px;color:#4b5563">${none}</td></tr></tbody>`}</table>`;
+    };
+    const prevEnd = ym ? new Date(new Date(mStart + 'T00:00:00').getTime() - 864e5).toLocaleDateString('en-CA') : '';
+    document.getElementById('entrySummary').innerHTML = ym ? `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start">
+        ${tile('Upto previous month', fmtD(ys) + ' to ' + fmtD(new Date(new Date(mStart + 'T00:00:00').getTime() - 864e5).toLocaleDateString('en-CA')), tot.upA, tot.upP, '#f8fafc', deptList('up', ys, prevEnd, 'No entries before this month.'))}
+        ${tile('During ' + monName, fmtD(mStart) + ' to ' + fmtD(mEnd), tot.duA, tot.duP, '#f0fdf4', deptList('du', mStart, mEnd, 'No entries in this month.'))}
+        ${tile('Cumulative', 'from ' + fmtD(ys) + ' to ' + fmtD(mEnd), tot.cuA, tot.cuP, '#dcfce7', deptList('cu', ys, mEnd, 'No entries in this period.'))}</div>` : '';
 
     Object.keys(grouped).forEach(dept => {
         const d = grouped[dept];
         const bk = entBucket(d.rows, ys, mStart, mEnd);
         const isOpen = openDepartments.has(dept); // Check if this dept was open
         
-        const L = v => (v / 100000).toFixed(3);
+        const L = entP, lu = entNos() ? '' : ' L';
         container.innerHTML += `
             <div class="dp-card${isOpen ? ' open' : ''}">
                 <button type="button" onclick="toggleDept(decodeURIComponent('${encodeURIComponent(dept).replace(/'/g, '%27')}'))" class="dp-head" aria-expanded="${isOpen}">
                     <span class="dp-av">${rptEsc((dept.replace(/^(the|d\.?|o\/o)\s+/i, '').trim()[0] || dept[0] || '?').toUpperCase())}</span>
-                    <span class="dp-name"><b>${rptEsc(dept)}</b><small>${d.rows.length} ${d.rows.length === 1 ? 'entry' : 'entries'} &middot; ${d.area.toFixed(3)} Ha &middot; ${L(d.plants)} Lakhs</small></span>
+                    <span class="dp-name"><b>${rptEsc(dept)}</b><small>${d.rows.length} ${d.rows.length === 1 ? 'entry' : 'entries'} &middot; ${d.area.toFixed(3)} Ha &middot; ${L(d.plants)} ${entNos() ? 'plants' : 'Lakhs'}</small></span>
                     <span class="dp-stats">
-                        <span class="dp-st"><i>Upto previous</i><b>${bk.upA.toFixed(3)} Ha</b><em>${L(bk.upP)} L</em></span>
-                        <span class="dp-st"><i>During</i><b>${bk.duA.toFixed(3)} Ha</b><em>${L(bk.duP)} L</em></span>
-                        <span class="dp-st cum"><i>Cumulative</i><b>${bk.cuA.toFixed(3)} Ha</b><em>${L(bk.cuP)} L</em></span>
+                        <span class="dp-st"><i>Upto previous</i><b>${bk.upA.toFixed(3)} Ha</b><em>${L(bk.upP)}${lu}</em></span>
+                        <span class="dp-st"><i>During</i><b>${bk.duA.toFixed(3)} Ha</b><em>${L(bk.duP)}${lu}</em></span>
+                        <span class="dp-st cum"><i>Cumulative</i><b>${bk.cuA.toFixed(3)} Ha</b><em>${L(bk.cuP)}${lu}</em></span>
                     </span>
                     <span class="dp-chev"><i class="fas fa-chevron-${isOpen ? 'up' : 'down'}"></i></span>
                 </button>
@@ -1592,6 +1697,12 @@ function toggleDept(deptName) {
         document.getElementById('plantForm').onsubmit = async (e) => {
             e.preventDefault();
             const submitBtn = document.getElementById('submitBtn');
+            const entry = entryNow();
+            if (!(Math.abs(entry.plants) >= 1)) { alert(byDiff() ? 'Now is the same as Previous, so there is nothing to save.' : 'Enter the Now No. of plants.'); return; }
+            if (!(Math.abs(entry.ha) >= 0.001)) { alert('Enter the Now area.'); return; }
+            const others = deptRows().filter(r => String(r.id) !== document.getElementById('hiddenId').value);
+            const left = key => others.reduce((t, r) => t + Number(r[key] || 0), 0);
+            if (entry.plants < 0 && (left('no_of_plants') + entry.plants < 0 || r3(left('area_ha') + entry.ha) < 0)) { alert('You cannot subtract more than the department has in total.'); return; }
             const isUpdate = !!document.getElementById('hiddenId').value;
             
             submitBtn.disabled = true;
@@ -1603,8 +1714,8 @@ function toggleDept(deptName) {
                     id: document.getElementById('hiddenId').value || crypto.randomUUID(),
                     department: document.getElementById('dept').value,
                     date: document.getElementById('date').value,
-                    area_ha: document.getElementById('area').value,
-                    no_of_plants: document.getElementById('plants').value,
+                    area_ha: entry.ha,
+                    no_of_plants: entry.plants,
                     source_of_plants: document.getElementById('source').value,
                     land_type: document.getElementById('landType').value
                 };
@@ -1677,7 +1788,9 @@ const fmtArea = v => (v > 0 ? v.toFixed(3) : '');
 function calcArea() {
     if (areaTyped) return;
     const per = PLANTS_PER_HA[areaEl('landType').value], n = Number(areaEl('plants').value);
-    areaEl('area').value = per && n > 0 ? (n / per).toFixed(3) : '';
+    const t = byDiff() ? prevTotals() : { plants: 0, ha: 0 };
+    const area = per && n > 0 ? t.ha + (n - t.plants) / per : 0;
+    areaEl('area').value = area > 0 ? area.toFixed(3) : '';
     showAcres();
 }
 function showAcres() { areaEl('areaAc').value = fmtArea(Number(areaEl('area').value) * ACRES_PER_HA); }
@@ -1688,6 +1801,106 @@ function areaFromAcres() {
     else { areaEl('area').value = ''; calcArea(); }
 }
 document.getElementById('plantForm').addEventListener('reset', () => { areaTyped = false; });
+
+// New entry: Previous = total of the department's earlier entries; Now = this entry, which is saved; Total = Previous + Now.
+// Saved entry selected: Previous = that entry, Now starts empty, and what is typed in Now replaces it.
+const r3 = v => Math.round(v * 1000) / 1000;
+const dayOf = r => String(r.date || '').substring(0, 10);
+const rowLocked = r => r.cdt === true || String(r.cdt).trim().toUpperCase() === 'TRUE';
+const picked = () => { const id = areaEl('hiddenId').value; return id ? allData.find(r => String(r.id) === id) : null; };
+const deptRows = () => { const d = areaEl('dept').value; return d ? allData.filter(r => entKey(r.department) === entKey(d)) : []; };
+// total of the department's earlier entries (up to the planted date)
+function prevTotals() {
+    const t = { n: 0, plants: 0, ha: 0, last: '' }, date = areaEl('date').value;
+    deptRows().forEach(r => {
+        const day = dayOf(r);
+        if (date && day > date) return;
+        t.n++; t.plants += Number(r.no_of_plants || 0); t.ha += Number(r.area_ha || 0);
+        if (day > t.last) t.last = day;
+    });
+    t.ha = r3(t.ha);
+    return t;
+}
+const byDiff = () => areaEl('sign').value === 'd' && !areaEl('hiddenId').value;
+// the figures to be saved ('' while Now is empty)
+function entryNow() {
+    const p = areaEl('plants').value, a = areaEl('area').value;
+    if (byDiff()) {             // Now is the total to date: save Now - Previous
+        const t = prevTotals();
+        return { plants: p === '' ? '' : Number(p) - t.plants, ha: a === '' ? '' : r3(Number(a) - t.ha) };
+    }
+    const k = Number(areaEl('sign').value) || 1;
+    return { plants: p === '' ? '' : k * Number(p), ha: a === '' ? '' : k * r3(Number(a)) };
+}
+function listEntries() {
+    const rows = me && me.can && me.can.E ? deptRows().filter(r => !rowLocked(r)).sort((a, b) => dayOf(b).localeCompare(dayOf(a))) : [];
+    const sel = areaEl('viewDate');
+    sel.innerHTML = '<option value="">New entry (cumulative)</option>' + rows.map(r => `<option value="${rptEsc(String(r.id))}">${entDMY(r.date)} - ${Number(r.no_of_plants || 0).toLocaleString('en-IN')} plants, ${Number(r.area_ha || 0).toFixed(3)} Ha - ${rptEsc(r.source_of_plants || '')}</option>`).join('');
+    sel.value = areaEl('hiddenId').value;
+}
+function prevShow() {
+    const set = (id, v) => { areaEl(id).value = v; };
+    const signed = (v, dp) => v === '' ? '' : (v > 0 ? '+' : '') + v.toLocaleString('en-IN', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+    if (areaEl('hiddenId').value && !picked()) areaEl('hiddenId').value = '';   // the entry was deleted
+    const old = picked(), t = prevTotals();
+    listEntries();
+    areaEl('sign').querySelector('[value="d"]').disabled = !!old;
+    if (byDiff() && !areaTyped) calcArea();
+    const has = !!areaEl('dept').value, e = entryNow(), diff = !!old || byDiff();
+    const prev = old ? { plants: Number(old.no_of_plants || 0), ha: r3(Number(old.area_ha || 0)) } : t;
+    set('prevPlants', has ? prev.plants.toLocaleString('en-IN') : '');
+    set('prevHa', has ? prev.ha.toFixed(3) : '');
+    set('prevAc', has ? (prev.ha * ACRES_PER_HA).toFixed(3) : '');
+    // correcting an entry: Now - Previous; new entry: Previous + Now
+    const k = old ? -1 : byDiff() ? 0 : 1, fmt = (v, dp) => diff ? signed(v, dp) : v === '' ? '' : v.toLocaleString('en-IN', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+    const rP = has && e.plants !== '' ? e.plants + k * prev.plants : '';
+    const rH = has && e.ha !== '' ? r3(e.ha + k * prev.ha) : '';
+    set('diffPlants', fmt(rP, 0));
+    set('diffHa', fmt(rH, 3));
+    set('diffAc', rH === '' ? '' : fmt(rH * ACRES_PER_HA, 3));
+    areaEl('prevTitle').textContent = old ? 'Previous - selected entry' : 'Previous - total so far';
+    areaEl('nowTitle').textContent = old ? 'Now - corrected figures' : byDiff() ? 'Now - total to date' : areaEl('sign').value === '-1' ? 'Now - to subtract' : 'Now - to add';
+    areaEl('resTitle').textContent = diff ? 'Difference' : 'New total';
+    areaEl('plants').placeholder = old ? 'Correct figure' : byDiff() ? 'Total to date' : 'e.g. 6250';
+    areaEl('areaHint').textContent = 'Area is worked out from the plants; you can also type it.';
+    document.querySelectorAll('.nx-seg button').forEach(x => {
+        x.classList.toggle('on', x.dataset.v === areaEl('sign').value);
+        x.setAttribute('aria-pressed', x.dataset.v === areaEl('sign').value);
+        x.disabled = x.dataset.v === 'd' && !!old;
+    });
+    areaEl('prevNote').textContent = old ? 'Saving replaces this entry with the Now figures.'
+        : !has ? 'Choose a department to see its previous total.'
+        : t.n ? t.n + (t.n === 1 ? ' entry' : ' entries') + ' up to ' + entDMY(t.last) : 'No previous entry for this department.';
+}
+// open a saved entry ('' = back to a new entry); Now is left empty
+function pickEntry(id) {
+    areaEl('hiddenId').value = id;
+    const r = picked();
+    if (r) {
+        areaEl('date').value = dayOf(r);
+        areaEl('landType').value = r.land_type || '';
+        fillSources(r.source_of_plants);
+    } else areaEl('hiddenId').value = '';
+    ['plants', 'area', 'areaAc'].forEach(k => { areaEl(k).value = ''; });
+    areaTyped = false;
+    areaEl('sign').value = r && Number(r.no_of_plants) < 0 ? '-1' : '1';
+    areaEl('formTitle').innerText = r ? 'Edit Record' : 'New Entry';
+    prevShow();
+}
+document.querySelectorAll('.nx-seg button').forEach(x => x.addEventListener('click', () => {
+    if (areaEl('sign').value === x.dataset.v) return;
+    areaEl('sign').value = x.dataset.v; areaEl('sign').dispatchEvent(new Event('change', { bubbles: true }));
+}));
+let lastSign = '1';
+areaEl('sign').addEventListener('change', e => {      // Now means something else under Difference: start it again
+    if (e.target.value === 'd' || lastSign === 'd') { ['plants', 'area', 'areaAc'].forEach(k => { areaEl(k).value = ''; }); areaTyped = false; }
+    lastSign = e.target.value;
+});
+areaEl('plantForm').addEventListener('reset', () => { lastSign = '1'; });
+areaEl('viewDate').addEventListener('change', e => pickEntry(e.target.value));
+areaEl('dept').addEventListener('change', () => { if (areaEl('hiddenId').value) pickEntry(''); });
+['input', 'change'].forEach(ev => areaEl('plantForm').addEventListener(ev, prevShow));
+areaEl('plantForm').addEventListener('reset', () => setTimeout(prevShow));
 
         // New Entry panel: expanded, or collapsed to an icon strip that opens while the pointer is over it
         // the visible left bar is fixed to the full height of the screen, so the page (header included) moves right by its width
@@ -1717,6 +1930,8 @@ document.getElementById('plantForm').addEventListener('reset', () => { areaTyped
             id = id || 'neSide';
             const side = document.getElementById(id); if (!side) return;
             side.classList.toggle('collapsed', on); sideSync();
+            if (id === 'neSide') neByHover = false;
+            if (id === 'neSide') neMenuSync();
             if (on && document.activeElement && document.activeElement.blur) document.activeElement.blur();
             const t = side.querySelector('.ne-collapse'); if (t) t.title = on ? 'Pin open' : 'Collapse (hover the strip to peek)';
             try { localStorage.setItem(id + 'Collapsed', on ? '1' : '0'); } catch (e) { /* storage unavailable */ }
@@ -1756,8 +1971,42 @@ document.getElementById('plantForm').addEventListener('reset', () => { areaTyped
             items.push({ label: 'Share / Export', icon: 'fa-share-square', go: () => expOpen() });
             navBuild('rptSide', items);
         }
+        // the menu button names what a click will do
+        function neMenuSync() {
+            const b = document.getElementById('neMenuBtn'), off = document.getElementById('neSide').classList.contains('collapsed');
+            b.textContent = off ? '\u00bb Expand New Entry' : '\u00ab Collapse New Entry';
+            b.setAttribute('aria-expanded', !off);
+        }
+        // New Entry opens while the mouse is on its menu button or panel, and closes on moving away. A click keeps it open.
+        let neOpenT = 0, neShutT = 0, neByHover = false;
+        const neEl = () => document.getElementById('neSide');
+        function neMenuHover(e) {
+            if (e.pointerType !== 'mouse') return;
+            clearTimeout(neShutT); clearTimeout(neOpenT);
+            if (neEl().classList.contains('collapsed')) neOpenT = setTimeout(() => { neCollapse(false); neByHover = true; }, 250);
+        }
+        function neShutLater(ms) {
+            clearTimeout(neShutT);
+            neShutT = setTimeout(() => {
+                const side = neEl(), btn = document.getElementById('neMenuBtn');
+                // never close under the mouse, or while a field of the form is being filled in
+                if (neByHover && !side.matches(':hover') && !btn.matches(':hover') && !side.contains(document.activeElement)) neCollapse(true);
+            }, ms);
+        }
+        function neMenuLeave(e) { if (e.pointerType !== 'mouse') return; clearTimeout(neOpenT); neShutLater(1200); }   // time to reach the form
+        function neMenuClick() {
+            clearTimeout(neOpenT); clearTimeout(neShutT);
+            if (neByHover && !neEl().classList.contains('collapsed')) neByHover = false;     // keep it open
+            else neToggle('neSide');
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            neEl().addEventListener('pointerenter', () => clearTimeout(neShutT));
+            neEl().addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') neShutLater(350); });
+            neEl().addEventListener('focusout', () => neShutLater(350));
+        });
         const neToggle = id => neCollapse(!document.getElementById(id).classList.contains('collapsed'), id);
         document.addEventListener('DOMContentLoaded', () => ['neSide', 'locSide'].forEach(id => { try { if (localStorage.getItem(id + 'Collapsed') === '1' || (id === 'neSide' && localStorage.getItem('neCollapsed') === '1')) neCollapse(true, id); else if (localStorage.getItem(id + 'Collapsed') === null && innerWidth < 1500) { neCollapse(true, id); localStorage.removeItem(id + 'Collapsed'); } } catch (e) { /* ignore */ } }));
+        document.addEventListener('DOMContentLoaded', () => neCollapse(true, 'neSide'));
         function editRecord(id) {
             neCollapse(false);
     const rec = allData.find(r => r.id == id);
@@ -1774,16 +2023,8 @@ document.getElementById('plantForm').addEventListener('reset', () => { areaTyped
         return; 
     }
     
-    document.getElementById('hiddenId').value = rec.id;
     document.getElementById('dept').value = rec.department;
-    document.getElementById('date').value = rec.date.substring(0,10);
-    document.getElementById('area').value = rec.area_ha;
-    document.getElementById('plants').value = rec.no_of_plants;
-    // an older record has no land type: its saved area stays until one is chosen
-    document.getElementById('landType').value = rec.land_type || '';
-    areaTyped = false; showAcres();
-    fillSources(rec.source_of_plants);
-    document.getElementById('formTitle').innerText = "Edit Record";
+    pickEntry(String(rec.id));
     window.scrollTo({top: 0, behavior: 'smooth'});
 }
                
@@ -2032,6 +2273,7 @@ const rptCap = s => s.charAt(0) + s.slice(1).toLowerCase();
 const rptMon = (y, m) => rptCap(RPT_MONTHS[m - 1].slice(0, 3)) + ' ' + y;
 
 function showView(v) {
+    document.getElementById('neMenuBtn').classList.toggle('hidden', v !== 'entries');
     const views = { entries: 'entryView', report: 'reportView', locations: 'locView', admin: 'admView', tickets: 'tktView', targets: 'tgtView' }, tabs = { entries: 'tabEntries', report: 'tabReport', locations: 'tabLoc', admin: 'tabAdmin', tickets: 'tabTickets', targets: 'tabTargets' };
     Object.keys(views).forEach(k => {
         document.getElementById(views[k]).classList.toggle('hidden', k !== v);
@@ -3139,11 +3381,12 @@ function nbTotal() {
 /* copy one row into the New Entry form to review / adjust before saving */
 function nbUse(i) {
     const r = nbRows[i], f = id => document.getElementById(id);
-    f('dept').value = nbEl('nbDept').value;
+    if (f('hiddenId').value) pickEntry('');
+    f('dept').value = nbEl('nbDept').value; f('sign').value = '1';
     f('date').value = r.date; f('plants').value = r.plants; f('landType').value = nbEl('nbLand').value;
     if (r.nursery && ![...f('source').options].some(o => o.value === r.nursery)) { const o = document.createElement('option'); o.value = o.textContent = r.nursery; f('source').appendChild(o); }
     f('source').value = r.nursery || '';
-    areaTyped = false; calcArea(); nbClose();
+    areaTyped = false; calcArea(); prevShow(); nbClose();
 }
 async function nbImport() {
     if (!(me && me.admin)) return;
@@ -5233,6 +5476,7 @@ function dcDraw() {
     const sel = dcDept ? rows.filter(r => dcKey(r.name) === dcKey(dcDept)) : rows;
     const t = sel.reduce((a, r) => ({ name: '', ta: a.ta + r.ta, tp: a.tp + r.tp, aa: a.aa + r.aa, ap: a.ap + r.ap }), { ta: 0, tp: 0, aa: 0, ap: 0 }), b = dcBal(t);
     const cell = (v, neg) => `<b class="dc-v${neg && v < -0.0005 ? ' neg' : ''}">${dcF(v)}</b>`;
+    const pc = (v, neg) => `<b class="dc-v${neg && v < -0.5 ? ' neg' : ''}">${entNos() ? entP(v) : dcF(v / 1e5)}</b>`;
     c.innerHTML = `<div class="kp-h"><span class="kp-ic"><i class="fas fa-building"></i></span><span>Department / Agency</span></div>
       <div style="display:flex;gap:6px;margin:8px 0">
         <select id="dcDept" onchange="dcDept=this.value;dcDraw()" class="p-1 rounded text-xs" style="flex:1;min-width:0;color:#111">
@@ -5241,7 +5485,7 @@ function dcDraw() {
       <div class="dc-g">
         <span class="dc-h">Target</span><span class="dc-h">Achieved</span><span class="dc-h">Balance</span>
         <span class="dc-l">Area <small>(Ha)</small></span>${cell(t.ta)}${cell(t.aa)}${cell(b.a, 1)}
-        <span class="dc-l">Plants <small>(Lakhs)</small></span>${cell(t.tp / 1e5)}${cell(t.ap / 1e5)}${cell(b.p / 1e5, 1)}</div>
+        <span class="dc-l">Plants <small>(${entNos() ? 'No.' : 'Lakhs'})</small></span>${pc(t.tp)}${pc(t.ap)}${pc(b.p, 1)}</div>
       <div class="kp-cap">${dcDept ? rptEsc(dcDept) : 'Selected departments'} · ${dcYear === 'all' ? 'all years' : dcYears[Number(dcYear)]} target; achievement is all entries</div>
       <button type="button" onclick="dcAll()" class="ne-btn sm" style="margin-top:8px;width:100%;color:#14532d">All departments table</button>`;
 }
@@ -5249,12 +5493,13 @@ function dcAll() {
     dcClose();
     const rows = dcRows(), tot = rows.reduce((a, r) => ({ ta: a.ta + r.ta, tp: a.tp + r.tp, aa: a.aa + r.aa, ap: a.ap + r.ap }), { ta: 0, tp: 0, aa: 0, ap: 0 });
     const n = (v, neg) => `<td class="p-2" style="text-align:right;font-variant-numeric:tabular-nums;${neg && v < -0.0005 ? 'color:#b91c1c' : ''}">${dcF(v)}</td>`;
-    const line = (r, bold) => { const b = dcBal(r); return `<tr style="border-top:1px solid #e5e7eb;${bold ? 'font-weight:700;background:#e8f5e9' : ''}"><td class="p-2">${rptEsc(r.name)}</td>${n(r.ta)}${n(r.aa)}${n(b.a, 1)}${n(r.tp / 1e5)}${n(r.ap / 1e5)}${n(b.p / 1e5, 1)}</tr>`; };
+    const pn = (v, neg) => `<td class="p-2" style="text-align:right;font-variant-numeric:tabular-nums;${neg && v < -0.5 ? 'color:#b91c1c' : ''}">${entNos() ? entP(v) : dcF(v / 1e5)}</td>`;
+    const line = (r, bold) => { const b = dcBal(r); return `<tr style="border-top:1px solid #e5e7eb;${bold ? 'font-weight:700;background:#e8f5e9' : ''}"><td class="p-2">${rptEsc(r.name)}</td>${n(r.ta)}${n(r.aa)}${n(b.a, 1)}${pn(r.tp)}${pn(r.ap)}${pn(b.p, 1)}</tr>`; };
     const back = document.createElement('div'); back.id = 'dcModal';
     back.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px';
     back.innerHTML = `<div class="bg-white rounded-xl p-5 text-gray-800" style="max-width:900px;width:100%;max-height:90vh;overflow:auto">
       <h3 class="font-bold text-green-900" style="font-size:1.1rem">Department / Agency - Target, Achievement and Balance (${dcYear === 'all' ? 'all years' : dcYears[Number(dcYear)]})</h3>
-      <table class="w-full text-sm" style="border-collapse:collapse;margin-top:10px"><thead><tr style="background:#e8f5e9"><th rowspan="2" class="p-2" style="text-align:left">Department / Agency</th><th colspan="3" class="p-2">Area (Ha)</th><th colspan="3" class="p-2">No. of plants (Lakhs)</th></tr>
+      <table class="w-full text-sm" style="border-collapse:collapse;margin-top:10px"><thead><tr style="background:#e8f5e9"><th rowspan="2" class="p-2" style="text-align:left">Department / Agency</th><th colspan="3" class="p-2">Area (Ha)</th><th colspan="3" class="p-2">No. of plants${entNos() ? '' : ' (Lakhs)'}</th></tr>
       <tr style="background:#e8f5e9"><th class="p-2">Target</th><th class="p-2">Achieved</th><th class="p-2">Balance</th><th class="p-2">Target</th><th class="p-2">Achieved</th><th class="p-2">Balance</th></tr></thead>
       <tbody>${rows.map(r => line(r)).join('') || '<tr><td class="p-2" colspan="7">No data.</td></tr>'}${rows.length > 1 ? line(Object.assign({ name: 'Total' }, tot), true) : ''}</tbody></table>
       <div style="text-align:right;margin-top:12px"><button type="button" class="ne-btn sm" onclick="dcClose()">Close</button></div></div>`;

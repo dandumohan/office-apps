@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Kalam&family=Merriweather&family=Noto+Sans+Telugu&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
@@ -133,8 +134,14 @@
         .slip.sl-office { --sl-bg: #e3f0ff; --sl-bd: #b3d3f5; --sl-tx: #12345b; --sl-act: #1f5a96; --sl-rule: #a9c8ea; --sl-shadow: rgba(20, 60, 110, .08); }
         .slip.sl-personal { --sl-bg: #e4f5e5; --sl-bd: #b4dcb7; --sl-tx: #1b4a20; --sl-act: #2c7a34; --sl-rule: #a6d2a9; --sl-shadow: rgba(20, 90, 30, .08); }
         /* Ruled paper: lined text area with a red margin line */
-        body.slips-ruled .slip-text { line-height: 22px; padding-left: 10px; border-left: 2px solid #e9a3a3;
-            background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 21px, var(--sl-rule) 21px, var(--sl-rule) 22px); }
+        body.slips-ruled .slip-text { line-height: var(--slip-line); padding-left: 10px; border-left: 2px solid #e9a3a3;
+            background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--slip-line) - 1px), var(--sl-rule) calc(var(--slip-line) - 1px), var(--sl-rule) var(--slip-line)); }
+        /* Chosen slip font and size */
+        :root { --slip-font: 'IBM Plex Sans', system-ui, sans-serif; --slip-size: 14px; --slip-line: 22px; }
+        .slip .slip-text, #noteText, #slipEdit { font-family: var(--slip-font); font-size: var(--slip-size); line-height: var(--slip-line); }
+        #noteText.slip-input { height: calc(var(--slip-line) + 16px); }
+        .paper-opt .slip-pick { width: 150px; height: 32px; font-size: 13px; }
+        .paper-opt .slip-pick-size { width: 80px; }
         .paper-opt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 12.5px; color: var(--ink-2); }
         .paper-opt .seg { display: inline-flex; padding: 3px; background: var(--col); border-radius: 8px; gap: 2px; }
         .paper-opt .seg button { border: 0; background: none; padding: 5px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
@@ -366,7 +373,10 @@
         button.mark { width: 100%; height: 34px; border: 0; padding: 0; background: none; }
         button.mark:hover { background: var(--accent-soft); }
         .att .P { color: var(--done); } .att .A { color: var(--high); } .att .L { color: var(--prog); } .att .H { color: #7c3aed; } .att .OH, .att-flags .OH { color: #0e7490; }
-        .flag-in { display: inline-block; width: 18px; height: 12px; vertical-align: -1px; box-shadow: 0 0 0 1px rgba(23, 32, 51, .25); }
+        .flag-in { display: inline-block; width: 23px; height: 23.5px; vertical-align: -7px; overflow: visible; filter: drop-shadow(0 0 1px rgba(23, 32, 51, .55)); }
+        .flag-in g[style] { animation: flagWave 1.4s ease-in-out infinite; }
+        @keyframes flagWave { 0%, 100% { transform: translateY(calc(var(--amp) * -1)); } 50% { transform: translateY(var(--amp)); } }
+        @media (prefers-reduced-motion: reduce) { .flag-in g[style] { animation: none; } }
         .att thead .flag-in, .day-date .flag-in { display: block; margin: 3px auto 0; }
         .att-group .ci-who { width: 230px; max-width: 100%; height: 38px; font-size: 14px; }
         .ci-today { overflow-x: auto; }
@@ -425,6 +435,24 @@
             .rp-table tr { break-inside: avoid; }
             .rp-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
+
+        /* ---------- Formatting toolbar ---------- */
+        .fmt { min-width: 0; }
+        .fmt-bar { display: none; flex-wrap: wrap; align-items: center; gap: 2px; margin-bottom: 4px; }
+        .fmt.open .fmt-bar, .fmt.editing .fmt-bar { display: flex; }
+        .fmt-bar button { min-width: 28px; height: 28px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink-2); font-size: 13px; }
+        .fmt-bar button:hover { background: var(--accent-soft); }
+        .fmt-bar .ink span { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; }
+        .fmt-gap { width: 6px; }
+        .fmt-view { display: none; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 24px; }
+        .fmt.has-fmt .fmt-view { display: block; margin-top: 4px; padding: 6px 10px; border: 1px dashed var(--line); border-radius: 8px; background: #fff; }
+        .day-fmt.has-fmt:not(.editing) textarea.note-area { display: none; }
+        .day-fmt.has-fmt:not(.editing) .fmt-view { margin-top: 0; border-style: solid; border-color: transparent; background: #fafbfc; cursor: text; }
+        .ruled .day-fmt.has-fmt:not(.editing) .fmt-view { padding-top: 0; padding-bottom: 0; border-left: 2px solid #e9a3a3; border-radius: 0; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 23px, #d5ddea 23px, #d5ddea 24px); }
+        .slip-form .fmt { flex: 1; }
+        .slip-form .slip-input { width: 100%; }
+        .slip-form .fmt-view, .modal .fmt-view { font-family: var(--slip-font); font-size: var(--slip-size); line-height: var(--slip-line); }
+        @media (max-width: 560px) { .slip-form .fmt { flex: none; } }
 
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     </style>
@@ -539,7 +567,11 @@
             <div id="notesHead"></div>
             <div id="notesBody">
                 <div class="slip-form bullet-wrap">
-                    <textarea id="noteText" class="input slip-input" rows="1" placeholder="Jot something down..." oninput="grow(this)" onkeydown="slipKeys(event)"></textarea>
+                    <div class="fmt open" id="noteFmt">
+                        <div id="noteBar"></div>
+                        <textarea id="noteText" class="input slip-input" rows="1" placeholder="Jot something down..." oninput="grow(this)" onkeydown="slipKeys(event)"></textarea>
+                        <div class="fmt-view" aria-label="Preview"></div>
+                    </div>
                     <button type="button" class="btn btn-ghost" onclick="toggleBullets(this)">• Bullets</button>
                     <select id="noteSection" class="input" style="width:140px;flex-shrink:0" aria-label="Section">
                         <option value="office">Office</option>
@@ -554,6 +586,10 @@
                         <button id="paperPlain" onclick="setRuled(false)">Unruled</button>
                         <button id="paperRuled" onclick="setRuled(true)">Ruled</button>
                     </span>
+                    <label for="slipFont">Font</label>
+                    <select id="slipFont" class="input slip-pick" onchange="setSlipStyle()"></select>
+                    <label for="slipSize">Size</label>
+                    <select id="slipSize" class="input slip-pick slip-pick-size" onchange="setSlipStyle()"></select>
                     <span class="legend">
                         <span><i class="dot" style="background:#3b82c4"></i>Office</span>
                         <span><i class="dot" style="background:#d9a400"></i>General</span>
@@ -761,6 +797,37 @@
             try { localStorage.setItem('kanban_slips_ruled', v ? '1' : '0'); } catch (e) {}
             applyRuled();
         }
+        // Font and size for slips (remembered in this browser)
+        const SLIP_FONTS = [
+            ['default', 'Default', "'IBM Plex Sans', system-ui, sans-serif"],
+            ['serif', 'Serif', "Merriweather, Georgia, serif"],
+            ['hand', 'Handwriting', "Kalam, 'Comic Sans MS', cursive"],
+            ['type', 'Typewriter', "'Courier Prime', 'Courier New', monospace"],
+            ['telugu', 'Telugu', "'Noto Sans Telugu', 'IBM Plex Sans', sans-serif"]
+        ];
+        const SLIP_SIZES = [12, 14, 16, 18, 20, 24];
+        let slipStyle = { font: 'default', size: 14 };
+        try { Object.assign(slipStyle, JSON.parse(localStorage.getItem('kanban_slip_style')) || {}); } catch (e) {}
+        function applySlipStyle() {
+            const font = SLIP_FONTS.find(f => f[0] === slipStyle.font) || SLIP_FONTS[0];
+            const size = SLIP_SIZES.includes(slipStyle.size) ? slipStyle.size : 14;
+            const root = document.documentElement.style;
+            root.setProperty('--slip-font', font[2]);
+            root.setProperty('--slip-size', size + 'px');
+            root.setProperty('--slip-line', Math.round(size * 1.6) + 'px');
+            const fontSel = document.getElementById('slipFont'), sizeSel = document.getElementById('slipSize');
+            if (!fontSel.options.length) {
+                fontSel.innerHTML = SLIP_FONTS.map(f => `<option value="${f[0]}">${f[1]}</option>`).join('');
+                sizeSel.innerHTML = SLIP_SIZES.map(n => `<option value="${n}">${n} px</option>`).join('');
+            }
+            fontSel.value = font[0]; sizeSel.value = size;
+        }
+        function setSlipStyle() {
+            slipStyle = { font: document.getElementById('slipFont').value, size: Number(document.getElementById('slipSize').value) };
+            try { localStorage.setItem('kanban_slip_style', JSON.stringify(slipStyle)); } catch (e) {}
+            applySlipStyle();
+            const box = document.getElementById('noteText'); if (box.value) grow(box); else box.style.height = '';
+        }
         const secOf = k => NOTE_SECTIONS.some(x => x.key === k) ? k : 'general';
         // Browser copy of each slip's section: used when the notes table has no "section" column yet
         function noteSecLocal() { try { return JSON.parse(localStorage.getItem('kanban_note_sections')) || {}; } catch (e) { return {}; } }
@@ -787,7 +854,7 @@
                 noteMsg(NOTE_SYNC_HINT, true);
             }
             if (res.data && res.data[0]) saveNoteSec(res.data[0].id, sec);
-            el.value = ''; el.style.height = '';
+            el.value = ''; el.style.height = ''; showFmt(el);
             loadNotes();
         }
 
@@ -872,13 +939,15 @@
                 <form onsubmit="saveSlipEdit(event, '${n.id}')">
                     <div class="bullet-wrap">
                         <button type="button" class="text-btn" onclick="toggleBullets(this)">• Bullets</button>
+                        <div class="fmt open">${fmtBar()}
                         <textarea id="slipEdit" class="input note-area" rows="4" aria-label="Slip text" oninput="grow(this)" onkeydown="noteKeys(event)">${esc(n.text)}</textarea>
+                        <div class="fmt-view">${fmt(n.text)}</div></div>
                     </div>
                     <p id="modalMsg" class="login-msg" style="margin:0;text-align:left"></p>
                     <div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
                 </form>`);
             const el = document.getElementById('slipEdit');
-            grow(el); el.focus(); el.setSelectionRange(el.value.length, el.value.length);
+            showFmt(el); grow(el); el.focus(); el.setSelectionRange(el.value.length, el.value.length);
         }
         async function saveSlipEdit(e, id) {
             e.preventDefault();
@@ -900,7 +969,7 @@
                 </select>`;
             return `<div class="slip sl-${n.section} ${compact ? 'slip-compact' : ''}" ${compact ? '' : `data-id="${n.id}"`}>
                 ${compact ? '' : `<span class="slip-grip" title="Drag to another section" aria-label="Drag handle">⠿</span>`}
-                <p class="slip-text">${esc(n.text)}</p>
+                <p class="slip-text">${fmt(n.text)}</p>
                 <div class="slip-actions">
                     ${moveSel}
                     <button onclick="pinNote('${n.id}')" title="${n.pinned ? 'Unpin' : 'Pin on top'}" class="${n.pinned ? 'is-pinned' : ''}">${n.pinned ? 'Unpin' : 'Pin'}</button>
@@ -912,6 +981,9 @@
 
         function renderNotes() {
             applyRuled();
+            applySlipStyle();
+            const bar0 = document.getElementById('noteBar');
+            if (!bar0.innerHTML) bar0.innerHTML = fmtBar();
             const pinned = notes.filter(n => n.pinned);
             const bar = document.getElementById('pinned');
             bar.classList.toggle('hidden', !pinned.length);
@@ -1687,8 +1759,10 @@
         function entry(key, tag) {
             return `<div class="entry">
                 <div class="entry-head"><span class="tag" style="--tc:${topicColor(keyTopic(key))}">${esc(tag)}</span><button class="text-btn" onclick="toggleBullets(this)">• Bullets</button></div>
+                <div class="fmt day-fmt ${isFormatted(diary[key] || '') ? 'has-fmt' : ''}">${fmtBar()}
                 <textarea class="input note-area" rows="1" data-key="${esc(key)}" aria-label="${esc(toDMY(keyDay(key)) + ' ' + topicName(keyTopic(key)))}" placeholder="Add a note..."
                     oninput="typeNote(this.dataset.key, this.value); grow(this)" onkeydown="noteKeys(event)" onblur="saveNote(this.dataset.key)">${esc(diary[key] || '')}</textarea>
+                <div class="fmt-view" onclick="editFmt(this)">${fmt(diary[key] || '')}</div></div>
             </div>`;
         }
 
@@ -1713,7 +1787,7 @@
             const key = noteKey(sel.dataset.day, sel.value);
             dOpen[key] = true; renderDiary();
             const el = [...document.querySelectorAll('#dayList textarea')].find(x => x.dataset.key === key);
-            if (el) el.focus();
+            if (el) focusArea(el);
         }
 
         const shownDate = () => dPicked || todayKey();
@@ -1773,7 +1847,7 @@
             list.innerHTML = html || `<p class="empty">No notes here yet. Choose "Day wise" and a month to add one.</p>`;
             list.querySelectorAll('textarea').forEach(grow);
             const el = keep && [...list.querySelectorAll('textarea')].find(x => x.dataset.key === keep.key);
-            if (el) { el.focus({ preventScroll: true }); el.setSelectionRange(keep.s, keep.e); }
+            if (el) { focusArea(el); el.setSelectionRange(keep.s, keep.e); }
         }
 
         function pickTopic(i) { dTopic = i < 0 ? null : allTopics()[i]; dOpen = {}; renderDiary(); }
@@ -1805,7 +1879,7 @@
         function goToday() {
             showDate(todayKey()).then(() => {
                 const box = document.querySelector('#dayList textarea');
-                if (box) box.focus();
+                if (box) focusArea(box);
             });
         }
 
@@ -1978,7 +2052,15 @@
         // Republic Day and Independence Day, every year, shown with the national flag
         const NATIONAL = { '01-26': 'Republic Day', '08-15': 'Independence Day' };
         const nationalDay = day => NATIONAL[day.slice(5)] || '';
-        const FLAG_IN = '<svg class="flag-in" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#ff9933"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#138808"/><g fill="none" stroke="#000080"><circle cx="9" cy="6" r="1.6" stroke-width=".45"/><path stroke-width=".2" d="M7.4 6h3.2M9 4.4v3.2M7.87 4.87l2.26 2.26M10.13 4.87 7.87 7.13"/></g></svg>';
+        const FLAG_ART = '<rect width="18" height="4" fill="#ff9933"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#138808"/><g fill="none" stroke="#000080"><circle cx="9" cy="6" r="1.6" stroke-width=".45"/><path stroke-width=".2" d="M7.4 6h3.2M9 4.4v3.2M7.87 4.87l2.26 2.26M10.13 4.87 7.87 7.13"/></g>';
+        // the flag is cut into thin upright strips that rise and fall one after another, so it waves
+        // pole with a gold knob, and the hoisting rope tied off near the foot
+        const FLAG_POLE = '<path d="M-2.6 -1V19" stroke="#6b7280" stroke-width="1.2" stroke-linecap="round"/><circle cx="-2.6" cy="-1.7" r="1.1" fill="#d4a017"/><path d="M-4.6 19.3h4" stroke="#4b5563" stroke-width="1.2" stroke-linecap="round"/>'
+            + '<path d="M-2.2 -0.8C-0.9 4 -1 10 -2.4 15.2m-1 -.5 2 1m-2 0 2-1" fill="none" stroke="#8b5e34" stroke-width=".4"/>';
+        // threads holding the top and bottom corners of the flag to the pole
+        const FLAG_TIES = '<g style="--amp:0.35px;animation-delay:-1.40s"><path d="M-2.6 -.5 0 .4M-2.6 12.5 0 11.6" stroke="#8b5e34" stroke-width=".5"/></g>';
+        const FLAG_IN = '<svg class="flag-in" viewBox="-5 -3 23 23.5" aria-hidden="true">' + FLAG_POLE + FLAG_TIES + Array.from({ length: 9 }, (_, i) =>
+            `<g style="--amp:${(0.35 + i * 0.12).toFixed(2)}px;animation-delay:${(i * 0.14 - 1.4).toFixed(2)}s"><svg x="${i * 2}" y="0" width="2.15" height="12" viewBox="${i * 2} 0 2.15 12">${FLAG_ART}</svg></g>`).join('') + '</svg>';
         // Sundays, second Saturdays and the two national days show H without being entered
         const isWeeklyOff = day => { const [y, m, d] = day.split('-').map(Number), date = new Date(y, m - 1, d); return date.getDay() === 0 || isSecondSaturday(date) || !!nationalDay(day); };
         const statusOf = (person, day) => aMarks[aKey(person, day)] || (isWeeklyOff(day) ? 'H' : '');
@@ -2519,7 +2601,7 @@
         }
 
         const rpTable = (head, rows, cls) => `<table class="rp-table ${cls || ''}"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
-            <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+            <tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td>${cls === 'rp-notes' && i === r.length - 1 ? fmt(c) : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 
         async function runReport() {
             if (!rp) return;
@@ -2594,11 +2676,94 @@
         function reportCSV() {
             if (!rp || !rp.head.length) return;
             const q = v => `"${String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`;
-            const rows = [rp.head, ...rp.rows, ...(rp.kind === 'attendance' && rp.detail ? [[], ...rp.detail] : [])];
+            const rows = [rp.head, ...(rp.kind === 'notes' ? rp.rows.map(r => r.map(plain)) : rp.rows), ...(rp.kind === 'attendance' && rp.detail ? [[], ...rp.detail] : [])];
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' }));
             a.download = `${rp.kind === 'notes' ? 'daily-notes' : 'attendance'}-report.csv`; a.click();
         }
+
+        // ---------- Text formatting for slips and daily notes ----------
+        // Stored as plain text with small marks: **bold** *italic* __underline__ ~~strike~~ {red}colour{/}
+        const INK = { red: '#c23b2e', blue: '#1d4ed8', green: '#15803d', orange: '#b45309', purple: '#7c3aed' };
+        const WRAPS = { bold: ['**', '**'], italic: ['*', '*'], underline: ['__', '__'], strike: ['~~', '~~'] };
+        const FMT_RULES = [
+            [/\{(red|blue|green|orange|purple)\}(.*?)\{\/\}/g, (m, c, t) => `<span style="color:${INK[c]}">${t}</span>`, '$2'],
+            [/\*\*\*(?=\S)(.*?[^\s*])\*\*\*/g, '<b><i>$1</i></b>', '$1'],
+            [/\*\*(?=\S)(.*?\S)\*\*/g, '<b>$1</b>', '$1'],
+            [/__(?=\S)(.*?\S)__/g, '<u>$1</u>', '$1'],
+            [/~~(?=\S)(.*?\S)~~/g, '<s>$1</s>', '$1'],
+            // a single * counts only at word edges, so 2*3*4 stays as typed
+            [/(^|[^\p{L}\p{N}*])\*(?=[^\s*])([^*\n]*[^\s*])\*(?![\p{L}\p{N}*])/gmu, '$1<i>$2</i>', '$1$2']
+        ];
+        // text is escaped first, so only the tags above can ever reach the page
+        const fmt = text => FMT_RULES.reduce((out, [re, html]) => out.replace(re, html), esc(text));
+        const plain = text => FMT_RULES.reduce((out, [re, , bare]) => out.replace(re, bare), String(text));
+        const isFormatted = text => fmt(text) !== esc(text);
+
+        const fmtBar = () => `<div class="fmt-bar" role="toolbar" aria-label="Text formatting" onmousedown="event.preventDefault()">
+            <button type="button" onclick="applyFmt(this,'bold')" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>
+            <button type="button" onclick="applyFmt(this,'italic')" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>
+            <button type="button" onclick="applyFmt(this,'underline')" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+            <button type="button" onclick="applyFmt(this,'strike')" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button>
+            <span class="fmt-gap"></span>
+            ${Object.entries(INK).map(([name, hex]) => `<button type="button" class="ink" onclick="applyFmt(this,'${name}')" title="${name} text" aria-label="${name} text"><span style="background:${hex}"></span></button>`).join('')}
+            <span class="fmt-gap"></span>
+            <button type="button" onclick="applyFmt(this,'clear')" title="Clear formatting" aria-label="Clear formatting">✕</button>
+        </div>`;
+
+        // Formats the selected text, or the whole current line when nothing is selected
+        function applyFmt(btn, kind) { formatArea(btn.closest('.fmt').querySelector('textarea'), kind); }
+        function formatArea(el, kind) {
+            const v = el.value;
+            let s = el.selectionStart, e = el.selectionEnd;
+            if (s === e) {
+                s = v.lastIndexOf('\n', s - 1) + 1;
+                e = v.indexOf('\n', s); if (e < 0) e = v.length;
+            }
+            const colour = !!INK[kind];
+            const [open, close] = colour ? [`{${kind}}`, '{/}'] : WRAPS[kind] || ['', ''];
+            // marks just outside the selection belong to it
+            if (open && v.slice(s - open.length, s) === open && v.slice(e, e + close.length) === close) { s -= open.length; e += close.length; }
+            const lines = v.slice(s, e).split('\n').map(line => {
+                const [, lead, body, tail] = line.match(/^(\s*(?:•\s*)?)(.*?)(\s*)$/);
+                if (!body) return line;
+                if (kind === 'clear') return lead + plain(body) + tail;
+                const already = body.startsWith(open) && body.endsWith(close) && body.length > open.length + close.length
+                    && !(kind === 'italic' && body.startsWith('**') && !body.startsWith('***'));
+                if (already) return lead + body.slice(open.length, -close.length) + tail;
+                return lead + open + (colour ? body.replace(/\{(\w+)\}|\{\/\}/g, '') : body) + close + tail;
+            });
+            const out = lines.join('\n');
+            el.focus();
+            el.value = v.slice(0, s) + out + v.slice(e);
+            el.setSelectionRange(s, s + out.length);
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        // the formatted result is shown under the box while typing, and in its place afterwards
+        function showFmt(el) {
+            const wrap = el.closest('.fmt'); if (!wrap) return;
+            wrap.classList.toggle('has-fmt', isFormatted(el.value));
+            wrap.querySelector('.fmt-view').innerHTML = fmt(el.value);
+        }
+        function focusArea(el) {
+            const wrap = el.closest('.fmt'); if (wrap) wrap.classList.add('editing');
+            grow(el); el.focus({ preventScroll: true });
+        }
+        function editFmt(view) {
+            const el = view.closest('.fmt').querySelector('textarea');
+            focusArea(el); el.setSelectionRange(el.value.length, el.value.length);
+        }
+        document.addEventListener('input', e => { if (e.target.matches('.fmt textarea')) showFmt(e.target); });
+        document.addEventListener('focusin', e => { if (e.target.matches('.fmt textarea')) { e.target.closest('.fmt').classList.add('editing'); grow(e.target); } });
+        document.addEventListener('focusout', e => {
+            const wrap = e.target.closest && e.target.closest('.fmt');
+            if (wrap && !wrap.contains(e.relatedTarget)) wrap.classList.remove('editing');
+        });
+        document.addEventListener('keydown', e => {
+            const kind = { b: 'bold', i: 'italic', u: 'underline' }[String(e.key).toLowerCase()];
+            if (kind && (e.ctrlKey || e.metaKey) && !e.altKey && e.target.matches('.fmt textarea')) { e.preventDefault(); formatArea(e.target, kind); }
+        });
 
         // ---------- Authentication ----------
         let channel = null;

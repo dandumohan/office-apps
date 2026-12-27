@@ -1014,7 +1014,7 @@
     .side-nav [data-acc="mbook"] { order: 110; } .side-nav [data-acc="overview"] { order: 111; } .side-nav [data-acc="acc"] { order: 112; } .side-nav [data-acc="bank"] { order: 113; } .side-nav [data-acc="mreports"] { order: 114; }
     .side-nav [data-acc="labour"] { order: 115; } .side-nav [data-lab="engagement"] { order: 116; } .side-nav [data-lab="mapping"] { order: 117; } .side-nav [data-lab="muster"] { order: 118; }
     .side-nav [data-acc="suppliers"] { order: 119; } .side-nav [data-sup="master"] { order: 120; } .side-nav [data-sup="mapping"] { order: 121; } .side-nav [data-sup="workorder"] { order: 122; } .side-nav [data-sup="qq"] { order: 123; } .side-nav [data-sup="payment"] { order: 124; }
-    .side-nav [data-top="nursery"] { order: 200; } .side-nav [data-nur="transactions"] { order: 201; } .side-nav [data-nur="planting"] { order: 202; }
+    .side-nav [data-top="campa"] { order: 150; } .side-nav [data-top="nursery"] { order: 200; } .side-nav [data-nur="transactions"] { order: 201; } .side-nav [data-nur="planting"] { order: 202; }
     .side-nav [data-top="establishment"] { order: 300; } .side-nav [data-top="vehicle"] { order: 400; } .side-nav [data-top="procurement"] { order: 500; }
     .side-nav [data-top="reports"] { order: 600; } .side-nav [data-report="establishment"] { order: 601; } .side-nav [data-report="scheme"] { order: 602; }
     /* the user name, Users and Log out now live in the sidebar's user row, so they are hidden in the header (kept in the page for the code that uses them) */
@@ -1050,8 +1050,8 @@
       #appScreen.side-collapsed > .side-nav { display: flex; }
     }
     /* ===== Blue side navigation: every main menu listed with its icon, groups open with a chevron and an indented, ruled sub-list ===== */
-    #appScreen > .side-nav { --side-bg: var(--accent); --side-ink: #ffffff; --side-soft: rgba(255,255,255,.78); --side-hover: rgba(255,255,255,.13); --side-on: rgba(255,255,255,.2); --side-rule: rgba(255,255,255,.45);
-      background: linear-gradient(180deg, var(--brand), var(--accent)); color: var(--side-ink); border-right: 0; padding: 12px 12px 0 12px; gap: 4px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.35) transparent; }
+    #appScreen > .side-nav { --side-bg: #0D4838; --side-ink: #ffffff; --side-soft: rgba(255,255,255,.78); --side-hover: rgba(255,255,255,.13); --side-on: rgba(255,255,255,.2); --side-rule: rgba(255,255,255,.45);
+      background: linear-gradient(180deg, #072D23 0%, #0D4838 55%, #145A44 100%); color: var(--side-ink); border-right: 1px solid rgba(0,0,0,.25); padding: 12px 12px 0 12px; gap: 4px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.35) transparent; }
     /* top row: only the collapse button (the old Menu 1/6 pager is not needed, all menus are listed) */
     #appScreen > .side-nav .side-label { justify-content: flex-end; padding: 2px 4px 16px; }
     #appScreen > .side-nav .side-label > :not(#sideCollapseBtn) { display: none !important; }
@@ -1063,7 +1063,7 @@
     #appScreen > .side-nav .tab-nav.level-1 .tab-btn:not(.active) { display: flex !important; align-items: center; gap: 16px; position: relative; color: var(--side-ink); background: none; box-shadow: none; padding: 11px 14px; font-size: 15px; font-weight: 500; border-radius: 10px; }
     #appScreen > .side-nav .tab-nav.level-1 .tab-btn svg { width: 22px; height: 22px; stroke-width: 1.6; }
     #appScreen > .side-nav .tab-nav.level-1 .tab-btn:hover { background: var(--side-hover); color: #fff; }
-    #appScreen > .side-nav .tab-nav.level-1 .tab-btn.active { background: var(--side-on); color: #fff; box-shadow: none; font-weight: 600; }
+    #appScreen > .side-nav .tab-nav.level-1 .tab-btn.active { background: var(--side-on); color: #fff; box-shadow: inset 3px 0 0 #E8B04B; font-weight: 600; }
     /* chevron on the menus that open a sub-list (up when open, down when closed) */
     #appScreen > .side-nav [data-top="accounts"]::after, #appScreen > .side-nav [data-top="nursery"]::after, #appScreen > .side-nav [data-top="reports"]::after {
       content: ''; margin-left: auto; width: 7px; height: 7px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); opacity: .85; flex: none; }
@@ -1081,7 +1081,7 @@
     #appScreen > .side-nav .side-user button { color: #fff; }
     #appScreen > .side-nav .side-user button:hover { background: var(--side-hover); }
     #appScreen > .side-nav .side-user .nm small, #appScreen > .side-nav .side-user .chev { color: var(--side-soft); }
-    #appScreen > .side-nav .side-user .av { background: #fff; color: var(--accent); }
+    #appScreen > .side-nav .side-user .av { background: #fff; color: #0D4838; }
 
     /* ===== Collapsed navigation (desktop): a slim icon-only rail instead of hiding the sidebar ===== */
     @media (min-width: 901px) {
@@ -1102,11 +1102,12 @@
     }
   
     /* ===== Countdown banner (text and date are editable with the pencil) ===== */
-    #appScreen[style*="block"] { grid-template-rows: auto auto 1fr; }
-    #appScreen[style*="block"] > .screen { grid-row: 3; }
-    #appScreen[style*="block"] > .side-nav { grid-row: 2 / span 2; }
+    #appScreen[style*="block"] { grid-template-rows: auto auto auto 1fr; }
+    #appScreen[style*="block"] > .screen { grid-row: 4; }
+    #appScreen[style*="block"] > .eco-banner { grid-column: 2; grid-row: 3; }
+    #appScreen[style*="block"] > .side-nav { grid-row: 2 / span 3; }
     #appScreen[style*="block"] > .cd-banner, #appScreen[style*="block"] > .cd-add { grid-column: 2; grid-row: 2; }
-    @media (max-width: 900px) { #appScreen[style*="block"] > .cd-banner, #appScreen[style*="block"] > .cd-add { grid-column: 1; } }
+    @media (max-width: 900px) { #appScreen[style*="block"] > .cd-banner, #appScreen[style*="block"] > .cd-add, #appScreen[style*="block"] > .eco-banner { grid-column: 1; } }
     .cd-banner { position: relative; box-sizing: border-box; width: calc(100% - 48px); max-width: 1352px; margin: 18px 24px 0; background: #673598; color: #fff; border-radius: 22px; padding: 18px 40px;
       display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; box-shadow: 0 6px 18px rgba(103, 53, 152, .22); }
     .cd-banner[hidden], .cd-add[hidden] { display: none !important; }
@@ -1317,7 +1318,7 @@
     html { -webkit-text-size-adjust: 100%; }
     body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); overflow-wrap: anywhere; }
     img, svg, canvas, video { max-width: 100%; }
-    #plantFrame, #fsrFrame, #nurtxnFrame, #mreportsFrame { height: calc(100dvh - 150px) !important; }
+    #plantFrame, #fsrFrame, #nurtxnFrame, #mreportsFrame, #campaFrame { height: calc(100dvh - 150px) !important; }
     #ov_updates_card { max-width: 100%; }
     /* big screens: keep forms and tables readable instead of stretching edge to edge */
     @media (min-width: 1700px) { #appScreen > .screen { max-width: 1560px; justify-self: center; width: 100%; } }
@@ -1409,6 +1410,29 @@
     .est-row > .est-stage-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; white-space: normal; overflow: visible; line-height: 1.25; }
     .est-stage-sub { font-size: 10.5px; color: #8a6d1d; font-weight: 600; letter-spacing: .01em; padding-left: 14px; white-space: normal; overflow: visible; }
     .est-stage-sub span { display: inline-block; margin-right: 4px; }
+
+    .est-spill { display: inline-block; margin-top: 2px; padding: 1px 8px; border-radius: 6px; background: #FFF4D6; border: 1px solid #E8C770; color: #7A5A00; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; white-space: normal; }
+    .est-spill.big { margin-top: 6px; font-size: 12px; padding: 3px 11px; }
+
+    .spill-pill { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 999px; background: #FFF4D6; border: 1px solid #E0B94F; color: #6B4E00; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+
+    /* ===== Green calendar and endangered-species strip (under the countdown banner) ===== */
+    .eco-banner { box-sizing: border-box; position: relative; width: calc(100% - 48px); max-width: 1352px; margin: 12px 24px 0; padding: 12px 20px; border-radius: 18px; color: #fff; display: flex; align-items: stretch; gap: 22px;
+      background: linear-gradient(120deg, #072D23 0%, #0D4838 55%, #16694F 100%); box-shadow: 0 6px 18px rgba(7, 45, 35, .22); border-bottom: 3px solid #E8B04B; }
+    .eco-leaf { flex: 0 0 auto; display: flex; align-items: center; color: #9BE0BC; }
+    .eco-col { flex: 1 1 0; min-width: 0; border-left: 1px solid rgba(255, 255, 255, .16); padding-left: 20px; }
+    .eco-col:nth-of-type(1) { border-left: 0; padding-left: 0; }
+    .eco-lab { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #E8B04B; margin-bottom: 3px; }
+    .eco-msg { font-size: 14px; line-height: 1.4; transition: opacity .35s; min-height: 40px; }
+    .eco-msg.out { opacity: 0; }
+    .eco-msg b { font-weight: 700; color: #fff; }
+    .eco-msg small { display: block; color: #BFE3D0; font-size: 12px; margin-top: 1px; }
+    .eco-chip { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .04em; vertical-align: 1px; background: rgba(232, 176, 75, .18); border: 1px solid #E8B04B; color: #F6D58E; }
+    .eco-chip.cr { background: rgba(255, 120, 100, .18); border-color: #FF8A78; color: #FFC1B7; }
+    .eco-more { align-self: center; flex: 0 0 auto; background: rgba(255, 255, 255, .1); color: #fff; border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; padding: 6px 15px; font-size: 12px; font-weight: 600; cursor: pointer; width: auto; }
+    .eco-more:hover { background: rgba(255, 255, 255, .2); }
+    @media (max-width: 900px) { .eco-banner { flex-wrap: wrap; width: calc(100% - 24px); margin: 10px 12px 0; gap: 10px 16px; } .eco-leaf { display: none; } .eco-col { flex: 1 1 100%; border-left: 0; padding-left: 0; } .eco-more { align-self: flex-start; } }
+    @media (prefers-reduced-motion: reduce) { .eco-msg { transition: none; } }
   </style>
 </head>
 <body>
@@ -1574,6 +1598,12 @@
         <div class="cd-boxes"><div class="cd-box"><b id="cdD">0</b><span>Days</span></div><div class="cd-box"><b id="cdH">00</b><span>Hours</span></div><div class="cd-box"><b id="cdM">00</b><span>Min</span></div><div class="cd-box"><b id="cdS">00</b><span>Sec</span></div></div></div>
     </div>
     <button type="button" class="cd-add" id="cdAddBtn" hidden>+ Show countdown banner</button>
+    <div class="eco-banner" id="ecoBanner" aria-live="polite">
+      <div class="eco-leaf" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C9 4 4 9.5 4 15.5c0 1.5.4 2.8 1 3.9C6.5 20 8 20 9 20c6 0 11-5 11-16Z"/><path d="M4 21c2-6 5-9 10-12"/></svg></div>
+      <div class="eco-col"><div class="eco-lab">Green calendar</div><div class="eco-msg" id="ecoCal"></div></div>
+      <div class="eco-col"><div class="eco-lab" id="ecoSpLab">Endangered spotlight</div><div class="eco-msg" id="ecoSp"></div></div>
+      <button type="button" class="eco-more" id="ecoMore" title="All days and species">View all</button>
+    </div>
     <div class="cd-ov" id="cdOv" hidden><div class="cd-dlg" role="dialog" aria-modal="true" aria-label="Edit countdown banner">
       <h3>Edit countdown banner</h3><p>Change the text and the date; the countdown follows the date and time you set (saved in this browser).</p>
       <label for="cdFL1">Line above the date</label><input type="text" id="cdFL1" maxlength="140">
@@ -1588,6 +1618,7 @@
     <div class="tab-nav level-1" id="topNav">
       <button class="tab-btn active" data-top="accounts" onclick="showTopTab('accounts')">Accounts</button>
       <button class="tab-btn" data-top="nursery" onclick="showTopTab('nursery')">Progress</button>
+      <button class="tab-btn" data-top="campa" onclick="showTopTab('campa')">CAMPA APO</button>
       <button class="tab-btn" data-top="establishment" onclick="showTopTab('establishment')">Establishment</button>
       <button class="tab-btn" data-top="vehicle" onclick="showTopTab('vehicle')">Vehicle</button>
       <button class="tab-btn" data-top="procurement" onclick="showTopTab('procurement')">Procurement &amp; Services</button>
@@ -2386,6 +2417,7 @@
           <button class="action" style="width:auto;" data-go-acc="mreports" onclick="showAccTab('mreports')" title="Mreports">Mreports</button>
           <button class="action" style="width:auto;" onclick="tbcOpen_()" title="Works charged and still to be charged, scheme-wise">To be Charged</button>
           <button class="action" style="width:auto;" onclick="stsOpen_()" title="Set every estimate's Status from the stage it has reached">Sync Status</button>
+          <button class="action" id="est_spill_btn" style="width:auto;" onclick="spillList_()" title="Estimates carried over into the next financial year">Spill over</button>
           <button class="action" style="width:auto;" data-go-acc="fsrest" onclick="showAccTab('fsrest')" title="FSR estimate entry">FSR Estimate</button>
           <button class="icon-btn" title="Refresh" onclick="refreshEstimateTable(true)">&#8635;</button></span>
         </div>
@@ -2417,6 +2449,10 @@
           <div class="field-row">
             <label>Workflow</label>
             <select id="est_filter_workflow" onchange="applyEstimateFilters()"><option value="">All</option></select>
+          </div>
+          <div class="field-row">
+            <label>Spill over</label>
+            <select id="est_filter_spill" onchange="applyEstimateFilters()"><option value="">All</option></select>
           </div>
           <div class="field-row">
             <label>Amounts</label>
@@ -2492,6 +2528,7 @@
 
     <div class="screen" id="screen-report-mreports"><iframe id="mreportsFrame" title="Mreports" style="width:100%;height:calc(100vh - 195px);min-height:520px;border:0;"></iframe></div>
 
+    <div class="screen" id="screen-campa"><iframe id="campaFrame" title="CAMPA APO" style="width:100%;height:calc(100vh - 150px);min-height:520px;border:0;"></iframe></div>
     <div class="screen" id="screen-planting"><iframe id="plantFrame" title="Planting" style="width:100%;height:calc(100vh - 150px);min-height:520px;border:0;"></iframe></div>
 
     <div class="screen" id="screen-fsrest"><iframe id="fsrFrame" title="FSR Estimate" style="width:100%;height:calc(100vh - 195px);min-height:520px;border:0;"></iframe></div>
@@ -4887,8 +4924,12 @@
      To release a new version: (1) raise `version` and `build` below, (2) add an entry at the TOP of
      APP_CHANGELOG, (3) upload the file. Open sessions then show "A new version is available".
      Numbering:  MAJOR.MINOR.PATCH  (new features -> MINOR, fixes -> PATCH, big redesign -> MAJOR). */
-  const APP_VERSION = { version: '1.1.0', build: '2026-12-25' };
+  const APP_VERSION = { version: '1.2.0', build: '2026-12-27' };
   const APP_CHANGELOG = [
+    { version: '1.2.0', date: '2026-12-27', title: 'CAMPA APO module', items: [
+      'New CAMPA APO section: Annexures I to VI, covering letters and the Integrated APO (Tables 1 to 15) for any financial year, in the department format',
+      'Start the next year from the previous one, edit figures and rows, formulas recalculate',
+      'Print, PDF, Excel (same fonts, sizes and Legal paper), Word for letters and Annexure-I, annexure by annexure or the whole year' ] },
     { version: '1.1.0', date: '2026-12-25', title: 'Sign-in security, estimates and reports', items: [
       'Number-match approval when signing in from a new device, and a Reset devices button for administrators',
       'Request an account on the login screen (administrator approves) and Forgot password by email',
@@ -7299,7 +7340,7 @@
   window.__isAdmin = () => !!authIsAdmin;          // read by the copy protection (also from the embedded screens)
   const COPY_GUARD = { hideWorkbookExport: false };   // true: only administrators see "Export for Voucher Suite" (whole-workbook download)
   let authPerms = null;            // { module: 'VAED' } for the signed-in user; null = full access
-  const PERM_MODULES_ = ['APOs', 'Estimate', 'FSR', 'Expenditure', 'Budget', 'Tokens (Advance)', 'Estimate Tasks', 'Vouchers', 'Mbook', 'Withdraw', 'Withdrawal Accounts', 'Cheque Books', 'Fund Application', 'Reports', 'Personnel', 'Personnel Events', 'Vehicle', 'Vehicle Events', 'Procurement', 'Services', 'Plantation'];
+  const PERM_MODULES_ = ['CAMPA APO', 'APOs', 'Estimate', 'FSR', 'Expenditure', 'Budget', 'Tokens (Advance)', 'Estimate Tasks', 'Vouchers', 'Mbook', 'Withdraw', 'Withdrawal Accounts', 'Cheque Books', 'Fund Application', 'Reports', 'Personnel', 'Personnel Events', 'Vehicle', 'Vehicle Events', 'Procurement', 'Services', 'Plantation'];
 
   /* ===== FSR Estimate screen (embedded) — runs on this app's login, permissions and tables ===== */
   const FSR_SCREEN_HTML = /*@@FSR_HTML@@*/ null;
@@ -7332,7 +7373,8 @@
       if (permCan('FSR', 'A') || permCan('FSR', 'E')) perms.push('write');
       if (permCan('FSR', 'E')) perms.push('update');
       if (permCan('FSR', 'D')) perms.push('delete');
-      return { id: 'p2', user_name: _who.name || _who.identity, role: authIsAdmin ? 'Admin' : 'User', status: 'Active', locked: false, permissions: perms };
+      let uid = 'p2'; try { const g = await db().auth.getSession(); if (g.data && g.data.session) uid = g.data.session.user.id; } catch (e) { }
+      return { id: uid, user_name: _who.name || _who.identity, role: authIsAdmin ? 'Admin' : 'User', status: 'Active', locked: false, permissions: perms };
     },
     async signIn() { throw new Error('Sign in through the main screen.'); },
     async signOut() {},
@@ -7348,6 +7390,11 @@
     async masterUpdate(table, id, o) { ck_(await db().from(table).update(o).eq('id', id)); fsrLog_('Updated master row', table + ' #' + id); },
     async masterDelete(table, id) { ck_(await db().from(table).delete().eq('id', id)); fsrLog_('Deleted master row', table + ' #' + id); },
     async logActivity(module, action, record, details) { fsrLog_(action, [module, record, details].filter(Boolean).join(' | ')); },
+    /* Spill over works (needs fsr_spillover_setup.sql, the same tables the stand-alone Estimate Entry page uses) */
+    async spList() { return ck_(await db().from('fsr_spillover').select('*').order('marked_at', { ascending: false }).limit(1000)) || []; },
+    async spMark(rows, reason, by) { const n = ck_(await db().rpc('fsr_spill_mark', { p_rows: rows, p_reason: reason, p_by_name: by || '' })); fsrLog_('Spill over marked', rows.length + ' work(s)'); return n; },
+    async spCarry(ids, by) { const n = ck_(await db().rpc('fsr_spill_carry', { p_ids: ids, p_by_name: by || '' })); fsrLog_('Spill over carried forward', ids.length + ' work(s)'); return n; },
+    async spWithdraw(id) { ck_(await db().rpc('fsr_spill_withdraw', { p_id: id })); fsrLog_('Spill over withdrawn', 'id ' + id); },
   };
 
   /* ===== Nursery > Planting (the Plantation Tracker, embedded; uses this app's login and the "Plantation" permission) ===== */
@@ -7360,12 +7407,36 @@
     if (!ok) {
       w = document.createElement('div'); w.className = 'embed-warn';
       w.style.cssText = 'margin:16px;padding:16px 18px;border:1px solid #E0B4B4;background:#FDF2F2;color:#7A1F1F;border-radius:10px;font-size:14px;line-height:1.5';
-      w.innerHTML = '<b>' + ntEsc_(name) + ' on the server is not the version made for this board.</b><br>It would sign in on its own, possibly as a different user, so it has been blocked. Ask the administrator to upload the latest ' + ntEsc_(name) + ' next to Mtokenboard.html.';
+      let why = ''; try { const t = (f.contentDocument.title || '').trim(), x = (f.contentDocument.body ? f.contentDocument.body.innerText : '').trim().slice(0, 80);
+        why = /404|not found/i.test(t + ' ' + x) ? 'The file was not found on the server (the page says "' + (t || x) + '"). Upload ' + name + ' to the same folder as Mtokenboard.html.' : 'The page that opened is titled "' + (t || '(no title)') + '".'; } catch (e) { why = 'The file could not be read (it may be on a different address from the board).'; }
+      w.innerHTML = '<b>' + ntEsc_(name) + ' on the server is not the version made for this board.</b><br>It would sign in on its own, possibly as a different user, so it has been blocked. Ask the administrator to upload the latest ' + ntEsc_(name) + ' next to Mtokenboard.html.<br><small style="display:block;margin-top:6px;opacity:.85">' + ntEsc_(why) + '</small>';
       f.parentNode.insertBefore(w, f);
     }
     return ok;
   }
   const PLANT_SCREEN_HTML = /*@@PLANT_HTML@@*/ null;
+  // CAMPA APO: read Mcampa.html and open it inside the board itself, so it always shares this board's sign-in
+  // (this works even when the board is opened from the office portal or from another address)
+  async function loadCampaFrame() {
+    const f = document.getElementById('campaFrame'); if (!f || f.dataset.loaded) return; f.dataset.loaded = '1';
+    const urls = ['Mcampa.html', 'https://dandumohan.github.io/office-apps/Mcampa.html'], tried = [];
+    let html = null;
+    for (const u of urls) {
+      try { const r = await fetch(u + '?v=' + Date.now(), { cache: 'no-store' }); if (!r.ok) { tried.push(u + ' (' + r.status + ')'); continue; } const t = await r.text(); if (/__EMBED__/.test(t) && /CAMPA APO/.test(t)) { html = t; break; } tried.push(u + ' (not the CAMPA APO file)'); }
+      catch (e) { tried.push(u + ' (' + (e.message || 'blocked') + ')'); }
+    }
+    let w = f.parentNode.querySelector('.embed-warn'); if (w) w.remove();
+    if (!html) {
+      f.style.display = 'none'; f.dataset.loaded = '';
+      w = document.createElement('div'); w.className = 'embed-warn';
+      w.style.cssText = 'margin:16px;padding:16px 18px;border:1px solid #E0B4B4;background:#FDF2F2;color:#7A1F1F;border-radius:10px;font-size:14px;line-height:1.5';
+      w.innerHTML = '<b>Mcampa.html could not be loaded.</b><br>Upload the latest Mcampa.html to the same folder as Mtokenboard.html, then reload this page.<br><small style="display:block;margin-top:6px;opacity:.85">Tried: ' + ntEsc_(tried.join(' | ')) + '</small>';
+      f.parentNode.insertBefore(w, f); return;
+    }
+    f.style.display = '';
+    f.onload = function () { __embedGuard_(f, 'Mcampa.html', function (x) { return x.__EMBED__ === true; }); };
+    f.srcdoc = html;
+  }
   function loadPlantFrame() { const f = document.getElementById('plantFrame'); if (!f || f.dataset.loaded) return; f.dataset.loaded = '1'; if (PLANT_SCREEN_HTML) f.srcdoc = __withSorter(PLANT_SCREEN_HTML); else { f.onload = function () { if (__embedGuard_(f, 'Mplantation.html', function (w) { return w.__EMBED__ === true; })) __sorterIntoFrame(f); }; f.src = 'Mplantation.html?v=' + Date.now(); } }
   window.__PLANT__ = {
     sb: () => db(),
@@ -7409,6 +7480,8 @@
     if (vehBtn) vehBtn.style.display = permCan('Vehicle', 'V') ? '' : 'none';
     const procBtn = document.querySelector('#topNav .tab-btn[data-top="procurement"]');
     if (procBtn) procBtn.style.display = (permCan('Procurement', 'V') || permCan('Services', 'V')) ? '' : 'none';
+    const campaBtn = document.querySelector('#topNav .tab-btn[data-top="campa"]');
+    if (campaBtn) campaBtn.style.display = permCan('CAMPA APO', 'V') ? '' : 'none';
     const nurBtn = document.querySelector('#topNav .tab-btn[data-top="nursery"]');
     if (nurBtn) nurBtn.style.display = permCan('Plantation', 'V') ? '' : 'none';
     const exp = document.getElementById('voucherSuiteExportBtn');
@@ -9336,6 +9409,238 @@
     umMsg(r.error ? 'Could not reset devices: ' + r.error.message : 'Trusted devices reset. The next sign-in will trust the new device.', !!r.error);
   }
 
+  /* ===== Spill over: an unfinished estimate is flagged to continue in the next financial year (same estimate, same number) ===== */
+  let spillMap_ = {}, spillOk_ = true;
+  let spillCol_ = false, spillReg_ = false;
+  async function spillLoad_() {
+    const map = {};
+    try {                                       // 1. the flag kept on the estimate itself (spill_over_setup.sql)
+      const r = await db().from('estimate').select('est_id,spill_over_to,spill_over_on,spill_over_note').not('spill_over_to', 'is', null);
+      spillCol_ = !r.error;
+      if (!r.error) (r.data || []).forEach(x => { if (x.spill_over_to) map[String(x.est_id)] = { to: x.spill_over_to, on: x.spill_over_on || '', note: x.spill_over_note || '' }; });
+    } catch (e) { spillCol_ = false; }
+    try {                                       // 2. the Spill over works register of Estimate Entry (fsr_spillover_setup.sql)
+      const r = await db().from('fsr_spillover').select('id,est_id,from_fy,to_fy,status,reason,marked_at').neq('status', 'Withdrawn');
+      spillReg_ = !r.error;
+      if (!r.error) (r.data || []).forEach(x => { const k = String(x.est_id); if (!map[k]) map[k] = { to: x.to_fy, on: String(x.marked_at || '').slice(0, 10), note: x.reason || '' }; });
+    } catch (e) { spillReg_ = false; }
+    spillMap_ = map; spillOk_ = spillCol_ || spillReg_;
+    spillFillFilter_(); spillBtn_();
+  }
+  // the toolbar button says how many works spilled over, year by year: "Spill over  2026-2027 - 5 works"
+  function spillBtn_() {
+    const b = document.getElementById('est_spill_btn'); if (!b) return;
+    const n = {}; Object.keys(spillMap_).forEach(id => { const r = estimateCache.find(x => String(x.Est_id) === id); if (r) { const y = spillFy_(r); n[y] = (n[y] || 0) + 1; } });
+    const ys = Object.keys(n).sort();
+    b.innerHTML = 'Spill over' + ys.map(y => '<span class="spill-pill">' + spillFyLabel_(+y) + ' &ndash; ' + n[y] + ' work' + (n[y] === 1 ? '' : 's') + '</span>').join('');
+    b.title = ys.length ? ys.map(y => n[y] + ' work(s) spilled over from ' + spillFyLabel_(+y)).join('\n') : 'Estimates carried over into the next financial year';
+  }
+  const spillFyLabel_ = y => y + '-' + (y + 1);
+  function spillFillFilter_() {
+    const sel = document.getElementById('est_filter_spill'); if (!sel) return;
+    const cur = sel.value, from = [...new Set(Object.keys(spillMap_).map(id => { const r = estimateCache.find(x => String(x.Est_id) === id); return r ? spillFy_(r) : null; }).filter(Boolean))].sort();
+    sel.innerHTML = '<option value="">All</option>' + (Object.keys(spillMap_).length ? '<option value="any">Any spill over</option>' + from.map(y => '<option value="from:' + y + '">Spill over from ' + spillFyLabel_(y) + '</option>').join('') + '<option value="none">Not spill over</option>' : '');
+    if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+  }
+  function spillChip_(r, big) {
+    const v = spillMap_[String(r.Est_id)]; if (!v) return '';
+    return '<small class="est-spill' + (big ? ' big' : '') + '" title="' + ntEsc_(v.note || 'Carried over to the next financial year') + '">&#10551; Spill over from ' + spillFyLabel_(spillFy_(r)) + ' to ' + ntEsc_(v.to) + '</small>';
+  }
+  const spillFy_ = r => { const m = /(\d{4})\s*-\s*(\d{4})/.exec(String(r.Esti_no || '')); if (m) return +m[1]; const d = new Date(r.Est_date); return isNaN(d) ? new Date().getFullYear() : (d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1); };
+  function spillModal_(id, inner) {
+    let o = document.getElementById(id); if (o) o.remove();
+    o = document.createElement('div'); o.id = id;
+    o.style.cssText = 'position:fixed;inset:0;z-index:12000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px';
+    o.innerHTML = '<div style="background:#fff;color:#1f2430;border-radius:14px;width:100%;max-width:' + (id === 'sp_list' ? '980' : '460') + 'px;max-height:100%;overflow:auto;padding:20px 22px;box-shadow:0 14px 44px rgba(0,0,0,.35)">' + inner + '</div>';
+    document.body.appendChild(o); return o;
+  }
+  const spillHead_ = (t, sub, close) => '<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font:700 18px Georgia,serif;color:#072D23">' + t + '</div><div style="font-size:12px;color:#6b7285;margin-top:3px">' + sub + '</div></div>' +
+    '<button type="button" onclick="document.getElementById(\'' + close + '\').remove()" style="background:none;border:0;font-size:24px;line-height:1;cursor:pointer;color:#6b7285" aria-label="Close">&times;</button></div>';
+
+  async function spillOpen_(estId) {
+    if (!permCan('Estimate', 'E')) { alert('You do not have permission to edit estimates.'); return; }
+    const r = estimateCache.find(x => String(x.Est_id) === String(estId)); if (!r) return;
+    if (!spillMap_.hasOwnProperty(String(estId))) await spillLoad_();
+    if (!spillOk_) { alert('Spill over needs a one-time database update first. Please run spill_over_setup.sql (and fsr_spillover_setup.sql for the Spill over works register) in Supabase.'); return; }
+    const cur = spillMap_[String(estId)], y = spillFy_(r), cost = Number(r.Est_cost) || 0, exp = computeEstimateExpenditure(r.Esti_no), cred = computeEstimateAdvCredited(r.Esti_no);
+    const opts = [1, 2, 3].map(k => (y + k) + '-' + (y + k + 1));
+    spillModal_('sp_one', spillHead_('Spill over to next year', ntEsc_(r.Esti_no) + ' &middot; ' + ntEsc_(r.Scheme || ''), 'sp_one') +
+      '<div style="margin:14px 0;padding:12px 14px;background:#F0F7F3;border-radius:10px;font-size:13px;line-height:1.7"><div>Estimate cost: <b>Rs. ' + inr(cost) + '</b></div><div>Expenditure so far: <b>Rs. ' + inr(exp) + '</b></div>' +
+      '<div>Balance to be done: <b style="color:#0D4838">Rs. ' + inr(cost - exp) + '</b> &nbsp;&middot;&nbsp; Balance in VSS: <b>Rs. ' + inr(cred - exp) + '</b></div></div>' +
+      '<div class="login-field"><label>Continue in financial year</label><select id="sp_to" style="width:100%;padding:9px">' + opts.map(o => '<option' + (cur && cur.to === o ? ' selected' : '') + '>' + o + '</option>').join('') + '</select></div>' +
+      '<div class="login-field"><label>Note (optional)</label><textarea id="sp_note" rows="3" maxlength="300" style="width:100%;padding:9px" placeholder="Why it is being carried over, work left, etc.">' + ntEsc_(cur ? cur.note : '') + '</textarea></div>' +
+      '<div id="sp_msg" style="font-size:13px;margin:6px 0;color:#B42318"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">' +
+      (cur ? '<button class="action danger" style="width:auto;margin-right:auto" onclick="spillSave_(\'' + estId + '\', true)">Remove spill over</button>' : '') +
+      '<button class="action" style="width:auto" onclick="document.getElementById(\'sp_one\').remove()">Cancel</button><button class="action primary" style="width:auto" onclick="spillSave_(\'' + estId + '\', false)">' + (cur ? 'Update' : 'Mark as spill over') + '</button></div>');
+  }
+
+  const spillParse_ = lbl => { const m = /^(.+?)\s+(\d+)\/(\d{4})-(\d{2,4})$/.exec(String(lbl || '').trim()); if (!m) return null; const y = +m[3];
+    return { fy: y + '-' + (y + 1), label: m[1] + ' ' + String(+m[2]).padStart(2, '0') + '/' + y + '-' + String((y + 1) % 100).padStart(2, '0') }; };
+  function spillToast_(msg, bad) {
+    const t = document.createElement('div');
+    t.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:13000;max-width:92vw;padding:11px 18px;border-radius:10px;color:#fff;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);background:' + (bad ? '#B42318' : '#0D4838');
+    t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), bad ? 7000 : 3500);
+  }
+  // keep the Spill over works register of Estimate Entry in step with the flag
+  async function spillRegSync_(r, remove, to, note) {
+    const id = String(r.Est_id), ex = await db().from('fsr_spillover').select('id,status,from_fy').eq('est_id', id).neq('status', 'Withdrawn');
+    if (ex.error) throw new Error(ex.error.message);
+    const rows = ex.data || [];
+    if (remove) {
+      for (const x of rows) {
+        if (x.status !== 'Marked') throw new Error('It is already carried forward in Spill over works: withdraw it there.');
+        const w = await db().rpc('fsr_spill_withdraw', { p_id: x.id }); if (w.error) throw new Error(w.error.message);
+      }
+      return rows.length ? 'withdrawn' : '';
+    }
+    const p = spillParse_(r.Esti_no); if (!p) throw new Error('the estimate number is not in the form "DSO 17/2026-27" that Estimate Entry uses');
+    if (rows.some(x => x.from_fy === p.fy)) return 'already';
+    const cost = Number(r.Est_cost) || 0, bal = Math.max(0, Math.min(cost, cost - computeEstimateExpenditure(r.Esti_no)));
+    const reason = note && note.length >= 10 ? note : (note ? note + ' (carried over to ' + to + ')' : 'Carried over to ' + to + ' (marked from the Token board).');
+    const m = await db().rpc('fsr_spill_mark', { p_rows: [{ est_id: id, label: p.label, descr: String(r.Esti_Description || '').slice(0, 500), scheme: r.Scheme || '', amount: cost, balance: bal, from_fy: p.fy, to_fy: to }],
+      p_reason: reason, p_by_name: (_who && _who.name) || '' });
+    if (m.error) throw new Error(m.error.message);
+    return 'marked';
+  }
+
+  async function spillSave_(estId, remove) {
+    const r = estimateCache.find(x => String(x.Est_id) === String(estId)), msg = document.getElementById('sp_msg');
+    const to = remove ? null : document.getElementById('sp_to').value, note = remove ? '' : document.getElementById('sp_note').value.trim();
+    const obj = { spill_over_to: to, spill_over_on: remove ? null : new Date().toISOString().slice(0, 10), spill_over_note: note || null };
+    let warn = '', done = false, reg = '';
+    if (spillCol_) { try { const u = await updateRow_('estimate', 'est_id', estId, obj); if (!u.success) throw new Error(u.message); done = true; } catch (e) { msg.textContent = 'Could not save: ' + (e.message || e); return; } }
+    if (spillReg_) { try { reg = await spillRegSync_(r, remove, to, note); done = true; } catch (e) { warn = 'Saved on the estimate, but the Spill over works register was not updated: ' + (e.message || e); if (!spillCol_) { msg.textContent = 'Could not save: ' + (e.message || e); return; } } }
+    if (!done) { msg.textContent = 'Nothing could be saved. Please run spill_over_setup.sql or fsr_spillover_setup.sql in Supabase.'; return; }
+    const o = document.getElementById('sp_one'); if (o) o.remove();
+    await spillLoad_(); applyEstimateFilters(); edAfterCacheRefresh_();
+    if (document.getElementById('sp_list')) spillList_();
+    spillToast_(warn || (remove ? 'Spill over removed' + (reg === 'withdrawn' ? ' and withdrawn from Spill over works.' : '.') : 'Marked as spill over to ' + to + (reg === 'marked' ? ' and listed in Spill over works.' : (reg === 'already' ? ' (already in Spill over works).' : '.'))), !!warn);
+  }
+
+  async function spillList_() {
+    await spillLoad_();
+    if (!spillOk_) { alert('Spill over needs a one-time database update first. Please run spill_over_setup.sql in Supabase.'); return; }
+    const rows = Object.keys(spillMap_).map(id => ({ r: estimateCache.find(x => String(x.Est_id) === id), v: spillMap_[id] })).filter(x => x.r)
+      .sort((a, b) => a.v.to.localeCompare(b.v.to) || String(a.r.Esti_no).localeCompare(String(b.r.Esti_no)));
+    let tc = 0, te = 0;
+    const body = rows.map(x => { const cost = Number(x.r.Est_cost) || 0, exp = computeEstimateExpenditure(x.r.Esti_no); tc += cost; te += exp;
+      return '<tr><td>' + ntEsc_(x.r.Esti_no) + '</td><td>' + ntEsc_(x.r.Scheme || '') + '</td><td>' + spillFyLabel_(spillFy_(x.r)) + '</td><td><b>' + ntEsc_(x.v.to) + '</b></td><td class="n">' + inr(cost) + '</td><td class="n">' + inr(exp) + '</td><td class="n"><b>' + inr(cost - exp) + '</b></td><td>' + ntEsc_(x.v.on || '') + '</td><td>' + ntEsc_(x.v.note) + '</td>' +
+        '<td style="white-space:nowrap"><button class="action" style="width:auto;padding:3px 9px" onclick="spillOpen_(\'' + x.r.Est_id + '\')">Edit</button></td></tr>'; }).join('');
+    const open = estimateCache.filter(r => r.Est_closed_status !== 'Yes' && !spillMap_[String(r.Est_id)]);
+    spillModal_('sp_list', spillHead_('Spill over to next financial year', 'Estimates flagged to continue next year, with the balance of work left', 'sp_list') +
+      '<div style="display:flex;gap:8px;margin:14px 0;flex-wrap:wrap"><select id="sp_pick" style="flex:1;min-width:200px;padding:8px"><option value="">Mark another estimate as spill over…</option>' +
+      open.map(r => '<option value="' + r.Est_id + '">' + ntEsc_(r.Esti_no) + ' &mdash; ' + ntEsc_(r.Scheme || '') + '</option>').join('') + '</select>' +
+      '<button class="action primary" style="width:auto" onclick="var v=document.getElementById(\'sp_pick\').value; if(v) spillOpen_(v)">Mark</button>' +
+      '<button class="action" style="width:auto" onclick="spillCsv_()">Download CSV</button></div>' +
+      '<div style="overflow:auto"><table class="grid" style="width:100%;min-width:860px"><thead><tr><th>Estimate</th><th>Scheme</th><th>Spill over from</th><th>Continues in</th><th>Cost</th><th>Expenditure</th><th>Balance</th><th>Marked on</th><th>Note</th><th></th></tr></thead><tbody>' +
+      (body || '<tr><td colspan="10" class="linked-empty">No estimate is marked as spill over yet.</td></tr>') +
+      (rows.length ? '<tr><td colspan="4"><b>Total (' + rows.length + ')</b></td><td class="n"><b>' + inr(tc) + '</b></td><td class="n"><b>' + inr(te) + '</b></td><td class="n"><b>' + inr(tc - te) + '</b></td><td colspan="3"></td></tr>' : '') + '</tbody></table></div>');
+    window.__spillRows = rows;
+  }
+  function spillCsv_() {
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', rows = window.__spillRows || [];
+    const lines = [['Estimate', 'Scheme', 'Spill over from', 'Continues in', 'Cost', 'Expenditure', 'Balance', 'Marked on', 'Note']].concat(rows.map(x => { const c = Number(x.r.Est_cost) || 0, e = computeEstimateExpenditure(x.r.Esti_no); return [x.r.Esti_no, x.r.Scheme || '', spillFyLabel_(spillFy_(x.r)), x.v.to, c, e, c - e, x.v.on || '', x.v.note]; }));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.map(l => l.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'Spill_over_estimates.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  /* ===== Green calendar (forest, wildlife and environment days) and endangered flora and fauna ===== */
+  // d = fixed day; for a day that moves with the weekday: nth = which one of the month, dow = 0 Sun ... 6 Sat; span = a week-long observance starting on d
+  const ECO_DAYS_ = [
+    { m: 2, d: 2, n: 'World Wetlands Day', k: 'International' }, { m: 2, nth: 3, dow: 6, n: 'World Pangolin Day', k: 'International' },
+    { m: 3, d: 3, n: 'World Wildlife Day', k: 'International' }, { m: 3, d: 14, n: 'International Day of Action for Rivers', k: 'International' },
+    { m: 3, d: 20, n: 'World Sparrow Day', k: 'International' }, { m: 3, d: 21, n: 'International Day of Forests', k: 'International' }, { m: 3, d: 22, n: 'World Water Day', k: 'International' },
+    { m: 4, d: 22, n: 'Earth Day', k: 'International' }, { m: 5, d: 20, n: 'World Bee Day', k: 'International' }, { m: 5, d: 22, n: 'International Day for Biological Diversity', k: 'International' },
+    { m: 5, d: 23, n: 'World Turtle Day', k: 'International' }, { m: 5, nth: 2, dow: 6, n: 'World Migratory Bird Day', k: 'International' },
+    { m: 6, d: 5, n: 'World Environment Day', k: 'International' }, { m: 6, d: 17, n: 'World Day to Combat Desertification and Drought', k: 'International' }, { m: 6, d: 22, n: 'World Rainforest Day', k: 'International' },
+    { m: 7, d: 1, span: 7, n: 'Van Mahotsav (tree-planting week)', k: 'National' }, { m: 7, d: 3, n: 'International Plastic Bag Free Day', k: 'International' },
+    { m: 7, d: 26, n: 'International Day for the Conservation of the Mangrove Ecosystem', k: 'International' }, { m: 7, d: 28, n: 'World Nature Conservation Day', k: 'International' },
+    { m: 7, d: 29, n: 'International Tiger Day', k: 'International' }, { m: 7, d: 31, n: 'World Ranger Day', k: 'International' },
+    { m: 8, d: 10, n: 'World Lion Day', k: 'International' }, { m: 8, d: 12, n: 'World Elephant Day', k: 'International' },
+    { m: 9, nth: 1, dow: 6, n: 'International Vulture Awareness Day', k: 'International' }, { m: 9, d: 7, n: 'International Day of Clean Air for Blue Skies', k: 'International' },
+    { m: 9, d: 11, n: 'National Forest Martyrs Day', k: 'National' }, { m: 9, d: 16, n: 'International Day for the Preservation of the Ozone Layer', k: 'International' },
+    { m: 9, d: 18, n: 'World Bamboo Day', k: 'International' }, { m: 9, d: 22, n: 'World Rhino Day', k: 'International' },
+    { m: 10, d: 1, span: 7, n: 'Wildlife Week', k: 'National' }, { m: 10, d: 4, n: 'World Animal Day', k: 'International' }, { m: 10, d: 23, n: 'International Snow Leopard Day', k: 'International' },
+    { m: 11, d: 6, n: 'International Day for Preventing the Exploitation of the Environment in War and Armed Conflict', k: 'International' }, { m: 11, d: 12, n: 'National Bird Watching Day (Dr Salim Ali birth anniversary)', k: 'National' },
+    { m: 12, d: 2, n: 'National Pollution Control Day', k: 'National' }, { m: 12, d: 4, n: 'International Cheetah Day', k: 'International' }, { m: 12, d: 5, n: 'World Soil Day', k: 'International' },
+    { m: 12, d: 11, n: 'International Mountain Day', k: 'International' }, { m: 12, d: 14, n: 'National Energy Conservation Day', k: 'National' }
+  ];
+  // status as listed by the IUCN Red List (CR critically endangered, EN endangered, VU vulnerable, NT near threatened)
+  const ECO_SPECIES_ = [
+    { t: 'Flora', n: 'Red Sanders (Pterocarpus santalinus)', st: 'EN', f: 'Grows naturally only in the Seshachalam and Palakonda hills of the Eastern Ghats in Andhra Pradesh. Illegal felling is its biggest threat.' },
+    { t: 'Flora', n: "Beddome's Cycad (Cycas beddomei)", st: 'EN', f: 'A living-fossil plant found only in the Seshachalam and Tirumala hills of Andhra Pradesh.' },
+    { t: 'Flora', n: 'Tirumala Sal (Shorea tumbuggaia)', st: 'EN', f: 'A tree restricted to the Eastern Ghats of southern Andhra Pradesh and northern Tamil Nadu.' },
+    { t: 'Flora', n: 'Sandalwood (Santalum album)', st: 'VU', f: 'Wild stocks have fallen sharply because of over-harvesting for its fragrant heartwood and oil.' },
+    { t: 'Flora', n: 'Sarpagandha (Rauvolfia serpentina)', st: 'EN', f: 'A medicinal shrub whose roots are over-collected from forests for the drug industry.' },
+    { t: 'Flora', n: 'Ashoka (Saraca asoca)', st: 'VU', f: 'A sacred tree whose bark is harvested heavily for medicine; wild trees are declining.' },
+    { t: 'Flora', n: 'Indian Kino / Vengai (Pterocarpus marsupium)', st: 'NT', f: 'A valuable timber and medicinal tree that is declining from over-exploitation.' },
+    { t: 'Flora', n: 'Himalayan Yew (Taxus wallichiana)', st: 'EN', f: 'The source of the anti-cancer drug paclitaxel; heavily harvested from Himalayan forests.' },
+    { t: 'Fauna', n: 'Asian Elephant (Elephas maximus)', st: 'EN', f: 'India holds more than half of the wild population. Koundinya Wildlife Sanctuary in Chittoor district was set up for elephants.' },
+    { t: 'Fauna', n: 'Tiger (Panthera tigris)', st: 'EN', f: 'Nagarjunsagar-Srisailam Tiger Reserve in Andhra Pradesh is one of the largest tiger reserves in India.' },
+    { t: 'Fauna', n: "Jerdon's Courser (Rhinoptilus bitorquatus)", st: 'CR', f: 'A rare night bird of the Eastern Ghats, rediscovered in 1986 in the Lankamalleswara Wildlife Sanctuary, Andhra Pradesh.' },
+    { t: 'Fauna', n: 'Great Indian Bustard (Ardeotis nigriceps)', st: 'CR', f: 'One of the heaviest flying birds; only a small number remain, mostly in the grasslands of Rajasthan and Gujarat.' },
+    { t: 'Fauna', n: 'Indian Vulture (Gyps indicus)', st: 'CR', f: 'Populations crashed after the veterinary drug diclofenac poisoned the animals they feed on.' },
+    { t: 'Fauna', n: 'Indian Pangolin (Manis crassicaudata)', st: 'EN', f: 'The most trafficked scaly mammal in India; it is protected under Schedule I of the Wild Life (Protection) Act.' },
+    { t: 'Fauna', n: 'Gharial (Gavialis gangeticus)', st: 'CR', f: 'A fish-eating crocodilian that survives in only a few stretches of Indian rivers.' },
+    { t: 'Fauna', n: 'Ganges River Dolphin (Platanista gangetica)', st: 'EN', f: "India's national aquatic animal; dams, pollution and fishing nets threaten it." },
+    { t: 'Fauna', n: 'Asiatic Lion (Panthera leo persica)', st: 'EN', f: 'Found in the wild only in and around Gir in Gujarat.' },
+    { t: 'Fauna', n: 'Lion-tailed Macaque (Macaca silenus)', st: 'EN', f: 'A rainforest monkey found only in the Western Ghats.' },
+    { t: 'Fauna', n: 'Nilgiri Tahr (Nilgiritragus hylocrius)', st: 'EN', f: 'A mountain goat of the high grasslands of the Western Ghats.' },
+    { t: 'Fauna', n: 'Olive Ridley Turtle (Lepidochelys olivacea)', st: 'VU', f: 'Thousands nest together on the east coast of India, including beaches of Andhra Pradesh and Odisha.' }
+  ];
+  const ecoStat_ = { CR: 'Critically Endangered', EN: 'Endangered', VU: 'Vulnerable', NT: 'Near Threatened' };
+  function ecoDate_(e, y) {                        // first day of an observance in year y
+    if (e.d) return new Date(y, e.m - 1, e.d);
+    const first = new Date(y, e.m - 1, 1), off = (e.dow - first.getDay() + 7) % 7;
+    return new Date(y, e.m - 1, 1 + off + (e.nth - 1) * 7);
+  }
+  function ecoList_(from) {                        // every observance: when it falls now (or next), and how many days away
+    const t0 = new Date(from.getFullYear(), from.getMonth(), from.getDate()), out = [];
+    ECO_DAYS_.forEach(e => {
+      let a = ecoDate_(e, t0.getFullYear()), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + (e.span ? e.span - 1 : 0));
+      if (b < t0) { a = ecoDate_(e, t0.getFullYear() + 1); b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + (e.span ? e.span - 1 : 0)); }
+      out.push({ e: e, a: a, b: b, in: Math.round((a - t0) / 86400000), now: a <= t0 && t0 <= b });
+    });
+    return out.sort((x, y) => (x.now ? -1 : 0) - (y.now ? -1 : 0) || x.in - y.in);
+  }
+  const ecoFmt_ = d => d.toLocaleString('en-IN', { day: 'numeric', month: 'short' });
+  const ecoWhen_ = x => x.now ? 'Today' : (x.in === 1 ? 'Tomorrow' : 'in ' + x.in + ' days');
+  function ecoCalMsgs_() {
+    const l = ecoList_(new Date()), now = l.filter(x => x.now), next = l.filter(x => !x.now).slice(0, 3);
+    const one = (x, lab) => '<b>' + ntEsc_(x.e.n) + '</b><small>' + lab + ' &middot; ' + ntEsc_(x.e.k) + ' &middot; ' + (x.e.span ? ecoFmt_(x.a) + ' to ' + ecoFmt_(x.b) : ecoFmt_(x.a)) + '</small>';
+    return now.map(x => one(x, 'Today')).concat(next.map(x => one(x, ecoWhen_(x).replace(/^in/, 'In'))));
+  }
+  function ecoSpMsg_(i) {
+    const x = ECO_SPECIES_[i % ECO_SPECIES_.length];
+    return '<b>' + ntEsc_(x.n) + '</b><span class="eco-chip' + (x.st === 'CR' ? ' cr' : '') + '">' + ntEsc_(x.t) + ' &middot; ' + ecoStat_[x.st] + '</span><small>' + ntEsc_(x.f) + '</small>';
+  }
+  (function () {
+    const cal = document.getElementById('ecoCal'), sp = document.getElementById('ecoSp'); if (!cal || !sp) return;
+    const day = Math.floor(Date.now() / 86400000);
+    let ci = 0, si = (day * 3) % ECO_SPECIES_.length, calMsgs = ecoCalMsgs_();
+    const swap = (el, html) => { el.classList.add('out'); setTimeout(() => { el.innerHTML = html; el.classList.remove('out'); }, 350); };
+    cal.innerHTML = calMsgs[0]; sp.innerHTML = ecoSpMsg_(si);
+    setInterval(() => { if (document.hidden) return; ci = (ci + 1) % calMsgs.length; swap(cal, calMsgs[ci]); }, 6000);
+    setInterval(() => { if (document.hidden) return; si++; swap(sp, ecoSpMsg_(si)); }, 9000);
+    setInterval(() => { calMsgs = ecoCalMsgs_(); }, 3600000);
+    document.getElementById('ecoMore').onclick = ecoOpen_;
+  })();
+  function ecoOpen_() {
+    let o = document.getElementById('eco_all'); if (o) o.remove();
+    o = document.createElement('div'); o.id = 'eco_all';
+    o.style.cssText = 'position:fixed;inset:0;z-index:12000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px';
+    const days = ecoList_(new Date()).sort((a, b) => a.a - b.a || 0).sort((a, b) => (a.e.m - b.e.m) || (a.a.getDate() - b.a.getDate()));
+    const rows = days.map(x => '<tr><td style="white-space:nowrap">' + (x.e.span ? ecoFmt_(x.a) + ' to ' + ecoFmt_(x.b) : ecoFmt_(x.a)) + '</td><td>' + ntEsc_(x.e.n) + '</td><td>' + ntEsc_(x.e.k) + '</td><td>' + (x.now ? '<b style="color:#0D4838">Today</b>' : ecoWhen_(x)) + '</td></tr>').join('');
+    const sps = ECO_SPECIES_.map(x => '<tr><td>' + ntEsc_(x.t) + '</td><td><b>' + ntEsc_(x.n) + '</b></td><td>' + ecoStat_[x.st] + '</td><td>' + ntEsc_(x.f) + '</td></tr>').join('');
+    o.innerHTML = '<div style="background:#fff;color:#1f2430;border-radius:14px;width:100%;max-width:900px;max-height:100%;overflow:auto;padding:20px 22px;box-shadow:0 14px 44px rgba(0,0,0,.35)">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font:700 19px Georgia,serif;color:#072D23">Green calendar and endangered species</div><div style="font-size:12px;color:#6b7285;margin-top:3px">Forest, wildlife and environment days, and a few threatened plants and animals (IUCN Red List status)</div></div>' +
+      '<button type="button" onclick="document.getElementById(\'eco_all\').remove()" style="background:none;border:0;font-size:24px;line-height:1;cursor:pointer;color:#6b7285" aria-label="Close">&times;</button></div>' +
+      '<h4 style="margin:16px 0 6px;color:#0D4838">Days</h4><div style="overflow:auto"><table class="grid" style="width:100%;min-width:560px"><thead><tr><th>Date</th><th>Day</th><th>Level</th><th>When</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<h4 style="margin:20px 0 6px;color:#0D4838">Endangered flora and fauna</h4><div style="overflow:auto"><table class="grid" style="width:100%;min-width:620px"><thead><tr><th>Type</th><th>Name</th><th>Status</th><th>About</th></tr></thead><tbody>' + sps + '</tbody></table></div></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click', e => { if (e.target === o) o.remove(); });
+  }
+
   function showReportTab(name) {
     currentReport = name;
     document.querySelectorAll('#reportsNav .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.report === name));
@@ -9365,6 +9670,7 @@
     else if (currentTop === 'establishment') screenName = 'personnel';
     else if (currentTop === 'vehicle') screenName = 'vehicle';
     else if (currentTop === 'procurement') screenName = 'procurement';
+    else if (currentTop === 'campa') screenName = 'campa';
     else if (currentTop === 'nursery') screenName = currentNursery === 'transactions' ? 'nurtxn' : 'planting';
     else if (currentAcc === 'overview') screenName = 'overview';
     else if (currentAcc === 'fsrest') screenName = 'fsrest';
@@ -9390,6 +9696,7 @@
       if (screenName === 'adjustment') refreshAdjustmentTable(false);
       if (screenName === 'overview') refreshDashboard();
       if (screenName === 'planting') loadPlantFrame();
+      if (screenName === 'campa') loadCampaFrame();
       if (screenName === 'nurtxn') loadNurTxnFrame();
       if (screenName === 'report-mreports') loadMreportsFrame();
       if (screenName === 'fsrest') loadFsrFrame();
@@ -11433,6 +11740,59 @@
     #ed_overlay .ed-mi.on{color:#346187;font-weight:700}
     #ed_overlay .ed-menu .ed-bad{margin-left:6px}
     #ed_overlay .ed-sub{background:#F2F6FA}
+    /* ===== Professional finish: green and gold, white cards on a soft grey-blue page ===== */
+    #ed_overlay{background:#F0F5F2}
+    #ed_overlay .ed-top{background:linear-gradient(135deg,#072D23,#0D4838 55%,#16694F);color:#fff;border-bottom:3px solid #C9A24A;box-shadow:0 3px 12px rgba(7,45,35,.28)}
+    #ed_overlay .ed-logo{background:linear-gradient(135deg,#C9A24A,#F0D58C);color:#072D23;box-shadow:0 2px 6px rgba(0,0,0,.28)}
+    #ed_overlay .ed-title{color:#fff;font:700 18px Georgia,"Times New Roman",serif;letter-spacing:.02em}
+    #ed_overlay .ed-user{color:#F0D58C;font-weight:600}
+    #ed_overlay .ed-office{color:#B7D9C7}
+    #ed_overlay .ed-h1 .ed-ic{color:#fff}#ed_overlay .ed-h1 .ed-ic:hover{background:rgba(255,255,255,.14)}
+    #ed_overlay .ed-chev{color:#CFE8DB}
+    #ed_overlay .ed-tabs2 button{color:#CFE8DB;font-size:14.5px;font-weight:600;letter-spacing:.01em;padding:12px 15px 10px}
+    #ed_overlay .ed-tabs2 button:hover{background:rgba(255,255,255,.08);color:#fff}
+    #ed_overlay .ed-tabs2 button.on{color:#fff;border-bottom-color:#C9A24A}
+    #ed_overlay .ed-dd{background:rgba(255,255,255,.16)}
+    #ed_overlay .ed-sub{background:#fff;border-bottom:1px solid #D9E6DF}
+    #ed_overlay .ed-back,#ed_overlay .ed-btn{color:#16694F}
+    #ed_overlay .ed-btn{border-color:#16694F;border-radius:8px;font-weight:600;padding:6px 15px;transition:box-shadow .15s,transform .1s}
+    #ed_overlay .ed-btn:hover{box-shadow:0 3px 9px rgba(7,45,35,.18);transform:translateY(-1px)}
+    #ed_overlay .ed-btn.pri{background:linear-gradient(145deg,#072D23,#16694F);color:#fff;border-color:#072D23;border-bottom:2px solid #C9A24A}
+    /* the estimate sits on one white card: identity block on top, tab content below */
+    #ed_overlay .ed-scroll{padding:20px 24px 44px}
+    #ed_overlay .ed-scroll>*{max-width:1320px;margin-left:auto;margin-right:auto}
+    #ed_overlay .ed-head{background:linear-gradient(180deg,#fff,#F6FAF8);border:1px solid #D9E6DF;border-bottom:1px solid #E3ECE6;border-radius:14px 14px 0 0;padding:24px 30px 20px;box-shadow:0 1px 3px rgba(7,45,35,.05)}
+    #ed_overlay .ed-no{font:700 25px Georgia,"Times New Roman",serif;color:#072D23;letter-spacing:.01em}
+    #ed_overlay .ed-schm{color:#587063;font-size:13px;letter-spacing:.02em}
+    #ed_overlay .ed-st{font-size:19px;letter-spacing:.02em}
+    #ed_overlay .ed-cost{color:#3F5A4D;font-weight:600;font-variant-numeric:tabular-nums}
+    #ed_overlay .ed-body{background:#fff;border:1px solid #D9E6DF;border-top:0;border-radius:0 0 14px 14px;padding:12px 30px 36px;box-shadow:0 6px 18px rgba(7,45,35,.07);max-width:1320px}
+    #ed_overlay .ed-sec{border-bottom:1px solid #E1EBE5}
+    #ed_overlay .ed-sech{font:600 15.5px system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#072D23;letter-spacing:.01em;padding:17px 4px}
+    #ed_overlay .ed-sech i{color:#C9A24A}
+    #ed_overlay .ed-f .l{color:#587063;font-weight:500}
+    #ed_overlay .ed-f .b{background:#F3F8F5;border:1px solid #CFDED5;border-radius:8px;padding:7px 11px;color:#072D23}
+    #ed_overlay .ed-body>table{border:1px solid #D9E6DF;border-radius:10px;overflow:hidden;border-collapse:separate;border-spacing:0}
+    #ed_overlay .ed-body>table th{background:#E7F1EB;color:#2F4A3E;font-size:11px;text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid #CFDED5;padding:10px 12px}
+    #ed_overlay .ed-body>table td{padding:10px 12px;border-bottom:1px solid #E8F0EB}
+    #ed_overlay .ed-body>table tbody tr:nth-child(even) td{background:#F8FBF9}
+    #ed_overlay .ed-body>table tbody tr:hover td{background:#EDF5F0}
+    #ed_overlay .ed-body>table tr.tot td{background:#E6F0EA;color:#072D23;border-top:2px solid #C9A24A}
+    #ed_overlay .ed-body>h4{font:700 12px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.09em;color:#16694F;margin:24px 0 6px;padding-bottom:6px;border-bottom:2px solid #C9A24A;width:max-content}
+    #ed_overlay .ed-ck{padding:12px 6px;border-bottom:1px solid #E4EEE8;gap:14px;align-items:center}
+    #ed_overlay .ed-ck:hover{background:#F6FAF8}
+    #ed_overlay .ed-ck .ed-ic{box-shadow:0 1px 3px rgba(0,0,0,.2)}
+    #ed_overlay .ed-ic.ok{background:linear-gradient(145deg,#1B9150,#107E3E)}
+    #ed_overlay .ed-wf{border-left:3px solid #CFDED5}
+    #ed_overlay .ed-wf .s b{color:#072D23}
+    #ed_overlay .ed-wf .s::before{border-color:#BBD1C4}
+    #ed_overlay .ed-wf .s.done::before{box-shadow:0 0 0 4px rgba(16,126,62,.16)}
+    #ed_overlay .ed-msg{border-radius:10px}
+    #ed_overlay .ed-menu{border-radius:12px;border-color:#D9E6DF;box-shadow:0 12px 34px rgba(7,45,35,.25)}
+    #ed_overlay .ed-mi:hover{background:#E7F1EB}
+    #ed_overlay .ed-mi.on{color:#16694F}
+    #ed_overlay .nd-title{color:#16694F;border-bottom:2px solid #C9A24A}
+    @media(max-width:900px){#ed_overlay .ed-scroll{padding:10px 8px 32px}#ed_overlay .ed-head{padding:18px 16px 14px;border-radius:12px 12px 0 0}#ed_overlay .ed-body{padding:8px 14px 28px;border-radius:0 0 12px 12px}#ed_overlay .ed-no{font-size:21px}}
 
   </style>`;
   function edDate_(d) { if (!d) return '\u2014'; const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d)); return m ? m[3] + '.' + m[2] + '.' + m[1] : String(d); }
@@ -11560,7 +11920,7 @@
     ov.id = 'ed_overlay';
     ov.innerHTML = ED_CSS + edHeader_('Estimate Management', true) +
       '<div class="ed-sub"><button class="ed-back" onclick="edClose_()" title="Back">&#8592;</button><div class="ed-ttl">Details</div>' +
-      '<button class="ed-btn" onclick="edRefresh_()">Refresh</button><button class="ed-btn pri" onclick="edEdit_()">&#9998; Edit estimate</button></div>' +
+      '<button class="ed-btn" onclick="edRefresh_()">Refresh</button><button class="ed-btn" onclick="spillOpen_(edData_.r.Est_id)" title="Carry this estimate over into the next financial year">&#10551; Spill over</button><button class="ed-btn pri" onclick="edEdit_()">&#9998; Edit estimate</button></div>' +
       '<div class="ed-scroll" id="ed_scroll"><div style="padding:40px;color:#6A6D70">Loading the estimate details\u2026</div></div>';
     document.body.appendChild(ov);
     document.addEventListener('keydown', edKey_);
@@ -11662,7 +12022,7 @@
     sc.innerHTML = '<div class="ed-head"><div><div class="ed-no">' + umEsc(r.Esti_no) + '</div><div class="ed-schm">' + umEsc(r.Scheme || '') + (r.VSS ? ' \u00b7 ' + umEsc(r.VSS) + ' VSS' : '') + '</div>' +
       '<div class="ed-schm" style="margin-top:4px">' + umEsc(String(r.Esti_Description || '').slice(0, 140)) + (String(r.Esti_Description || '').length > 140 ? '\u2026' : '') + '</div></div>' +
       '<div><div class="ed-cost">Estimate cost Rs. ' + edNum_(d.cost) + '</div><div class="ed-st" style="color:' + edStatusColor_(r.status) + '">' + umEsc(r.status || 'Pending') + '</div>' +
-      '<div class="ed-cost">' + (r.Est_closed_status === 'Yes' ? 'Closed' : 'Open') + '</div></div></div>' +
+      '<div class="ed-cost">' + (r.Est_closed_status === 'Yes' ? 'Closed' : 'Open') + '</div>' + spillChip_(r, true) + '</div></div>' +
       '<div class="ed-body">' + body + '</div>';
     if (edTab_ === 'component' || edTab_ === 'invoice') {
       if (edTab_ === 'invoice') expandedVoucherForm.add(String(r.Est_id));       // the voucher part is always open here
@@ -13837,6 +14197,7 @@
       loadedTabs.estimate = true;
       populateAdvTransIdDropdown();
       loadFaStatus(applyEstimateFilters);
+      spillLoad_().then(() => { applyEstimateFilters(); edAfterCacheRefresh_(); });
     }).getEstimateData();
   }
 
@@ -13995,7 +14356,7 @@
     const s = estStage_(r);
     const ca = estCreditAge_(advanceCache.filter(a => String(a.Trans_id) === String(r.Esti_no)));
     const sub = ca && (s.name === 'Not grounded' || s.name === 'Pending') ? '<small class="est-stage-sub" title="Advance credited in ' + ca.label + '; time passed since then"><span>Credited: ' + ca.label + '</span><span>\u00b7 ' + ca.age + '</span></small>' : '';
-    return '<span class="est-stage-wrap"><span class="est-stage" title="Stage: ' + s.name + ' \u2014 ' + s.why.replace(/"/g, '&quot;') + '"><i style="background:' + s.color + '"></i><b style="color:' + s.color + '">' + s.name + '</b></span>' + sub + '</span>';
+    return '<span class="est-stage-wrap"><span class="est-stage" title="Stage: ' + s.name + ' \u2014 ' + s.why.replace(/"/g, '&quot;') + '"><i style="background:' + s.color + '"></i><b style="color:' + s.color + '">' + s.name + '</b></span>' + sub + spillChip_(r) + '</span>';
   }
 
   function applyEstimateFilters() {
@@ -14004,9 +14365,11 @@
     const closedF = document.getElementById('est_filter_closed').value;
     const schemeF = document.getElementById('est_filter_scheme').value;
     const wfF = (document.getElementById('est_filter_workflow') || {}).value || '';
+    const spillF = (document.getElementById('est_filter_spill') || {}).value || '';
 
     const filtered = estimateCache.filter(r => {
       if (wfF && estWfValue_(r) !== wfF) return false;
+      if (spillF) { const sp = spillMap_[String(r.Est_id)]; if (spillF === 'none' ? !!sp : (!sp || (spillF !== 'any' && String(spillFy_(r)) !== spillF.slice(5)))) return false; }
       if (statusF && r.status !== statusF) return false;
       if (closedF && r.Est_closed_status !== closedF) return false;
       if (schemeF && String(r.Scheme) !== schemeF) return false;

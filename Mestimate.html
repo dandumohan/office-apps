@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>(function(){try{if(window.parent!==window&&window.parent.__FSR_ADAPTER__){window.__FSR_DB__=window.parent.__FSR_ADAPTER__;document.write('<style>#logoutBtn,#tabUsers,#tabLogin,#tabAct,#loginForm input,#loginForm button{display:none!important}<\/style>');}}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FSR Estimate Entry</title>
@@ -772,6 +773,98 @@ img,svg,video{max-width:100%}
 .rvest{margin-bottom:6px}.rvest small{display:block;color:var(--muted);font-weight:400;max-width:260px}
 .wrev{margin-top:4px;font-size:12.5px;font-weight:600;color:#b85f40}
 .dlgin{width:100%;min-width:90px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);font:inherit}
+/* unit costs */
+.ucgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.ucbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
+.ucbar .note{margin-left:auto}
+#ucTable table{min-width:900px}#ucTable td{padding:3px 4px;vertical-align:top}
+#ucTable input,#ucTable textarea{width:100%;padding:5px 6px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--fg);font:inherit;font-size:13px}
+#ucTable textarea{min-height:34px;resize:vertical}
+#ucTable .ucn{width:74px;text-align:right}#ucTable .ucs{width:52px;text-align:right}#ucTable .ucp{width:96px}
+.ucamt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:9px!important}
+.ucx{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;padding:6px}.ucx:hover{color:#c0392b}
+.ucsum{margin:12px 0;padding:12px 16px;border-radius:8px;background:var(--surface2);display:grid;grid-template-columns:1fr auto;gap:4px 24px;max-width:420px;margin-left:auto}
+.ucsum b{font-variant-numeric:tabular-nums;text-align:right}.ucsum .ucg{font-size:16px;border-top:1px solid var(--line);padding-top:6px}
+.ucsv{display:flex;gap:6px}.ucsv select{flex:1;min-width:0}
+.ucfsr{color:#1f7a52;font-size:11px;font-weight:700}
+#ucTable td:nth-child(2){min-width:340px}#ucTable td:nth-child(3){min-width:130px}#ucTable input:not(.ucn):not(.ucs){text-align:left}#ucTable table{min-width:1000px}
+.spnext{padding:9px 12px;border:1px dashed var(--line);border-radius:6px;font-weight:600;color:#1f5c43}
+#spPick table,#spReg table{min-width:820px}#spPick td,#spReg td{vertical-align:top}.spb{width:110px;text-align:right}.spst{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:color-mix(in srgb,#d97757 20%,transparent);color:#b85f40}.spst.Carried{background:color-mix(in srgb,#1f7a52 18%,transparent);color:#1f7a52}
+/* chapter identity: one colour per chapter, carried by the number tile, header and edge */
+.band[data-ch]{--ch:#64707d;margin:0 0 14px;border:1px solid var(--line);border-left:5px solid var(--ch);border-radius:10px;overflow:hidden}
+.band[data-ch="01"]{--ch:#2e7d4f}
+.band[data-ch="02"]{--ch:#0f7c86}
+.band[data-ch="03"]{--ch:#a86412}
+.band[data-ch="04"]{--ch:#5a55b0}
+.band[data-ch="05"]{--ch:#a3456a}
+.band[data-ch]>.bandbar{background:color-mix(in srgb,var(--ch) 10%,transparent);border-radius:0;margin:0;padding:12px 14px;gap:12px}
+.band[data-ch]>.bandbar:hover{background:color-mix(in srgb,var(--ch) 16%,transparent)}
+.band[data-ch].active{box-shadow:0 0 0 2px var(--ch)}
+.chno{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:8px;background:var(--ch);color:#fff;font:600 17px Georgia,"Times New Roman",serif}
+.band[data-ch]>.bandbar .bandtxt>b{font-size:15px;font-weight:650;letter-spacing:.01em}
+.band[data-ch]>.bandbody{padding:6px 10px 2px}
+.band[data-ch] .sband{border-left-color:color-mix(in srgb,var(--ch) 55%,transparent)}
+.band[data-ch] .sbar{background:color-mix(in srgb,var(--ch) 7%,transparent)}
+.tbox{margin:8px 0 10px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tbox>header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:7px 12px;background:var(--surface2)}
+.tbox>header b{font-size:13px}
+.tbox>header small{color:var(--muted)}
+.bandchips:not([hidden]){display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.scard{display:block;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface2)}
+.scard-h,.cbox-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+.scard-h>span,.cbox-h>span{color:var(--muted);font-size:12px}
+.cboxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:8px}
+.cbox{display:block;border:1px solid var(--line);border-top:3px solid var(--ch,var(--accent));border-radius:8px;overflow:hidden}
+.cbox-h{padding:6px 8px;border-bottom:1px solid var(--line)}
+.cbox-l{display:block;max-height:220px;overflow:auto}
+.citem{display:flex;justify-content:space-between;gap:8px;width:100%;padding:5px 8px;border:0;background:none;color:var(--fg);font:inherit;font-size:12px;cursor:pointer;text-align:left}
+.citem:hover,.citem:focus-visible{background:var(--accent-soft)}
+.cnone{display:block;padding:5px 8px;font-size:12px;color:var(--muted)}
+/* collapsed chapter: scheme ledger cards */
+.bandchips .scard{padding:0;overflow:hidden;background:var(--surface);border-color:color-mix(in srgb,var(--ch) 35%,var(--line))}
+.bandchips .scard-h{align-items:center;padding:10px 14px;background:color-mix(in srgb,var(--ch) 14%,var(--surface));border-bottom:2px solid var(--ch)}
+.bandchips .scard-h>b{font:700 16px/1.3 Georgia,"Times New Roman",serif;letter-spacing:.01em}
+.bandchips .scard-t{display:flex;align-items:center;gap:12px}
+.bandchips .scnt{font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--ch);color:var(--fg)}
+.bandchips .amt{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bandchips .scard-t .amt{font-size:16px;font-weight:700;color:var(--fg)}
+.bandchips .cboxes{margin:0;padding:10px;gap:10px}
+.bandchips .cbox{--tc:#64707d;border:1px solid color-mix(in srgb,var(--tc) 40%,var(--line));border-top:4px solid var(--tc)}
+.bandchips .cbox.t-dso{--tc:#2563a8}
+.bandchips .cbox.t-rso{--tc:#2e7d4f}
+.bandchips .cbox.t-cso{--tc:#a86412}
+.bandchips .cbox-h{align-items:center;padding:8px 10px;background:color-mix(in srgb,var(--tc) 12%,transparent);border-bottom:0}
+.bandchips .cbox-h>b{font-weight:700}
+.bandchips .cbox-h .amt{font-size:13px;font-weight:700;color:var(--fg)}
+.bandchips .citem{align-items:center;padding:7px 10px;border-top:1px solid var(--line)}
+.bandchips .citem:nth-child(even){background:color-mix(in srgb,var(--tc) 5%,transparent)}
+.bandchips .citem:hover,.bandchips .citem:focus-visible{background:color-mix(in srgb,var(--tc) 18%,transparent)}
+.bandchips .citem>b{font-weight:600}
+.bandchips .citem>span{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.bandchips .cnone{border-top:1px solid var(--line);font-style:italic}
+.exrow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 4px;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;border-radius:8px}
+.exrow:hover,.exrow:focus-visible{background:var(--accent-soft)}
+.exrow span:first-of-type{flex:1}
+.exrow i{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:8px;color:#fff;font:700 11px system-ui,sans-serif}
+#exStyle{display:flex;align-items:center;gap:4px;margin:12px 0}
+#exStyle span{flex:1}
+#exStyle .on{background:var(--fg);color:var(--surface)}
+.expbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
+.expbar small{color:var(--muted)}
+.bandchips .exline{display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap;padding:6px 14px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;border-top:1px solid var(--line)}
+.bandchips .exline b{color:var(--fg)}
+.bandchips .exline .over,.bandchips .exline .over b{color:var(--bad)}
+.bandchips .cbox .exline{padding:5px 10px}
+.bandchips .citem{flex-wrap:wrap}
+.bandchips .citem .exline{flex:1 0 100%;padding:2px 0 0;border:0;font-size:11px}
+.bandchips .cboxes{grid-template-columns:1fr}
+.bandchips .cbox-l{overflow:auto}
+.bandchips .citem,.bandchips .crow{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center}
+.bandchips .crow{padding:5px 10px;font-size:11px;font-weight:700;color:var(--muted);border-top:1px solid var(--line);text-align:right}
+.bandchips .crow>span:first-child{text-align:left}
+.bandchips .citem>span{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bandchips .citem>span.over{color:var(--bad);font-weight:700}
+@media (max-width:520px){.bandchips .citem,.bandchips .crow{gap:4px;font-size:10px;padding-left:6px;padding-right:6px}}
 </style>
 
 </head>
@@ -793,9 +886,11 @@ img,svg,video{max-width:100%}
     <button class="navitem" id="navAbs" type="button" disabled><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 8.5h14M8.5 8.5V16"/></svg><span>Abstract</span></button>
     <button class="navitem" id="repBtn" type="button" disabled><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16V9M10 16V4M16 16v-5"/></svg><span>Reports</span></button>
     <button class="navitem" id="mstBtn" type="button" disabled hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6M14 6h2M4 14h2M10 14h6"/><circle cx="12" cy="6" r="1.8"/><circle cx="8" cy="14" r="1.8"/></svg><span>Masters</span></button>
-    <button class="navitem" id="opsBtn" type="button" hidden><span>Operations</span></button>
-    <button class="navitem" id="revBtn" type="button" hidden><span>Revisions</span></button>
-    <button class="navitem" id="dlgBtn" type="button" hidden><span>Delegation of powers</span></button>
+    <button class="navitem" id="opsBtn" type="button" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h3l2-5 4 10 2-5h3"/></svg><span>Operations</span></button>
+    <button class="navitem" id="revBtn" type="button" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a6 6 0 0 1 10.5-4M16 10a6 6 0 0 1-10.5 4M14.5 3v3h-3M5.5 17v-3h3"/></svg><span>Revisions</span></button>
+    <button class="navitem" id="dlgBtn" type="button" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v13M6 16.5h8M3.5 6h13M3.5 6l-2 5a2.6 2.6 0 0 0 4 0zM16.5 6l-2 5a2.6 2.6 0 0 0 4 0z"/></svg><span>Delegation of powers</span></button>
+    <button class="navitem" id="spBtn" type="button" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h12M11 5l5 5-5 5M3 4v12"/></svg><span>Spill over works</span></button>
+    <button class="navitem" id="ucBtn" type="button"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h10a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zM6.5 5.5h7M7 9h.01M10 9h.01M13 9h.01M7 12h.01M10 12h.01M13 12h.01M7 15h.01M10 15h3"/></svg><span>Unit costs</span></button>
     <div class="navgroup">
       <button class="grouphead" id="recHead" type="button" aria-expanded="true"><span>Recent estimates</span><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button>
       <div id="recList"></div>
@@ -896,6 +991,84 @@ img,svg,video{max-width:100%}
 
 <button class="cart" id="cart" type="button" title="Go to picked tasks" aria-label="Picked tasks cart"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2 10h10.3l1.8-7.5H6.3"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg><span class="cbadge" id="cartN">0</span><span class="cinfo"><small>Picked tasks</small><b id="cartV">0</b></span></button>
 
+<div class="modal" id="expModal" style="z-index:32" hidden>
+  <div class="sheet" style="max-width:520px;padding:16px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><button class="btn small" id="exBack" type="button" aria-label="Back">‹</button><h2 id="exTitle" style="margin:0;flex:1;font-size:16px"></h2><button class="btn small" id="exClose" type="button" aria-label="Close">✕</button></div>
+    <div id="exList"></div>
+    <div id="exPane">
+      <div class="f"><label for="exHdr">Custom header (up to 4 lines, saved for all reports here)</label><textarea id="exHdr" rows="4" style="width:100%"></textarea></div>
+      <div id="exStyle"><span>Export style</span><button class="btn small on" type="button" data-exs="0">Plain</button><button class="btn small" type="button" data-exs="1">Colour</button></div>
+      <div class="note">Download as</div><div id="exFmts"></div>
+      <div class="rsum" id="exMsg" role="status"></div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="spModal" hidden>
+  <div class="sheet" style="max-width:1100px">
+    <div class="wfhead"><div><h2>Spill over works</h2><small>Approved works carried forward from one financial year to the next</small></div></div>
+    <div class="opsbody">
+      <div class="ucgrid" style="grid-template-columns:200px 1fr">
+        <div class="f"><label for="spFy">Financial year</label><select id="spFy"></select></div>
+        <div class="f"><label>Carried forward to</label><div class="spnext" id="spNext"></div></div>
+      </div>
+      <div class="wtabs" id="spTabs"><button type="button" data-sp="m" class="on">Mark works</button><button type="button" data-sp="r">Spill over register <span id="spCount"></span></button></div>
+      <div id="spPaneM">
+        <div class="f"><label for="spFind">Approved works of this year</label><input id="spFind" placeholder="Search by number, description or scheme" autocomplete="off"></div>
+        <div class="scroll tall" id="spPick"></div>
+        <div class="f"><label for="spReason">Reason for spill over (required)</label><textarea id="spReason" maxlength="500" placeholder="Why the work could not be completed in this year (at least 10 characters)"></textarea></div>
+        <div style="text-align:right"><button class="btn primary" id="spMarkBtn" type="button">Mark selected as spill over</button></div>
+      </div>
+      <div id="spPaneR" hidden>
+        <div class="ucbar"><span class="note" id="spSumTxt"></span><button class="btn small" id="spXls" type="button" style="margin-left:auto">Download Excel</button><button class="btn small primary" id="spCarryBtn" type="button" hidden>Carry forward selected</button></div>
+        <div class="scroll tall" id="spReg"></div>
+      </div>
+      <div class="rsum" id="spMsg" role="status"></div>
+    </div>
+    <div class="foot"><button class="btn" id="spRep" type="button">Reports</button><button class="btn" id="spClose" type="button">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="srModal" hidden>
+  <div class="sheet" style="max-width:1100px">
+    <div class="wfhead"><div><h2>Latest FSR rate for spill over work</h2><small id="srSub"></small></div></div>
+    <div class="opsbody">
+      <div class="ucgrid" style="grid-template-columns:200px 200px 1fr">
+        <div class="f"><label for="srFy">New FSR year (rates)</label><select id="srFy"></select></div>
+        <div class="f"><label for="srNo">New estimate number</label><input id="srNo" autocomplete="off"></div>
+        <div class="f"><label>Balance marked in register (Rs)</label><div class="spnext" id="srBal"></div></div>
+      </div>
+      <div class="scroll tall" id="srTable"></div>
+      <div class="ucsum" id="srSum"></div>
+      <div class="rsum" id="srMsg" role="status"></div>
+    </div>
+    <div class="foot"><button class="btn" id="srClose" type="button">Cancel</button><button class="btn primary" id="srGo" type="button">Create revised estimate and send for approval</button></div>
+  </div>
+</div>
+<div class="modal" id="ucModal" hidden>
+  <div class="sheet" style="max-width:1100px">
+    <div class="wfhead"><div><h2>Unit cost statements</h2><small>Nursery (bag sizes) and avenue plantation, prepared from FSR rates</small></div></div>
+    <div class="opsbody">
+      <div class="ucgrid">
+        <div class="f"><label for="ucTpl">Statement</label><select id="ucTpl"></select></div>
+        <div class="f"><label for="ucFy">FSR year (rates)</label><select id="ucFy"></select></div>
+        <div class="f"><label for="ucNos" id="ucNosL">Bags (Nos)</label><input id="ucNos" type="number" min="1" step="1"></div>
+        <div class="f" id="ucCasB"><label for="ucCas">Casualties %</label><input id="ucCas" type="number" min="0" max="100" step="1"></div>
+        <div class="f"><label for="ucWage">Wage rate (Rs/day)</label><input id="ucWage" type="number" min="0" step="1"></div>
+        <div class="f"><label for="ucEp">Escalation %</label><input id="ucEp" type="number" min="0" max="100" step="0.5"></div>
+        <div class="f"><label for="ucStep">Round total up to</label><select id="ucStep"><option value="1">Nearest rupee</option><option value="100">Next 100</option><option value="500">Next 500</option><option value="1000">Next 1,000</option></select></div>
+      </div>
+      <div class="ucbar"><button class="btn small" id="ucLoad" type="button">Load template (resets lines)</button><button class="btn small" id="ucRates" type="button">Refresh rates from FSR</button><button class="btn small" id="ucAdd" type="button">Add line</button><span class="note" id="ucNote"></span></div>
+      <div class="scroll" id="ucTable"></div>
+      <div class="ucsum" id="ucSum"></div>
+      <div class="ucgrid" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="f"><label for="ucDesig">Signed by (designation)</label><input id="ucDesig" maxlength="80"></div>
+        <div class="f"><label for="ucDiv">Division / office</label><input id="ucDiv" maxlength="120" placeholder="e.g. Social Forestry Division, Chittoor"></div>
+        <div class="f"><label for="ucSaved">Saved statements</label><div class="ucsv"><select id="ucSaved"></select><button class="btn small" id="ucOpen" type="button">Open</button><button class="btn small danger" id="ucDelBtn" type="button">Delete</button></div></div>
+      </div>
+      <div class="rsum" id="ucMsg" role="status"></div>
+    </div>
+    <div class="foot"><button class="btn" id="ucClose" type="button">Close</button><button class="btn" id="ucRep" type="button">Reports</button><button class="btn" id="ucSave" type="button">Save</button><button class="btn" id="ucPrint" type="button">Print / PDF</button><button class="btn primary" id="ucXls" type="button">Download Excel</button></div>
+  </div>
+</div>
 <div class="modal" id="dlgModal" hidden>
   <div class="sheet" style="max-width:820px">
     <div class="wfhead"><div><h2>Delegation of powers</h2><small>Who may give administrative approval, by estimate amount</small></div></div>
@@ -1106,6 +1279,7 @@ img,svg,video{max-width:100%}
       <div class="wbar"><button class="btn small primary" id="wProcBtn" type="button">Processor List</button></div>
       <div id="wProc" hidden></div>
       <div class="scroll"><table class="wtab"><thead><tr><th class="wsel"></th><th>Processors</th><th>Activity</th><th>Action</th><th>Start Date</th><th>End Date</th><th>Status</th></tr></thead><tbody id="wHist"></tbody></table></div>
+    <div id="wRates" hidden></div>
     <div id="wActBox" hidden>
       <div class="f" id="wToBox"><label for="wTo" id="wToLbl">Send to</label><select id="wTo"></select></div>
       <div class="f"><label for="wRem">Noting <span style="color:var(--bad)">(required)</span></label><textarea id="wRem" maxlength="1000" placeholder="Record the noting for this action (at least 10 characters). It is kept in the history and under Notes."></textarea></div>
@@ -1420,6 +1594,16 @@ function officeDb(sb,ok,all){
       if(d.error) throw new Error(d.error.message); const map={}; (m.data||[]).forEach(r=>{ map[r.user_id]=r.designation; }); return {des:d.data||[],map}; },
     async dlgSaveDes(o){ ok(await sb.from('fsr_designations').upsert({code:o.code,label:o.label,max_amount:o.max_amount,active:o.active,sort_no:o.sort_no||100})); },
     async dlgSetUser(uid,code){ if(code) ok(await sb.from('fsr_delegation').upsert({user_id:uid,designation:code,updated_at:new Date().toISOString()})); else ok(await sb.from('fsr_delegation').delete().eq('user_id',uid)); },
+    async ucList(){ return ok(await sb.from('fsr_unit_costs').select('id,title,tpl,fy,data,by_name,updated_at').order('updated_at',{ascending:false}).limit(100))||[]; },
+    async ucSave(r){ const row={title:r.title,tpl:r.tpl,fy:r.fy,data:r.data,by_name:r.by||'',updated_at:new Date().toISOString()}; if(r.id){ ok(await sb.from('fsr_unit_costs').update(row).eq('id',r.id)); return r.id; } const d=ok(await sb.from('fsr_unit_costs').insert(row).select('id').single()); return d.id; },
+    async ucDel(id){ ok(await sb.from('fsr_unit_costs').delete().eq('id',id)); },
+    async spList(){ return ok(await sb.from('fsr_spillover').select('*').order('marked_at',{ascending:false}).limit(1000))||[]; },
+    async spMark(rows,reason,by){ return ok(await sb.rpc('fsr_spill_mark',{p_rows:rows,p_reason:reason,p_by_name:by||''})); },
+    async spCarry(ids,by){ return ok(await sb.rpc('fsr_spill_carry',{p_ids:ids,p_by_name:by||''})); },
+    async spWithdraw(id){ ok(await sb.rpc('fsr_spill_withdraw',{p_id:id})); },
+    async srList(){ return ok(await sb.from('fsr_spill_rev').select('*'))||[]; },
+    async srSave(r){ ok(await sb.from('fsr_spill_rev').upsert(r,{onConflict:'spill_id'})); },
+    async srLink(sid,est){ ok(await sb.from('fsr_spill_rev').update({new_est_id:String(est)}).eq('spill_id',sid)); },
     async wfApprovers(){ return ok(await sb.from('fsr_user_scope').select('user_id,user_name,wf_role').not('wf_role','is',null)); },
     async subList(){ return ok(await sb.from('fsr_substitute').select('*').order('created_at',{ascending:false})); },
     async subSet(o){ ok(await sb.rpc('sub_set',{p_substitute:o.to,p_substitute_name:o.toName,p_from:o.from,p_to:o.until,p_by_name:o.byName||''})); },
@@ -1561,7 +1745,7 @@ function makeTokenDb(){
     e.forEach(r=>{ const lp=fsrParse(r.esti_no);
       const p=r.esti_type?{type:r.esti_type,no:(r.esti_seq!==null&&r.esti_seq!==undefined&&r.esti_seq!=='')?r.esti_seq:(lp?lp.no:''),year:normYear(r.esti_year)||(lp&&lp.year)||fyOf(r.esti_date||r.est_date)}:(lp&&{type:lp.type,no:lp.no,year:lp.year||fyOf(r.esti_date||r.est_date)});
       if(!p||p.no===''){ skipped.push(S(r.esti_no)||('id '+r.est_id)); return; }
-      estimates.push({id:r.est_id,esti_date:r.esti_date||r.est_date||'',esti_sanction_date:r.esti_sanction_date||r.est_sanction_date||'',esti_no:p.no,esti_type:p.type,description:r.esti_description,year:p.year,chapter:r.chapter,scheme:r.scheme,amount:r.est_cost,division:r.division,range_name:r.range_name,beat:r.beat,vss:r.vss,circle:r.circle});
+      estimates.push({label:S(r.esti_no),office:r.office_id,id:r.est_id,esti_date:r.esti_date||r.est_date||'',esti_sanction_date:r.esti_sanction_date||r.est_sanction_date||'',esti_no:p.no,esti_type:p.type,description:r.esti_description,year:p.year,chapter:r.chapter,scheme:r.scheme,amount:r.est_cost,division:r.division,range_name:r.range_name,beat:r.beat,vss:r.vss,circle:r.circle});
       byLabel[S(r.esti_no)]=r.est_id; });
     t.forEach(r=>{ const id=byLabel[S(r.task_esti_no)]; if(id) tasks.push({estimate_id:id,slno:r.est_slno,task:r.task,fsr_code:r.fsr_code,qty:r.qty,unit:r.unit,rate:r.rate,per:r.per,duration:r.duration,amount:r.amount}); });
     return {estimates,tasks,skipped}; };
@@ -1588,6 +1772,8 @@ function makeTokenDb(){
     loadItems:()=>all('fsr_items','id'),
     async fsrInsert(rows){ ok(await sb.from('fsr_items').insert(rows)); actLog('Imported FSR items',rows.length+' item(s), year '+rows[0].fsr_year); },
     async fsrUpdate(id,o){ ok(await sb.from('fsr_items').update(o).eq('id',id)); },
+    async expList(){ return all('voucher_details','vch_id'); },
+    async expReg(){ const r=await Promise.all([all('expenditure','eid'),all('fund_application','fa_id')]); return {reg:r[0],links:r[1]}; },
     async saveEstimate(id,m,t){ const r=ok(await sb.rpc('save_fsr_estimate',{p_id:id,m,t})); actLog(id?'Updated estimate':'Added estimate',m.esti_type+' '+m.esti_no+'/'+m.year); return r; },
     async deleteEstimate(id){ ok(await sb.rpc('delete_fsr_estimate',{p_id:id})); actLog('Deleted estimate','id '+id); },
     async masterInsert(table,o){ ok(await sb.from(table).insert(o)); actLog('Added master row',table); },
@@ -1652,8 +1838,33 @@ function refreshLists(reset){
   vssInfo={}; VSSR.forEach(r=>{ vssInfo[r.vss_name]={acc:r.account_no,chair:r.chairman_name,members:r.members,beat:r.beat}; });
   cascade(0, reset?['','','','','']:null);
 }
+/* expenditure booked against each estimate task, from the voucher entries in the database */
+let EXPD={map:null,err:'',at:null};
+const expKey=(office,label)=>office+'|'+String(label).trim();
+async function loadExp(){
+  if(!db.expList) return;
+  try{ const map=new Map(); (await db.expList()).forEach(v=>{ const k=expKey(v.office_id,v.esti_no), o=map.get(k)||{total:0,task:new Map()}, a=Number(v.voucher_amount)||0, n=Number(v.task_no)||0;
+      o.total+=a; o.task.set(n,(o.task.get(n)||0)+a); map.set(k,o); });
+    /* the expenditure register has no estimate number: an entry is linked only when its advance token belongs to exactly one estimate */
+    const scheme=new Map(); let warn='';
+    try{ const x=await db.expReg(), tok=new Map(), add=new Map();
+      x.links.forEach(f=>{ const t=String(f.token_no||'').trim(); if(!t) return; const k=f.office_id+'|'+t; (tok.get(k)||tok.set(k,new Set()).get(k)).add(String(f.esti_no).trim()); });
+      x.reg.forEach(r=>{ const a=Number(r.amount)||0, sk=schKey(r.office_id,fyOfDate(r.dt),r.scheme); scheme.set(sk,(scheme.get(sk)||0)+a);
+        const es=tok.get(r.office_id+'|'+String(r.adv_token_no||'').trim()); if(es&&es.size===1){ const k=expKey(r.office_id,[...es][0]); add.set(k,(add.get(k)||0)+a); } });
+      add.forEach((a,k)=>{ if(!map.has(k)) map.set(k,{total:a,task:new Map([[0,a]])}); }); }
+    catch(e){ warn='Expenditure register not read: '+(e.message||e); }
+    EXPD={map,scheme,warn,err:'',at:new Date()}; }
+  catch(e){ EXPD={map:null,err:e.message||String(e),at:null}; }
+  renderList();
+}
+const fyOfDate=d=>{ const y=Number(String(d).slice(0,4)), a=Number(String(d).slice(5,7))>=4?y:y-1; return a+'-'+(a+1); };
+const schKey=(office,fy,sch)=>office+'|'+fy+'|'+String(sch||'').trim().toLowerCase();
+const expOf=m=>EXPD.map?(EXPD.map.get(expKey(m.office,m.label))||{total:0,task:new Map()}):null;
+const money=n=>(n<0?'-':'')+fmt0(Math.abs(n));
+document.addEventListener('click',async e=>{ const b=e.target.closest('[data-exref]'); if(!b) return; b.disabled=true; b.textContent='Getting expenditure...'; await loadExp(); });
 function mapEstimates(d){
-  masters=d.estimates.map(e=>({id:e.id,date:e.esti_date?String(e.esti_date).slice(0,10):'',sdate:e.esti_sanction_date?String(e.esti_sanction_date).slice(0,10):'',no:e.esti_no,type:e.esti_type,desc:e.description||'',year:e.year,chapter:e.chapter||'',scheme:e.scheme||'',amount:Number(e.amount)||0,division:e.division||'',range:e.range_name||'',beat:e.beat||'',vss:e.vss||'',circle:e.circle||''})).filter(m=>inScope(m)||heldByMe(m.id));   // an estimate sent to me is always shown, whatever my office limit
+  setTimeout(loadExp,0);
+  masters=d.estimates.map(e=>({label:e.label||'',office:e.office,id:e.id,date:e.esti_date?String(e.esti_date).slice(0,10):'',sdate:e.esti_sanction_date?String(e.esti_sanction_date).slice(0,10):'',no:e.esti_no,type:e.esti_type,desc:e.description||'',year:e.year,chapter:e.chapter||'',scheme:e.scheme||'',amount:Number(e.amount)||0,division:e.division||'',range:e.range_name||'',beat:e.beat||'',vss:e.vss||'',circle:e.circle||''})).filter(m=>inScope(m)||heldByMe(m.id));   // an estimate sent to me is always shown, whatever my office limit
   HIDDEN=d.estimates.length-masters.length; SKIPPED=d.skipped||[];
   const byId=new Map(masters.map(m=>[m.id,m]));
   tasks=d.tasks.filter(t=>byId.has(t.estimate_id)).map(t=>{ const m=byId.get(t.estimate_id); return {no:m.no,type:m.type,year:m.year,slno:Number(t.slno)||0,task:t.task||'',code:t.fsr_code||'',qty:Number(t.qty)||0,unit:t.unit||'',rate:Number(t.rate)||0,per:Number(t.per)||1,duration:Number(t.duration)||1,amount:Number(t.amount)||0}; });
@@ -1700,7 +1911,7 @@ function applyRole(){
   const admin=user.role==='Admin';
   $('login').hidden=true; $('app').hidden=false; $('repBtn').disabled=!can('read'); $('navAbs').disabled=!can('read'); $('navBox').disabled=!can('read'); $('navTk').disabled=!user;
   [$('fSanc'),$('fEChap')].forEach(el=>{ el.disabled=!isAdministrator(); el.title=isAdministrator()?'':'Entered by the administrator when the estimate is approved'; }); $('navImp').disabled=!can('write'); $('navFsrImp').hidden=!admin; $('navFsrImp').disabled=!(admin&&can('write')); $('newBtn').disabled=!can('write'); $('navNew').disabled=!can('write');
-  $('mstBtn').hidden=!admin; $('mstBtn').disabled=!admin; $('opsBtn').hidden=!admin; opsStart(); apStart(); revInit(); dlgInit();
+  $('mstBtn').hidden=!admin; $('mstBtn').disabled=!admin; $('opsBtn').hidden=!admin; opsStart(); apStart(); revInit(); dlgInit(); $('spBtn').hidden=!db.spList;
   $('userChip').hidden=false; $('userChip').textContent=user.name+' ('+user.role+(MYSCOPE.level!=='State'?' · '+scopeText(MYSCOPE):'')+')'; $('avatar').textContent=(String(user.name||'?').trim().charAt(0)||'?').toUpperCase(); $('logoutBtn').hidden=false;
   renderList();
 }
@@ -2228,20 +2439,29 @@ const estiLabel=m=>m.type+' '+String(m.no).padStart(2,'0')+'/'+shortYear(m.year)
 const mKey=m=>keyOf(m.type,m.no,m.year), tKey=t=>keyOf(t.type,t.no,t.year);
 /* estimates grouped by Chapter: one collapsible band per chapter, the estimates (with Open / Delete) listed inside it */
 const openChaps=new Set(), openEsts=new Set(), closedSchemes=new Set();
+/* first view: chapters open, schemes closed; after that the user's own choice is kept */
+const seenBands=new Set(), firstSeen=(id,fn)=>{ if(!seenBands.has(id)){ seenBands.add(id); fn(); } };
+const seeScheme=k=>firstSeen('s:'+k,()=>closedSchemes.add(k)), seeChap=c=>firstSeen('c:'+c,()=>openChaps.add(c));
+/* one box each for DSO, RSO and CSO, in estimate number order */
+function typeBoxes(l){
+  const order=['DSO','RSO','CSO'], types=order.filter(t=>l.some(m=>m.type===t)).concat([...new Set(l.map(m=>m.type))].filter(t=>!order.includes(t)));
+  return types.map(t=>{ const x=l.filter(m=>m.type===t).sort((a,b)=>String(a.year).localeCompare(String(b.year))||String(a.no).localeCompare(String(b.no),undefined,{numeric:true}));
+    return '<section class="tbox"><header><b>No. of '+esc(t)+'s: '+x.length+'</b><small>Rs. '+fmt0(x.reduce((s,m)=>s+m.amount,0))+'</small></header>'+x.map(estRow).join('')+'</section>'; }).join('');
+}
 /* the estimates of one chapter, in a collapsible band for each scheme */
 function schemeBands(c,g){
   const by=new Map(); g.forEach(m=>{ const k=m.scheme||'(no scheme)'; if(!by.has(k)) by.set(k,[]); by.get(k).push(m); });
   return [...by.keys()].sort((a,b)=>a.localeCompare(b)).map(k=>{
-    const l=by.get(k), key=(c||'-')+'|'+k, open=!closedSchemes.has(key), sum=l.reduce((s,m)=>s+m.amount,0);
-    const ty=t=>{ const x=l.filter(m=>m.type===t); return x.length?'<span class="stat '+t.toLowerCase()+'"><b>'+t+'</b> '+x.length+' <em>\u00b7</em> Rs. '+fmt0(x.reduce((s,m)=>s+m.amount,0))+'</span>':''; };
-    return '<div class="sband"><div class="sbar" data-stog="'+esc(key)+'" role="button" tabindex="0" aria-expanded="'+open+'"><span class="caret" aria-hidden="true">'+(open?'\u25be':'\u25b8')+'</span><b>'+esc(k)+'</b><small>'+l.length+' estimate'+(l.length===1?'':'s')+' \u00b7 Rs. '+fmt0(sum)+'</small><span class="stats">'+ty('DSO')+ty('RSO')+ty('CSO')+'</span></div><div class="sbody"'+(open?'':' hidden')+'>'+l.map(estRow).join('')+'</div></div>';
+    const l=by.get(k), key=(c||'-')+'|'+k, open=(seeScheme(key),!closedSchemes.has(key)), sum=l.reduce((s,m)=>s+m.amount,0);
+    const ty=t=>{ const x=l.filter(m=>m.type===t); return x.length?'<span class="stat '+t.toLowerCase()+'"><b>No. of '+t+'s:</b> '+x.length+' <em>\u00b7</em> Rs. '+fmt0(x.reduce((s,m)=>s+m.amount,0))+'</span>':''; };
+    return '<div class="sband"><div class="sbar" data-stog="'+esc(key)+'" role="button" tabindex="0" aria-expanded="'+open+'"><span class="caret" aria-hidden="true">'+(open?'\u25be':'\u25b8')+'</span><b>'+esc(k)+'</b><small>'+l.length+' estimate'+(l.length===1?'':'s')+' \u00b7 Rs. '+fmt0(sum)+'</small><span class="stats">'+ty('DSO')+ty('RSO')+ty('CSO')+'</span></div><div class="sbody"'+(open?'':' hidden')+'>'+typeBoxes(l)+'</div></div>';
   }).join('');
 }
 /* expand or collapse everything inside one chapter: its scheme bands and the task tables of its estimates */
 function chapterAll(c,expand){
   const list=estSel().filter(m=>(m.chapter||'')===c);
   if(expand) openChaps.add(c);
-  list.forEach(m=>{ const k=(c||'-')+'|'+(m.scheme||'(no scheme)'); if(expand){ openEsts.add(mKey(m)); closedSchemes.delete(k); } else { openEsts.delete(mKey(m)); closedSchemes.add(k); } });
+  list.forEach(m=>{ const k=(c||'-')+'|'+(m.scheme||'(no scheme)'); seeScheme(k); if(expand){ openEsts.add(mKey(m)); closedSchemes.delete(k); } else { openEsts.delete(mKey(m)); closedSchemes.add(k); } });
   renderList();
 }
 function toggleScheme(bar){
@@ -2253,16 +2473,21 @@ function taskTable(k,full){
   const rows=tasks.filter(t=>tKey(t)===k).sort((a,b)=>a.slno-b.slno);
   if(!rows.length) return '<div class="empty">No tasks saved for this estimate.</div>';
   const sum=rows.reduce((s,t)=>s+t.amount,0);
-  return '<div class="scroll"><table><thead><tr><th>#</th><th>FSR Code</th><th>Task</th><th>Quantity</th><th>Rate</th><th>Per</th><th>Duration</th><th>Amount</th></tr></thead><tbody>'+
-    rows.map(t=>'<tr><td class="mono">'+t.slno+'</td><td class="code">'+esc(t.code)+'</td><td class="task" title="'+esc(t.task)+'">'+esc(!full&&t.task.length>140?t.task.slice(0,140)+'…':t.task)+'</td><td class="num">'+t.qty+' '+esc(t.unit)+'</td><td class="num">'+fmt(t.rate)+'</td><td class="num">'+t.per+'</td><td class="num">'+t.duration+'</td><td class="num mono">'+fmt0(t.amount)+'</td></tr>').join('')+
-    '<tr class="chapfoot"><td colspan="7" style="text-align:right">Total</td><td class="num mono">'+fmt0(sum)+'</td></tr></tbody></table></div>';
+  const m=masters.find(x=>mKey(x)===k), ex=m&&db.expList?expOf(m):null, used=new Set();
+  const cells=(amt,spent)=>ex?'<td class="num mono">'+money(spent)+'</td><td class="num mono"'+(amt-spent<0?' style="color:var(--bad)"':'')+'>'+money(amt-spent)+'</td>':'';
+  const bySl=t=>{ if(!ex||used.has(t.slno)) return 0; used.add(t.slno); return ex.task.get(t.slno)||0; };
+  const bar=db.expList?'<div class="expbar"><button class="btn small" type="button" data-exref="1">Get latest expenditure</button><small>'+(ex?'As of '+esc(EXPD.at.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}))+(EXPD.warn?'. '+esc(EXPD.warn):''):esc(EXPD.err?'Could not get expenditure: '+EXPD.err:'Expenditure not loaded yet'))+'</small></div>':'';
+  return bar+'<div class="scroll"><table><thead><tr><th>#</th><th>FSR Code</th><th>Task</th><th>Quantity</th><th>Rate</th><th>Per</th><th>Duration</th><th>Amount</th>'+(ex?'<th>Expenditure</th><th>Balance</th>':'')+'</tr></thead><tbody>'+
+    rows.map(t=>'<tr><td class="mono">'+t.slno+'</td><td class="code">'+esc(t.code)+'</td><td class="task" title="'+esc(t.task)+'">'+esc(!full&&t.task.length>140?t.task.slice(0,140)+'…':t.task)+'</td><td class="num">'+t.qty+' '+esc(t.unit)+'</td><td class="num">'+fmt(t.rate)+'</td><td class="num">'+t.per+'</td><td class="num">'+t.duration+'</td><td class="num mono">'+fmt0(t.amount)+'</td>'+cells(t.amount,bySl(t))+'</tr>').join('')+
+    (()=>{ if(!ex) return ''; const other=[...ex.task].reduce((a,[n,v])=>a+(used.has(n)?0:v),0); return other?'<tr><td colspan="7" style="text-align:right">Not assigned to a task</td><td></td>'+cells(0,other)+'</tr>':''; })()+
+    '<tr class="chapfoot"><td colspan="7" style="text-align:right">Total</td><td class="num mono">'+fmt0(sum)+'</td>'+(ex?cells(sum,ex.total):'')+'</tr></tbody></table></div>';
 }
 const chapName=c=>c?(CHAP[c]||'Chapter '+c):'Other (no chapter)';
 function estRow(m){
   const k=mKey(m), n=tasks.filter(t=>tKey(t)===k).length, isOpen=openEsts.has(k);
   return '<div class="erow'+(cur.mode==='edit'&&cur.key===k?' active':'')+'">'+
     '<div class="ebar" data-etog="'+esc(k)+'" role="button" tabindex="0" aria-expanded="'+isOpen+'"><span class="caret" aria-hidden="true">'+(isOpen?'▾':'▸')+'</span>'+
-    '<div class="bandtxt"><span><b>'+esc(estiLabel(m))+'</b>'+wfChip(m)+'</span><small>'+esc((m.desc||'').slice(0,80))+(m.desc&&m.desc.length>80?'…':'')+'</small>'+(m.date?'<small>Date: '+esc(fmtDate(m.date))+'</small>':'')+(m.sdate?'<small>Sanctioned: '+esc(fmtDate(m.sdate))+'</small>':'')+'<small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+'</small></div>'+
+    '<div class="bandtxt"><span><b>'+esc(estiLabel(m))+'</b>'+wfChip(m)+'</span><small>'+esc((m.desc||'').slice(0,80))+(m.desc&&m.desc.length>80?'…':'')+'</small>'+(m.date?'<small>Date: '+esc(fmtDate(m.date))+'</small>':'')+(m.sdate?'<small>Sanctioned: '+esc(fmtDate(m.sdate))+'</small>':'')+'<small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+(expOf(m)?' · Expenditure Rs. '+fmt0(expOf(m).total)+' · Balance Rs. '+money(m.amount-expOf(m).total):'')+'</small></div>'+
     '<div class="row-actions"><button class="btn small" data-open="'+esc(k)+'" type="button">Open</button><button class="btn small" data-wf="'+esc(k)+'" type="button">Workflow</button>'+revBtn(k)+(isAdministrator()?'<button class="btn small" data-det="'+esc(k)+'" type="button">Sanction / chapter</button>':'')+'<button class="btn small danger" data-ask="'+esc(k)+'" type="button">Delete</button></div></div>'+
     '<div class="ebody"'+(isOpen?'':' hidden')+'>'+(isOpen?taskTable(k):'')+'</div></div>';
 }
@@ -2276,6 +2501,8 @@ function updateLast(){
   $('fLastDso').value=d==null?'-':d; $('fLastRso').value=r==null?'-':r;
 }
 $('fYear').addEventListener('change',updateLast);
+/* chapter number order; estimates with no chapter come last */
+const byChap=(a,b)=>(parseInt(a,10)||999)-(parseInt(b,10)||999);
 function renderList(){
   try{ wfInbox(); }catch(e){}
   try{ $('adminDetBtn').hidden=!(isAdministrator()&&cur&&cur.mode==='edit'); }catch(e){} updateLast(); updateRecents(); if(!$('absPanel').hidden) renderAbs();
@@ -2284,7 +2511,7 @@ function renderList(){
   const uniq=f=>[...new Set(masters.map(f).filter(x=>x!==undefined&&x!==null))];
   fillOpts('eFScheme',uniq(m=>m.scheme).filter(Boolean).sort().map(x=>[x,x]),'All schemes');
   fillOpts('eFYear',uniq(m=>m.year).filter(Boolean).sort().map(x=>[x,x]),'All years');
-  fillOpts('eFChap',uniq(m=>m.chapter||'').sort((x,y)=>(x||'~').localeCompare(y||'~')).map(c=>[c||'-',chapName(c)]),'All chapters');
+  fillOpts('eFChap',uniq(m=>m.chapter||'').sort(byChap).map(c=>[c||'-',chapName(c)]),'All chapters');
   filterText('e');
   const lay=layOf('e'); $('estPanel').dataset.lay=lay;
   const live=new Set(masters.map(mKey)); [...openEsts].forEach(k=>{ if(!live.has(k)) openEsts.delete(k); });
@@ -2295,9 +2522,10 @@ function renderList(){
   if(lay==='grid'){ $('estList').innerHTML='<div class="egrid">'+list.map(estCard).join('')+'</div>'; return; }
   if(lay==='full'){ $('estList').innerHTML=list.map(estFull).join(''); return; }
   const groups=new Map(); list.forEach(m=>{ const c=m.chapter||''; if(!groups.has(c)) groups.set(c,[]); groups.get(c).push(m); });
-  $('estList').innerHTML=[...groups.keys()].sort((a,b)=>(a||'~').localeCompare(b||'~')).map(c=>{
-    const g=groups.get(c), sum=g.reduce((s,m)=>s+m.amount,0), isOpen=openChaps.has(c), act=cur.mode==='edit'&&g.some(m=>mKey(m)===cur.key);
-    return '<div class="band'+(act?' active':'')+'"><div class="bandbar" data-tog="'+esc(c||'-')+'" role="button" tabindex="0" aria-expanded="'+isOpen+'"><span class="caret" aria-hidden="true">'+(isOpen?'▾':'▸')+'</span>'+
+  $('estList').innerHTML=[...groups.keys()].sort(byChap).map(c=>{
+    const g=groups.get(c), sum=g.reduce((s,m)=>s+m.amount,0), isOpen=(seeChap(c),openChaps.has(c)), act=cur.mode==='edit'&&g.some(m=>mKey(m)===cur.key);
+    return '<div class="band'+(act?' active':'')+'" data-ch="'+esc(c||'-')+'"><div class="bandbar" data-tog="'+esc(c||'-')+'" role="button" tabindex="0" aria-expanded="'+isOpen+'"><span class="caret" aria-hidden="true">'+(isOpen?'▾':'▸')+'</span>'+
+      '<span class="chno" aria-hidden="true">'+(({'01':'I','02':'II','03':'III','04':'IV','05':'V'})[c]||'–')+'</span>'+
       '<div class="bandtxt"><b>'+esc(chapName(c))+'</b><small>'+g.length+' estimate'+(g.length===1?'':'s')+' · Rs. '+fmt0(sum)+'</small>'+bandChips(g,isOpen)+'</div><span class="bandact"><button class="btn small" type="button" data-cexp="'+esc(c||'-')+'">Expand all</button><button class="btn small" type="button" data-ccol="'+esc(c||'-')+'">Collapse all</button></span></div>'+
       '<div class="bandbody"'+(isOpen?'':' hidden')+'>'+(isOpen?schemeBands(c,g):'')+'</div></div>';
   }).join('');
@@ -2312,11 +2540,39 @@ function bandChips(g,isOpen){
   const tally=f=>{ const m=new Map(); g.forEach(x=>{ const k=f(x); if(!k) return; const o=m.get(k)||{n:0,a:0}; o.n++; o.a+=x.amount||0; m.set(k,o); }); return m; };
   const chip=(cls,label,o)=>'<span class="stat '+cls+(o.n?'':' zero')+'" title="'+esc(label+': '+o.n+' estimate(s), Rs. '+fmt0(o.a))+'"><b>'+esc(label)+'</b> '+o.n+' <em>·</em> Rs. '+fmt0(o.a)+'</span>';
   const ty=tally(x=>x.type), none={n:0,a:0};
-  const types=['DSO','RSO','CSO'].filter(t=>t!=='CSO'||ty.has(t)).map(t=>chip(t.toLowerCase(),t,ty.get(t)||none)).join('');
+  const types=['DSO','RSO','CSO'].filter(t=>t!=='CSO'||ty.has(t)).map(t=>chip(t.toLowerCase(),'No. of '+t+'s:',ty.get(t)||none)).join('');
   const bySch=new Map(); g.forEach(x=>{ const k=x.scheme||'(no scheme)'; const o=bySch.get(k)||{n:0,a:0,t:new Map(),l:[]}; o.n++; o.a+=x.amount||0; o.l.push(x); const q=o.t.get(x.type)||{n:0,a:0}; q.n++; q.a+=x.amount||0; o.t.set(x.type,q); bySch.set(k,o); });
-  const sc=[...bySch.entries()].sort((a,b)=>b[1].a-a[1].a), shown=sc.slice(0,6);
-  const schemes=shown.map(([k,o])=>'<span class="sgrp">'+chip('',k,o)+'<span class="stats">'+['DSO','RSO','CSO'].filter(t=>t!=='CSO'||o.t.has(t)).map(t=>chip(t.toLowerCase(),t,o.t.get(t)||none)).join('')+'</span>'+estChips(o.l)+'</span>').join('')+(sc.length>shown.length?'<span class="stat zero">+'+(sc.length-shown.length)+' more</span>':'');
-  return '<span class="bandchips"'+(isOpen?' hidden':'')+'><span class="stats">'+types+'</span><span class="stats">'+schemes+'</span></span>';
+  /* one card per scheme, with a separate box for each estimate type */
+  const schemes=[...bySch.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,o])=>{
+    const order=['DSO','RSO','CSO'], kinds=order.filter(t=>t!=='CSO'||o.t.has(t)).concat([...o.t.keys()].filter(t=>!order.includes(t)));
+    const boxes=kinds.map(t=>{ const q=o.t.get(t)||none, l=o.l.filter(x=>x.type===t).sort((a,b)=>String(a.year).localeCompare(String(b.year))||String(a.no).localeCompare(String(b.no),undefined,{numeric:true}));
+      return '<span class="cbox t-'+esc(String(t).toLowerCase())+'"><span class="cbox-h"><b>No. of '+esc(t)+'s: '+q.n+'</b><span class="amt">Rs. '+fmt0(q.a)+'</span></span>'+expLine(o.l.filter(x=>x.type===t))+'<span class="cbox-l">'+
+        (l.length?'<span class="crow" aria-hidden="true"><span>Estimate No.</span><span>Est. cost (Rs)</span><span>Expenditure (Rs)</span><span>Balance (Rs)</span></span>':'')+
+        (l.map(x=>'<button class="citem" type="button" data-open="'+esc(mKey(x))+'" title="Open '+esc(estiLabel(x))+'"><b>'+esc(estiLabel(x))+'</b>'+expCells(x)+'</button>').join('')||'<span class="cnone">No estimates</span>')+'</span></span>'; }).join('');
+    return '<span class="scard"><span class="scard-h"><b>'+esc(k)+'</b><span class="scard-t"><span class="scnt">'+o.n+' estimate'+(o.n===1?'':'s')+'</span><span class="amt">Rs. '+fmt0(o.a)+'</span></span></span>'+schemeExp(o.l)+'<span class="cboxes">'+boxes+'</span></span>';
+  }).join('');
+  return '<span class="bandchips"'+(isOpen?' hidden':'')+'><span class="stats">'+types+'</span>'+schemes+'</span>';
+}
+/* expenditure and balance of a set of estimates, shown once the voucher figures are loaded */
+function expLine(list){
+  if(!EXPD.map) return '';
+  const amt=list.reduce((a,m)=>a+m.amount,0), spent=list.reduce((a,m)=>a+expOf(m).total,0);
+  return '<span class="exline"><span>Expenditure <b>Rs. '+money(spent)+'</b></span><span'+(amt<spent?' class="over"':'')+'>Balance <b>Rs. '+money(amt-spent)+'</b></span></span>';
+}
+/* cost, expenditure and balance cells of one estimate row */
+function expCells(m){
+  const ex=expOf(m), bal=ex?m.amount-ex.total:0;
+  return '<span>'+fmt0(m.amount)+'</span><span>'+(ex?money(ex.total):'-')+'</span><span'+(bal<0?' class="over"':'')+'>'+(ex?money(bal):'-')+'</span>';
+}
+/* a scheme card also counts register entries that are not linked to any estimate, but only when the card holds every estimate of that scheme */
+function schemeExp(list){
+  if(!EXPD.map) return '';
+  const sch=list[0].scheme, whole=sch&&masters.filter(m=>m.scheme===sch).every(m=>list.includes(m));
+  const linked=list.reduce((a,m)=>a+expOf(m).total,0);
+  const booked=whole?[...new Set(list.map(m=>schKey(m.office,m.year,sch)))].reduce((a,k)=>a+(EXPD.scheme.get(k)||0),0):0;
+  if(booked<=linked) return expLine(list);
+  const amt=list.reduce((a,m)=>a+m.amount,0);
+  return '<span class="exline"><span>Expenditure <b>Rs. '+money(booked)+'</b></span><span'+(amt<booked?' class="over"':'')+'>Balance <b>Rs. '+money(amt-booked)+'</b></span><span>Includes Rs. '+money(booked-linked)+' not linked to an estimate</span></span>';
 }
 function toggleChap(bar){
   const c=bar.dataset.tog==='-'?'':bar.dataset.tog, body=bar.nextElementSibling, open=body.hidden;
@@ -2342,7 +2598,7 @@ $('estList').onclick=e=>{
   const cb=e.target.closest('[data-tog]'); if(cb) toggleChap(cb);
 };
 $('estList').onkeydown=e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const t=e.target; if(t.matches('[data-etog]')){ e.preventDefault(); toggleEst(t); } else if(t.matches('[data-stog]')){ e.preventDefault(); toggleScheme(t); } else if(t.matches('[data-tog]')){ e.preventDefault(); toggleChap(t); } };
-$('expAll').onclick=()=>{ masters.forEach(m=>{ openChaps.add(m.chapter||''); openEsts.add(mKey(m)); }); renderList(); };
+$('expAll').onclick=()=>{ masters.forEach(m=>{ const c=m.chapter||'', k=(c||'-')+'|'+(m.scheme||'(no scheme)'); seeChap(c); seeScheme(k); openChaps.add(c); closedSchemes.delete(k); openEsts.add(mKey(m)); }); renderList(); };
 $('colAll').onclick=()=>{ openChaps.clear(); openEsts.clear(); renderList(); };
 LV.forEach((id,l)=>{ if(l<4) $(id).onchange=()=>cascade(l+1); });
 function setSel(id,v){ const el=$(id); if(v && ![...el.options].some(o=>o.value===v)) el.add(new Option(v,v)); if(v) el.value=v; }
@@ -2913,6 +3169,12 @@ function syncNav(){
   $('navSearch').classList.toggle('active',v==='pick'&&open); $('navPick').classList.toggle('active',v==='pick'&&!open);
   $('navAbs').classList.toggle('active',v==='abs'); $('navImp').classList.toggle('active',v==='imp'); $('navFsrImp').classList.toggle('active',v==='fimp'); $('navBox').classList.toggle('active',v==='box'); $('navTk').classList.toggle('active',v==='tk'); $('repBtn').classList.toggle('active',v==='rep'); $('mstBtn').classList.toggle('active',v==='mst');
 }
+/* a menu click closes whatever screen is open before the chosen one opens (the sign-in approval box is left alone) */
+$('sidebar').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||['sbClose','recHead','userBtn'].includes(b.id)) return;
+  document.querySelectorAll('.modal:not(.screen):not(#apModal)').forEach(m=>{ m.hidden=true; });
+  const v=$('app').dataset.view; if(v==='rep'||v==='mst') setView(lastView);
+},true);
 $('navNew').onclick=()=>{ if(!$('newBtn').disabled) $('newBtn').click(); afterNav(); };
 $('navSearch').onclick=()=>{ setView('pick'); setFsr(true); afterNav(); };
 $('navEst').onclick=()=>{ setView('est'); afterNav(); };
@@ -3006,7 +3268,7 @@ const estActs=k=>'<div class="row-actions"><button class="btn small" data-open="
 const estCard=m=>{ const k=mKey(m), n=tasks.filter(t=>tKey(t)===k).length;
   return '<div class="ecard'+(cur.mode==='edit'&&cur.key===k?' active':'')+'"><div class="ecard-top"><b>'+esc(estiLabel(m))+'</b>'+wfChip(m)+'<span class="tag">'+esc(m.year)+'</span></div><p class="ecard-desc">'+esc(m.desc||'No description')+'</p><small>'+esc(chapName(m.chapter||''))+'</small><small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+'</small>'+estActs(k)+'</div>'; };
 const estFull=m=>{ const k=mKey(m);
-  return '<div class="efull'+(cur.mode==='edit'&&cur.key===k?' active':'')+'"><div class="efull-head"><div><b>'+esc(estiLabel(m))+'</b>'+wfChip(m)+'<small>'+esc(chapName(m.chapter||''))+' · '+esc(m.scheme)+' · '+esc(m.year)+(m.date?' · '+esc(fmtDate(m.date)):'')+(m.sdate?' · Sanctioned '+esc(fmtDate(m.sdate)):'')+' · Rs. '+fmt0(m.amount)+'</small></div>'+estActs(k)+'</div><p class="efull-desc">'+esc(m.desc||'')+'</p>'+taskTable(k,true)+'</div>'; };
+  return '<div class="efull'+(cur.mode==='edit'&&cur.key===k?' active':'')+'"><div class="efull-head"><div><b>'+esc(estiLabel(m))+'</b>'+wfChip(m)+'<small>'+esc(chapName(m.chapter||''))+' · '+esc(m.scheme)+' · '+esc(m.year)+(m.date?' · '+esc(fmtDate(m.date)):'')+(m.sdate?' · Sanctioned '+esc(fmtDate(m.sdate)):'')+' · Rs. '+fmt0(m.amount)+(expOf(m)?' · Expenditure Rs. '+fmt0(expOf(m).total)+' · Balance Rs. '+money(m.amount-expOf(m).total):'')+'</small></div>'+estActs(k)+'</div><p class="efull-desc">'+esc(m.desc||'')+'</p>'+taskTable(k,true)+'</div>'; };
 $('sbClose').onclick=()=>setSb(true); $('sbOpen').onclick=()=>setSb(false); $('sbBack').onclick=()=>setSb(true);
 $('userBtn').onclick=e=>{ e.stopPropagation(); const m=$('userMenu'); m.hidden=!m.hidden; $('userBtn').setAttribute('aria-expanded',m.hidden?'false':'true'); };
 document.addEventListener('click',e=>{ if(!$('userMenu').hidden&&!e.target.closest('.side-foot')){ $('userMenu').hidden=true; $('userBtn').setAttribute('aria-expanded','false'); } });
@@ -3466,6 +3728,404 @@ function dlgRender(){
   $('dlgUsers').replaceChildren(u); }
 $('dlgBtn').onclick=async()=>{ $('dlgModal').hidden=false; dlgMsg('Loading…'); try{ wfApp=await db.wfApprovers(); await dlgInit(); dlgRender(); dlgMsg(DLG.des.length?'':'Run fsr_delegation_setup.sql first.',!DLG.des.length); }catch(e){ dlgMsg((/fsr_designations|schema cache|does not exist/i.test(e.message||'')?'Run fsr_delegation_setup.sql first. ':'')+(e.message||e),true); } };
 $('dlgClose').onclick=()=>{ $('dlgModal').hidden=true; };
+/* ---------- unit cost statements: nursery bag sizes and avenue plantation ---------- */
+const UCN=n=>Number(n)||0;
+const ucNorm=c=>{ const p=String(c||'').trim().split(/[.\-\s]+/); return p.length>=3&&p.every(x=>/^\d+$/.test(x))?p.slice(0,3).map((x,i)=>x.padStart([2,2,3][i],'0')).join('.'):''; };
+const LN=(c,t,q,u,r,d,m)=>({k:'calc',c,t,q,u,r,d:d||1,m:m||1});
+const LS=(c,t,a,u)=>({k:'ls',c,t,a,u:u||'LS',q:'',r:'',d:1,m:1});
+const ucYr=fy=>{ const m=String(fy).match(/^(\d{4})-(\d{2,4})$/); return m?m[1]+'-'+m[2].slice(-2):fy; };
+const UCT={
+ n5x9_r:{name:'Nursery raising, 5"x9" bags',fam:'nursery',ep:0,step:100,title:(P,y)=>'Raising of 5"x9" Nursery ('+P.nos+' Nos) during '+y,lines:P=>[
+  LN('01.05.002','Site preparation for old site - clearing of growth, weed, grass etc.',1*P.sc,'Bed',22.04,1,1),
+  LN('01.05.003','Cost of polythene bags 5"x9" x 200 gauge',3*P.sc,'Kg',170,1,1),
+  LN('01.05.005','Cost and transport of ingredients for potting mixture, red soil and clayey soil',1100*P.sc,'1000 Nos.',505.82,1000,1),
+  LS('01.05.009','Cost of chemicals, insecticides and pesticides etc.',200*P.sc,'As per actual'),
+  LN('01.05.011','Preparation of potting mixture, red soil and clayey soil in 2:1 ratio, bag filling',1100*P.sc,'1000 Nos.',1157.78,1000,1),
+  LS('01.02.007','Cost of seed / stumps',500*P.sc,'As per actual'),
+  LN('01.05.016','Sowing / dibbling of pre-treated seed directly into the poly bags',1100*P.sc,'1000 Nos.',138.75,1000,1),
+  LN('01.05.018','Watering the bag plants twice a day for 8 months (August - March)',0.91*P.sc,'per Bed/month',431.45,1,8),
+  LN('01.05.021','Weeding the bag plants once in a month for all sizes - 2 times',0.91*P.sc,'Per Bed/weeding',83.19,1,2),
+  LN('01.05.022','Shifting, grading and rearranging the containers, one time',0.91*P.sc,'Per Bed/shifting',381.28,1,1),
+  LS('01.06.007','Cost of cow dung slurry (10000 lts)',300*P.sc,'Actual'),
+  LN('01.06.008','Application of cow dung slurry, 100 ml to 250 ml per month',1000*P.sc,'1000 Nos.',345.47,1000,1),
+  LN('01.06.015','Watch and ward for maintenance of nursery, 5 months',0.9*P.sc,'per bed',127.4,1,4),
+  LS('01.06.014','Contingencies such as cost of hose pipe, board, implements and electricity charges',142*P.sc,'LS')]},
+ n5x9_m:{name:'Nursery maintenance, 5"x9" bags',fam:'nursery',ep:0,step:100,title:(P,y)=>'Maintenance of 5"x9" Nursery ('+P.nos+' Nos) during '+y,lines:P=>[
+  LN('01.06.002','Watering to the bag plants, 4 months (April to July)',0.91*P.sc,'Per bed/month',431.45,1,4),
+  LN('01.06.005','Weeding the bag plants once a month - 4 times',0.91*P.sc,'Per bed/weed',83.19,1,4),
+  LN('01.06.006','Shifting, grading and rearranging the bags, 2 times',0.91*P.sc,'Per bed/shift',381.28,1,2),
+  LS('01.06.007','Cost of cow dung slurry',600*P.sc,'As per actuals'),
+  LN('01.06.008','Application of cow dung slurry',1000*P.sc,'actuals',331.04,1000,1),
+  LN('01.06.010','Watering to the bag plants, 8 months (August to March), with prior permission',0.91*P.sc,'Per bed/month',215.73,1,8),
+  LN('01.06.013','Shifting, grading and rearranging the bags, 1 time, with prior permission',0.91*P.sc,'Per bed/shift',381.28,1,1),
+  LS('01.06.014','Contingencies such as cost of hose pipe, board, implements and electricity charges',584*P.sc,'LS')]},
+ n6x12_r:{name:'Nursery raising, 6"x12" bags',fam:'nursery',ep:0,step:100,title:(P,y)=>'Raising of 6"x12" Nursery ('+P.nos+' Nos) during '+y,lines:P=>[
+  LN('01.05.002','Site preparation for old site - clearing of growth, weed, grass etc.',1*P.sc,'Bed',22.04,1,1),
+  LN('01.05.003','Cost of polythene bags 6"x12" x 400 gauge',9.56*P.sc,'Kg',172.28,1,1),
+  LN('01.05.006','Cost and transport of ingredients for potting mixture, red soil and clayey soil',1100*P.sc,'1000 Nos.',970.87,1000,1),
+  LS('01.05.009','Cost of chemicals, insecticides and pesticides etc.',300*P.sc,'As per actual'),
+  LN('01.05.012','Preparation of potting mixture, red soil and clayey soil in 2:1 ratio, bag filling',1100*P.sc,'1000 Nos.',2203.8,1000,1),
+  LS('01.02.007','Cost of seed / stumps',1100*P.sc,'As per actual'),
+  LN('01.05.016','Sowing / dibbling of pre-treated seed directly into the poly bags',1100*P.sc,'1000 Nos.',138.75,1000,1),
+  LN('01.05.019','Watering the bag plants twice a day for 8 months',0.91*P.sc,'per Bed/month',539.31,1,8),
+  LN('01.05.021','Weeding the bag plants once in a month for all sizes - 2 times',0.91*P.sc,'Per Bed/weeding',83.19,1,2),
+  LN('01.05.022','Shifting, grading and rearranging the containers, one time',0.91*P.sc,'Per Bed/shifting',365.35,1,1),
+  LS('01.06.007','Cost of cow dung slurry (10000 lts)',500*P.sc,'Actual'),
+  LN('01.06.008','Application of cow dung slurry, 100 ml to 250 ml per month',1000*P.sc,'1000 Nos.',345.47,1000,1),
+  LN('01.06.015','Watch and ward for maintenance of nursery, 8 months',1*P.sc,'per day',255,1,8),
+  LS('01.06.014','Contingencies such as cost of hose pipe, board, implements and electricity charges',1492*P.sc,'LS')]},
+ n6x12_m:{name:'Nursery maintenance, 6"x12" bags',fam:'nursery',ep:0,step:100,title:(P,y)=>'Maintenance of 6"x12" Nursery ('+P.nos+' Nos) during '+y,lines:P=>[
+  LN('01.06.003','Watering to the bag plants, 4 months (April to July)',0.91*P.sc,'Per bed/month',539.31,1,4),
+  LN('01.06.005','Weeding the bag plants once a month - 4 times',0.91*P.sc,'Per bed/weed',83.19,1,4),
+  LN('01.06.006','Shifting, grading and rearranging the bags, 2 times',0.91*P.sc,'Per bed/shift',365.35,1,2),
+  LS('01.03.023','Cost of cow dung slurry',1200*P.sc,'actuals'),
+  LN('01.03.024','Application of cow dung slurry',1000*P.sc,'actuals',331,1000,2),
+  LN('01.06.011','Watering to the bag plants, 4 months (August to November)',0.91*P.sc,'Per bed/month',269.67,1,4),
+  LN('01.06.013','Shifting, grading and rearranging the bags, 1 time',0.91*P.sc,'Per bed/shift',365.35,1,1),
+  LN('01.06.015','Watch and ward for maintenance of nursery',1*P.sc,'per day',255,1,8),
+  LS('01.06.014','Contingencies such as cost of hose pipe, board, implements and electricity charges',653*P.sc,'LS')]},
+ n14x20_r:{name:'Raising of 14"x20" tall plants',fam:'nursery',ep:10,step:1000,title:(P,y)=>'Raising of 14"x20" size tall plants ('+P.nos+' Nos) during '+y,lines:P=>[
+  LN('01.11.001','Cost of 14"x20" size H.D.P.E polythene bags',38*P.sc,'Per Kg',158.84,1,1),
+  LN('01.11.002','Procurement of red earth / forest soil / tank silt, sand and farm yard manure',1000*P.sc,'1000 Nos.',20580.573,1000,1),
+  LN('01.11.003','Mixing the red earth / forest soil / tank silt, sand and FYM and filling the bags',1000*P.sc,'1000 Nos.',7292.179,1000,1),
+  LN('01.11.004','Transplanting at least 30 cm tall vigorous and sturdy seedlings',1000*P.sc,'1000 Nos.',340.162,1000,1),
+  LN('01.11.005','Watering the bag plants including application of chemicals and pesticides, 7 months',1000*P.sc,'1000 Nos.',1458.463,1000,7),
+  LN('01.11.007','Shifting, grading and rearranging, 2 times',1000*P.sc,'1000 Nos.',510.722,1000,2),
+  LN('01.11.008','Weeding the bags once a month, not exceeding 5 times',1000*P.sc,'1000 Nos.',187.455,1000,5),
+  LN('01.11.009','Application of DAP (3 times)',1000*P.sc,'1000 Nos.',100.14,1000,3),
+  LS('01.11.010','Cost of fertilizers like DAP at 5 grams per plant per time, 3 times',1000*P.sc,'LS'),
+  LN('01.11.011','Cost of tar-coated bamboo stakes (split) 2 m long and 2.5 cm broad',1000*P.sc,'each',11.983,1,1),
+  LN('01.11.012','Fixing of support stake to the seedlings',1000*P.sc,'1000 Nos.',641.301,1000,1),
+  LS('','Contingencies such as species boards, polythene sheet, rosecan etc.',2985*P.sc,'LS')]},
+ av_r:{name:'Avenue plantation, advance cum raising',fam:'avenue',ep:5,step:1,title:(P,y)=>'Model estimate for advance cum raising of avenue plantation, '+P.nos+' seedlings, '+y,lines:P=>{ const N=P.nos, Q=Math.round(N*(1+P.cas)); return [
+  LN('02.01.004','Preparation of site for planting by clearing thorny, unsaleable, unusable jungle - light jungle growth',1.5*P.sc,'Ha',9085.719,1,1),
+  LN('02.08.002','Aligning for and fixing of planting points with 0.45 m length sticks',N,'Nos',114.72,100,1),
+  LN('02.08.004','Excavation of 0.75 cum pits in hard soils',N,'Nos',103.14,1,1),
+  LN('02.08.007','Collection charges for farmyard manure for the pit, 1/2 cft or 0.014 cum',N,'Nos',4162.24,100,1),
+  LN('02.08.008','Cost of 1/4 cft (0.007 cum) tank silt including conveyance, mixing with local soil',N,'Nos',458.089,100,1),
+  LS('02.08.017','Cost of 100 grams DAP / superphosphate per plant, to be applied in 2 doses (as per actuals)',Math.round(N*10),'Kg'),
+  LN('02.08.012','Transporting the container seedlings including loading and unloading charges',Q,'Nos',722.366,100,1),
+  LN('02.08.016','Internal distribution of seedlings to the planting points',Q,'Nos',390.095,100,1),
+  LN('02.08.019','Planting the container seedlings by refilling pits',Q,'Nos',806.628,100,1),
+  LN('02.08.026','Watering the plants once immediately after planting (26 waterings)',N*26,'Nos',679,100,1),
+  LN('02.08.033','Providing tree guards with phoenix leaves / brush wood fencing',N,'Nos',155.794,100,1),
+  LN('02.08.024','Providing stakes to main row plants',N,'Nos',82.014,1,1),
+  LN('02.08.028','Circular weeding cum deep soil working to a radius of 0.5 m',N,'Nos',690.866,100,1),
+  LN('RSSR & Special Condition 14','Replacement of casualties by reopening failed pits and planting seedlings',Math.round(N*P.cas),'Nos',51.57,1,1),
+  LN('Collectors wage rate','Engaging protection mazdoors, 1 mazdoor per 1000 plants for 8 months',Math.round(N/1000*26*8),'Days',P.wage,1,1),
+  LN('02.08.031','Cycle allowance for watch and ward',8,'Month',678.785,1,1),
+  LS('','Contingencies and unforeseen expenditure (as per actuals)',Math.round(N*17.947),'LS')]}},
+ av_m:{name:'Avenue plantation, 1st year maintenance',fam:'avenue',ep:0,step:1,title:(P,y)=>'Estimate for 1st year maintenance of avenue plantation, '+P.nos+' seedlings, '+y,lines:P=>{ const N=P.nos, C=Math.round(N*P.cas); return [
+  LN('RSSR & Special Condition 14','Replacement of casualties by reopening failed pits and planting seedlings',C,'Nos',51.57,1,1),
+  LN('02.08.011','Transporting seedlings (to a radius of 25 km), excluding loading and unloading',C,'Nos',531.008,100,1),
+  LN('02.08.013','Beyond 10 km, add for extra km (lead 15 km)',C,'Nos',304.5,100,1),
+  LN('02.08.015','Internal transport of seedlings to the planting point',C,'Nos',339.43,100,1),
+  LN('02.08.019','Planting and refilling of the pit',C,'Nos',846.59,100,1),
+  LN('02.08.026','Watering the plants (36 waterings)',N,'Nos',679,100,36),
+  LN('02.08.045','Repairs to tree guards by providing new supports etc.',N,'Nos',81.674,1,1),
+  LN('02.08.029','Circular weeding cum deep soil working to a radius of 0.5 m',N,'Nos',725.409,100,1),
+  LN('','Watch and ward (enter number of days)',0,'Days',P.wage,1,1),
+  LS('02.08.035','Cost of fertilizers',Math.round(N*3.333),'Actuals'),
+  LS('','Contingencies and unforeseen items, if any',Math.round(N*6.667),'Actuals')]}}
+};
+var UC={tpl:'n6x12_r',fy:FSR_CUR,nos:1000,cas:15,wage:538,ep:0,step:100,desig:'Divisional Forest Officer',div:'',lines:[],id:null,saved:[]};
+try{ const sg=JSON.parse(localStorage.getItem('fsrUcSig')||'null'); if(sg){ UC.desig=sg.d||UC.desig; UC.div=sg.v||''; } }catch(_){}
+const ucAmt=l=>l.k==='ls'?Math.round(UCN(l.a)):Math.round(UCN(l.q)*UCN(l.r)*UCN(l.m||1)/(UCN(l.d)||1));
+function ucTot(){ const sub=UC.lines.reduce((x,l)=>x+ucAmt(l),0), esc=Math.round(sub*UCN(UC.ep)/100), tot=sub+esc, st=UCN(UC.step), grand=st>1?Math.ceil(tot/st)*st:Math.round(tot); return {sub,esc,tot,grand,rnd:grand-tot}; }
+const ucMsg=(t,bad)=>{ const m=$('ucMsg'); m.textContent=t||''; m.className='rsum'+(bad?' bad':''); };
+function ucParams(){ const nos=Math.max(1,UCN(UC.nos)||1000); return {nos,sc:nos/1000,cas:UCN(UC.cas)/100,wage:UCN(UC.wage)}; }
+function ucBuild(){ const t=UCT[UC.tpl], P=ucParams(); UC.lines=t.lines(P).map(l=>{ if(l.k==='ls') l.a=Math.round(UCN(l.a)); else l.q=+UCN(l.q).toFixed(3); return l; }); UC.id=null; }
+function ucApplyTpl(reset){ const t=UCT[UC.tpl]; $('ucNosL').textContent=t.fam==='avenue'?'Seedlings (Nos)':'Bags / plants (Nos)'; $('ucCasB').hidden=t.fam!=='avenue';
+  if(reset){ UC.ep=t.ep; UC.step=t.step; UC.nos=t.fam==='avenue'?(UC.tpl==='av_m'?600:1000):1000; UC.cas=UC.tpl==='av_m'?10:15; $('ucNos').value=UC.nos; $('ucCas').value=UC.cas; $('ucEp').value=UC.ep; $('ucStep').value=String(UC.step); } }
+function ucTitle(){ return UCT[UC.tpl].title(ucParams(),ucYr(UC.fy)); }
+function ucRender(){
+  const t=document.createElement('table'), h=t.createTHead().insertRow(); ['Qty','Item of work','FSR Item No.','Rate','Per','÷','×','Amount',''].forEach(x=>{ const c=document.createElement('th'); c.textContent=x; h.append(c); });
+  const b=t.createTBody();
+  UC.lines.forEach((l,i)=>{ const tr=b.insertRow(), cell=()=>tr.insertCell(), mk=(tag,k,cls,type)=>{ const e=document.createElement(tag); if(type) e.type=type; if(cls) e.className=cls; e.value=l[k]===undefined?'':l[k]; e.oninput=()=>{ l[k]=type==='number'?(e.value===''?'':Number(e.value)):e.value; if(k==='c'){ l.fsr=false; } ucUpd(); }; return e; };
+    const ls=l.k==='ls';
+    cell().append(ls?document.createTextNode(''):mk('input','q','ucn','number')); cell().append(mk('textarea','t')); const cc=cell(); cc.append(mk('input','c')); if(l.fsr) cc.append(apEl('span','ucfsr','\u2713 FSR rate'));
+    const rc=cell(); if(ls){ rc.append(document.createTextNode('')); } else rc.append(mk('input','r','ucn','number'));
+    cell().append(mk('input','u','ucp')); const dc=cell(), mc=cell(); if(!ls){ dc.append(mk('input','d','ucs','number')); mc.append(mk('input','m','ucs','number')); }
+    const ac=cell(); ac.className='ucamt'; if(ls){ const ai=mk('input','a','ucn','number'); ac.className=''; ac.append(ai); } else { ac.id='ucA'+i; ac.textContent=fmt0(ucAmt(l)); }
+    const xc=cell(), x=apEl('button','ucx','\u00d7'); x.type='button'; x.title='Remove line'; x.onclick=()=>{ UC.lines.splice(i,1); ucRender(); }; xc.append(x); });
+  $('ucTable').replaceChildren(t); ucUpd(); }
+function ucUpd(){ UC.lines.forEach((l,i)=>{ const a=$('ucA'+i); if(a) a.textContent=fmt0(ucAmt(l)); }); const T=ucTot();
+  $('ucSum').innerHTML='<span>Sub total</span><b>'+fmt0(T.sub)+'</b>'+(UCN(UC.ep)?'<span>Escalation @ '+UCN(UC.ep)+'%</span><b>'+fmt0(T.esc)+'</b>':'')+(T.rnd?'<span>Round off</span><b>'+fmt0(T.rnd)+'</b>':'')+'<span class="ucg"><b style="text-align:left">GRAND TOTAL (Rs)</b></span><b class="ucg">'+fmt0(T.grand)+'</b>'; }
+function ucRates(){ const fy=UC.fy, idx={}; allItems.filter(i=>i.fy===fy&&typeof i.rate==='number').forEach(i=>{ const k=ucNorm(i.code); if(k&&!(k in idx)) idx[k]=i.rate; });
+  let hit=0, miss=0; UC.lines.forEach(l=>{ if(l.k!=='calc') return; const k=ucNorm(l.c); if(k&&k in idx){ l.r=idx[k]; l.fsr=true; hit++; } else if(k){ l.fsr=false; miss++; } });
+  ucRender(); $('ucNote').textContent=allItems.length?hit+' rates taken from FSR '+ucYr(fy)+(miss?', '+miss+' codes not found (template rate kept)':''):'No FSR items are loaded.'; }
+function ucYears(){ const ys=[...new Set(allItems.map(i=>i.fy).concat(FSR_CUR))].sort().reverse(); $('ucFy').innerHTML=ys.map(y=>'<option value="'+esc(y)+'">'+esc(ucYr(y))+'</option>').join(''); if(!ys.includes(UC.fy)) UC.fy=ys[0]; $('ucFy').value=UC.fy; }
+async function ucSavedLoad(){ const sel=$('ucSaved'); sel.innerHTML='<option value="">- saved statements -</option>'; if(!db.ucList){ sel.disabled=true; $('ucSave').hidden=true; $('ucOpen').disabled=$('ucDelBtn').disabled=true; return; }
+  try{ UC.saved=await db.ucList(); UC.saved.forEach(r=>{ const o=document.createElement('option'); o.value=r.id; o.textContent=r.title.slice(0,70)+' ('+new Date(r.updated_at).toLocaleDateString('en-IN')+')'; sel.append(o); }); }catch(e){ UC.saved=[]; if(/fsr_unit_costs|schema cache|does not exist/i.test(e.message||'')) ucMsg('Saving needs fsr_unit_cost_setup.sql to be run once. You can still print and download.',true); } }
+function ucOpen(){ $('ucModal').hidden=false; ucMsg(''); ucYears(); $('ucTpl').value=UC.tpl; ucApplyTpl(false); ['ucNos','ucCas','ucWage','ucEp'].forEach(id=>{ $(id).value=UC[{ucNos:'nos',ucCas:'cas',ucWage:'wage',ucEp:'ep'}[id]]; }); $('ucStep').value=String(UC.step); $('ucDesig').value=UC.desig; $('ucDiv').value=UC.div;
+  if(!UC.lines.length){ ucApplyTpl(true); ucBuild(); ucRates(); } else ucRender(); ucSavedLoad(); }
+$('ucTpl').innerHTML=Object.keys(UCT).map(k=>'<option value="'+k+'">'+esc(UCT[k].name)+'</option>').join('');
+$('ucBtn').onclick=ucOpen; $('ucClose').onclick=()=>{ $('ucModal').hidden=true; };
+$('ucTpl').onchange=()=>{ UC.tpl=$('ucTpl').value; ucApplyTpl(true); ucBuild(); ucRates(); };
+$('ucFy').onchange=()=>{ UC.fy=$('ucFy').value; ucRates(); };
+$('ucLoad').onclick=()=>{ if(UC.lines.length&&!confirm('Load the template again? Your changes to the lines will be lost.')) return; ucBuild(); ucRates(); ucMsg('Template loaded.'); };
+$('ucRates').onclick=ucRates;
+$('ucAdd').onclick=()=>{ UC.lines.push(LN('','',1,'Nos',0,1,1)); ucRender(); };
+[['ucNos','nos'],['ucCas','cas'],['ucWage','wage'],['ucEp','ep']].forEach(([id,k])=>{ $(id).oninput=()=>{ UC[k]=$(id).value===''?0:Number($(id).value); if(k==='ep') ucUpd(); }; });
+$('ucNos').onchange=$('ucCas').onchange=$('ucWage').onchange=()=>{ if(confirm('Rebuild the lines for the new quantity, percentage or wage? Your changes to the lines will be lost.')){ ucBuild(); ucRates(); } };
+$('ucStep').onchange=()=>{ UC.step=Number($('ucStep').value); ucUpd(); };
+$('ucDesig').oninput=$('ucDiv').oninput=()=>{ UC.desig=$('ucDesig').value; UC.div=$('ucDiv').value; try{ localStorage.setItem('fsrUcSig',JSON.stringify({d:UC.desig,v:UC.div})); }catch(_){} };
+$('ucSave').onclick=async()=>{ if(!db.ucSave) return; const b=$('ucSave'); b.disabled=true; try{ UC.id=await db.ucSave({id:UC.id,title:ucTitle(),tpl:UC.tpl,fy:UC.fy,by:user.name,data:{nos:UC.nos,cas:UC.cas,wage:UC.wage,ep:UC.ep,step:UC.step,desig:UC.desig,div:UC.div,lines:UC.lines}}); ucMsg('Saved.'); await ucSavedLoad(); $('ucSaved').value=String(UC.id); }catch(e){ ucMsg((/fsr_unit_costs|schema cache|does not exist/i.test(e.message||'')?'Run fsr_unit_cost_setup.sql first. ':'')+(e.message||e),true); } b.disabled=false; };
+$('ucOpen').onclick=()=>{ const r=UC.saved.find(x=>String(x.id)===$('ucSaved').value); if(!r) return ucMsg('Choose a saved statement.',true); const d=r.data||{}; UC.tpl=UCT[r.tpl]?r.tpl:UC.tpl; UC.fy=r.fy; Object.assign(UC,{nos:d.nos,cas:d.cas,wage:d.wage,ep:d.ep,step:d.step,desig:d.desig||UC.desig,div:d.div||'',lines:d.lines||[],id:r.id}); ucOpen(); $('ucSaved').value=String(r.id); ucMsg('Opened.'); };
+$('ucDelBtn').onclick=async()=>{ const id=$('ucSaved').value; if(!id||!confirm('Delete this saved statement?')) return; try{ await db.ucDel(Number(id)); if(String(UC.id)===id) UC.id=null; await ucSavedLoad(); ucMsg('Deleted.'); }catch(e){ ucMsg(e.message||String(e),true); } };
+function ucDoc(){ const T=ucTot(), tt=ucTitle(); const rows=UC.lines.map((l,i)=>'<tr><td class="n">'+(l.k==='ls'?'':esc(l.q))+'</td><td>'+esc(l.t)+(l.k==='calc'&&UCN(l.m)>1?' ('+esc(l.m)+' times / months)':'')+'</td><td>'+esc(l.c)+'</td><td class="n">'+(l.k==='ls'?'':fmt0(l.r).replace(/^0$/,'')+(l.r&&String(l.r).includes('.')?'.'+String(Number(l.r).toFixed(2)).split('.')[1]:''))+'</td><td>'+esc(l.u)+'</td><td class="n">'+fmt0(ucAmt(l))+'</td></tr>').join('');
+  return '<!doctype html><meta charset="utf-8"><title>'+esc(tt)+'</title><style>body{font:13px Arial,sans-serif;margin:24px;color:#000}h1,h2{text-align:center;margin:4px 0}h1{font-size:18px}h2{font-size:14px;font-weight:600}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #000;padding:5px 7px;vertical-align:top}th{background:#eee}.n{text-align:right;white-space:nowrap}tfoot td{font-weight:700}.sg{margin-top:50px;text-align:right;line-height:1.5}@media print{body{margin:10mm}}</style><h1>UNIT COST</h1><h2>'+esc(tt)+'</h2><table><thead><tr><th>Qty</th><th>Item of work</th><th>FSR Item No.</th><th>Rate (Rs)</th><th>Per</th><th>Amount (Rs)</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="5">Sub total</td><td class="n">'+fmt0(T.sub)+'</td></tr>'+(UCN(UC.ep)?'<tr><td colspan="5">Escalation @ '+UCN(UC.ep)+'%</td><td class="n">'+fmt0(T.esc)+'</td></tr>':'')+(T.rnd?'<tr><td colspan="5">Round off</td><td class="n">'+fmt0(T.rnd)+'</td></tr>':'')+'<tr><td colspan="5">GRAND TOTAL</td><td class="n">'+fmt0(T.grand)+'</td></tr></tfoot></table><div class="sg">'+esc(UC.desig)+'<br>'+esc(UC.div)+'</div><script>onload=()=>setTimeout(()=>print(),300)<\/script>'; }
+$('ucPrint').onclick=()=>{ if(!UC.lines.length) return ucMsg('There are no lines to print.',true); const w=window.open('','_blank'); if(!w) return ucMsg('Allow pop-ups to print.',true); w.document.write(ucDoc()); w.document.close(); };
+$('ucXls').onclick=async()=>{ if(!UC.lines.length) return ucMsg('There are no lines to export.',true);
+  try{ const wb=new ExcelJS.Workbook(), ws=wb.addWorksheet('Unit cost'), A='Arial', tt=ucTitle(), T=ucTot();
+    ws.columns=[{width:10},{width:62},{width:16},{width:12},{width:16},{width:8},{width:8},{width:14}];
+    const put=(r,c,v,o={})=>{ const x=ws.getCell(r,c); x.value=v; x.font={name:A,size:o.size||10,bold:!!o.b,color:o.blue?{argb:'FF0000FF'}:undefined}; if(o.fmt) x.numFmt=o.fmt; if(o.al) x.alignment={horizontal:o.al,vertical:'top',wrapText:!!o.wrap}; if(o.border) x.border={top:{style:'thin'},bottom:{style:'thin'},left:{style:'thin'},right:{style:'thin'}}; return x; };
+    ws.mergeCells('A1:H1'); put(1,1,'UNIT COST',{b:1,size:14,al:'center'}); ws.mergeCells('A2:H2'); put(2,1,tt,{b:1,size:11,al:'center',wrap:1}); ws.getRow(2).height=30;
+    ['Qty','Item of work','FSR Item No.','Rate (Rs)','Per','Divisor','Times','Amount (Rs)'].forEach((h,i)=>{ const x=put(4,i+1,h,{b:1,al:'center',border:1}); x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEDEDED'}}; });
+    let r=5; const first=r;
+    UC.lines.forEach(l=>{ const ls=l.k==='ls'; put(r,1,ls?null:UCN(l.q),{blue:1,border:1,fmt:'0.###',al:'right'}); put(r,2,l.t,{border:1,wrap:1,al:'left'}); put(r,3,l.c,{border:1,al:'left'}); put(r,4,ls?null:UCN(l.r),{blue:1,border:1,fmt:'#,##0.00',al:'right'}); put(r,5,l.u,{border:1,al:'left'}); put(r,6,ls?null:UCN(l.d)||1,{blue:1,border:1,al:'right'}); put(r,7,ls?null:UCN(l.m)||1,{blue:1,border:1,al:'right'});
+      put(r,8,ls?Math.round(UCN(l.a)):{formula:'ROUND(A'+r+'*D'+r+'*G'+r+'/F'+r+',0)'},{border:1,fmt:'#,##0',al:'right',blue:ls}); r++; });
+    const last=r-1; put(r,2,'Sub total',{b:1}); put(r,8,{formula:'SUM(H'+first+':H'+last+')'},{b:1,fmt:'#,##0',al:'right'}); const sr=r; r++;
+    put(r,2,'Escalation (%)',{}); put(r,7,UCN(UC.ep),{blue:1,al:'right'}); put(r,8,{formula:'ROUND(H'+sr+'*G'+r+'/100,0)'},{fmt:'#,##0',al:'right'}); const er=r; r++;
+    put(r,2,'Round total up to (Rs)',{}); put(r,7,UCN(UC.step),{blue:1,al:'right'}); const rr=r; r++;
+    put(r,2,'GRAND TOTAL (Rs)',{b:1}); put(r,8,{formula:'IF(G'+rr+'>1,CEILING(H'+sr+'+H'+er+',G'+rr+'),ROUND(H'+sr+'+H'+er+',0))'},{b:1,fmt:'#,##0',al:'right'}); r+=3;
+    ws.mergeCells('F'+r+':H'+r); put(r,6,UC.desig,{al:'right'}); r++; ws.mergeCells('F'+r+':H'+r); put(r,6,UC.div,{al:'right'}); r+=2;
+    put(r,2,'Blue figures are inputs. Rates were taken from FSR '+ucYr(UC.fy)+' where the item code matched; amounts recalculate when quantity, rate, divisor or times are changed.',{size:8});
+    const buf=await wb.xlsx.writeBuffer(); await saveBlob('Unit_cost_'+UC.tpl+'_'+ucYr(UC.fy)+'.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); ucMsg('Excel file ready.'); }
+  catch(e){ if(!(e&&e.code==='declined')) ucMsg('Could not create the file: '+(e.message||e),true); } };
+/* ---------- spill over works: carry approved works to the next financial year ---------- */
+var SP={rows:[],fy:''};
+const spNextFy=fy=>{ const y=parseInt(String(fy).slice(0,4),10); return Number.isFinite(y)?(y+1)+'-'+(y+2):''; };
+const spMsg=(t,bad)=>{ const m=$('spMsg'); m.textContent=t||''; m.className='rsum'+(bad?' bad':''); };
+const spLive=()=>SP.rows.filter(r=>r.status!=='Withdrawn');
+function spTab(t){ $('spPaneM').hidden=t!=='m'; $('spPaneR').hidden=t!=='r'; $('spTabs').querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp===t)); spMsg(''); if(t==='m') spMark(); else spReg(); }
+async function spReload(){ if(!db.spList){ spMsg('Spill over works are available with the default (Token board) backend.',true); return false; }
+  try{ SP.rows=await db.spList(); await srLoad(); return true; }catch(e){ SP.rows=[]; spMsg((/fsr_spillover|schema cache|does not exist/i.test(e.message||'')?'Run fsr_spillover_setup.sql first. ':'')+(e.message||e),true); return false; } }
+async function spOpen(){ $('spModal').hidden=false; spMsg('');
+  const ys=[...new Set(masters.map(m=>m.year).concat(FSR_CUR))].filter(Boolean).sort().reverse(); $('spFy').innerHTML=ys.map(y=>'<option>'+esc(y)+'</option>').join(''); if(!SP.fy||!ys.includes(SP.fy)) SP.fy=ys.includes(FSR_CUR)?FSR_CUR:ys[0]; $('spFy').value=SP.fy;
+  await spReload(); spTab('m'); }
+function spMark(){ $('spNext').textContent=spNextFy(SP.fy)||'-'; const q=$('spFind').value.trim().toLowerCase(), done=new Set(spLive().filter(r=>r.from_fy===SP.fy).map(r=>r.est_id));
+  const list=masters.filter(m=>m.year===SP.fy&&(wfOf(m)||{}).stage==='Approved'&&!done.has(String(m.id))&&(!q||(estiLabel(m)+' '+(m.desc||'')+' '+(m.scheme||'')).toLowerCase().includes(q))).slice(0,300);
+  const t=document.createElement('table'), h=t.createTHead().insertRow(); ['','Estimate','Scheme','Amount (Rs)','Balance to spend (Rs)'].forEach(x=>{ const c=document.createElement('th'); c.textContent=x; h.append(c); });
+  const b=t.createTBody(); if(!list.length){ const c=b.insertRow().insertCell(); c.colSpan=5; c.textContent='No approved work of '+SP.fy+' is left to mark.'; }
+  list.forEach(m=>{ const tr=b.insertRow(), ck=document.createElement('input'); ck.type='checkbox'; ck.value=String(m.id); ck.dataset.k=mKey(m); tr.insertCell().append(ck);
+    const e=tr.insertCell(); e.append(apEl('b','',estiLabel(m)),apEl('div','nnone',String(m.desc||'').slice(0,140))); tr.insertCell().textContent=m.scheme||'';
+    tr.insertCell().textContent=fmt0(m.amount); const bi=apEl('input','spb'); bi.type='number'; bi.min='0'; bi.max=String(Math.round(UCN(m.amount))); bi.value=Math.round(UCN(m.amount)); bi.dataset.id=String(m.id); tr.insertCell().append(bi); });
+  $('spPick').replaceChildren(t); }
+$('spFind').oninput=spMark;
+$('spFy').onchange=()=>{ SP.fy=$('spFy').value; if(!$('spPaneM').hidden) spMark(); else spReg(); };
+$('spTabs').onclick=e=>{ const b=e.target.closest('[data-sp]'); if(b) spTab(b.dataset.sp); };
+$('spMarkBtn').onclick=async()=>{ const reason=$('spReason').value.trim(), picked=[...$('spPick').querySelectorAll('input[type=checkbox]:checked')];
+  if(!picked.length) return spMsg('Tick at least one work.',true); if(reason.length<10) return spMsg('Give the reason for the spill over (at least 10 characters).',true);
+  const rows=[]; for(const c of picked){ const m=masters.find(x=>String(x.id)===c.value), bal=UCN($('spPick').querySelector('input.spb[data-id="'+c.value+'"]').value);
+    if(bal<0||bal>UCN(m.amount)) return spMsg('The balance of '+estiLabel(m)+' must be between 0 and its amount.',true);
+    rows.push({est_id:String(m.id),label:estiLabel(m),descr:String(m.desc||'').slice(0,500),scheme:m.scheme||'',amount:UCN(m.amount),balance:bal,from_fy:SP.fy,to_fy:spNextFy(SP.fy)}); }
+  const b=$('spMarkBtn'); b.disabled=true;
+  try{ const n=await db.spMark(rows,reason,user.name); $('spReason').value=''; await spReload(); spTab('m'); spMsg(n+' work'+(n===1?'':'s')+' marked as spill over to '+spNextFy(SP.fy)+'.'); }
+  catch(e){ spMsg(e.message||String(e),true); } b.disabled=false; };
+function spReg(){ const nx=spNextFy(SP.fy), rows=spLive().filter(r=>r.from_fy===SP.fy||r.to_fy===SP.fy), adm=isAdministrator();
+  const out=rows.filter(r=>r.from_fy===SP.fy), inn=rows.filter(r=>r.to_fy===SP.fy&&r.status==='Carried forward');
+  $('spCount').textContent=rows.length?'('+rows.length+')':''; $('spSumTxt').textContent=out.length+' marked from '+SP.fy+' (balance Rs '+fmt0(out.reduce((a,r)=>a+UCN(r.balance),0))+'), '+inn.length+' carried into '+SP.fy;
+  const t=document.createElement('table'), h=t.createTHead().insertRow(); [adm?'':null,'Estimate','Scheme','Amount (Rs)','Balance (Rs)','From \u2192 To','Reason','Status',''].forEach(x=>{ if(x===null) return; const c=document.createElement('th'); c.textContent=x; h.append(c); });
+  const b=t.createTBody(); if(!rows.length){ const c=b.insertRow().insertCell(); c.colSpan=9; c.textContent='No spill over works for '+SP.fy+' yet.'; }
+  rows.forEach(r=>{ const tr=b.insertRow(); if(adm){ const c=tr.insertCell(); if(r.status==='Marked'&&r.from_fy===SP.fy){ const k=document.createElement('input'); k.type='checkbox'; k.value=String(r.id); c.append(k); } }
+    const e=tr.insertCell(); e.append(apEl('b','',r.est_label),apEl('div','nnone',(r.descr||'').slice(0,140))); tr.insertCell().textContent=r.scheme||''; tr.insertCell().textContent=fmt0(r.amount); tr.insertCell().textContent=fmt0(r.balance);
+    tr.insertCell().textContent=r.from_fy+' \u2192 '+r.to_fy; tr.insertCell().textContent=r.reason;
+    const sc=tr.insertCell(); sc.append(apEl('span','spst'+(r.status==='Carried forward'?' Carried':''),r.status)); sc.append(apEl('div','nnone',(r.status==='Carried forward'?r.carried_by_name+', '+ndDate(r.carried_at):r.marked_by_name+', '+ndDate(r.marked_at))));
+    const ac=tr.insertCell(), m=masters.find(x=>String(x.id)===r.est_id), box=apEl('div','rvact'); ac.append(box);
+    if(m){ const o=apEl('button','btn small','Open'); o.type='button'; o.onclick=()=>{ $('spModal').hidden=true; openWf(mKey(m)); }; box.append(o); }
+    srRowButtons(r,m,box,sc);
+    if(r.status==='Marked'&&(r.marked_by===user.id||adm)){ const w=apEl('button','btn small','Withdraw'); w.type='button'; w.onclick=async()=>{ if(!confirm('Withdraw the spill over mark of '+r.est_label+'?')) return; try{ await db.spWithdraw(r.id); await spReload(); spReg(); }catch(er){ spMsg(er.message||String(er),true); } }; box.append(w); } });
+  $('spReg').replaceChildren(t); const cb=$('spCarryBtn'); cb.hidden=!adm||!out.some(r=>r.status==='Marked'); cb.textContent='Carry forward selected to '+nx; }
+$('spCarryBtn').onclick=async()=>{ const ids=[...$('spReg').querySelectorAll('input[type=checkbox]:checked')].map(c=>Number(c.value)); if(!ids.length) return spMsg('Tick the works to carry forward.',true);
+  if(!confirm('Carry '+ids.length+' work(s) forward to '+spNextFy(SP.fy)+'?')) return; const b=$('spCarryBtn'); b.disabled=true;
+  try{ const n=await db.spCarry(ids,user.name); await spReload(); spReg(); spMsg(n+' work'+(n===1?'':'s')+' carried forward to '+spNextFy(SP.fy)+'.'); }catch(e){ spMsg(e.message||String(e),true); } b.disabled=false; };
+$('spXls').onclick=async()=>{ const rows=spLive().filter(r=>r.from_fy===SP.fy||r.to_fy===SP.fy); if(!rows.length) return spMsg('There is nothing to export.',true);
+  try{ const wb=new ExcelJS.Workbook(), ws=wb.addWorksheet('Spill over'), A='Arial'; ws.columns=[{width:6},{width:16},{width:60},{width:22},{width:16},{width:16},{width:22},{width:44},{width:16}];
+    ws.mergeCells('A1:I1'); const t=ws.getCell('A1'); t.value='SPILL OVER WORKS '+SP.fy+' \u2192 '+spNextFy(SP.fy); t.font={name:A,size:13,bold:true}; t.alignment={horizontal:'center'};
+    ['Sl.No','Estimate','Description','Scheme','Amount (Rs)','Balance (Rs)','From \u2192 To','Reason','Status'].forEach((x,i)=>{ const c=ws.getCell(3,i+1); c.value=x; c.font={name:A,bold:true,size:10}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEDEDED'}}; c.border={top:{style:'thin'},bottom:{style:'thin'},left:{style:'thin'},right:{style:'thin'}}; });
+    rows.forEach((r,i)=>{ const n=4+i; [i+1,r.est_label,r.descr,r.scheme,UCN(r.amount),UCN(r.balance),r.from_fy+' \u2192 '+r.to_fy,r.reason,r.status].forEach((v,j)=>{ const c=ws.getCell(n,j+1); c.value=v; c.font={name:A,size:10}; c.alignment={vertical:'top',wrapText:j===2||j===7}; c.border={top:{style:'thin'},bottom:{style:'thin'},left:{style:'thin'},right:{style:'thin'}}; if(j===4||j===5) c.numFmt='#,##0'; }); });
+    const e=4+rows.length; ws.getCell(e,3).value='Total'; ws.getCell(e,3).font={name:A,bold:true,size:10}; [5,6].forEach(c=>{ const x=ws.getCell(e,c), L=String.fromCharCode(64+c); x.value={formula:'SUM('+L+'4:'+L+(e-1)+')'}; x.font={name:A,bold:true,size:10}; x.numFmt='#,##0'; });
+    const buf=await wb.xlsx.writeBuffer(); await saveBlob('Spill_over_works_'+SP.fy+'.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); spMsg('Excel file ready.'); }
+  catch(e){ if(!(e&&e.code==='declined')) spMsg('Could not create the file: '+(e.message||e),true); } };
+/* ---------- latest FSR rate for a carried forward work: the approved estimate is left as it is, a revised draft goes through the same workflow ---------- */
+let SR={recs:[],err:'',row:null,m:null,lines:[]};
+async function srLoad(){ try{ SR.recs=await db.srList(); SR.err=''; }catch(e){ SR.recs=[]; SR.err=/fsr_spill_rev|schema cache|does not exist/i.test(e.message||'')?'Run fsr_spill_rate_setup.sql in Supabase first.':(e.message||String(e)); } }
+const srMsg=(t,bad)=>{ const m=$('srMsg'); m.textContent=t||''; m.className='rsum'+(bad?' bad':''); };
+const srKey=c=>ucNorm(c)||String(c||'').trim().toLowerCase();
+const srUnit=u=>String(u||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const srCircle=m=>FDMAP[m.division]||m.circle||'';
+const srYears=m=>{ const c=srCircle(m); return [...new Set(allItems.filter(i=>!i.fc||i.fc===c).map(i=>i.fy))].filter(y=>y>m.year).sort().reverse(); };
+function srRowButtons(r,m,box,statusCell){
+  if(!m) return;
+  const rec=SR.recs.find(x=>String(x.spill_id)===String(r.id)), nm=rec&&rec.new_est_id?masters.find(x=>String(x.id)===String(rec.new_est_id)):null;
+  if(nm){ statusCell.append(apEl('div','nnone','Revised: '+estiLabel(nm)+' ('+WF_LABEL[wfStage(nm)]+')'));
+    const b=apEl('button','btn small','Revised estimate'); b.type='button'; b.onclick=()=>{ $('spModal').hidden=true; openWf(mKey(nm)); }; box.append(b); return; }
+  if(r.status!=='Carried forward'||!can('write')) return;
+  if(rec&&rec.new_est_id&&rec.by_id!==user.id){ statusCell.append(apEl('div','nnone','Revised by '+(rec.by_name||'another user'))); return; }
+  const b=apEl('button','btn small primary','Latest FSR rate'); b.type='button'; b.onclick=()=>srOpen(r,m); box.append(b);
+}
+function srOpen(r,m){
+  if(SR.err) return spMsg(SR.err,true);
+  if(!WF_OK) return spMsg('The approval workflow is not available, so a revised estimate cannot be sent.',true);
+  const ys=srYears(m); if(!ys.length) return spMsg('No FSR newer than '+m.year+' is loaded for this circle. Import the latest FSR items first.',true);
+  SR.row=r; SR.m=m;
+  const last=parseInt((String(lastNo(m.type,r.to_fy)||'').match(/(\d+)\D*$/)||[])[1],10);
+  $('srNo').value=String((isNaN(last)?0:last)+1).padStart(2,'0');
+  $('srFy').innerHTML=ys.map(y=>'<option>'+esc(y)+'</option>').join('');
+  $('srSub').textContent=estiLabel(m)+'  -  '+(m.desc||'').slice(0,90)+'  -  new estimate year '+r.to_fy;
+  $('srBal').textContent=fmt0(r.balance); srMsg('');
+  SR.lines=tasks.filter(t=>tKey(t)===mKey(m)).sort((a,b)=>a.slno-b.slno).map(t=>({code:t.code,task:t.task,unit:t.unit,qty:t.qty,per:t.per,duration:t.duration,prev:t.rate,rate:t.rate,note:''}));
+  srApply(); $('spModal').hidden=true; $('srModal').hidden=false;
+}
+/* take the rate of the chosen FSR year; where there is no safe match the previous rate stays and the line says why */
+function srApply(){
+  const fy=$('srFy').value, c=srCircle(SR.m), pool=allItems.filter(i=>i.fy===fy&&(!i.fc||i.fc===c));
+  SR.lines.forEach(l=>{ const k=srKey(l.code), hit=k?pool.filter(i=>srKey(i.code)===k).sort((a,b)=>(b.fc?1:0)-(a.fc?1:0)):[];
+    const same=hit.find(i=>srUnit(i.unit)===srUnit(l.unit)); l.rate=l.prev;
+    if(!hit.length) l.note='Not in FSR '+fy+': previous rate kept';
+    else if(!same) l.note='Unit differs ('+hit[0].unit+'): previous rate kept';
+    else if(!(typeof same.rate==='number'&&same.rate>0)) l.note='No numeric rate: previous rate kept';
+    else { l.rate=same.rate; l.note=''; } });
+  srRender();
+}
+function srRender(){
+  $('srTable').innerHTML='<table><thead><tr><th>#</th><th>FSR Code</th><th>Task</th><th>Quantity</th><th>Previous rate</th><th>New rate</th><th>Previous amount</th><th>New amount</th></tr></thead><tbody>'+
+    SR.lines.map((l,i)=>'<tr><td class="mono">'+(i+1)+'</td><td class="code">'+esc(l.code)+'</td><td title="'+esc(l.task)+'">'+esc(l.task.slice(0,100))+(l.note?'<div class="nnone" style="color:var(--bad)">'+esc(l.note)+'</div>':'')+'</td>'+
+      '<td class="num"><input class="spb" type="number" min="0" step="any" data-sr="qty" data-i="'+i+'" value="'+l.qty+'" aria-label="Quantity"> '+esc(l.unit)+'</td><td class="num">'+fmt(l.prev)+'</td>'+
+      '<td class="num"><input class="spb" type="number" min="0" step="any" data-sr="rate" data-i="'+i+'" value="'+l.rate+'" aria-label="New rate"></td><td class="num mono" id="srP'+i+'"></td><td class="num mono" id="srN'+i+'"></td></tr>').join('')+'</tbody></table>';
+  srTotals();
+}
+function srTotals(){
+  let p=0,n=0; SR.lines.forEach((l,i)=>{ const a=calc({...l,rate:l.prev}), b=calc(l); p+=a; n+=b; $('srP'+i).textContent=fmt0(a); $('srN'+i).textContent=fmt0(b); });
+  $('srSum').innerHTML='<span>At previous rates</span><b>'+fmt0(p)+'</b><span>At new rates</span><b>'+fmt0(n)+'</b><span>Difference</span><b>'+(n>=p?'+':'-')+fmt0(Math.abs(n-p))+'</b>';
+  return {p,n};
+}
+$('srTable').oninput=e=>{ const f=e.target.dataset.sr; if(!f) return; const l=SR.lines[+e.target.dataset.i]; l[f]=Number(e.target.value); if(f==='rate') l.note='Rate entered by hand'; srTotals(); };
+$('srFy').onchange=srApply;
+$('srClose').onclick=()=>{ $('srModal').hidden=true; $('spModal').hidden=false; };
+$('srGo').onclick=async()=>{
+  const r=SR.row, m=SR.m, fy=$('srFy').value, no=$('srNo').value.trim(), keep=SR.lines.filter(l=>Number(l.qty)>0);
+  if(!can('write')) return deny('write');
+  if(!no) return srMsg('Enter the new estimate number.',true);
+  if(masters.some(x=>mKey(x)===keyOf(m.type,no,r.to_fy))) return srMsg('That estimate number is already used for '+r.to_fy+'.',true);
+  if(!keep.length) return srMsg('Enter the balance quantity for at least one line.',true);
+  if(keep.some(l=>!(calc(l)>0))) return srMsg('Every line with a quantity needs a rate that gives an amount.',true);
+  const tot=srTotals(), label=estiLabel({type:m.type,no,year:r.to_fy});
+  const d=(m.desc||'')+' (Spill over of '+estiLabel(m)+', FSR '+fy+' rates)';
+  const head={esti_no:no,esti_date:todayISO(),esti_sanction_date:null,esti_type:m.type,year:r.to_fy,description:d,chapter:isAdministrator()?m.chapter:'',scheme:m.scheme,circle:m.circle,division:m.division,range_name:m.range,beat:m.beat,vss:m.vss};
+  const t=keep.map((l,n)=>({slno:n+1,task:l.task,fsr_code:l.code,qty:Number(l.qty),unit:l.unit,rate:Number(l.rate),per:Number(l.per),duration:Number(l.duration)}));
+  const b=$('srGo'); b.disabled=true; let eid=null;
+  try{
+    /* previous rates are stored first, so a revised estimate never exists without them */
+    await db.srSave({spill_id:r.id,src_est_id:String(m.id),new_est_id:'',prev_fy:m.year,new_fy:fy,prev_amount:tot.p,new_amount:tot.n,by_id:user.id,by_name:user.name,lines:keep.map(l=>({code:l.code,unit:l.unit,qty:Number(l.qty),prev_rate:Number(l.prev),new_rate:Number(l.rate),note:l.note}))});
+    eid=await db.saveEstimate(null,head,t);
+    await db.srLink(r.id,eid);
+    await db.wfRegister(eid,user.name);
+    if(db.noteAdd){ try{ await db.noteAdd(eid,'<b>Revised for spill over at FSR '+esc(fy)+'</b><br>Source '+esc(estiLabel(m))+'. Rs '+fmt0(tot.p)+' at previous rates, Rs '+fmt0(tot.n)+' at new rates.',user.name); }catch(_){} }
+    await reloadEstimates(); renderList(); $('srModal').hidden=true;
+    await openWf(keyOf(m.type,no,r.to_fy)); say('Revised estimate '+label+' created. Choose the technical approver and send it.');
+  }catch(e){
+    if(eid){ await reloadEstimates(); renderList(); srMsg('Estimate '+label+' was created, but a later step failed: '+(e.message||e)+'. Do not create it again; open it from the list.',true); return; }
+    srMsg(e.code==='23505'?'That estimate number is already used. Enter another number.':'Could not create it: '+(e.message||e),true); b.disabled=false; return; }
+  b.disabled=false;
+};
+/* previous and new rates, shown to whoever opens the revised estimate's workflow */
+async function srShow(m){
+  const box=$('wRates'); box.hidden=true; box.innerHTML=''; if(!db.srList) return;
+  await srLoad(); if(wfKey!==mKey(m)) return;
+  const rec=SR.recs.find(x=>String(x.new_est_id)===String(m.id)); if(!rec) return;
+  const left=(rec.lines||[]).slice(); let p=0,n=0;
+  const rows=tasks.filter(t=>tKey(t)===mKey(m)).sort((a,b)=>a.slno-b.slno).map(t=>{ const i=left.findIndex(x=>x.code===t.code&&x.unit===t.unit), old=i<0?null:left.splice(i,1)[0];
+    const pa=old?calc({...t,rate:old.prev_rate}):0; p+=pa; n+=t.amount;
+    return '<tr><td class="code">'+esc(t.code)+'</td><td title="'+esc(t.task)+'">'+esc(t.task.slice(0,80))+(old&&old.note?'<div class="nnone">'+esc(old.note)+'</div>':'')+'</td><td class="num">'+t.qty+' '+esc(t.unit)+'</td><td class="num">'+(old?fmt(old.prev_rate):'new line')+'</td><td class="num">'+fmt(t.rate)+'</td><td class="num mono">'+(old?fmt0(pa):'-')+'</td><td class="num mono">'+fmt0(t.amount)+'</td></tr>'; });
+  const src=masters.find(x=>String(x.id)===String(rec.src_est_id));
+  box.innerHTML='<div class="sn-t">Rate revision <small>'+(src?'from '+esc(estiLabel(src))+', ':'')+'FSR '+esc(rec.new_fy)+'</small></div><div class="scroll"><table><thead><tr><th>FSR Code</th><th>Task</th><th>Quantity</th><th>Previous rate</th><th>New rate</th><th>Previous amount</th><th>New amount</th></tr></thead><tbody>'+rows.join('')+
+    '<tr class="chapfoot"><td colspan="5" style="text-align:right">Total</td><td class="num mono">'+fmt0(p)+'</td><td class="num mono">'+fmt0(n)+'</td></tr></tbody></table></div>';
+  box.hidden=false;
+}
+/* ---------- report list + export window for spill over and unit cost ---------- */
+const EX={kind:'',rep:null,colour:false};
+const EXF=[['docx','Word','W','#2563a8'],['pdf','PDF','P','#c2413b'],['xlsx','Excel','X','#2e7d4f'],['csv','CSV','CSV','#64707d'],['md','Markdown','M↓','#3f3f46']];
+const exNum=v=>typeof v==='number'?v.toLocaleString('en-IN',{maximumFractionDigits:2}):String(v??'');
+const exHead=()=>$('exHdr').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4);
+const exMsg=(t,bad)=>{ const m=$('exMsg'); m.textContent=t||''; m.className='rsum'+(bad?' bad':''); };
+const exSum=(rows,i)=>rows.reduce((a,r)=>a+UCN(r[i]),0);
+const spRows=()=>spLive().filter(r=>r.from_fy===SP.fy||r.to_fy===SP.fy);
+const EXR={
+  sp:[
+    ['Spill over register',async()=>{ const rows=spRows().map((r,i)=>[i+1,r.est_label,r.descr||'',r.scheme||'',UCN(r.amount),UCN(r.balance),r.from_fy+' to '+r.to_fy,r.reason||'',r.status]);
+      return {title:'Spill over works '+SP.fy,cols:['Sl.No','Estimate','Description','Scheme','Amount (Rs)','Balance (Rs)','From / To','Reason','Status'],rows,total:['','Total','','',exSum(rows,4),exSum(rows,5),'','','']}; }],
+    ['Scheme-wise summary',async()=>{ const g=new Map(); spRows().forEach(r=>{ const k=r.scheme||'(no scheme)', o=g.get(k)||[0,0,0]; o[0]++; o[1]+=UCN(r.amount); o[2]+=UCN(r.balance); g.set(k,o); });
+      const rows=[...g].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,o],i)=>[i+1,k,...o]);
+      return {title:'Scheme-wise spill over summary '+SP.fy,cols:['Sl.No','Scheme','No. of works','Amount (Rs)','Balance (Rs)'],rows,total:['','Total',exSum(rows,2),exSum(rows,3),exSum(rows,4)]}; }],
+    ['Latest FSR rate revisions',async()=>{ await srLoad(); if(SR.err) throw new Error(SR.err);
+      const rows=[]; spRows().forEach(r=>{ const x=SR.recs.find(q=>String(q.spill_id)===String(r.id)&&q.new_est_id); if(x) rows.push([rows.length+1,r.est_label,x.prev_fy,x.new_fy,UCN(x.prev_amount),UCN(x.new_amount),UCN(x.new_amount)-UCN(x.prev_amount)]); });
+      return {title:'Spill over rate revisions '+SP.fy,cols:['Sl.No','Estimate','Previous year','FSR year','At previous rates (Rs)','At new rates (Rs)','Difference (Rs)'],rows,total:['','Total','','',exSum(rows,4),exSum(rows,5),exSum(rows,6)]}; }]
+  ],
+  uc:[
+    ['Unit cost statement',async()=>{ const T=ucTot(), rows=UC.lines.map(l=>{ const ls=l.k==='ls'; return [ls?'':UCN(l.q),l.t||'',l.c||'',ls?'':UCN(l.r),l.u||'',ucAmt(l)]; });
+      const add=(n,v)=>['',n,'','','',v]; if(rows.length) rows.push(add('Sub total',T.sub),add('Escalation '+UCN(UC.ep)+'%',T.esc),add('Rounding',T.rnd));
+      return {title:'Unit cost: '+ucTitle(),cols:['Qty','Item of work','FSR Item No.','Rate (Rs)','Per','Amount (Rs)'],rows,total:add('Grand total',T.grand),foot:[UC.desig,UC.div].filter(Boolean)}; }],
+    ['Saved statements',async()=>{ const rows=(await db.ucList()).map((r,i)=>[i+1,r.title||'',ucYr(r.fy),r.by_name||'',ndDate(r.updated_at)]);
+      return {title:'Saved unit cost statements',cols:['Sl.No','Title','FSR year','Saved by','Saved on'],rows,total:null}; }]
+  ]
+};
+function exOpen(kind){ EX.kind=kind; EX.rep=null; exMsg(''); $('exList').hidden=false; $('exPane').hidden=true; $('exBack').hidden=true;
+  $('exTitle').textContent=kind==='sp'?'Spill over reports':'Unit cost reports';
+  $('exList').innerHTML=EXR[kind].map((r,i)=>'<button type="button" class="exrow" data-exr="'+i+'"><span>'+esc(r[0])+'</span><span aria-hidden="true">›</span></button>').join('');
+  $('expModal').hidden=false; }
+$('exList').onclick=e=>{ const b=e.target.closest('[data-exr]'); if(!b) return; EX.rep=EXR[EX.kind][+b.dataset.exr]; $('exTitle').textContent='Export: '+EX.rep[0];
+  try{ $('exHdr').value=localStorage.getItem('mest_rhdr')||''; }catch(_){} $('exList').hidden=true; $('exPane').hidden=false; $('exBack').hidden=false; };
+$('exBack').onclick=()=>exOpen(EX.kind);
+$('exClose').onclick=()=>{ $('expModal').hidden=true; };
+$('exHdr').oninput=()=>{ const t=$('exHdr'), l=t.value.split('\n'); if(l.length>4) t.value=l.slice(0,4).join('\n'); try{ localStorage.setItem('mest_rhdr',t.value); }catch(_){} };
+$('exStyle').onclick=e=>{ const b=e.target.closest('[data-exs]'); if(!b) return; EX.colour=b.dataset.exs==='1'; $('exStyle').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); };
+$('exFmts').innerHTML=EXF.map(f=>'<button type="button" class="exrow" data-exf="'+f[0]+'"><i style="background:'+f[3]+'">'+f[2]+'</i><span>'+f[1]+'</span><span aria-hidden="true">⤓</span></button>').join('');
+async function exMake(fmt,m){
+  const head=exHead(), col=EX.colour, all=m.total?m.rows.concat([m.total]):m.rows, foot=m.foot||[];
+  const right=m.cols.map((c,i)=>i>0&&all.some(r=>typeof r[i]==='number'));
+  const txt=all.map(r=>r.map(exNum));
+  if(fmt==='csv'){ const q=v=>{ let s=String(v??''); if(/^[=+\-@]/.test(s)&&typeof v!=='number') s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; };
+    return new Blob(['\ufeff'+[...head.map(h=>[h]),[m.title],m.cols,...all,...foot.map(f=>[f])].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}); }
+  if(fmt==='md'){ const row=r=>'| '+r.map(v=>String(v).replace(/\|/g,'\\|').replace(/\s*\n\s*/g,' ')).join(' | ')+' |';
+    return new Blob([[...head.map(h=>'**'+h+'**  '),'','## '+m.title,'',row(m.cols),row(right.map(x=>x?'---:':'---')),...txt.map(row),'',...foot.map(f=>f+'  ')].join('\n')],{type:'text/markdown;charset=utf-8'}); }
+  if(fmt==='xlsx'){ const wb=new ExcelJS.Workbook(), ws=wb.addWorksheet('Report',{pageSetup:{orientation:'landscape',fitToPage:true,fitToHeight:0}}), n=m.cols.length, line={style:'thin'}; let r=1;
+    ws.columns=m.cols.map((c,i)=>({width:Math.min(50,Math.max(10,...txt.map(x=>x[i].length+2),c.length+2))}));
+    [...head,m.title].forEach(h=>{ ws.mergeCells(r,1,r,n); const x=ws.getCell(r,1); x.value=h; x.font={name:'Arial',bold:true,size:12,color:{argb:col?'FF185E40':'FF000000'}}; x.alignment={horizontal:'center',wrapText:true}; r++; });
+    [m.cols,...all].forEach((row,k)=>{ row.forEach((v,i)=>{ const x=ws.getCell(r,i+1), isHead=k===0, isTot=m.total&&k===all.length; x.value=v; x.font={name:'Arial',size:10,bold:!!(isHead||isTot),color:{argb:col&&isHead?'FFFFFFFF':'FF000000'}};
+        x.border={top:line,bottom:line,left:line,right:line}; x.alignment={vertical:'top',wrapText:true,horizontal:right[i]&&!isHead?'right':'left'}; if(typeof v==='number'&&right[i]) x.numFmt='#,##0.##';
+        if(isHead||isTot) x.fill={type:'pattern',pattern:'solid',fgColor:{argb:col?(isHead?'FF185E40':'FFDDEFE5'):'FFEDEDED'}}; }); r++; });
+    foot.forEach(f=>{ ws.getCell(r+1,n).value=f; ws.getCell(r+1,n).alignment={horizontal:'right'}; r++; });
+    return new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); }
+  if(fmt==='pdf'){ await ensurePdf(); const {jsPDF}=window.jspdf, d=new jsPDF({orientation:m.cols.length>5?'landscape':'portrait',unit:'pt',format:'a4'}), W=d.internal.pageSize.getWidth(), clean=s=>String(s).replace(/[→–—]/g,'-'); let y=40;
+    d.setFont('helvetica','bold'); d.setFontSize(12); if(col) d.setTextColor(24,94,64);
+    [...head,m.title].forEach(h=>{ const l=d.splitTextToSize(clean(h),W-72); d.text(l,W/2,y,{align:'center'}); y+=l.length*15; });
+    const sty={}; right.forEach((x,i)=>{ if(x) sty[i]={halign:'right'}; });
+    d.autoTable({startY:y,margin:{left:36,right:36},head:[m.cols],body:txt.map(r=>r.map(clean)),theme:'grid',columnStyles:sty,styles:{fontSize:8,textColor:0,lineColor:col?[150,190,170]:[120,120,120],lineWidth:.5},headStyles:{fillColor:col?[24,94,64]:[237,237,237],textColor:col?255:0},
+      didParseCell:c=>{ if(m.total&&c.section==='body'&&c.row.index===txt.length-1){ c.cell.styles.fontStyle='bold'; c.cell.styles.fillColor=col?[221,239,229]:[237,237,237]; } }});
+    let e=d.lastAutoTable.finalY+40; if(e+foot.length*14>d.internal.pageSize.getHeight()-30){ d.addPage(); e=60; } d.setTextColor(0); d.setFontSize(10); foot.forEach(f=>{ d.text(clean(f),W-36,e,{align:'right'}); e+=14; });
+    return d.output('blob'); }
+  const x=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const p=(t,al,b,c,sz)=>'<w:p><w:pPr><w:spacing w:after="40"/><w:jc w:val="'+al+'"/></w:pPr><w:r><w:rPr>'+(b?'<w:b/>':'')+'<w:color w:val="'+(c||'000000')+'"/><w:sz w:val="'+(sz||18)+'"/></w:rPr><w:t xml:space="preserve">'+x(t)+'</w:t></w:r></w:p>';
+  const tr=(row,k)=>{ const h=k===0, tot=m.total&&k===all.length, fill=h?(col?'185E40':'EDEDED'):tot?(col?'DDEFE5':'EDEDED'):'';
+    return '<w:tr>'+(h?'<w:trPr><w:tblHeader/></w:trPr>':'')+row.map((v,i)=>'<w:tc><w:tcPr>'+(fill?'<w:shd w:val="clear" w:fill="'+fill+'"/>':'')+'</w:tcPr>'+p(v,right[i]&&!h?'right':'left',h||tot,h&&col?'FFFFFF':'')+'</w:tc>').join('')+'</w:tr>'; };
+  const land=m.cols.length>5, bd=['top','left','bottom','right','insideH','insideV'].map(s=>'<w:'+s+' w:val="single" w:sz="4" w:color="808080"/>').join('');
+  const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+[...head,m.title].map(h=>p(h,'center',true,col?'185E40':'',24)).join('')+
+    '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>'+bd+'</w:tblBorders></w:tblPr><w:tblGrid>'+m.cols.map(()=>'<w:gridCol/>').join('')+'</w:tblGrid>'+[m.cols,...txt].map(tr).join('')+'</w:tbl>'+p('','left')+foot.map(f=>p(f,'right')).join('')+
+    '<w:sectPr><w:pgSz w:w="'+(land?16838:11906)+'" w:h="'+(land?11906:16838)+'"'+(land?' w:orient="landscape"':'')+'/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720"/></w:sectPr></w:body></w:document>';
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return zipStore([{name:'[Content_Types].xml',data:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+    {name:'_rels/.rels',data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name:'word/document.xml',data:doc}],'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
+$('exFmts').onclick=async e=>{ const b=e.target.closest('[data-exf]'); if(!b) return; const fmt=b.dataset.exf; b.disabled=true; exMsg('Preparing the file...');
+  try{ const m=await EX.rep[1](); if(!m.rows.length) exMsg('There is nothing to export in this report.',true);
+    else { await saveBlob(m.title.replace(/[^A-Za-z0-9-]+/g,'_').slice(0,80)+'.'+fmt,await exMake(fmt,m)); exMsg('File ready.'); } }
+  catch(err){ if(err&&err.code==='declined') exMsg(''); else exMsg('Could not create the file: '+((err&&err.message)||err),true); }
+  b.disabled=false; };
+$('spRep').onclick=()=>exOpen('sp'); $('ucRep').onclick=()=>exOpen('uc');
+$('spBtn').onclick=spOpen; $('spClose').onclick=()=>{ $('spModal').hidden=true; };
 $('wTabs').onclick=e=>{ const b=e.target.closest('[data-wt]'); if(b) wfTab(b.dataset.wt); };
 $('wCode').onclick=e=>{ const b=e.target.closest('[data-copy]'); if(!b) return; try{ navigator.clipboard.writeText(b.dataset.copy).then(()=>{ b.textContent='Copied'; setTimeout(()=>{ b.textContent='Copy'; },1500); }); }catch(_){} };
 $('wProcBtn').onclick=()=>{ $('wProc').hidden=!$('wProc').hidden; };
@@ -3508,7 +4168,7 @@ async function openWf(k){
   $('wTitle').textContent=estiLabel(m); $('wSub').textContent=''; $('wBig').textContent=''; $('wMsg').textContent=''; $('wMsg').className='rsum'; $('wRem').value='';
   $('wHist').innerHTML='<tr><td class="wsel"></td><td colspan="6">Loading...</td></tr>'; $('wProc').hidden=true; wfTab('w'); $('wfModal').hidden=false;
   let log=[]; try{ [log,wfApp]=await Promise.all([db.wfLog(m.id),db.wfApprovers()]); await loadSigns([m]); }catch(e){ log=[]; wfApp=[]; }
-  wfRender(m,log); revTag(m);
+  wfRender(m,log); revTag(m); srShow(m);
 }
 function wfRender(m,log){
   const w=wfOf(m), st=w?w.stage:'Draft', admin=user.role==='Admin', sbs=w&&w.holder!==user.id?subFor(w.holder):null, mine=!w||w.holder===user.id||admin||!!sbs;
@@ -3521,6 +4181,7 @@ function wfRender(m,log){
     if(!over) acts.push(['approve','Approve and send back to creator',null,true]);
     else { $('wMsg').className='rsum bad'; $('wMsg').textContent='This estimate (Rs '+fmt0(m.amount)+') is beyond the delegated power of the approver. It needs a Designated Officer or a designation with power up to this amount ('+dlgCodes(m.amount).join(', ')+'). Return it to the creator to route it correctly.'; }
     acts.push(['return','Return to creator',null,false]); }
+  if(!acts.length){ const wm=$('wMsg'); wm.className='rsum'; wm.textContent=st==='Approved'?'This estimate is approved, so it cannot be sent again. To change it, use Request revision with the permission letter.':'This estimate is at the '+st+' stage with '+((w&&w.holder_name)||'another user')+'. Only the person holding it (or their substitute) can send or act on it.'; }
   const role=(acts.find(a=>a[2])||[])[2];
   $('wActBox').hidden=!acts.length; $('wToBox').hidden=!role;
   { const code=estCode(m,tasks.filter(t=>tKey(t)===mKey(m)).sort((a,b)=>a.slno-b.slno));

@@ -55,7 +55,7 @@ button.mini{padding:3px 8px;font-size:11px}button.danger{color:#B42318;border-co
 .entry.onlyfilled .rec[data-filled="0"]{display:none}
 .mxw{margin-bottom:16px}.mxw h4{margin:0 0 6px;color:var(--g1)}.mx{border-collapse:collapse;background:#fff}.mx th{background:#E7F1EB;padding:6px 8px;font-size:12px;border:1px solid #cfe0d6;text-align:center}.mx td{padding:3px;border:1px solid #dfeae4}.mx td:first-child{padding:5px 10px;font-weight:600}.mx tr.tt td{background:#F3F8F5;font-weight:700}.mx .fi{min-width:84px}
 @media (max-width:820px){aside{flex:0 0 150px}.top{padding:8px}}
-</style></head>
+.fi.calc{background:#E8F5EC!important;border-color:#9CCBAA!important}</style></head>
 <body><div id="app">
 <div class="top"><b>CAMPA APO</b><select id="yr" title="Financial year"></select><button id="newyr" title="Start the next year in the same format">New year</button><button id="save" class="pri">Save</button><button id="undo" disabled>Undo</button><span class="chip" id="chip"></span></div>
 <div class="banner" id="setup" hidden></div>
@@ -507,7 +507,7 @@ async function openYear(y) {
 }
 async function saveYear() {
   if (!dbOk) { toast('Run campa_apo_setup.sql in Supabase first.', true); return; }
-  $('save').disabled = true;
+  $('save').disabled = true; calcAll();
   try { await rpc('campa_apo_save', { p_year: APO.year, p_data: APO }); builtin = false; setDirty(false); await loadYears(); $('yr').value = APO.year; toast('Saved APO ' + APO.year); }
   catch (e) { toast('Could not save: ' + e.message, true); }
   $('save').disabled = false;
@@ -526,7 +526,133 @@ function docList() {
   const items = [['summary', 'Summary and downloads']].concat(APO.docs.map(d => [d.id, d.annex === 'Covering letter' ? '✉ ' + d.title : d.annex + (d.sheets ? '  (' + d.sheets.length + ')' : '')]));
   $('nav').innerHTML = items.map(x => '<button class="ni' + (cur === x[0] ? ' on' : '') + '" data-id="' + x[0] + '">' + CORE.esc(x[1]) + '</button>').join('');
 }
+/* 5.3 (a): the sheet's own formulas left components out of the totals. Rebuild them, also in years already saved. */
+function fixTotals53a() {
+  const d = APO.docs.find(x => x.id === 'Annexure_IV'), s = d && d.sheets.find(x => x.id === 'Annexure_IV_5_3_a_ANTP'); if (!s) return;
+  const g = s.grid; let tr = 0; for (let r = 7; r <= g.nr && !tr; r++) if (/^Total .*Range/i.test(String((g.cells[r + ',5'] || [''])[0]).trim())) tr = r; if (!tr) return;
+  const col = c => (c > 26 ? String.fromCharCode(64 + Math.floor((c - 1) / 26)) : '') + String.fromCharCode(65 + (c - 1) % 26);
+  const put = (r, c, f) => { if (byHand(g.cells[r + ',' + c])) return; if (g.cells[r + ',' + c]) g.cells[r + ',' + c][0] = f; else g.cells[r + ',' + c] = [f, (g.cells[tr + ',' + c] || [0, defStyle()])[1]]; };
+  const add = (r, cs) => '=' + cs.map(c => col(c) + r).join('+');
+  const NP = [7, 10, 13, 16, 19, 22], NF = [9, 12, 15, 18, 21, 24], MP = [27, 30, 33, 36, 39, 42], MF = [29, 32, 35, 38, 41, 44];
+  const rowTotals = r => { put(r, 25, add(r, NP)); put(r, 26, add(r, NF)); put(r, 45, add(r, MP)); put(r, 46, add(r, MF)); put(r, 47, add(r, [26, 46])); };
+  for (let r = 11; r < tr; r++) rowTotals(r);
+  const sums = NP.concat(NF, MP, MF, [25, 26, 45, 46, 47]);
+  sums.forEach(c => { put(tr, c, '=SUM(' + col(c) + '7:' + col(c) + (tr - 1) + ')'); for (let r = tr + 1; r <= Math.min(g.nr, tr + 2); r++) put(r, c, '=' + col(c) + (r - 1)); });
+}
+/* Annexure-VI takes each amount from the total estimated cost on its annexure sheet */
+const VI_LINK = { 'CA': ['II', 'CA'], 'ACA': ['II', 'ACA'], 'PCA': ['II', 'PCA'], 'SZA': ['II', 'SZA'], 'CAT': ['II', 'CAT'], 'IWMP': ['II', 'Integrated_WMP'], '6(a)(i)': ['V', 'CA'], '6(a)(ii)': ['V', 'CAT'], '6(a)(iii)': ['V', 'Integrated_WLM'] };
+'abcdefghijklm'.split('').forEach(x => { VI_LINK['5(2)(' + x + ')'] = ['III', '5_2_' + x + (x === 'd' ? '_ATP' : '')]; });
+'abcefghijk'.split('').forEach(x => { VI_LINK['5(3)(' + x + ')'] = ['IV', '5_3_' + x + ('achj'.includes(x) ? '_ANTP' : '')]; });
+function sheetTotal(link) {
+  const d = APO.docs.find(x => x.id === 'Annexure_' + link[0]), s = d && d.sheets.find(x => x.id === 'Annexure_' + link[0] + '_' + link[1]); if (!s) return null;
+  const g = s.grid, S = APO.styles, memo = {}, an = CORE.analyzeGrid(g);
+  const isTot = c => /total (financial|estimated|escalated)/i.test([c.group, c.sub, c.leaf].join(' '));
+  let tc = 0, parts = [], start = 6;
+  if (an) { const t = an.cols.find(c => /total (estimated|escalated)/i.test([c.group, c.sub, c.leaf].join(' '))); if (t) tc = t.c; parts = an.cols.filter(c => c.kind === 'fin' && !isTot(c)).map(c => c.c); start = an.numRow + 1; }
+  else if (link[1] === '5_3_h_ANTP') tc = 10;
+  if (!tc) return null;
+  const num = (r, c) => { const x = g.cells[r + ',' + c]; if (!x) return 0; const n = CORE.isF(x[0]) ? CORE.cellVal(g, r, c, memo, {}) : Number(String(x[0]).replace(/,/g, '').trim()); return isFinite(n) ? n : 0; };
+  let sum = 0;
+  for (let r = start; r <= g.nr; r++) {
+    const text = []; for (let c = 1; c <= 8; c++) text.push(String((g.cells[r + ',' + c] || [''])[0]).trim());
+    if (text.some(t => /^certif|^\d\. cert/i.test(t))) break;
+    if (text.some(t => /^(sub[- ]?|grand |circle |div )?total\b(?! (financial|estimated))/i.test(t))) continue;
+    sum += num(r, tc) || parts.reduce((a, c) => a + num(r, c), 0);
+  }
+  return Math.round(sum * 1e6) / 1e6;
+}
+function linkAbstract() {
+  const d = APO.docs.find(x => x.id === 'Annexure_VI'); if (!d) return; const g = d.sheets[0].grid; 
+  for (let r = 1; r <= g.nr; r++) {
+    const lab = String((g.cells[r + ',2'] || [''])[0]).replace(/\s+/g, ''), cell = g.cells[r + ',3']; if (!cell) continue;
+    if (lab === 'Subtotal' && String((g.cells[(r - 3) + ',2'] || [''])[0]).trim() === 'CAT') { if (!byHand(cell)) cell[0] = '=SUM(C' + (r - 3) + ':C' + (r - 1) + ')'; continue; }
+    const link = Object.prototype.hasOwnProperty.call(VI_LINK, lab) && VI_LINK[lab]; if (!link) continue;
+    const v = sheetTotal(link); if (v == null) continue; setAuto(g, r, 3, v, cell[1]);
+  }
+}
+/* ---------- automatic calculation. cell[2]: a number = filled automatically, 'm' = typed by hand, {f} = formula typed over ---------- */
+const blankV = v => v == null || ['', '-', '0'].includes(String(v).trim()) || Number(v) === 0 && String(v).trim() !== '';
+const numV = v => { const n = Number(String(v == null ? '' : v).replace(/,/g, '').trim()); return isFinite(n) ? n : 0; };
+function cellNum(g, r, c, memo) { const x = g.cells[r + ',' + c]; return !x ? 0 : (CORE.isF(x[0]) ? numV(CORE.cellVal(g, r, c, memo || {}, {})) : numV(x[0])); }
+const byHand = x => !!x && (x[2] === 'm' || !!(x[2] && x[2].f));
+function setAuto(g, r, c, v, sid) {
+  const k = r + ',' + c, x = g.cells[k]; v = Math.round(v * 1e6) / 1e6;
+  if (byHand(x) || (x && CORE.isF(x[0]))) return;                       // hand figures and sheet formulas stay
+  const cur = x ? x[0] : '', was = !!x && typeof x[2] === 'number' && numV(cur) === x[2];
+  if (!was && !blankV(cur) && numV(cur) !== v) return;                  // a different figure already in the file stays
+  if (!v && !was) return;
+  if (x) { x[0] = v; x[2] = v; } else g.cells[k] = [v, sid == null ? defStyle() : sid, v];
+}
+const textOf = c => [c.group, c.sub, c.leaf].join(' ');
+const isTotCol = c => /total (financial|estimated|escalated)/i.test(textOf(c));
+function sheetRows(g, start) {                                          // data rows and total rows below the column numbers
+  const out = [];
+  for (let r = start; r <= g.nr; r++) {
+    const text = []; for (let c = 1; c <= 8; c++) text.push(String((g.cells[r + ',' + c] || [''])[0]).trim());
+    if (text.some(t => /^certif|^\d\. cert/i.test(t))) break;
+    const t = text.find(t => /^(sub[- ]?|grand |circle |div )?total\b(?! (financial|estimated))/i.test(t));
+    out.push({ r: r, total: t ? (/^sub/i.test(t) ? 'sub' : 'all') : null });
+  }
+  return out;
+}
+function calcSheet(g) {
+  const an = CORE.analyzeGrid(g); if (!an) return;
+  const cols = an.cols.filter(c => c.sec === 'work' || isTotCol(c)), rows = sheetRows(g, an.numRow + 1), sid = c => (g.cells[an.numRow + ',' + c] || [0, null])[1];
+  const trio = {}; cols.filter(c => !isTotCol(c)).forEach(c => { const key = c.group + '|' + c.sub; (trio[key] = trio[key] || {})[c.kind] = c.c; });
+  rows.filter(x => !x.total).forEach(x => {
+    const r = x.r;
+    Object.values(trio).forEach(t => { if (t.phy && t.unit && t.fin) { const p = cellNum(g, r, t.phy), u = cellNum(g, r, t.unit), f = g.cells[r + ',' + t.fin]; if (p && u) setAuto(g, r, t.fin, p * u, sid(t.fin)); else if (f && typeof f[2] === 'number') setAuto(g, r, t.fin, 0, sid(t.fin)); } });
+    let sp = 0, sf = 0, all = 0; const memo = {};
+    cols.forEach(c => {
+      if (/total (estimated|escalated)/i.test(textOf(c))) { if (c.kind !== 'phy') setAuto(g, r, c.c, all, sid(c.c)); }
+      else if (isTotCol(c)) { if (c.kind === 'phy') setAuto(g, r, c.c, sp, sid(c.c)); else { setAuto(g, r, c.c, sf, sid(c.c)); sp = sf = 0; } }
+      else if (c.kind === 'phy') sp += cellNum(g, r, c.c, memo); else if (c.kind === 'fin') { const n = cellNum(g, r, c.c, memo); sf += n; all += n; }
+    });
+  });
+  let seg = [], data = [];
+  rows.forEach(x => {
+    if (!x.total) { seg.push(x.r); data.push(x.r); return; }
+    const list = x.total === 'sub' ? seg : data; if (x.total === 'sub') seg = [];
+    const memo = {}; cols.forEach(c => { if (c.kind === 'phy' || c.kind === 'fin') setAuto(g, x.r, c.c, list.reduce((a, r) => a + cellNum(g, r, c.c, memo), 0), sid(c.c)); });
+  });
+}
+const ABS = [[/raising of plantation/i, /raising of (ca )?plantation/i], [/maint.*plantation/i, /maintenance of plantation/i], [/raising of nurser/i, /raising of nurser/i], [/maint.*nurser/i, /maintenance of nurser/i],
+  [/^rfd/i, /\brfds?\b/i], [/^cpt/i, /\bcpt\b/i], [/check dam/i, /check dam/i], [/fencing/i, /fencing/i], [/mpt/i, /mpt/i], [/fire line/i, /fire line/i]];
+function sheetColumn(link, pat, kind) {                                  // one component added up over a sheet's data rows
+  const d = APO.docs.find(x => x.id === 'Annexure_' + link[0]), s = d && d.sheets.find(x => x.id === 'Annexure_' + link[0] + '_' + link[1]); if (!s) return null;
+  const g = s.grid, an = CORE.analyzeGrid(g); if (!an) return null;
+  const cs = an.cols.filter(c => c.sec === 'work' && !isTotCol(c) && c.kind === kind && pat.test(textOf(c))); if (!cs.length) return null;
+  const memo = {}; return sheetRows(g, an.numRow + 1).filter(x => !x.total).reduce((a, x) => a + cs.reduce((b, c) => b + cellNum(g, x.r, c.c, memo), 0), 0);
+}
+function calcAbstract(g, ann) {
+  CORE.analyzeBlocks(g).forEach(b => {
+    b.rows.forEach(r => {
+      const lab = CORE.textAt(g, r, 1).replace(/\s+/g, ''), links = VI_LINK[lab] ? [VI_LINK[lab]] : (/^5\([23]\)$/.test(lab) ? Object.keys(VI_LINK).filter(k => k.startsWith(lab)).map(k => VI_LINK[k]) : []);
+      if (!links.length || (ann === 'II' && links[0][0] !== 'II')) return;
+      b.leaves.forEach(l => {
+        const cell = g.cells[r + ',' + l.c]; if (!cell) return;
+        const m = ABS.find(a => a[0].test(String(l.group).trim())), kind = /phy/i.test(l.leaf) ? 'phy' : 'fin';
+        const vals = links.map(k => m ? sheetColumn(k, m[1], kind) : (kind === 'fin' && /total financial/i.test(l.group + ' ' + b.title) ? sheetTotal(k) : null)).filter(v => v != null);
+        if (vals.length) setAuto(g, r, l.c, vals.reduce((a, v) => a + v, 0), cell[1]);
+      });
+    });
+    if (b.total) b.leaves.forEach(l => { const cell = g.cells[b.total + ',' + l.c]; if (!cell) return; const memo = {}; setAuto(g, b.total, l.c, b.rows.reduce((a, r) => a + cellNum(g, r, l.c, memo), 0), cell[1]); });
+  });
+}
+function calcAll() {
+  fixTotals53a();
+  APO.docs.forEach(d => { if (d.kind !== 'book') return; d.sheets.forEach(s => { if (!/abstract/i.test(s.name) && d.id !== 'Annexure_VI' && d.id !== 'Integrated_APO') calcSheet(s.grid); }); });
+  ['II', 'III'].forEach(a => { const d = APO.docs.find(x => x.id === 'Annexure_' + a), s = d && d.sheets.find(x => /abstract/i.test(x.name)); if (s) calcAbstract(s.grid, a); });
+  linkAbstract();
+}
+function editCell(g, r, c, text, sid) {                                  // typing keeps the figure; emptying the box returns it to automatic
+  const k = r + ',' + c, x = g.cells[k], nv = parseIn(text), f = x && (CORE.isF(x[0]) ? x[0] : x[2] && x[2].f);
+  if (!x) { g.cells[k] = [nv, sid]; if (nv !== '') g.cells[k][2] = 'm'; return; }
+  x[0] = nv === '' && f ? f : nv; x.length = 2;
+  if (nv !== '' && !CORE.isF(nv)) x[2] = f ? { f: f } : 'm';
+}
 function render(keepScroll) {
+  calcAll();
   const sc = $('main').scrollTop; GRIDS = []; docList();
   const d = cur === 'summary' ? null : docById(cur);
   $('tools').hidden = !d; $('hdr').textContent = d ? d.title : 'CAMPA – NPV & CA · Annual Plan of Operations ' + APO.year;
@@ -624,7 +750,8 @@ function val(g, r, c) { const x = g.cells[r + ',' + c]; return x && x[0] != null
 function inp(g, r, c, gi, o) {
   o = o || {}; const cell = g.cells[r + ',' + c], v = cell ? cell[0] : '', f = CORE.isF(v), t = f ? CORE.shown(g, APO.styles, r, c, {}) : (v == null ? '' : String(v));
   const base = 'data-gi="' + gi + '" data-r="' + r + '" data-c="' + c + '"';
-  if (f) return '<input class="fi calc" readonly tabindex="-1" data-calc="1" ' + base + ' value="' + CORE.esc(t) + '" title="Calculated automatically">';
+  const auto = !byHand(cell) && (f || !!cell && typeof cell[2] === 'number');
+  if (auto) return '<input class="fi calc' + (o.num ? ' num' : '') + '" ' + base + ' value="' + CORE.esc(t) + '" title="Calculated. Type to override; empty the box to calculate again">';
   if (o.ta) return '<textarea class="fi" rows="2" ' + base + '>' + CORE.esc(t) + '</textarea>';
   return '<input class="fi' + (o.num ? ' num' : '') + '"' + (o.num ? ' inputmode="decimal"' : '') + ' ' + base + ' value="' + CORE.esc(t) + '">';
 }
@@ -662,7 +789,7 @@ function totalsHtml(g, an) {
     return '<div class="trow"><b>' + CORE.esc(x[1]) + '</b>' + (chips || '<small> no amounts yet</small>') + '</div>'; }).join('');
 }
 function matrixHtml(g, bl, gi) {
-  let h = '<div class="entry" data-gi="' + gi + '"><div class="eh"><div><b>Abstract</b><small>Enter the physical and financial figures; totals are calculated</small></div><div class="eacts"><button class="a pri" data-esave="1">Save</button></div></div>';
+  let h = '<div class="entry" data-gi="' + gi + '"><div class="eh"><div><b>Abstract</b><small>Green boxes are calculated. Type to override; empty a box to calculate again.</small></div><div class="eacts"><button class="a pri" data-esave="1">Save</button></div></div>';
   bl.forEach(b => {
     const gs = []; b.leaves.forEach(l => { const last = gs[gs.length - 1]; if (last && last.name === l.group) last.n++; else gs.push({ name: l.group, n: 1 }); });
     h += '<div class="mxw"><h4>' + CORE.esc(b.title || (b.leaves[0] && b.leaves[0].group) || 'Table') + '</h4><table class="mx"><thead>' + (b.groupRow && gs.some(x => x.name) ? '<tr><th rowspan="2">Item</th>' + gs.map(x => '<th colspan="' + x.n + '">' + CORE.esc(x.name) + '</th>').join('') + '</tr><tr>' : '<tr><th>Item</th>') + b.leaves.map(l => '<th>' + CORE.esc(l.leaf) + '</th>').join('') + '</tr></thead><tbody>';
@@ -671,7 +798,7 @@ function matrixHtml(g, bl, gi) {
   }); return h + '</div>';
 }
 function listHtml(g, gi) {
-  let h = '<div class="entry" data-gi="' + gi + '"><div class="eh"><div><b>Financial abstract</b><small>Amount proposed (Rs. in lakh)</small></div><div class="eacts"><button class="a pri" data-esave="1">Save</button></div></div><table class="mx"><tbody>';
+  let h = '<div class="entry" data-gi="' + gi + '"><div class="eh"><div><b>Financial abstract</b><small>Amount proposed (Rs. in lakh). Green boxes are calculated. Type to override; empty a box to calculate again.</small></div><div class="eacts"><button class="a pri" data-esave="1">Save</button></div></div><table class="mx"><tbody>';
   for (let r = 1; r <= g.nr; r++) { const a = CORE.gtxt(g, r, 1), b = CORE.gtxt(g, r, 2), c = g.cells[r + ',3']; if (!b || !c) continue;
     const head = c[0] === '' && (APO.styles[(g.cells[r + ',2'] || [0, 0])[1]] || {}).b; h += '<tr' + (head ? ' class="tt"' : '') + '><td style="width:40px">' + CORE.esc(a) + '</td><td>' + CORE.esc(b) + '</td><td style="width:170px">' + (head ? '' : inp(g, r, 3, gi, { num: true })) + '</td></tr>'; }
   return h + '</tbody></table></div>';
@@ -681,9 +808,12 @@ function styleFor(g, r, c) {
   if (base) return base[1]; for (let x = c - 1; x >= 1; x--) if (g.cells[r + ',' + x]) return g.cells[r + ',' + x][1]; return defStyle();
 }
 function entrySet(el) {
-  const E = ENT[+el.dataset.gi]; if (!E) return; const g = E.g, r = +el.dataset.r, c = +el.dataset.c, k = r + ',' + c, nv = parseIn(el.value);
-  if (!g.cells[k]) g.cells[k] = [nv, styleFor(g, r, c)]; else g.cells[k][0] = nv;
-  document.querySelectorAll('input[data-calc][data-gi="' + el.dataset.gi + '"]').forEach(x => { x.value = val(g, +x.dataset.r, +x.dataset.c); });
+  const E = ENT[+el.dataset.gi]; if (!E) return; const g = E.g, r = +el.dataset.r, c = +el.dataset.c;
+  editCell(g, r, c, el.value, styleFor(g, r, c)); calcAll(); el.classList.remove('calc');
+  document.querySelectorAll('.entry .fi').forEach(x => {
+    if (x === el) return; const e = ENT[+x.dataset.gi]; if (!e) return; const cell = e.g.cells[x.dataset.r + ',' + x.dataset.c];
+    x.value = val(e.g, +x.dataset.r, +x.dataset.c); x.classList.toggle('calc', !!cell && !byHand(cell) && (CORE.isF(cell[0]) || typeof cell[2] === 'number'));
+  });
   const t = $('tots' + el.dataset.gi); if (t && E.an) t.innerHTML = totalsHtml(g, E.an);
   setDirty(true);
 }
@@ -693,7 +823,7 @@ function entryAct(t) {
   if (m = t.closest('[data-edup]')) { const [gi, r] = m.dataset.edup.split(',').map(Number), e = E(gi); snap(); const n = CORE.addRecordAfter(e.g, r); Object.keys(e.g.cells).forEach(k => { const [rr, cc] = k.split(',').map(Number); if (rr === r && !CORE.isF(e.g.cells[k][0])) e.g.cells[n + ',' + cc][0] = e.g.cells[k][0]; }); OPEN.add(gi + ',' + n); setDirty(true); render(true); return true; }
   if (m = t.closest('[data-edel]')) { const [gi, r] = m.dataset.edel.split(',').map(Number), e = E(gi); if (e.an.dataRows.length <= 1) { toast('The last row stays; clear its entries instead.', true); return true; } if (!confirm('Delete this record?')) return true; snap(); CORE.deleteRow(e.g, r); setDirty(true); render(true); return true; }
   if (m = t.closest('[data-eph]')) { const [gi, r] = m.dataset.eph.split(',').map(Number), e = E(gi); snap(); CORE.unplaceholder(e.g, e.an, r); OPEN.add(gi + ',' + r); setDirty(true); render(true); return true; }
-  if (m = t.closest('[data-cfin]')) { const [gi, r, cp, cu, cf] = m.dataset.cfin.split(',').map(Number), e = E(gi), n = x => parseFloat((e.g.cells[r + ',' + x] || [''])[0]); const p = n(cp), uc = n(cu); if (isNaN(p) || isNaN(uc)) { toast('Enter Phy and Unit cost first.', true); return true; } snap(); const v = Math.round(p * uc * 1e6) / 1e6; if (!e.g.cells[r + ',' + cf]) e.g.cells[r + ',' + cf] = [v, styleFor(e.g, r, cf)]; else e.g.cells[r + ',' + cf][0] = v; setDirty(true); render(true); return true; }
+  if (m = t.closest('[data-cfin]')) { const [gi, r, cp, cu, cf] = m.dataset.cfin.split(',').map(Number), e = E(gi), n = x => parseFloat((e.g.cells[r + ',' + x] || [''])[0]); const p = n(cp), uc = n(cu); if (isNaN(p) || isNaN(uc)) { toast('Enter Phy and Unit cost first.', true); return true; } snap(); const v = Math.round(p * uc * 1e6) / 1e6; if (!e.g.cells[r + ',' + cf]) e.g.cells[r + ',' + cf] = [v, styleFor(e.g, r, cf), v]; else e.g.cells[r + ',' + cf] = [v, e.g.cells[r + ',' + cf][1], v]; setDirty(true); render(true); return true; }
   if (t.closest('[data-esave]')) { saveYear(); return true; }
   return false;
 }
@@ -705,7 +835,7 @@ function commitCell(td) {
   const nv = parseIn(td.innerText !== undefined ? td.innerText : td.textContent), old = g.cells[k] ? g.cells[k][0] : '';
   if (nv === old || (nv === '' && (old === '' || old == null))) { render(true); return; }
   snap();
-  if (!g.cells[k]) { let sid = null; for (let x = c - 1; x >= 1 && sid == null; x--) if (g.cells[r + ',' + x]) sid = g.cells[r + ',' + x][1]; if (sid == null) sid = defStyle(); g.cells[k] = [nv, sid]; } else g.cells[k][0] = nv;
+  if (g.cells[k]) editCell(g, r, c, String(nv), g.cells[k][1]); else { let sid = null; for (let x = c - 1; x >= 1 && sid == null; x--) if (g.cells[r + ',' + x]) sid = g.cells[r + ',' + x][1]; if (sid == null) sid = defStyle(); editCell(g, r, c, String(nv), sid); }
   setDirty(true); render(true);
 }
 function defStyle() { const d = { f: 'Verdana', s: 11 }, i = APO.styles.findIndex(x => JSON.stringify(x) === JSON.stringify(d)); if (i >= 0) return i; APO.styles.push(d); return APO.styles.length - 1; }
@@ -734,6 +864,7 @@ const idsOf = id => id === '*' ? allIds() : [id];
 const fname = (id, ext) => (id === '*' ? 'CAMPA_APO_' + APO.year : (docById(id).annex === 'Covering letter' ? docById(id).id : docById(id).annex.replace(/\s+/g, '_')) + '_' + APO.year) + '.' + ext;
 async function act(kind, id) {
   try {
+    calcAll();
     if (kind === 'print') return doPrint(idsOf(id));
     if (kind === 'word') { const ids = idsOf(id).filter(i => docById(i).kind !== 'book'); return dl(new Blob(['\ufeff' + CORE.wordHtml(APO, ids)], { type: 'application/msword' }), fname(id, 'doc')); }
     toast('Preparing…'); await lib('exceljs'); await lib('jspdf'); await lib('autotable'); await lib('jszip');
@@ -771,9 +902,10 @@ document.addEventListener('click', e => {
 document.addEventListener('focusin', e => { const td = e.target.closest && e.target.closest('td[data-r][contenteditable]'); if (!td) return; const G = GRIDS[+td.closest('table').dataset.g]; const c = G && G.g.cells[td.dataset.r + ',' + td.dataset.c]; if (c && CORE.isF(c[0])) td.textContent = c[0]; });
 document.addEventListener('focusout', e => { const td = e.target.closest && e.target.closest('td[data-r][contenteditable]'); if (td) commitCell(td); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('td[data-r][contenteditable]') && !e.shiftKey) { e.preventDefault(); e.target.blur(); } });
-document.addEventListener('input', e => { const el = e.target; if (el.dataset && el.dataset.lf) letterInput(el); else if (el.classList && el.classList.contains('fi') && !el.classList.contains('calc')) entrySet(el); else if (el.id === 'onlyfilled') document.querySelector('.entry').classList.toggle('onlyfilled', el.checked); });
+document.addEventListener('input', e => { const el = e.target; if (el.dataset && el.dataset.lf) letterInput(el); else if (el.classList && el.classList.contains('fi')) entrySet(el); else if (el.id === 'onlyfilled') document.querySelector('.entry').classList.toggle('onlyfilled', el.checked); });
 document.addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('fi')) PEND = JSON.stringify(APO); }, true);
 document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('fi') && PEND) { HIST.push(PEND); if (HIST.length > 15) HIST.shift(); PEND = null; $('undo').disabled = false; } });
+document.addEventListener('focusout', e => { const x = e.target; if (x.classList && x.classList.contains('fi') && x.value === '') { const E = ENT[+x.dataset.gi]; if (!E) return; const cell = E.g.cells[x.dataset.r + ',' + x.dataset.c]; x.value = val(E.g, +x.dataset.r, +x.dataset.c); x.classList.toggle('calc', !!cell && !byHand(cell) && (CORE.isF(cell[0]) || typeof cell[2] === 'number')); } });
 document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.key) { if (d.open) OPEN.add(d.dataset.key); else OPEN.delete(d.dataset.key); } }, true);
 $('yr').onchange = () => openYear($('yr').value);
 $('save').onclick = saveYear; $('newyr').onclick = newYearDialog; $('undo').onclick = undo;

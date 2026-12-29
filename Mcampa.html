@@ -38,6 +38,22 @@ button.a{padding:4px 12px;font-size:13px}.row{display:flex;gap:8px;flex-wrap:wra
 .lf input,.lf textarea{font:13px system-ui;padding:7px 9px;border:1px solid #b7c9bf;border-radius:7px}.lp{flex:2 1 560px;overflow:auto}.paper{width:215.9mm;min-height:200mm;padding:25mm;background:#fff;box-shadow:0 3px 14px rgba(0,0,0,.18);margin:0 auto}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:var(--g1);color:#fff;padding:10px 18px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw}.toast.bad{background:#B42318}
 .blocked{margin:40px auto;max-width:480px;padding:24px;background:#fff;border-radius:12px;text-align:center}
+
+.mode{display:flex;gap:6px;margin-bottom:10px}.mb{padding:6px 14px;background:#fff}.mb.on{background:var(--g1);color:#fff;border-color:var(--g1)}
+.entry{max-width:1180px}.eh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px}
+.eh b{font:700 16px Georgia,serif;color:var(--g0);display:block}.eh small{color:#587063}.eacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.chk{font-size:13px;color:#2F4A3E;display:flex;gap:5px;align-items:center}
+.rec{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}.rec>summary{cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:center;list-style:none}.rec>summary::-webkit-details-marker{display:none}
+.rec>summary::before{content:"▸";color:var(--g2)}.rec[open]>summary::before{content:"▾"}.rec .sm{color:#587063;font-size:12px}.fl{margin-left:auto;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;background:#eef3f0;color:#6a8276}.fl.on{background:#DDF1E6;color:#0D4838}
+.rec.ph{padding:10px 14px;display:flex;gap:10px;align-items:center;background:#f7faf8;color:#587063}.rec.ph button{margin-left:auto}
+.rb{padding:2px 14px 14px;border-top:1px solid #eaf1ed}.sec h5,.tot h5{margin:12px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--g2)}.sec.loc{background:#F3F8F5;border-radius:8px;padding:2px 10px 10px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.fg label,.trio label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:#2F4A3E}
+.fi{font:13px system-ui;padding:6px 8px;border:1px solid #b7c9bf;border-radius:6px;width:100%;background:#fff}.fi:focus{outline:2px solid var(--gold);outline-offset:-1px}.fi.calc{background:#EEF3F0;color:#0D4838;font-weight:700;border-style:dashed}.fi.num{text-align:right}
+.grp{border:1px solid #cfe0d6;border-radius:10px;margin:12px 0 0;padding:6px 12px 12px}.grp legend{font-weight:700;color:var(--g0);padding:0 8px;font-size:13px}.sg{margin-top:8px}.sgt{font-size:12px;font-weight:700;color:#3F5A4D;margin-bottom:4px}
+.trio{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.trio label{flex:1 1 120px;max-width:200px}.k-phy .fi{border-left:3px solid #4C7FC0}.k-unit .fi{border-left:3px solid #D9A441}.k-fin .fi{border-left:3px solid #1E8062}.k-text .fi{border-left:3px solid #999}
+button.mini{padding:3px 8px;font-size:11px}button.danger{color:#B42318;border-color:#e3b3ae}.ract{display:flex;gap:8px;margin-top:12px}
+.tot{background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 14px 12px;margin-top:12px}.trow{margin:6px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ch2{background:#EAF3EE;border-radius:8px;padding:2px 9px;font-size:12px;font-variant-numeric:tabular-nums}.ch2 i{font-style:normal;color:#587063;margin-right:6px}
+.entry.onlyfilled .rec[data-filled="0"]{display:none}
+.mxw{margin-bottom:16px}.mxw h4{margin:0 0 6px;color:var(--g1)}.mx{border-collapse:collapse;background:#fff}.mx th{background:#E7F1EB;padding:6px 8px;font-size:12px;border:1px solid #cfe0d6;text-align:center}.mx td{padding:3px;border:1px solid #dfeae4}.mx td:first-child{padding:5px 10px;font-weight:600}.mx tr.tt td{background:#F3F8F5;font-weight:700}.mx .fi{min-width:84px}
 @media (max-width:820px){aside{flex:0 0 150px}.top{padding:8px}}
 </style></head>
 <body><div id="app">
@@ -388,7 +404,74 @@ function buildPdf(jspdfNS, apo, docIds) {
   });
   return doc;
 }
-const _CORE = { esc, colName, colNum, evalFormula, shown, fmtNum, insertRowAfter, deleteRow, shiftRefs, rollYear, nextYear, shiftYearText, gridHtml, blocksHtml, letterHtml, printHtml, buildWorkbook, wordHtml, buildPdf, coveredMap, gridPx, pageOf, isF, numOf, cellVal, PRINT_CSS, LETTER_CSS, PAGES };
+
+/* ---------- data-entry model: read a sheet's headings and find the groups, sub-headings and Phy / Unit cost / Fin / Location columns ---------- */
+function gtxt(g, r, c) { const x = g.cells[r + ',' + c]; return x && x[0] !== '' && x[0] != null && !isF(x[0]) ? String(x[0]).replace(/\s+/g, ' ').trim() : ''; }
+function mergeAt(g, r, c) { for (const m of (g.merges || [])) if (r >= m[0] && r <= m[2] && c >= m[1] && c <= m[3]) return m; return null; }
+function textAt(g, r, c) { const m = mergeAt(g, r, c); return m ? gtxt(g, m[0], m[1]) : gtxt(g, r, c); }
+function analyzeGrid(g) {
+  let numRow = 0;
+  for (let r = 1; r <= g.nr && !numRow; r++) {
+    const v = []; for (let c = 1; c <= g.nc; c++) { const t = gtxt(g, r, c); if (t !== '') v.push(t); }
+    const ints = v.filter(t => /^\d+$/.test(t)).map(Number);
+    if (v.length >= 4 && ints.length === v.length && (ints[0] === 1 || ints[0] === 2) && ints.every((x, i) => i === 0 || x >= ints[i - 1])) numRow = r;
+  }
+  if (!numRow) return null;
+  let headStart = 0;
+  for (let r = 1; r < numRow && !headStart; r++) { let n = 0; for (let c = 1; c <= g.nc; c++) { const m = mergeAt(g, r, c); if ((!m || (m[0] === r && m[1] === c)) && gtxt(g, r, c)) n++; } if (n >= 5) headStart = r; }
+  if (!headStart) return null;
+  let unit = '', title = '';
+  for (let r = 1; r < headStart; r++) for (let c = 1; c <= g.nc; c++) { const t = gtxt(g, r, c); if (!t) continue; if (/phy|fin|rs\.|lakh|in ha/i.test(t) && /^\(/.test(t)) unit = unit || t; else title = title || t; }
+  const cols = [];
+  for (let c = 1; c <= g.nc; c++) {
+    const path = []; for (let r = headStart; r < numRow; r++) { const t = textAt(g, r, c); if (t && path[path.length - 1] !== t) path.push(t); }
+    if (!path.length) continue;
+    const leaf = path[path.length - 1].toLowerCase(), d = path.length;
+    let kind = /^phy/.test(leaf) ? 'phy' : /^unit/.test(leaf) ? 'unit' : /^fin/.test(leaf) ? 'fin' : 'text';
+    const first = path[0].toLowerCase();
+    let sec = 'work';
+    if (d === 1) sec = /circle|division|location|geo|range|compartment|village|mandal|district|name of the (project|site)/.test(first) ? 'loc' : (/^(s\.?\s?no|sl\.?\s?no|activit|sub-activ|sno)/.test(first) ? 'label' : 'other');
+    cols.push({ c: c, path: path, kind: kind, sec: sec, group: d >= 2 ? path[0] : '', sub: d >= 3 ? path.slice(1, -1).join(' › ') : '', leaf: path[path.length - 1] });
+  }
+  // data rows: after the column-number row, down to the first Total row
+  let totalStart = g.nr + 1;
+  for (let r = numRow + 1; r <= g.nr; r++) { let hit = false; for (let c = 1; c <= Math.min(g.nc, 8); c++) if (/^(grand\s+)?total\b|^circle total|^sub\s*total/i.test(gtxt(g, r, c))) hit = true; if (hit) { totalStart = r; break; } }
+  const dataRows = []; for (let r = numRow + 1; r < totalStart; r++) { let any = false; for (let c = 1; c <= g.nc; c++) if (g.cells[r + ',' + c]) any = true; if (any || r < totalStart) dataRows.push(r); }
+  const wide = r => { const m = (g.merges || []).find(x => x[0] === r && x[3] - x[1] + 1 >= g.nc * 0.5); return m || null; };
+  return { numRow: numRow, headStart: headStart, unit: unit, title: title, cols: cols, dataRows: dataRows, totalStart: totalStart, wide: wide };
+}
+function replaceRowRefs(f, from, to) { return f.replace(/(\$?[A-Z]{1,3}\$?)(\d+)/g, (m, c, r) => (+r === from ? c + to : m)); }
+function addRecordAfter(g, r) {                       // a new data row like row r: same styles and formulas, empty inputs
+  insertRowAfter(g, r); const n = r + 1;
+  Object.keys(g.cells).forEach(k => { const [rr, cc] = k.split(',').map(Number); if (rr === r) { const v = g.cells[k][0]; if (isF(v)) g.cells[n + ',' + cc] = [replaceRowRefs(v, r, n), g.cells[k][1]]; } });
+  // totals below that stopped at row r now also take row n
+  Object.keys(g.cells).forEach(k => { const [rr] = k.split(',').map(Number); if (rr > n) { const v = g.cells[k][0]; if (isF(v)) g.cells[k][0] = v.replace(/([A-Z]{1,3})(\d+):([A-Z]{1,3})(\d+)/g, (m, a, b, c, d) => (+d === r ? a + b + ':' + c + n : m)).replace(/SUM\(([A-Z]{1,3})(\d+)\)/g, (m, a, b) => (+b === r ? 'SUM(' + a + b + ':' + a + n + ')' : m)); } });
+  return n;
+}
+function unplaceholder(g, an, r) {                    // turn a "Not applicable" row (one merged cell) into a normal data row
+  g.merges = (g.merges || []).filter(m => !(m[0] === r && m[2] === r && m[3] - m[1] + 1 >= g.nc * 0.5));
+  for (const c of an.cols) { const base = g.cells[an.numRow + ',' + c.c]; if (!g.cells[r + ',' + c.c] || /^not\s*applicable$/i.test(String(g.cells[r + ',' + c.c][0]).trim())) g.cells[r + ',' + c.c] = ['', base ? base[1] : 0]; }
+}
+
+/* matrix sheets (the Abstracts): a block is "title / group row / Phy-Fin row / labelled rows / Total" */
+function analyzeBlocks(g) {
+  const blocks = [], used = {}; const isLeaf = t => /^(phy|fin)\b/i.test(t);
+  for (let r = 2; r <= g.nr; r++) {
+    if (used[r]) continue;
+    const leaves = []; for (let c = 1; c <= g.nc; c++) { const m = mergeAt(g, r, c); if (m && (m[0] !== r || m[1] !== c)) continue; const t = gtxt(g, r, c); if (t && isLeaf(t)) leaves.push({ c: c, leaf: t.replace(/\s+/g, ' ') }); }
+    if (!leaves.length) continue;
+    const gr = r - 1; let hasGroup = false; leaves.forEach(l => { const t = textAt(g, gr, l.c); l.group = t && !isLeaf(t) ? t : ''; if (l.group) hasGroup = true; });
+    let title = ''; for (let k = hasGroup ? gr - 1 : gr; k >= Math.max(1, r - 4) && !title; k--) for (let c = 1; c <= g.nc && !title; c++) { const t = gtxt(g, k, c); if (t && !/^\(/.test(t) && !isLeaf(t)) title = t; }
+    const rows = []; let tot = null;
+    for (let k = r + 1; k <= g.nr; k++) { const lab = textAt(g, k, 1); if (!lab) break; if (/^total\b/i.test(lab)) { tot = k; break; } rows.push(k); }
+    if (!rows.length) continue;
+    rows.concat(tot ? [tot] : []).forEach(x => { used[x] = 1; });
+    blocks.push({ leafRow: r, groupRow: hasGroup ? gr : 0, title: title, leaves: leaves, rows: rows, total: tot, labelCol: 1 });
+  }
+  return blocks;
+}
+
+const _CORE = { analyzeBlocks, analyzeGrid, addRecordAfter, unplaceholder, textAt, gtxt, esc, colName, colNum, evalFormula, shown, fmtNum, insertRowAfter, deleteRow, shiftRefs, rollYear, nextYear, shiftYearText, gridHtml, blocksHtml, letterHtml, printHtml, buildWorkbook, wordHtml, buildPdf, coveredMap, gridPx, pageOf, isF, numOf, cellVal, PRINT_CSS, LETTER_CSS, PAGES };
 
 
 const CORE = _CORE;
@@ -398,7 +481,7 @@ window.__EMBED__ = EMB;
 const SB = EMB ? Object.create(window.parent.__PLANT__.sb()) : null;
 const $ = id => document.getElementById(id);
 const SEED = JSON.parse($('seed').textContent);
-let APO = null, YEARS = [], cur = 'summary', curSheet = 0, edit = false, dirty = false, builtin = false, dbOk = true, SEL = null, GRIDS = [], HIST = [], zoom = 100;
+let APO = null, YEARS = [], cur = 'summary', curSheet = 0, edit = false, dirty = false, builtin = false, dbOk = true, SEL = null, GRIDS = [], HIST = [], zoom = 100, mode = 'entry', ENT = [], OPEN = new Set(), PEND = null;
 
 async function rpc(name, args) { const r = await SB.rpc(name, args || {}); if (r.error) throw new Error(r.error.message); return r.data; }
 function toast(msg, bad) { const t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), bad ? 7000 : 3200); }
@@ -448,9 +531,11 @@ function render(keepScroll) {
   const d = cur === 'summary' ? null : docById(cur);
   $('tools').hidden = !d; $('hdr').textContent = d ? d.title : 'CAMPA – NPV & CA · Annual Plan of Operations ' + APO.year;
   $('edit').textContent = edit ? 'Finish editing' : 'Edit'; $('edit').classList.toggle('pri', edit);
-  document.querySelectorAll('.rowops').forEach(b => b.hidden = !edit || !d || d.kind === 'letter');
+  const entryOn = !!(d && d.kind !== 'letter' && mode === 'entry');
+  $('edit').hidden = entryOn; $('zoom').parentNode.hidden = entryOn;
+  document.querySelectorAll('.rowops').forEach(b => b.hidden = entryOn || !edit || !d || d.kind === 'letter');
   if (!d) $('main').innerHTML = summaryHtml(); else if (d.kind === 'letter') $('main').innerHTML = letterEditor(d); else $('main').innerHTML = docHtml(d);
-  if (edit) document.querySelectorAll('#main td[data-r]').forEach(td => td.setAttribute('contenteditable', 'true'));
+  if (edit && !entryOn) document.querySelectorAll('#main td[data-r]').forEach(td => td.setAttribute('contenteditable', 'true'));
   $('main').style.setProperty('--z', zoom / 100);
   if (keepScroll) $('main').scrollTop = sc;
 }
@@ -459,8 +544,14 @@ function docHtml(d) {
   if (d.kind === 'book') {
     if (curSheet >= d.sheets.length) curSheet = 0;
     h += '<div class="tabs">' + d.sheets.map((s, i) => '<button class="tb' + (i === curSheet ? ' on' : '') + '" data-sheet="' + i + '">' + CORE.esc(s.name) + '</button>').join('') + '</div>';
-    const g = d.sheets[curSheet].grid; GRIDS.push({ g: g }); h += '<div class="sheetwrap"><div class="zoomer">' + CORE.gridHtml(g, S, { gi: 0 }) + '</div></div>';
+    const g = d.sheets[curSheet].grid; GRIDS.push({ g: g }); ENT = [];
+    const ent = entryFor(d, g);
+    h += '<div class="mode"><button class="mb' + (ent && mode === 'entry' ? ' on' : '') + '" data-mode="entry"' + (ent ? '' : ' disabled title="This sheet is edited in the print format"') + '>Data entry</button><button class="mb' + (!(ent && mode === 'entry') ? ' on' : '') + '" data-mode="format">Print format (as in the department file)</button></div>';
+    if (ent && mode === 'entry') h += ent; else h += '<div class="sheetwrap"><div class="zoomer">' + CORE.gridHtml(g, S, { gi: 0 }) + '</div></div>';
   } else {
+    ENT = [];
+    h += '<div class="mode"><button class="mb' + (mode === 'entry' ? ' on' : '') + '" data-mode="entry">Data entry</button><button class="mb' + (mode !== 'entry' ? ' on' : '') + '" data-mode="format">Print format (as in the department file)</button></div>';
+    if (mode === 'entry') { let part = ''; d.blocks.forEach(b => { if (b.t === 'p') { const m = b.text.match(/Part-1 \([a-h]\)/); if (m) part = m[0]; return; } const i = ENT.length; ENT[i] = { g: b.grid, kind: 'form' }; h += formHtml(b.grid, i, d.annex + (part ? ' · ' + part : '') + ' · table ' + (i + 1)); }); return h; }
     let gi = 0; h += '<div class="sheetwrap"><div class="zoomer docx">';
     d.blocks.forEach(b => { if (b.t === 'p') h += CORE.blocksHtml({ blocks: [b], font: d.font }, S); else { GRIDS.push({ g: b.grid }); h += '<div class="gw">' + CORE.gridHtml(b.grid, S, { gi: gi++ }) + '</div><div style="height:10px"></div>'; } });
     h += '</div></div>';
@@ -481,7 +572,7 @@ function summaryHtml() {
       '<td><button class="a" data-open="' + d.id + '">Open</button></td><td><button class="a" data-act="print" data-id="' + d.id + '">Print</button></td><td><button class="a" data-act="pdf" data-id="' + d.id + '">PDF</button></td>' +
       '<td>' + (d.kind === 'letter' ? '' : '<button class="a" data-act="xlsx" data-id="' + d.id + '">Excel</button>') + '</td><td>' + (d.kind === 'letter' || d.kind === 'blocks' ? '<button class="a" data-act="word" data-id="' + d.id + '">Word</button>' : '') + '</td></tr>').join('') + '</tbody></table>' +
     '<h3>Whole APO ' + APO.year + '</h3><div class="row"><button class="a pri" data-act="print" data-id="*">Print everything</button><button class="a" data-act="pdf" data-id="*">One PDF (all)</button><button class="a" data-act="xlsx" data-id="*">One Excel workbook (II to VI and Integrated)</button><button class="a" data-act="zip" data-id="*">ZIP: Excel files, letters (Word), PDF</button></div>' +
-    '<p class="note">Excel files keep the original fonts, sizes, merged cells, borders and Legal paper. PDF files are drawn with Helvetica; for the exact Verdana and Book Antiqua faces use <b>Print</b> and choose "Save as PDF".</p></div>';
+    '<p class="note"><b>Entering data:</b> open any Annexure II–V sheet and use <b>Data entry</b> (records grouped under the sheet&rsquo;s own sub-headings with Phy, Unit cost, Fin and Location boxes). <b>Print format</b> shows the same data in the department layout, which is what Print, PDF and Excel use. Excel files keep the original fonts, sizes, merged cells, borders and Legal paper. PDF files are drawn with Helvetica; for the exact Verdana and Book Antiqua faces use <b>Print</b> and choose "Save as PDF".</p></div>';
   return h;
 }
 const LF = [['from', 'From (one line each)', 'ta'], ['to', 'To (one line each)', 'ta'], ['rc', 'Rc. No', 'in'], ['dt', 'Date (dt:)', 'in'], ['salute', 'Salutation', 'in'], ['sub', 'Subject', 'ta'], ['refs', 'References (one line each)', 'ta'], ['body', 'Paragraphs (blank line between)', 'ta6'], ['close', 'Closing', 'in'], ['encl', 'Enclosures', 'in'], ['sign', 'Signature block (one line each)', 'ta']];
@@ -494,6 +585,117 @@ function letterInput(el) {
   const d = docById(cur), k = el.dataset.lf, v = el.value, arr = k === 'from' || k === 'to' || k === 'refs' || k === 'sign';
   d.L[k] = k === 'body' ? v.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean) : (arr ? v.split('\n').map(x => x.trim()).filter(Boolean) : v);
   $('lprev').innerHTML = CORE.letterHtml(d.L); setDirty(true);
+}
+
+
+/* ---------- data entry screens: one per annexure sheet, inputs grouped under the sheet's own sub-headings ---------- */
+function entryFor(d, g) {
+  const nm = d.sheets[Math.min(curSheet, d.sheets.length - 1)].name, idx = ENT.length;
+  if (/abstract/i.test(nm)) { const bl = CORE.analyzeBlocks(g); if (bl.length) { ENT[idx] = { g: g, kind: 'mx', bl: bl }; return matrixHtml(g, bl, idx); } }
+  const an = CORE.analyzeGrid(g); if (an) { ENT[idx] = { g: g, kind: 'cards', an: an }; return cardsHtml(g, an, idx); }
+  if (g.nc === 3 && d.annex === 'Annexure-VI') { ENT[idx] = { g: g, kind: 'list' }; return listHtml(g, idx); }
+  ENT[idx] = { g: g, kind: 'form' }; return formHtml(g, idx, d.annex + ' – ' + nm);
+}
+/* Row-by-row entry for tables the two layouts above cannot read (Annexure-I, 5.3 (h), Integrated APO) */
+function formHtml(g, gi, title) {
+  const span = {}, covered = new Set();
+  (g.merges || []).forEach(m => { span[m[0] + ',' + m[1]] = m; for (let r = m[0]; r <= m[2]; r++) for (let c = m[1]; c <= m[3]; c++) if (r !== m[0] || c !== m[1]) covered.add(r + ',' + c); });
+  const rowCells = r => { const out = []; for (let c = 1; c <= g.nc; c++) { const k = r + ',' + c; if (covered.has(k) || !g.cells[k]) continue; const x = g.cells[k], m = span[k]; out.push({ c: c, to: m ? m[3] : c, t: String(x[0] == null ? '' : x[0]).trim(), b: !!(APO.styles[x[1]] || {}).b }); } return out; };
+  const filled = r => rowCells(r).filter(x => x.t !== '');
+  const isNumbering = r => { const f = filled(r); return f.length >= 3 && f.every((x, i) => /^\d{1,2}$/.test(x.t) && (!i || +x.t > +f[i - 1].t)); };
+  const isHead = r => { const f = filled(r); if (!f.length) return false; if (isNumbering(r) || f.every(x => x.b)) return true; return f.filter(x => /^(name of|phy|fin|target|achievement|sl\.? ?no|s\. ?no|year$|activities)/i.test(x.t)).length >= 2; };
+  let h = '<div class="entry" data-gi="' + gi + '"><div class="eh"><div><b>' + CORE.esc(title) + '</b><small>One box per column, row by row</small></div><div class="eacts"><button class="a pri" data-esave="1">Save</button></div></div>';
+  let heads = [], inHead = false, headEnd = 0;
+  for (let r = 1; r <= g.nr; r++) {
+    const all = rowCells(r), f = all.filter(x => x.t !== ''); if (!all.length) continue;
+    if (f.length === 1 && f[0].to - f[0].c + 1 >= g.nc * 0.6) { const only = f[0]; if (r > 1 && !only.b && !/^(part|table|annexure|\d+\.)/i.test(only.t)) h += '<div class="rec"><div class="rb"><div class="fg"><label>Entry' + inp(g, r, only.c, gi, { ta: true }) + '</label></div></div></div>'; else h += '<h4 style="margin:14px 0 6px">' + CORE.esc(only.t) + '</h4>'; heads = []; inHead = false; headEnd = 0; continue; }
+    if (r > headEnd) for (let n = r; n <= Math.min(g.nr, r + 4); n++) if (isNumbering(n)) { if (n === r || isHead(r)) headEnd = n; break; }
+    if (r <= headEnd || isHead(r)) { if (!inHead) heads = []; inHead = true; if (!isNumbering(r)) heads.push(f); continue; }
+    inHead = false;
+    const label = c => { const parts = []; heads.forEach(row => { const x = row.find(y => c >= y.c && c <= y.to); if (x && !parts.includes(x.t)) parts.push(x.t); }); return parts.join(' › ') || 'Column ' + c; };
+    const cols = all.slice();
+    heads.forEach(row => row.forEach(y => { if (!cols.some(x => x.c <= y.to && x.to >= y.c) && !covered.has(r + ',' + y.c)) cols.push({ c: y.c }); }));
+    cols.sort((a, b) => a.c - b.c);
+    h += '<div class="rec"><div class="rb"><div class="fg">' + cols.map(x => '<label>' + CORE.esc(label(x.c)) + inp(g, r, x.c, gi, { ta: (x.t || '').length > 24 }) + '</label>').join('') + '</div></div></div>';
+  }
+  return h + '</div>';
+}
+function val(g, r, c) { const x = g.cells[r + ',' + c]; return x && x[0] != null ? (CORE.isF(x[0]) ? CORE.shown(g, APO.styles, r, c, {}) : String(x[0])) : ''; }
+function inp(g, r, c, gi, o) {
+  o = o || {}; const cell = g.cells[r + ',' + c], v = cell ? cell[0] : '', f = CORE.isF(v), t = f ? CORE.shown(g, APO.styles, r, c, {}) : (v == null ? '' : String(v));
+  const base = 'data-gi="' + gi + '" data-r="' + r + '" data-c="' + c + '"';
+  if (f) return '<input class="fi calc" readonly tabindex="-1" data-calc="1" ' + base + ' value="' + CORE.esc(t) + '" title="Calculated automatically">';
+  if (o.ta) return '<textarea class="fi" rows="2" ' + base + '>' + CORE.esc(t) + '</textarea>';
+  return '<input class="fi' + (o.num ? ' num' : '') + '"' + (o.num ? ' inputmode="decimal"' : '') + ' ' + base + ' value="' + CORE.esc(t) + '">';
+}
+function cardsHtml(g, an, gi) {
+  const cols = an.cols, lab = cols.filter(c => c.sec === 'label'), loc = cols.filter(c => c.sec === 'loc'), oth = cols.filter(c => c.sec === 'other'), work = cols.filter(c => c.sec === 'work');
+  const groups = []; work.forEach(c => { let G = groups.find(x => x.name === c.group); if (!G) { G = { name: c.group, subs: [] }; groups.push(G); } let S = G.subs.find(x => x.name === c.sub); if (!S) { S = { name: c.sub, cols: [] }; G.subs.push(S); } S.cols.push(c); });
+  const countFilled = r => { let n = 0; cols.forEach(c => { const x = g.cells[r + ',' + c.c]; if (x && c.sec !== 'label' && !CORE.isF(x[0]) && !['', '-', '0', 0].includes(x[0])) n++; }); return n; };
+  const dflt = an.dataRows.filter(r => !an.wide(r) && countFilled(r)).length <= 3;
+  let h = '<div class="entry" data-gi="' + gi + '"><div class="eh"><div><b>' + CORE.esc(an.title) + '</b><small>' + CORE.esc(an.unit) + '</small></div><div class="eacts"><label class="chk"><input type="checkbox" id="onlyfilled"> Only rows with data</label><button class="a" data-eadd="' + gi + '">+ Add record</button><button class="a pri" data-esave="1">Save</button></div></div>';
+  an.dataRows.forEach(r => {
+    if (an.wide(r)) { h += '<div class="rec ph" data-filled="0"><span>' + CORE.esc(CORE.gtxt(g, r, 1) || CORE.textAt(g, r, 1) || CORE.textAt(g, r, 3) || 'Not applicable') + '</span><button class="a" data-eph="' + gi + ',' + r + '">Enter data</button></div>'; return; }
+    const filled = countFilled(r);
+    const key = gi + ',' + r, title = lab.map(c => val(g, r, c.c)).filter(Boolean).join(' · ') || ('Record ' + (r - an.numRow));
+    h += '<details class="rec" data-filled="' + (filled ? 1 : 0) + '"' + ((OPEN.has(key) || (dflt && filled)) ? ' open' : '') + ' data-key="' + key + '"><summary><b>' + CORE.esc(title) + '</b>' + (loc[0] && val(g, r, loc[0].c) ? '<span class="sm">' + CORE.esc(val(g, r, loc[2] ? loc[2].c : loc[0].c)) + '</span>' : '') + '<span class="fl' + (filled ? ' on' : '') + '">' + (filled ? filled + ' entries' : 'empty') + '</span></summary><div class="rb">';
+    h += '<div class="sec"><h5>Activity</h5><div class="fg">' + lab.map(c => '<label>' + CORE.esc(c.leaf) + inp(g, r, c.c, gi, { ta: c.leaf.length > 14 })).join('</label>') + '</label></div></div>';
+    if (loc.length) h += '<div class="sec loc"><h5>Location</h5><div class="fg">' + loc.map(c => '<label>' + CORE.esc(c.leaf) + inp(g, r, c.c, gi, { ta: /geo/i.test(c.leaf) })).join('</label>') + '</label></div></div>';
+    groups.forEach(G => {
+      h += '<fieldset class="grp"><legend>' + CORE.esc(G.name) + '</legend>';
+      G.subs.forEach(S => {
+        const ph = S.cols.find(c => c.kind === 'phy'), un = S.cols.find(c => c.kind === 'unit'), fi = S.cols.find(c => c.kind === 'fin');
+        h += '<div class="sg">' + (S.name ? '<div class="sgt">' + CORE.esc(S.name) + '</div>' : '') + '<div class="trio">' + S.cols.map(c => '<label class="k-' + c.kind + '">' + CORE.esc(c.leaf) + inp(g, r, c.c, gi, { num: c.kind !== 'text' }) + '</label>').join('') +
+          (ph && un && fi && !CORE.isF((g.cells[r + ',' + fi.c] || [''])[0]) ? '<button class="a mini" data-cfin="' + [gi, r, ph.c, un.c, fi.c].join(',') + '" title="Fin = Phy × Unit cost">= Phy × Unit cost</button>' : '') + '</div></div>';
+      }); h += '</fieldset>';
+    });
+    if (oth.length) h += '<div class="sec"><h5>Other details</h5><div class="fg">' + oth.map(c => '<label>' + CORE.esc(c.leaf) + inp(g, r, c.c, gi, { ta: /outcome|schedule|period/i.test(c.leaf) })).join('</label>') + '</label></div></div>';
+    h += '<div class="ract"><button class="a" data-edup="' + gi + ',' + r + '">Duplicate record</button><button class="a danger" data-edel="' + gi + ',' + r + '">Delete record</button></div></div></details>';
+  });
+  h += '<div class="tot"><h5>Totals (calculated from the entries)</h5><div id="tots' + gi + '">' + totalsHtml(g, an) + '</div></div>';
+  return h + '</div>';
+}
+function totalsHtml(g, an) {
+  const rows = []; for (let r = an.totalStart; r <= g.nr; r++) { let lab = ''; for (let c = 1; c <= Math.min(g.nc, 8) && !lab; c++) lab = CORE.gtxt(g, r, c); if (!lab || !/total/i.test(lab)) { if (r > an.totalStart) break; else continue; } rows.push([r, lab]); }
+  if (!rows.length) return '<small>No total rows on this sheet.</small>';
+  return rows.map(x => { const r = x[0], chips = an.cols.filter(c => c.sec === 'work').map(c => { const t = val(g, r, c.c); const n = parseFloat(t); return t && !isNaN(n) && n !== 0 ? '<span class="ch2"><i>' + CORE.esc((c.group ? c.group + ' › ' : '') + (c.sub ? c.sub + ' › ' : '') + c.leaf) + '</i>' + CORE.esc(t) + '</span>' : ''; }).join('');
+    return '<div class="trow"><b>' + CORE.esc(x[1]) + '</b>' + (chips || '<small> no amounts yet</small>') + '</div>'; }).join('');
+}
+function matrixHtml(g, bl, gi) {
+  let h = '<div class="entry" data-gi="' + gi + '"><div class="eh"><div><b>Abstract</b><small>Enter the physical and financial figures; totals are calculated</small></div><div class="eacts"><button class="a pri" data-esave="1">Save</button></div></div>';
+  bl.forEach(b => {
+    const gs = []; b.leaves.forEach(l => { const last = gs[gs.length - 1]; if (last && last.name === l.group) last.n++; else gs.push({ name: l.group, n: 1 }); });
+    h += '<div class="mxw"><h4>' + CORE.esc(b.title || (b.leaves[0] && b.leaves[0].group) || 'Table') + '</h4><table class="mx"><thead>' + (b.groupRow && gs.some(x => x.name) ? '<tr><th rowspan="2">Item</th>' + gs.map(x => '<th colspan="' + x.n + '">' + CORE.esc(x.name) + '</th>').join('') + '</tr><tr>' : '<tr><th>Item</th>') + b.leaves.map(l => '<th>' + CORE.esc(l.leaf) + '</th>').join('') + '</tr></thead><tbody>';
+    b.rows.concat(b.total ? [b.total] : []).forEach(r => { h += '<tr' + (r === b.total ? ' class="tt"' : '') + '><td>' + CORE.esc(CORE.textAt(g, r, 1)) + '</td>' + b.leaves.map(l => '<td>' + (g.cells[r + ',' + l.c] ? inp(g, r, l.c, gi, { num: true }) : '') + '</td>').join('') + '</tr>'; });
+    h += '</tbody></table></div>';
+  }); return h + '</div>';
+}
+function listHtml(g, gi) {
+  let h = '<div class="entry" data-gi="' + gi + '"><div class="eh"><div><b>Financial abstract</b><small>Amount proposed (Rs. in lakh)</small></div><div class="eacts"><button class="a pri" data-esave="1">Save</button></div></div><table class="mx"><tbody>';
+  for (let r = 1; r <= g.nr; r++) { const a = CORE.gtxt(g, r, 1), b = CORE.gtxt(g, r, 2), c = g.cells[r + ',3']; if (!b || !c) continue;
+    const head = c[0] === '' && (APO.styles[(g.cells[r + ',2'] || [0, 0])[1]] || {}).b; h += '<tr' + (head ? ' class="tt"' : '') + '><td style="width:40px">' + CORE.esc(a) + '</td><td>' + CORE.esc(b) + '</td><td style="width:170px">' + (head ? '' : inp(g, r, 3, gi, { num: true })) + '</td></tr>'; }
+  return h + '</tbody></table></div>';
+}
+function styleFor(g, r, c) {
+  const an = ENT.find(e => e && e.g === g && e.an); const base = an && g.cells[an.an.numRow + ',' + c];
+  if (base) return base[1]; for (let x = c - 1; x >= 1; x--) if (g.cells[r + ',' + x]) return g.cells[r + ',' + x][1]; return defStyle();
+}
+function entrySet(el) {
+  const E = ENT[+el.dataset.gi]; if (!E) return; const g = E.g, r = +el.dataset.r, c = +el.dataset.c, k = r + ',' + c, nv = parseIn(el.value);
+  if (!g.cells[k]) g.cells[k] = [nv, styleFor(g, r, c)]; else g.cells[k][0] = nv;
+  document.querySelectorAll('input[data-calc][data-gi="' + el.dataset.gi + '"]').forEach(x => { x.value = val(g, +x.dataset.r, +x.dataset.c); });
+  const t = $('tots' + el.dataset.gi); if (t && E.an) t.innerHTML = totalsHtml(g, E.an);
+  setDirty(true);
+}
+function entryAct(t) {
+  const E = n => ENT[+n]; let m;
+  if (m = t.closest('[data-eadd]')) { const e = E(m.dataset.eadd), rows = e.an.dataRows.filter(r => !e.an.wide(r)), last = rows.length ? rows[rows.length - 1] : e.an.dataRows[e.an.dataRows.length - 1]; snap(); const n = CORE.addRecordAfter(e.g, last); OPEN.add(m.dataset.eadd + ',' + n); setDirty(true); render(true); toast('Record added at the end of the list.'); return true; }
+  if (m = t.closest('[data-edup]')) { const [gi, r] = m.dataset.edup.split(',').map(Number), e = E(gi); snap(); const n = CORE.addRecordAfter(e.g, r); Object.keys(e.g.cells).forEach(k => { const [rr, cc] = k.split(',').map(Number); if (rr === r && !CORE.isF(e.g.cells[k][0])) e.g.cells[n + ',' + cc][0] = e.g.cells[k][0]; }); OPEN.add(gi + ',' + n); setDirty(true); render(true); return true; }
+  if (m = t.closest('[data-edel]')) { const [gi, r] = m.dataset.edel.split(',').map(Number), e = E(gi); if (e.an.dataRows.length <= 1) { toast('The last row stays; clear its entries instead.', true); return true; } if (!confirm('Delete this record?')) return true; snap(); CORE.deleteRow(e.g, r); setDirty(true); render(true); return true; }
+  if (m = t.closest('[data-eph]')) { const [gi, r] = m.dataset.eph.split(',').map(Number), e = E(gi); snap(); CORE.unplaceholder(e.g, e.an, r); OPEN.add(gi + ',' + r); setDirty(true); render(true); return true; }
+  if (m = t.closest('[data-cfin]')) { const [gi, r, cp, cu, cf] = m.dataset.cfin.split(',').map(Number), e = E(gi), n = x => parseFloat((e.g.cells[r + ',' + x] || [''])[0]); const p = n(cp), uc = n(cu); if (isNaN(p) || isNaN(uc)) { toast('Enter Phy and Unit cost first.', true); return true; } snap(); const v = Math.round(p * uc * 1e6) / 1e6; if (!e.g.cells[r + ',' + cf]) e.g.cells[r + ',' + cf] = [v, styleFor(e.g, r, cf)]; else e.g.cells[r + ',' + cf][0] = v; setDirty(true); render(true); return true; }
+  if (t.closest('[data-esave]')) { saveYear(); return true; }
+  return false;
 }
 
 /* ---------- editing a grid ---------- */
@@ -558,6 +760,8 @@ const curIds = () => [cur];
 /* ---------- wiring ---------- */
 document.addEventListener('click', e => {
   const t = e.target;
+  const mb = t.closest('[data-mode]'); if (mb && !mb.disabled) { mode = mb.dataset.mode; render(true); return; }
+  if (t.closest('.entry') && entryAct(t)) return;
   const ni = t.closest('.ni'); if (ni) { cur = ni.dataset.id; curSheet = 0; SEL = null; render(); return; }
   const tb = t.closest('.tb'); if (tb) { curSheet = +tb.dataset.sheet; SEL = null; render(); return; }
   const op = t.closest('[data-open]'); if (op) { cur = op.dataset.open; curSheet = 0; render(); return; }
@@ -567,7 +771,10 @@ document.addEventListener('click', e => {
 document.addEventListener('focusin', e => { const td = e.target.closest && e.target.closest('td[data-r][contenteditable]'); if (!td) return; const G = GRIDS[+td.closest('table').dataset.g]; const c = G && G.g.cells[td.dataset.r + ',' + td.dataset.c]; if (c && CORE.isF(c[0])) td.textContent = c[0]; });
 document.addEventListener('focusout', e => { const td = e.target.closest && e.target.closest('td[data-r][contenteditable]'); if (td) commitCell(td); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('td[data-r][contenteditable]') && !e.shiftKey) { e.preventDefault(); e.target.blur(); } });
-document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.lf) letterInput(e.target); });
+document.addEventListener('input', e => { const el = e.target; if (el.dataset && el.dataset.lf) letterInput(el); else if (el.classList && el.classList.contains('fi') && !el.classList.contains('calc')) entrySet(el); else if (el.id === 'onlyfilled') document.querySelector('.entry').classList.toggle('onlyfilled', el.checked); });
+document.addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('fi')) PEND = JSON.stringify(APO); }, true);
+document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('fi') && PEND) { HIST.push(PEND); if (HIST.length > 15) HIST.shift(); PEND = null; $('undo').disabled = false; } });
+document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.key) { if (d.open) OPEN.add(d.dataset.key); else OPEN.delete(d.dataset.key); } }, true);
 $('yr').onchange = () => openYear($('yr').value);
 $('save').onclick = saveYear; $('newyr').onclick = newYearDialog; $('undo').onclick = undo;
 $('edit').onclick = () => { edit = !edit; render(true); };

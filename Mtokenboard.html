@@ -1016,7 +1016,7 @@
     .side-nav [data-acc="suppliers"] { order: 119; } .side-nav [data-sup="master"] { order: 120; } .side-nav [data-sup="mapping"] { order: 121; } .side-nav [data-sup="workorder"] { order: 122; } .side-nav [data-sup="qq"] { order: 123; } .side-nav [data-sup="payment"] { order: 124; }
     .side-nav [data-top="campa"] { order: 150; } .side-nav [data-top="nursery"] { order: 200; } .side-nav [data-nur="transactions"] { order: 201; } .side-nav [data-nur="planting"] { order: 202; }
     .side-nav [data-top="establishment"] { order: 300; } .side-nav [data-top="vehicle"] { order: 400; } .side-nav [data-top="procurement"] { order: 500; }
-    .side-nav [data-top="reports"] { order: 600; } .side-nav [data-report="establishment"] { order: 601; } .side-nav [data-report="scheme"] { order: 602; }
+    .side-nav [data-top="reports"] { order: 600; } .side-nav [data-report="establishment"] { order: 601; } .side-nav [data-report="scheme"] { order: 602; } .side-nav [data-report="progressive"] { order: 603; }
     /* the user name, Users and Log out now live in the sidebar's user row, so they are hidden in the header (kept in the page for the code that uses them) */
     .app-header-right #userChip, .app-header-right #userMgmtBtn, .app-header-right #voucherSuiteExportBtn, .app-header-right button[onclick="doLogout()"] { display: none !important; }
     /* only the open main menu is listed (with its sub-options); the Menu row's arrows move between main menus */
@@ -4453,11 +4453,14 @@
     </div>
 
     <div class="screen" id="screen-report-progressive">
-      <style>#prog_body{overflow-x:auto}#prog_body .pg{border-collapse:collapse;width:100%;font-size:12px}#prog_body .pg th,#prog_body .pg td{border:1px solid #999;padding:4px 6px;color:inherit}#prog_body td.n{text-align:right}#prog_body td.c{text-align:center}#prog_body td.r{text-align:right;font-weight:700}#prog_body tr.sub td{font-weight:700;background:rgba(127,127,127,.15)}#prog_body td[data-ed]{background:rgba(245,180,0,.25)}.pg-title{text-align:center;font-weight:700;margin:8px 0}.pg-sign{margin:40px 20px 0 auto;width:220px;text-align:center;font-weight:700}</style>
+      <style>#prog_body{overflow-x:auto}#prog_body .pg{border-collapse:collapse;width:100%;font-size:12px}#prog_body .pg th,#prog_body .pg td{border:1px solid #999;padding:4px 6px;color:inherit}#prog_body td.n{text-align:right}#prog_body td.c{text-align:center}#prog_body td.r{text-align:right;font-weight:700}#prog_body tr.sub td{font-weight:700;background:rgba(127,127,127,.15)}#prog_body td[data-ed]{background:rgba(245,180,0,.25)}.pg-title{text-align:center;font-weight:700;margin:8px 0 2px}#prog_body [data-words]{border:1px dashed #999;padding:2px 4px}.pg-unit{text-align:right;font-size:12px;margin-bottom:4px}.pg-sign{margin:40px 20px 0 auto;width:220px;text-align:center;font-weight:700}</style>
       <div class="card">
-        <div class="card-head"><h2 class="section-title">Progressive Statement (Rs. in lakh)</h2></div>
+        <div class="card-head"><h2 class="section-title">Progressive Statement</h2></div>
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
           <label>Month <input type="month" id="prog_month" onchange="progRender_()"></label>
+          <details id="prog_bq" style="position:relative;"><summary style="cursor:pointer; border:1px solid var(--border,#999); border-radius:8px; padding:6px 10px;">Budget Qtr: <b id="prog_bq_label">Up to month</b></summary><div id="prog_bq_list" onchange="progPickQ_(event)" style="position:absolute; z-index:50; left:0; top:100%; min-width:220px; max-height:320px; overflow:auto; background:var(--card,#fff); color:var(--ink,#222); border:1px solid var(--border,#999); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.18); padding:6px;"></div></details>
+          <details id="prog_scheme" style="position:relative;"><summary style="cursor:pointer; border:1px solid var(--border,#999); border-radius:8px; padding:6px 10px;">Scheme: <b id="prog_scheme_label">All schemes</b></summary><div id="prog_scheme_list" onchange="progPick_(event)" style="position:absolute; z-index:50; left:0; top:100%; min-width:260px; max-height:320px; overflow:auto; background:var(--card,#fff); color:var(--ink,#222); border:1px solid var(--border,#999); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.18); padding:6px;"></div></details>
+          <label>Amounts in <select id="prog_unit" onchange="progRender_()"><option value="lakh">Lakh</option><option value="rs">Rupees</option></select></label>
           <button class="action" style="width:auto;" onclick="progOpen_()">Refresh</button>
           <button class="action" style="width:auto;" onclick="progPrint_()">Print / PDF</button>
           <button class="action" style="width:auto;" onclick="progExcel_()">Excel</button>
@@ -9679,10 +9682,12 @@
     const row = (sc, hoa) => { sc = norm(sc) || '(No scheme)'; hoa = norm(hoa); const k = (sc + '|' + hoa).toLowerCase(); return map[k] || (map[k] = { sc: sc, hoa: hoa, rel: 0, avail: 0, bills: 0, funds: 0, prev: 0, during: 0 }); };
     const amt = v => (Number(v) || 0) / 100000;
     PG_.bud.filter(b => Number(String(b.Year).slice(0, 4)) === fy).forEach(b => {
-      const r = row(b.Scheme, b.Hoa), q = (String(b.Qtr).match(/[1-4]/) || [])[0]; r.rel += amt(b.Amt); if (!q || +q <= qtr) r.avail += amt(b.Amt);
+      const r = row(b.Scheme, b.Hoa), q = (String(b.Qtr).match(/[1-4]/) || [])[0];
+      if (/migrat/i.test(b.Qtr)) { r.bills += amt(b.Amt); return; }   // migrated bills: own column, not a budget release
+      r.rel += amt(b.Amt); if (PG_Q_.size ? PG_Q_.has(+q) : (!q || +q <= qtr)) r.avail += amt(b.Amt);
     });
     const inFy = d => d && d >= from && d <= last;
-    PG_.adv.filter(a => inFy(a.Dt)).forEach(a => { row(a.Scheme, a.Hoa).funds += amt(a.Amount); });
+    PG_.adv.filter(a => a.Credited === 'Yes' && inFy(a.Credited_Date || a.Dt)).forEach(a => { row(a.Scheme, a.Hoa).funds += amt(a.Credited_Amt); });   // credited advances, by credit date
     PG_.exp.filter(e => inFy(e.Dt)).forEach(e => { row(e.Scheme, e.Hoa)[e.Dt < first ? 'prev' : 'during'] += amt(e.Amount); });
     const apo = {};
     PG_.apo.filter(a => Number(String(a.Year).slice(0, 4)) === fy).forEach(a => { const k = norm(a.Scheme).toLowerCase(); apo[k] = (apo[k] || 0) + amt(a.APO_Approved_Amt); if (!Object.values(map).some(r => r.sc.toLowerCase() === k)) row(a.Scheme, ''); });
@@ -9697,55 +9702,108 @@
   function progTable_() {
     const M = progModel_(), saved = pgStore_(pgKey_()), [y, mo] = M.ym.split('-');
     const fyl = M.fy + '-' + String(M.fy + 1).slice(2), month = new Date(+y, mo - 1, 1).toLocaleString('en-IN', { month: 'long' }).toUpperCase();
-    const upto = new Date(+y, +mo, 0).getDate() + '-' + mo + '-' + y, f = v => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(3);
+    const upto = new Date(+y, +mo, 0).getDate() + '-' + mo + '-' + y, rs = document.getElementById('prog_unit').value === 'rs';
+    const f = v => rs ? String(Math.round(v * 100000) || 0) : (Math.abs(v) < 0.0005 ? 0 : v).toFixed(3);
     const district = saved.district || pgStore_('progstmt:district').name || 'Chittoor';
     const pick = (k, v) => saved[k] === undefined ? v : saved[k];
     const sum = () => PG_COLS_.reduce((o, c) => (o[c] = 0, o), {}), add = (a, b) => PG_COLS_.forEach(c => { a[c] += b[c]; });
     const td = (v, key, extra) => '<td class="n"' + (extra || '') + (key ? ' contenteditable="true" data-k="' + pgEsc_(key) + '"' + (saved[key] !== undefined ? ' data-ed="1"' : '') : '') + '>' + f(v) + '</td>';
     const total = (label, t, cls) => '<tr class="' + cls + '"><td></td><td class="r">' + label + '</td>' + PG_COLS_.map(c => td(t[c])).join('') + '</tr>';
     let body = '', sl = 0; const grand = sum();
-    M.groups.forEach(g => {
+    M.groups.map(g => ({ key: g.key, schemes: g.schemes.filter(s => !PG_SEL_.size || PG_SEL_.has(s.name)) })).filter(g => g.schemes.length).forEach(g => {
       const gt = sum(); let lines = 0;
       g.schemes.forEach(s => {
-        sl++; const many = s.rows.length > 1, apoKey = s.name + '|apo', apoV = pick(apoKey, s.apo); gt.apo += apoV;
+        sl++; const many = s.rows.length > 1, apoKey = s.name + '|apo', apoV = pick(apoKey, s.apo);
+        const heads = s.rows.map(r => saved[s.name + '|' + r.hoa + '|apo']); gt.apo += many && heads.some(x => x !== undefined) ? heads.reduce((a, x) => a + (x || 0), 0) : apoV;
         if (many) body += '<tr><td class="c">' + sl + '</td><td><b>' + pgEsc_(s.name) + '</b></td>' + '<td></td>'.repeat(9) + '</tr>';
         s.rows.forEach((r, i) => {
           const k = c => s.name + '|' + r.hoa + '|' + c, v = {};
-          ['rel', 'avail', 'bills', 'funds', 'prev', 'during'].forEach(c => { v[c] = pick(k(c), r[c]); });
+          const ak = 'avail' + [...PG_Q_].sort().join('');
+          ['rel', 'avail', 'bills', 'funds', 'prev', 'during'].forEach(c => { v[c] = pick(k(c === 'avail' ? ak : c), r[c]); });
           v.cum = v.prev + v.during; v.bal = v.funds - v.cum; v.apo = 0; add(gt, v); lines++;
           body += '<tr><td class="c">' + (many ? '' : sl) + '</td><td>' + (many ? pgEsc_(r.hoa || '-') : '<b>' + pgEsc_(s.name) + '</b><br>' + pgEsc_(r.hoa)) + '</td>' +
-            (i === 0 ? td(apoV, apoKey, many ? ' rowspan="' + s.rows.length + '"' : '') : '') + ['rel', 'avail', 'bills', 'funds', 'prev', 'during'].map(c => td(v[c], k(c))).join('') + td(v.cum) + td(v.bal) + '</tr>';
+            (many ? (heads[i] === undefined ? '<td class="n" contenteditable="true" data-k="' + pgEsc_(k('apo')) + '"></td>' : td(heads[i], k('apo'))) : td(apoV, apoKey)) + ['rel', 'avail', 'bills', 'funds', 'prev', 'during'].map(c => td(v[c], k(c === 'avail' ? ak : c))).join('') + td(v.cum) + td(v.bal) + '</tr>';
         });
       });
       add(grand, gt); if (lines > 1) body += total('Sub Total ::', gt, 'sub');
     });
     if (!body) body = '<tr><td colspan="11" class="c">No APO, budget, advance or expenditure entries for ' + fyl + '.</td></tr>';
-    body += total('G.Total', grand, 'sub') + '<tr class="rs"><td></td><td class="r">For Rs.</td>' + PG_COLS_.map(c => '<td class="n">' + Math.round(grand[c] * 100000) + '</td>').join('') + '</tr>';
-    return '<div class="pg-title">PROGRESSIVE STATEMENT OF PLAN &amp; NON-PLAN OF <span contenteditable="true" data-district="1">' + pgEsc_(district.toUpperCase()) + '</span> DISTRICT FOR THE MONTH OF ' + month + '-' + y + '</div>' +
-      '<table class="pg"><thead><tr><th rowspan="2">Sl.<br>No.</th><th rowspan="2">Name of the scheme / Head of Account</th><th rowspan="2">Proposed /<br>Approved APO<br>' + fyl + '</th><th rowspan="2">Budget releases<br>during the year<br>' + fyl + '</th><th rowspan="2">Total Budget<br>available upto ' + ['1st', '2nd', '3rd', '4th'][M.qtr - 1] + '<br>QTR for the year<br>' + fyl + '</th><th rowspan="2">Bills<br>[Migrated]</th><th rowspan="2">Funds Released<br>during upto<br>' + mo + '/' + y.slice(2) + '</th><th colspan="3">Expenditure up to ' + upto + '</th><th rowspan="2">Balance<br>[6-9]</th></tr><tr><th>Upto previous<br>month</th><th>During<br>month</th><th>Cumulative<br>[7+8]</th></tr><tr>' +
-      [1, 2, 3, 4, 5, '', 6, 7, 8, 9, 10].map(n => '<th>' + n + '</th>').join('') + '</tr></thead><tbody>' + body + '</tbody></table><div class="pg-sign">District Forest Officer,<br>' + pgEsc_(district) + '.</div>';
+    body += total('G.Total', grand, 'sub');
+    const words = pgStore_('progstmt:text'), stamp = month + '-' + y;
+    const title = words.title ? words.title.split('{MONTH}').join(stamp) : 'PROGRESSIVE STATEMENT OF PLAN & NON-PLAN OF ' + district.toUpperCase() + ' DISTRICT FOR THE MONTH OF ' + stamp;
+    const sign = words.sign || 'District Forest Officer,\n' + district + '.';
+    return '<div class="pg-title" contenteditable="true" data-words="title" data-month="' + stamp + '">' + pgEsc_(title) + '</div><div class="pg-unit">(' + (rs ? 'Amounts in Rupees' : 'Rs. in lakh') + ')</div>' +
+      '<table class="pg"><thead><tr><th rowspan="2">Sl.<br>No.</th><th rowspan="2">Name of the scheme / Head of Account</th><th rowspan="2">Proposed /<br>Approved APO<br>' + fyl + '</th><th rowspan="2">Budget releases<br>during the year<br>' + fyl + '</th><th rowspan="2">Total Budget<br>available ' + (PG_Q_.size ? 'for ' + [1, 2, 3, 4].filter(q => PG_Q_.has(q)).map(q => PG_QN_[q - 1]).join(', ') : 'upto ' + PG_QN_[M.qtr - 1]) + '<br>QTR for the year<br>' + fyl + '</th><th rowspan="2">Bills<br>[Migrated]</th><th rowspan="2">Funds Released<br>during upto<br>' + mo + '/' + y.slice(2) + '</th><th colspan="3">Expenditure up to ' + upto + '</th><th rowspan="2">Balance<br>[6-9]</th></tr><tr><th>Upto previous<br>month</th><th>During<br>month</th><th>Cumulative<br>[7+8]</th></tr><tr>' +
+      [1, 2, 3, 4, 5, '', 6, 7, 8, 9, 10].map(n => '<th>' + n + '</th>').join('') + '</tr></thead><tbody>' + body + '</tbody></table><div class="pg-sign" contenteditable="true" data-words="sign">' + pgEsc_(sign).replace(/\n/g, '<br>') + '</div>';
   }
-  function progRender_() { if (PG_) document.getElementById('prog_body').innerHTML = progTable_(); }
+  const PG_Q_ = new Set();                                 // budget quarters ticked; none means up to the month's quarter
+  const PG_QN_ = ['1st', '2nd', '3rd', '4th'];
+  function progPickQ_(e) {
+    const t = e.target; if (!t.value) PG_Q_.clear(); else if (t.checked) PG_Q_.add(+t.value); else PG_Q_.delete(+t.value);
+    progRender_();
+  }
+  document.addEventListener('click', e => { const d = document.getElementById('prog_bq'); if (d && d.open && e.target.isConnected && !d.contains(e.target)) d.open = false; });
+  const PG_SEL_ = new Set();                               // schemes ticked; none ticked means all
+  function progPick_(e) {
+    const t = e.target; if (!t.value) PG_SEL_.clear(); else if (t.checked) PG_SEL_.add(t.value); else PG_SEL_.delete(t.value);
+    progRender_();
+  }
+  document.addEventListener('click', e => { const d = document.getElementById('prog_scheme'); if (d && d.open && e.target.isConnected && !d.contains(e.target)) d.open = false; });
+  function progFilters_() {
+    const M = progModel_(), names = M.groups.flatMap(g => g.schemes.map(s => s.name));
+    const item = (v, text, on) => '<label style="display:flex; gap:8px; align-items:center; padding:5px 6px; margin:0; cursor:pointer;"><input type="checkbox" style="width:auto; margin:0;" value="' + pgEsc_(v) + '"' + (on ? ' checked' : '') + '>' + pgEsc_(text) + '</label>';
+    const list = document.getElementById('prog_scheme_list'), top = list.scrollTop;
+    list.innerHTML = item('', 'All schemes', !PG_SEL_.size) + names.map(n => item(n, n, PG_SEL_.has(n))).join(''); list.scrollTop = top;
+    const picked = names.filter(n => PG_SEL_.has(n));
+    document.getElementById('prog_scheme_label').textContent = !PG_SEL_.size ? 'All schemes' : picked.length === 1 ? picked[0] : picked.length + ' selected';
+    const qs = [1, 2, 3, 4].filter(q => PG_Q_.has(q));
+    document.getElementById('prog_bq_list').innerHTML = item('', 'Up to month (automatic)', !qs.length) + [1, 2, 3, 4].map(q => item(q, PG_QN_[q - 1] + ' QTR (' + ['Apr-Jun', 'Jul-Sep', 'Oct-Dec', 'Jan-Mar'][q - 1] + ')', PG_Q_.has(q))).join('');
+    document.getElementById('prog_bq_label').textContent = qs.length ? qs.map(q => PG_QN_[q - 1]).join(', ') : 'Up to month';
+  }
+  function progRender_() { if (!PG_) return; progFilters_(); document.getElementById('prog_body').innerHTML = progTable_(); }
   function progEdit_(e) {
-    const t = e.target, saved = pgStore_(pgKey_());
-    if (t.dataset.district) { const name = t.textContent.trim(); if (name) pgStore_('progstmt:district', { name: name[0].toUpperCase() + name.slice(1).toLowerCase() }); }
-    else if (t.dataset.k) { const s = t.textContent.replace(/,/g, '').trim(); if (s === '') delete saved[t.dataset.k]; else if (isFinite(Number(s))) { if (Number(s).toFixed(3) !== t.defaultValue_) saved[t.dataset.k] = Number(s); } pgStore_(pgKey_(), saved); }
-    else return;
-    setTimeout(progRender_, 0);
+    const t = e.target, before = String(t.defaultValue_ || '').trim(), now = String(t.innerText || '').replace(/\u00a0/g, ' ').trim();
+    if (now === before) return;                            // nothing typed
+    if (t.dataset.words) {                                 // title or stamp; an emptied box goes back to the standard text
+      const words = pgStore_('progstmt:text'), w = t.dataset.words;
+      if (!now) delete words[w]; else words[w] = w === 'title' ? now.replace(/\s+/g, ' ').split(t.dataset.month).join('{MONTH}') : now.replace(/\n{2,}/g, '\n');
+      pgStore_('progstmt:text', words);
+    } else if (t.dataset.k) {
+      const saved = pgStore_(pgKey_()), s = now.replace(/,/g, '');
+      if (s === '') delete saved[t.dataset.k]; else if (isFinite(Number(s))) saved[t.dataset.k] = Number(s) / (document.getElementById('prog_unit').value === 'rs' ? 100000 : 1);
+      pgStore_(pgKey_(), saved);
+    } else return;
+    setTimeout(() => {                                     // redraw, keeping the cursor in the box just clicked
+      const next = document.activeElement && document.activeElement.dataset.k; progRender_();
+      if (next) { const x = Array.from(document.querySelectorAll('#prog_body [data-k]')).find(c => c.dataset.k === next); if (x) x.focus(); }
+    }, 0);
   }
-  function progFocus_(e) { if (e.target.dataset.k) e.target.defaultValue_ = e.target.textContent; }
+  function progFocus_(e) { if (e.target.dataset.k || e.target.dataset.words) e.target.defaultValue_ = e.target.innerText; }
   function progReset_() { pgStore_(pgKey_(), {}); progRender_(); }
-  const PG_PRINT_ = '@page{size:A4 landscape;margin:8mm}body{font-family:Calibri,Arial,sans-serif;font-size:11px}.pg-title{text-align:center;font-weight:bold;font-size:14px;margin:0 0 8px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:3px 4px}th{background:#e8e8e8}td.n{text-align:right}td.c{text-align:center}td.r{text-align:right;font-weight:bold}tr.sub td{font-weight:bold;background:#e8e8e8}tr.rs td{border:0;font-weight:bold}.pg-sign{margin:50px 30px 0 auto;width:220px;text-align:center;font-weight:bold}';
+  const PG_PRINT_ = '@page{size:A4 landscape;margin:8mm}body{font-family:Calibri,Arial,sans-serif;font-size:11px}.pg-title{text-align:center;font-weight:bold;font-size:14px;margin:0 0 8px}.pg-unit{text-align:right}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:3px 4px}th{background:#e8e8e8}td.n{text-align:right}td.c{text-align:center}td.r{text-align:right;font-weight:bold}tr.sub td{font-weight:bold;background:#e8e8e8}tr.rs td{border:0;font-weight:bold}.pg-sign{margin:50px 30px 0 auto;width:220px;text-align:center;font-weight:bold}';
   function progPrint_() {
     if (!PG_) return; const w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups to print.'); return; }
     w.document.write('<!DOCTYPE html><meta charset="utf-8"><title>Progressive statement</title><style>' + PG_PRINT_ + '</style>' + progTable_().replace(/ contenteditable="true"/g, '')); w.document.close(); setTimeout(() => w.print(), 300);
   }
   function progExcel_() {
     if (!PG_) return; const d = document.createElement('div'); d.innerHTML = progTable_();
-    const ws = XLSX.utils.table_to_sheet(d.querySelector('table'), { origin: 'A3' });
-    XLSX.utils.sheet_add_aoa(ws, [[d.querySelector('.pg-title').textContent]], { origin: 'A1' });
+    const sign = d.querySelector('.pg-sign').innerHTML.split(/<br>/i).map(x => { const s = document.createElement('span'); s.innerHTML = x; return s.textContent; });
+    d.querySelectorAll('br').forEach(x => x.replaceWith(' - '));
+    const rs = document.getElementById('prog_unit').value === 'rs', table = d.querySelector('table');
+    const ws = XLSX.utils.table_to_sheet(table, { origin: 'A3', raw: true });
+    const head = table.tHead.rows.length;
+    Array.from(table.tBodies[0].rows).forEach((tr, i) => Array.from(tr.cells).forEach((td, j) => {
+      const c = ws[XLSX.utils.encode_cell({ r: 2 + head + i, c: j })], t = td.textContent.trim();
+      if (c && td.classList.contains('n') && t !== '') { c.t = 'n'; c.v = Number(t); c.z = rs || tr.classList.contains('rs') ? '0' : '0.000'; }
+    }));
+    XLSX.utils.sheet_add_aoa(ws, [[d.querySelector('.pg-title').textContent], [d.querySelector('.pg-unit').textContent]], { origin: 'A1' });
+    const foot = 2 + head + table.tBodies[0].rows.length + 3;
+    XLSX.utils.sheet_add_aoa(ws, sign.map(x => [x]), { origin: { r: foot, c: 8 } });
+    ws['!merges'] = (ws['!merges'] || []).concat(sign.map((x, i) => ({ s: { r: foot + i, c: 8 }, e: { r: foot + i, c: 10 } })));
+    ws['!merges'] = (ws['!merges'] || []).concat([{ s: { r: 0, c: 0 }, e: { r: 0, c: 10 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 10 } }]);
     ws['!cols'] = [{ wch: 6 }, { wch: 40 }].concat(Array(9).fill({ wch: 15 }));
-    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Progressive'); XLSX.writeFile(wb, 'Progressive_Statement_' + document.getElementById('prog_month').value + '.xlsx');
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Progressive');
+    XLSX.writeFile(wb, 'Progressive_Statement_' + document.getElementById('prog_month').value + (rs ? '_Rupees' : '_Lakh') + '.xlsx');
   }
 
   function showReportTab(name) {

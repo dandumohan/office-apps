@@ -1642,6 +1642,7 @@
     <div class="tab-nav level-2" id="reportsNav" style="display: none;">
       <button class="tab-btn active" data-report="establishment" onclick="showReportTab('establishment')">Establishment</button>
       <button class="tab-btn" data-report="scheme" onclick="showReportTab('scheme')">Scheme</button>
+      <button class="tab-btn" data-report="progressive" onclick="showReportTab('progressive')">Progressive</button>
     </div>
 
     <div class="tab-nav level-3" id="supNav" style="display: none;">
@@ -4448,6 +4449,21 @@
       <div class="card">
         <div class="card-head"><h2 class="section-title">Establishment Report</h2></div>
         <div class="status" style="color: var(--muted); font-weight: 500;">Report content not yet defined — let me know what this report should show and I'll build it out, same as the Acc report.</div>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-report-progressive">
+      <style>#prog_body{overflow-x:auto}#prog_body .pg{border-collapse:collapse;width:100%;font-size:12px}#prog_body .pg th,#prog_body .pg td{border:1px solid #999;padding:4px 6px;color:inherit}#prog_body td.n{text-align:right}#prog_body td.c{text-align:center}#prog_body td.r{text-align:right;font-weight:700}#prog_body tr.sub td{font-weight:700;background:rgba(127,127,127,.15)}#prog_body td[data-ed]{background:rgba(245,180,0,.25)}.pg-title{text-align:center;font-weight:700;margin:8px 0}.pg-sign{margin:40px 20px 0 auto;width:220px;text-align:center;font-weight:700}</style>
+      <div class="card">
+        <div class="card-head"><h2 class="section-title">Progressive Statement (Rs. in lakh)</h2></div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <label>Month <input type="month" id="prog_month" onchange="progRender_()"></label>
+          <button class="action" style="width:auto;" onclick="progOpen_()">Refresh</button>
+          <button class="action" style="width:auto;" onclick="progPrint_()">Print / PDF</button>
+          <button class="action" style="width:auto;" onclick="progExcel_()">Excel</button>
+          <button class="action" style="width:auto;" onclick="progReset_()">Clear my edits</button>
+        </div>
+        <div id="prog_body" onfocusin="progFocus_(event)" onfocusout="progEdit_(event)"></div>
       </div>
     </div>
 
@@ -9641,6 +9657,97 @@
     o.addEventListener('click', e => { if (e.target === o) o.remove(); });
   }
 
+  /* ===== Progressive statement of Plan & Non-Plan (monthly, Rs. in lakh) ===== */
+  let PG_ = null;
+  const pgEsc_ = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const pgGet_ = fn => new Promise((ok, no) => gsr().withSuccessHandler(r => ok(r || [])).withFailureHandler(no)[fn]());
+  const pgStore_ = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || '{}'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return {}; };
+  const pgKey_ = () => 'progstmt:' + (typeof OFFICES_ !== 'undefined' ? OFFICES_.filter(o => o.is_home).map(o => o.id).join() : '') + ':' + document.getElementById('prog_month').value;
+  async function progOpen_() {
+    const m = document.getElementById('prog_month'), box = document.getElementById('prog_body');
+    if (!m.value) { const d = new Date(); d.setDate(0); m.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+    box.innerHTML = '<div class="status">Loading…</div>';
+    try {
+      const [apo, bud, adv, exp] = await Promise.all(['getApoData', 'getBudgetData', 'getAdvanceData', 'getExpenditureData'].map(pgGet_));
+      PG_ = { apo: apo, bud: bud, adv: adv, exp: exp }; progRender_();
+    } catch (e) { box.innerHTML = '<div class="status">Could not load the statement: ' + pgEsc_(e.message || e) + '</div>'; }
+  }
+  function progModel_() {
+    const ym = document.getElementById('prog_month').value, y = +ym.slice(0, 4), mo = +ym.slice(5);
+    const fy = mo >= 4 ? y : y - 1, qtr = Math.floor(((mo + 8) % 12) / 3) + 1, from = fy + '-04-01', first = ym + '-01', last = ym + '-31';
+    const map = {}, norm = s => String(s || '').trim().replace(/\s+/g, ' ');
+    const row = (sc, hoa) => { sc = norm(sc) || '(No scheme)'; hoa = norm(hoa); const k = (sc + '|' + hoa).toLowerCase(); return map[k] || (map[k] = { sc: sc, hoa: hoa, rel: 0, avail: 0, bills: 0, funds: 0, prev: 0, during: 0 }); };
+    const amt = v => (Number(v) || 0) / 100000;
+    PG_.bud.filter(b => Number(String(b.Year).slice(0, 4)) === fy).forEach(b => {
+      const r = row(b.Scheme, b.Hoa), q = (String(b.Qtr).match(/[1-4]/) || [])[0]; r.rel += amt(b.Amt); if (!q || +q <= qtr) r.avail += amt(b.Amt);
+    });
+    const inFy = d => d && d >= from && d <= last;
+    PG_.adv.filter(a => inFy(a.Dt)).forEach(a => { row(a.Scheme, a.Hoa).funds += amt(a.Amount); });
+    PG_.exp.filter(e => inFy(e.Dt)).forEach(e => { row(e.Scheme, e.Hoa)[e.Dt < first ? 'prev' : 'during'] += amt(e.Amount); });
+    const apo = {};
+    PG_.apo.filter(a => Number(String(a.Year).slice(0, 4)) === fy).forEach(a => { const k = norm(a.Scheme).toLowerCase(); apo[k] = (apo[k] || 0) + amt(a.APO_Approved_Amt); if (!Object.values(map).some(r => r.sc.toLowerCase() === k)) row(a.Scheme, ''); });
+    const schemes = {};
+    Object.values(map).sort((a, b) => a.sc.localeCompare(b.sc) || a.hoa.localeCompare(b.hoa)).forEach(r => { (schemes[r.sc.toLowerCase()] = schemes[r.sc.toLowerCase()] || { name: r.sc, apo: apo[r.sc.toLowerCase()] || 0, rows: [] }).rows.push(r); });
+    const groups = [];                                   // all CAMPA schemes share one sub total
+    Object.values(schemes).forEach(s => { const g = /^campa/i.test(s.name) ? 'campa' : s.name.toLowerCase(); let x = groups.find(z => z.key === g); if (!x) groups.push(x = { key: g, schemes: [] }); x.schemes.push(s); });
+    groups.sort((a, b) => (b.key === 'campa') - (a.key === 'campa'));
+    return { ym: ym, fy: fy, qtr: qtr, groups: groups };
+  }
+  const PG_COLS_ = ['apo', 'rel', 'avail', 'bills', 'funds', 'prev', 'during', 'cum', 'bal'];
+  function progTable_() {
+    const M = progModel_(), saved = pgStore_(pgKey_()), [y, mo] = M.ym.split('-');
+    const fyl = M.fy + '-' + String(M.fy + 1).slice(2), month = new Date(+y, mo - 1, 1).toLocaleString('en-IN', { month: 'long' }).toUpperCase();
+    const upto = new Date(+y, +mo, 0).getDate() + '-' + mo + '-' + y, f = v => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(3);
+    const district = saved.district || pgStore_('progstmt:district').name || 'Chittoor';
+    const pick = (k, v) => saved[k] === undefined ? v : saved[k];
+    const sum = () => PG_COLS_.reduce((o, c) => (o[c] = 0, o), {}), add = (a, b) => PG_COLS_.forEach(c => { a[c] += b[c]; });
+    const td = (v, key, extra) => '<td class="n"' + (extra || '') + (key ? ' contenteditable="true" data-k="' + pgEsc_(key) + '"' + (saved[key] !== undefined ? ' data-ed="1"' : '') : '') + '>' + f(v) + '</td>';
+    const total = (label, t, cls) => '<tr class="' + cls + '"><td></td><td class="r">' + label + '</td>' + PG_COLS_.map(c => td(t[c])).join('') + '</tr>';
+    let body = '', sl = 0; const grand = sum();
+    M.groups.forEach(g => {
+      const gt = sum(); let lines = 0;
+      g.schemes.forEach(s => {
+        sl++; const many = s.rows.length > 1, apoKey = s.name + '|apo', apoV = pick(apoKey, s.apo); gt.apo += apoV;
+        if (many) body += '<tr><td class="c">' + sl + '</td><td><b>' + pgEsc_(s.name) + '</b></td>' + '<td></td>'.repeat(9) + '</tr>';
+        s.rows.forEach((r, i) => {
+          const k = c => s.name + '|' + r.hoa + '|' + c, v = {};
+          ['rel', 'avail', 'bills', 'funds', 'prev', 'during'].forEach(c => { v[c] = pick(k(c), r[c]); });
+          v.cum = v.prev + v.during; v.bal = v.funds - v.cum; v.apo = 0; add(gt, v); lines++;
+          body += '<tr><td class="c">' + (many ? '' : sl) + '</td><td>' + (many ? pgEsc_(r.hoa || '-') : '<b>' + pgEsc_(s.name) + '</b><br>' + pgEsc_(r.hoa)) + '</td>' +
+            (i === 0 ? td(apoV, apoKey, many ? ' rowspan="' + s.rows.length + '"' : '') : '') + ['rel', 'avail', 'bills', 'funds', 'prev', 'during'].map(c => td(v[c], k(c))).join('') + td(v.cum) + td(v.bal) + '</tr>';
+        });
+      });
+      add(grand, gt); if (lines > 1) body += total('Sub Total ::', gt, 'sub');
+    });
+    if (!body) body = '<tr><td colspan="11" class="c">No APO, budget, advance or expenditure entries for ' + fyl + '.</td></tr>';
+    body += total('G.Total', grand, 'sub') + '<tr class="rs"><td></td><td class="r">For Rs.</td>' + PG_COLS_.map(c => '<td class="n">' + Math.round(grand[c] * 100000) + '</td>').join('') + '</tr>';
+    return '<div class="pg-title">PROGRESSIVE STATEMENT OF PLAN &amp; NON-PLAN OF <span contenteditable="true" data-district="1">' + pgEsc_(district.toUpperCase()) + '</span> DISTRICT FOR THE MONTH OF ' + month + '-' + y + '</div>' +
+      '<table class="pg"><thead><tr><th rowspan="2">Sl.<br>No.</th><th rowspan="2">Name of the scheme / Head of Account</th><th rowspan="2">Proposed /<br>Approved APO<br>' + fyl + '</th><th rowspan="2">Budget releases<br>during the year<br>' + fyl + '</th><th rowspan="2">Total Budget<br>available upto ' + ['1st', '2nd', '3rd', '4th'][M.qtr - 1] + '<br>QTR for the year<br>' + fyl + '</th><th rowspan="2">Bills<br>[Migrated]</th><th rowspan="2">Funds Released<br>during upto<br>' + mo + '/' + y.slice(2) + '</th><th colspan="3">Expenditure up to ' + upto + '</th><th rowspan="2">Balance<br>[6-9]</th></tr><tr><th>Upto previous<br>month</th><th>During<br>month</th><th>Cumulative<br>[7+8]</th></tr><tr>' +
+      [1, 2, 3, 4, 5, '', 6, 7, 8, 9, 10].map(n => '<th>' + n + '</th>').join('') + '</tr></thead><tbody>' + body + '</tbody></table><div class="pg-sign">District Forest Officer,<br>' + pgEsc_(district) + '.</div>';
+  }
+  function progRender_() { if (PG_) document.getElementById('prog_body').innerHTML = progTable_(); }
+  function progEdit_(e) {
+    const t = e.target, saved = pgStore_(pgKey_());
+    if (t.dataset.district) { const name = t.textContent.trim(); if (name) pgStore_('progstmt:district', { name: name[0].toUpperCase() + name.slice(1).toLowerCase() }); }
+    else if (t.dataset.k) { const s = t.textContent.replace(/,/g, '').trim(); if (s === '') delete saved[t.dataset.k]; else if (isFinite(Number(s))) { if (Number(s).toFixed(3) !== t.defaultValue_) saved[t.dataset.k] = Number(s); } pgStore_(pgKey_(), saved); }
+    else return;
+    setTimeout(progRender_, 0);
+  }
+  function progFocus_(e) { if (e.target.dataset.k) e.target.defaultValue_ = e.target.textContent; }
+  function progReset_() { pgStore_(pgKey_(), {}); progRender_(); }
+  const PG_PRINT_ = '@page{size:A4 landscape;margin:8mm}body{font-family:Calibri,Arial,sans-serif;font-size:11px}.pg-title{text-align:center;font-weight:bold;font-size:14px;margin:0 0 8px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:3px 4px}th{background:#e8e8e8}td.n{text-align:right}td.c{text-align:center}td.r{text-align:right;font-weight:bold}tr.sub td{font-weight:bold;background:#e8e8e8}tr.rs td{border:0;font-weight:bold}.pg-sign{margin:50px 30px 0 auto;width:220px;text-align:center;font-weight:bold}';
+  function progPrint_() {
+    if (!PG_) return; const w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups to print.'); return; }
+    w.document.write('<!DOCTYPE html><meta charset="utf-8"><title>Progressive statement</title><style>' + PG_PRINT_ + '</style>' + progTable_().replace(/ contenteditable="true"/g, '')); w.document.close(); setTimeout(() => w.print(), 300);
+  }
+  function progExcel_() {
+    if (!PG_) return; const d = document.createElement('div'); d.innerHTML = progTable_();
+    const ws = XLSX.utils.table_to_sheet(d.querySelector('table'), { origin: 'A3' });
+    XLSX.utils.sheet_add_aoa(ws, [[d.querySelector('.pg-title').textContent]], { origin: 'A1' });
+    ws['!cols'] = [{ wch: 6 }, { wch: 40 }].concat(Array(9).fill({ wch: 15 }));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Progressive'); XLSX.writeFile(wb, 'Progressive_Statement_' + document.getElementById('prog_month').value + '.xlsx');
+  }
+
   function showReportTab(name) {
     currentReport = name;
     document.querySelectorAll('#reportsNav .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.report === name));
@@ -9691,6 +9798,7 @@
 
     if (screenName.indexOf('labour-') === 0 && window.labourShow_) window.labourShow_(screenName);
     if (screenName.indexOf('suppliers-') === 0 && window.suppliersShow_) window.suppliersShow_(screenName);
+    if (screenName === 'report-progressive') progOpen_();
     if (!loadedTabs[screenName]) {
       if (screenName === 'expenditure') refreshExpenditureTable(false);
       if (screenName === 'adjustment') refreshAdjustmentTable(false);

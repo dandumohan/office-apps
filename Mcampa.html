@@ -567,7 +567,7 @@ function linkAbstract() {
     const lab = String((g.cells[r + ',2'] || [''])[0]).replace(/\s+/g, ''), cell = g.cells[r + ',3']; if (!cell) continue;
     if (lab === 'Subtotal' && String((g.cells[(r - 3) + ',2'] || [''])[0]).trim() === 'CAT') { if (!byHand(cell)) cell[0] = '=SUM(C' + (r - 3) + ':C' + (r - 1) + ')'; continue; }
     const link = Object.prototype.hasOwnProperty.call(VI_LINK, lab) && VI_LINK[lab]; if (!link) continue;
-    const v = sheetTotal(link); if (v == null) continue; setAuto(g, r, 3, v, cell[1]);
+    const v = sheetTotal(link); if (v == null) continue; if (byHand(cell)) continue; const was = typeof cell[2] === 'number'; if (v || was || blankV(cell[0])) { if (v || was) { cell[0] = v; cell[2] = v; } }
   }
 }
 /* ---------- automatic calculation. cell[2]: a number = filled automatically, 'm' = typed by hand, {f} = formula typed over ---------- */
@@ -579,7 +579,7 @@ function setAuto(g, r, c, v, sid) {
   const k = r + ',' + c, x = g.cells[k]; v = Math.round(v * 1e6) / 1e6;
   if (byHand(x) || (x && CORE.isF(x[0]))) return;                       // hand figures and sheet formulas stay
   const cur = x ? x[0] : '', was = !!x && typeof x[2] === 'number' && numV(cur) === x[2];
-  if (!was && !blankV(cur) && numV(cur) !== v) return;                  // a different figure already in the file stays
+  if (!was && !blankV(cur) && Math.abs(numV(cur) - v) > 0.0006) return;                  // a different figure already in the file stays
   if (!v && !was) return;
   if (x) { x[0] = v; x[2] = v; } else g.cells[k] = [v, sid == null ? defStyle() : sid, v];
 }
@@ -639,7 +639,12 @@ function calcAbstract(g, ann) {
     if (b.total) b.leaves.forEach(l => { const cell = g.cells[b.total + ',' + l.c]; if (!cell) return; const memo = {}; setAuto(g, b.total, l.c, b.rows.reduce((a, r) => a + cellNum(g, r, l.c, memo), 0), cell[1]); });
   });
 }
+function calc53h() {
+  const d = APO.docs.find(x => x.id === 'Annexure_IV'), s = d && d.sheets.find(x => x.id === 'Annexure_IV_5_3_h_ANTP'); if (!s) return; const g = s.grid;
+  sheetRows(g, 6).filter(x => !x.total).forEach(x => { const f = g.cells[x.r + ',9'], t = g.cells[x.r + ',10']; if (!f || !t || byHand(t) || CORE.isF(t[0])) return; if (!blankV(f[0]) || typeof t[2] === 'number' || !blankV(t[0])) { const v = cellNum(g, x.r, 9); if (v || !blankV(t[0])) { t[0] = v; t[2] = v; } } });
+}
 function calcAll() {
+  calc53h();
   fixTotals53a();
   APO.docs.forEach(d => { if (d.kind !== 'book') return; d.sheets.forEach(s => { if (!/abstract/i.test(s.name) && d.id !== 'Annexure_VI' && d.id !== 'Integrated_APO') calcSheet(s.grid); }); });
   ['II', 'III'].forEach(a => { const d = APO.docs.find(x => x.id === 'Annexure_' + a), s = d && d.sheets.find(x => /abstract/i.test(x.name)); if (s) calcAbstract(s.grid, a); });
@@ -798,7 +803,7 @@ function matrixHtml(g, bl, gi) {
   }); return h + '</div>';
 }
 function listHtml(g, gi) {
-  let h = '<div class="entry" data-gi="' + gi + '"><div class="eh"><div><b>Financial abstract</b><small>Amount proposed (Rs. in lakh). Green boxes are calculated. Type to override; empty a box to calculate again.</small></div><div class="eacts"><button class="a pri" data-esave="1">Save</button></div></div><table class="mx"><tbody>';
+  let h = '<div class="entry" data-gi="' + gi + '"><div class="eh"><div><b>Financial abstract</b><small>Amount proposed (Rs. in lakh). Green boxes are calculated. Type to override; empty a box to calculate again.</small></div><div class="eacts"><button class="a" data-vireset="1">Take all amounts from the sheets</button><button class="a pri" data-esave="1">Save</button></div></div><table class="mx"><tbody>';
   for (let r = 1; r <= g.nr; r++) { const a = CORE.gtxt(g, r, 1), b = CORE.gtxt(g, r, 2), c = g.cells[r + ',3']; if (!b || !c) continue;
     const head = c[0] === '' && (APO.styles[(g.cells[r + ',2'] || [0, 0])[1]] || {}).b; h += '<tr' + (head ? ' class="tt"' : '') + '><td style="width:40px">' + CORE.esc(a) + '</td><td>' + CORE.esc(b) + '</td><td style="width:170px">' + (head ? '' : inp(g, r, 3, gi, { num: true })) + '</td></tr>'; }
   return h + '</tbody></table></div>';
@@ -824,6 +829,7 @@ function entryAct(t) {
   if (m = t.closest('[data-edel]')) { const [gi, r] = m.dataset.edel.split(',').map(Number), e = E(gi); if (e.an.dataRows.length <= 1) { toast('The last row stays; clear its entries instead.', true); return true; } if (!confirm('Delete this record?')) return true; snap(); CORE.deleteRow(e.g, r); setDirty(true); render(true); return true; }
   if (m = t.closest('[data-eph]')) { const [gi, r] = m.dataset.eph.split(',').map(Number), e = E(gi); snap(); CORE.unplaceholder(e.g, e.an, r); OPEN.add(gi + ',' + r); setDirty(true); render(true); return true; }
   if (m = t.closest('[data-cfin]')) { const [gi, r, cp, cu, cf] = m.dataset.cfin.split(',').map(Number), e = E(gi), n = x => parseFloat((e.g.cells[r + ',' + x] || [''])[0]); const p = n(cp), uc = n(cu); if (isNaN(p) || isNaN(uc)) { toast('Enter Phy and Unit cost first.', true); return true; } snap(); const v = Math.round(p * uc * 1e6) / 1e6; if (!e.g.cells[r + ',' + cf]) e.g.cells[r + ',' + cf] = [v, styleFor(e.g, r, cf), v]; else e.g.cells[r + ',' + cf] = [v, e.g.cells[r + ',' + cf][1], v]; setDirty(true); render(true); return true; }
+  if (t.closest('[data-vireset]')) { snap(); const g = APO.docs.find(d => d.id === 'Annexure_VI').sheets[0].grid; for (let r = 1; r <= g.nr; r++) { const lab = String((g.cells[r + ',2'] || [''])[0]).replace(/\s+/g, ''), x = g.cells[r + ',3']; if (x && VI_LINK[lab]) { x[0] = ''; x.length = 2; } } setDirty(true); render(true); toast('Amounts taken from the annexure sheets.'); return true; }
   if (t.closest('[data-esave]')) { saveYear(); return true; }
   return false;
 }

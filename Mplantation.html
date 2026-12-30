@@ -5931,6 +5931,9 @@ const laMissing = e => e && /could not find the function|schema cache|does not e
 /* ---- the device that is signing in ---- */
 let laCancelled = false;
 async function laGate() {
+    // switched off by an administrator? Only a clear "false" skips the approval; anything else keeps it on
+    const sw = await sb.rpc('plantation_approval_enabled');
+    if (!sw.error && sw.data === false) return true;
     const r = await sb.rpc('plantation_device_check', { p_device: LA_ID, p_label: laLabel(), p_near: laZone() });
     if (r.error) { if (laMissing(r.error)) { console.warn('Login approval is not installed (plantation_login_approval.sql).'); return true; } throw new Error(r.error.message); }
     const d = r.data || {}; if (d.state !== 'challenge') return true;
@@ -5993,14 +5996,35 @@ async function laAnswer(c, choice, allow) {
     setTimeout(() => { laHide(); laShown = null; }, 2200);
 }
 
-/* ---- Admin: reset trusted devices ---- */
+/* ---- Admin: switch approval on / off, reset trusted devices ---- */
 (function () {
     const form = document.getElementById('admForm'); if (!form) return;
     const sec = document.createElement('section'); sec.className = 'bg-white border rounded-xl p-4'; sec.id = 'laSection';
     sec.innerHTML = '<h2 class="text-lg font-bold text-green-900">Sign-in approval (trusted devices)</h2><p class="text-xs text-gray-500" style="margin-bottom:8px">A person signing in on a new device must approve it by matching a number on a device that is already trusted. If someone has lost every trusted device, reset them here: their next sign-in becomes the first trusted device.</p>'
+        + '<label class="text-sm font-semibold" style="display:flex;align-items:center;gap:8px;margin-bottom:4px;cursor:pointer"><input id="laOn" type="checkbox" disabled onchange="laSwitchSave()"> Require sign-in approval for all users</label><p id="laSwMsg" class="text-sm" style="min-height:1.2em;margin-bottom:10px"></p>'
         + '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="laEmail" type="email" placeholder="user email" class="p-2.5 border rounded-lg bg-white text-sm" style="flex:1;min-width:220px"><button type="button" onclick="laReset()" class="rounded-lg text-white text-sm font-semibold" style="background:#b45309;padding:8px 16px">Reset trusted devices</button></div><p id="laAdmMsg" class="text-sm" style="min-height:1.2em;margin-top:6px"></p>';
     form.closest('section').insertAdjacentElement('beforebegin', sec);
 })();
+function laSwitchShow(d) {
+    const box = document.getElementById('laOn'); box.checked = d.enabled !== false; box.disabled = false;
+    admSay('laSwMsg', (box.checked ? 'Active: a new device must be approved.' : 'Deactivated: users sign in with their password only.')
+        + (d.updated_by ? ' Last changed by ' + d.updated_by + ' on ' + new Date(d.updated_at).toLocaleString('en-GB') + '.' : ''), !box.checked);
+}
+async function laSwitchLoad() {
+    const box = document.getElementById('laOn'); if (!box) return; box.disabled = true;
+    const r = await sb.rpc('plantation_approval_status');
+    if (r.error) return admSay('laSwMsg', laMissing(r.error) ? 'To use this switch, run plantation_approval_switch.sql in Supabase.' : 'Could not read the setting: ' + r.error.message, true);
+    laSwitchShow(r.data || {});
+}
+async function laSwitchSave() {
+    const box = document.getElementById('laOn'), on = box.checked;
+    if (!on && !confirm('Deactivate sign-in approval for ALL users? A password alone will then be enough to sign in on any device.')) { box.checked = true; return; }
+    box.disabled = true;
+    const r = await sb.rpc('plantation_approval_set', { p_on: on });
+    if (r.error) { box.checked = !on; box.disabled = false; return admSay('laSwMsg', 'Not saved: ' + r.error.message, true); }
+    laSwitchShow(r.data || { enabled: on });
+}
+{ const a0 = admInit; admInit = async function () { if (me.admin) laSwitchLoad(); return a0.apply(this, arguments); }; }
 async function laReset() {
     const em = document.getElementById('laEmail').value.trim(); if (!em) return admSay('laAdmMsg', 'Enter the email.', true);
     if (!confirm('Forget all trusted devices of ' + em + '?')) return;

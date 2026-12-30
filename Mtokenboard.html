@@ -7596,6 +7596,10 @@
           </div>
           <div style="font-size:11px; color:var(--muted); margin-top:4px;">Switching a screen off hides it on the login page and blocks that method for all non-administrators. Dates and times below are in <b id="um_tz">the script time zone</b>.</div>
         </div>
+        <div style="border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px; margin-bottom:10px; background:#FAFAFC;">
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700;"><input type="checkbox" id="um_devgate" style="width:auto;" onchange="umDevGateSave_(this)" disabled> Sign-in approval (trusted devices)</label>
+          <div id="um_devgate_note" style="font-size:11px; color:var(--muted); margin-top:4px;">Checking…</div>
+        </div>
         <div id="um_summary" style="font-size:12px; color:var(--muted); margin-bottom:6px;"></div>
 
         <div id="um_form" style="display:none; border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; margin-bottom:12px; background:#FAFAFC;"></div>
@@ -7670,7 +7674,25 @@
     mtBuilt = false; mtEdit = null; mtArm = null;
   }
 
+  const umDevGateText_ = on => on ? 'On: a sign-in from a new device must be approved on a device already trusted.' : 'Off: users can sign in from any device without approval.';
+  async function umDevGateLoad_() {
+    const box = document.getElementById('um_devgate'), note = document.getElementById('um_devgate_note'); if (!box) return;
+    const r = await db().rpc('signin_approval_get');
+    if (r.error) { box.disabled = true; note.textContent = 'Not available yet: run signin_approval_switch.sql in Supabase. (' + r.error.message + ')'; return; }
+    box.checked = !!r.data; box.disabled = false; note.textContent = umDevGateText_(box.checked);
+  }
+  async function umDevGateSave_(box) {
+    const on = box.checked, note = document.getElementById('um_devgate_note');
+    if (!on && !confirm('Turn OFF sign-in approval? Anyone who has a user\'s password, OTP or QR card will be able to sign in from any device.')) { box.checked = true; return; }
+    box.disabled = true; note.textContent = 'Saving…';
+    const r = await db().rpc('signin_approval_set', { p_on: on });
+    box.disabled = false;
+    if (r.error) { box.checked = !on; note.textContent = 'Could not save: ' + r.error.message; return; }
+    note.textContent = umDevGateText_(on);
+  }
+
   function umLoad() {
+    umDevGateLoad_();
     if (typeof regBadge_ === 'function') regBadge_();
     gsr()
       .withSuccessHandler(rows => { umUsers = rows || []; umRender(); if (window.qrLoadStatus_) qrLoadStatus_(); })

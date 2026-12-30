@@ -1112,6 +1112,7 @@ img,svg,video{max-width:100%}
       <p>In operation since <span id="opsSince"></span>: <b class="opsClock"></b></p>
       <div class="opsrange"><label>From <input type="date" id="opsFrom"></label><label>To <input type="date" id="opsTo"></label><button class="btn small primary" id="opsGo" type="button">Show</button></div>
       <p id="opsNote" role="status"></p>
+      <div id="apSetBox" hidden><h4>Sign-in approval (trusted devices)</h4><p class="note">When on, a sign-in from a new device must be confirmed on a trusted device. Applies to all users.</p><p><b id="apSetState" role="status"></b> <button class="btn small" id="apSetBtn" type="button"></button></p></div>
       <h4>Live now</h4><div class="scroll" id="opsLive"></div>
       <h4>Module users, load and updates</h4><div class="scroll" id="opsMods"></div>
       <h4>Registration requests</h4><p class="note">Approve records the decision only. Create the user's account and share the password separately.</p><div class="scroll tall" id="opsReg"></div><div class="msg ok" id="opsRegOut" role="status"></div>
@@ -1785,6 +1786,8 @@ function makeTokenDb(){
     async regSet(id,status,by){ ok(await sb.from('fsr_access_requests').update({status,decided_by:by||'',decided_at:new Date().toISOString()}).eq('id',id)); },
     async resetEmail(email){ ok(await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]})); },
     async approvalState(){ const r=await sb.rpc('fsr_trust_session'); if(r.error){ if(/could not find|schema cache|does not exist|PGRST202/i.test(r.error.message+' '+(r.error.code||''))) return 'trusted'; throw new Error(r.error.message); } return r.data; },
+    async approvalSetting(){ return !!ok(await sb.rpc('fsr_approval_setting')); },
+    async approvalSettingSet(on){ ok(await sb.rpc('fsr_approval_setting_set',{p_on:on})); },
     async approvalRequest(code,device,place,kind){ const d=ok(await sb.from('fsr_login_requests').insert({code,device,place,kind:kind||'signin'}).select('id').single()); return d.id; },
     async approvalStatus(id){ const r=await sb.from('fsr_login_requests').select('status').eq('id',id).maybeSingle(); return r.data&&r.data.status; },
     async approvalPending(){ const r=await sb.rpc('fsr_login_pending'); return r.error?[]:(r.data||[]); },
@@ -1965,7 +1968,7 @@ cartPlace($('app').dataset.view);
 $('cart').onclick=()=>{ if($('app').dataset.view==='pick'){ setFsr(false); setView('new'); } $('pickPanel').scrollIntoView({behavior:'smooth',block:'start'}); };
 /* ---------- operations: counter, live users, module load, errors, updates ---------- */
 const GO_LIVE='2026-12-21T00:00:00+05:30';   /* set to the real go-live date */
-const RELEASES=[['24-12-2026','Sign in','Approval from another device (match the number)'],['21-12-2026','Login screen','New design, features, version and latest updates'],['21-12-2026','Side bar','Green theme'],['21-12-2026','Operations','Usage, load and error screen']];
+const RELEASES=[['30-12-2026','Sign in','Administrator can activate or deactivate sign-in approval'],['24-12-2026','Sign in','Approval from another device (match the number)'],['21-12-2026','Login screen','New design, features, version and latest updates'],['21-12-2026','Side bar','Green theme'],['21-12-2026','Operations','Usage, load and error screen']];
 const MODS={new:'New estimate',est:'Estimates',pick:'Picked tasks',rep:'Reports',mst:'Masters',abs:'Abstract',imp:'Imports',fimp:'Imports',box:'Inbox / Outbox',tk:'Tickets'};
 var opsMod='', opsLive=null, opsPeople=[], opsErrCount=0;
 const opsTab=Math.random().toString(36).slice(2);
@@ -1995,7 +1998,15 @@ async function opsLoad(){
   }catch(e){ note.textContent='Could not load: '+(e.message||e); }
 }
 const opsDay=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
-$('opsBtn').onclick=()=>{ $('opsModal').hidden=false; $('opsSince').textContent=new Date(GO_LIVE).toLocaleDateString('en-IN',{dateStyle:'long'}); $('opsFrom').value=opsDay(new Date(GO_LIVE)); $('opsTo').value=opsDay(new Date()); opsShowLive(); opsTable('opsRel',['Date','Module','Change'],RELEASES); opsLoad(); opsRegLoad(); };
+$('opsBtn').onclick=()=>{ $('opsModal').hidden=false; $('opsSince').textContent=new Date(GO_LIVE).toLocaleDateString('en-IN',{dateStyle:'long'}); $('opsFrom').value=opsDay(new Date(GO_LIVE)); $('opsTo').value=opsDay(new Date()); opsShowLive(); opsTable('opsRel',['Date','Module','Change'],RELEASES); opsLoad(); opsRegLoad(); apSetLoad(); };
+/* ---------- administrator switch for sign-in approval ---------- */
+let apSetOn=true;
+function apSetShow(){ $('apSetState').textContent=apSetOn?'Activated':'Deactivated'; const b=$('apSetBtn'); b.textContent=apSetOn?'Deactivate':'Activate'; b.hidden=false; b.disabled=false; }
+function apSetFail(e){ $('apSetState').textContent=/fsr_approval_setting|schema cache|does not exist/i.test(e.message||'')?'Run fsr_approval_switch.sql in Supabase first.':'Could not complete: '+(e.message||e); }
+async function apSetLoad(){ const box=$('apSetBox'); box.hidden=!db.approvalSetting||!user||user.role!=='Admin'; if(box.hidden) return; $('apSetBtn').hidden=true; $('apSetState').textContent='Loading\u2026';
+  try{ apSetOn=await db.approvalSetting(); apSetShow(); }catch(e){ apSetFail(e); } }
+$('apSetBtn').onclick=async()=>{ const next=!apSetOn; $('apSetBtn').disabled=true;
+  try{ await db.approvalSettingSet(next); apSetOn=next; apSetShow(); logAct('FSR Estimate',next?'Activated sign-in approval':'Deactivated sign-in approval','',''); }catch(e){ apSetFail(e); $('apSetBtn').disabled=false; } };
 $('opsGo').onclick=opsLoad;
 /* ---------- registration of new users (request access) ---------- */
 const AUTHV={ap:['Check your other device','Confirm it is you from a device that is already signed in.'],login:['Sign in','Use the account given by your administrator.'],reg:['Request access','Fill in your details. An administrator will review the request and create your account.'],fp:['Reset password','Enter your email address and we will send you a reset link.'],np:['Set new password','Choose a new password of at least 8 characters.']};

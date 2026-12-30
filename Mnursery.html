@@ -6842,8 +6842,9 @@ async function lhSave(){
 (()=>{try{const d=localStorage.getItem('nq_district');if(d)lhApply(d);}catch(e){}
   (async()=>{try{const {data}=await sb.from('nursery_app_settings').select('value').eq('key','login_heading').maybeSingle();if(data&&data.value&&typeof data.value.district==='string')lhApply(data.value.district);}catch(e){}})();})();
 /* ── VERSION ── change these when you upload a new file: APP_VERSION, APP_DATE and a new first line in APP_CHANGES (newest first) ── */
-const APP_VERSION='1.11.1',APP_DATE='29 Dec 2026';
+const APP_VERSION='1.12.0',APP_DATE='29 Dec 2026';
 const APP_CHANGES=[
+  ['1.12.0','29 Dec 2026',['Administrator can activate or deactivate Sign-in approval (trusted devices)']],
   ['1.11.1','29 Dec 2026',['Abstract reports: Screen / Print switch and plain printing fixed']],
   ['1.11.0','29 Dec 2026',['Reports: Screen / Print switch; printed reports are plain, without colours']],
   ['1.10.0','29 Dec 2026',['Reports: column headings can be renamed, and a Remarks column is added at the end']],
@@ -7301,6 +7302,44 @@ if(own&&first){
   own.parentNode.appendChild(sw);
 }
 set(on);
+})();
+</script>
+<script>
+/* Sign-in approval on / off, set by the administrator (nursery_app_settings, key signin_approval). On unless saved as off. */
+(()=>{
+const KEY='signin_approval';
+async function read(){
+  const {data,error}=await sb.from('nursery_app_settings').select('value').eq('key',KEY).maybeSingle();
+  if(error)throw error;
+  return !(data&&data.value&&data.value.enabled===false);
+}
+const gate=laGate;
+laGate=async function(){
+  let on=true;try{on=await read();}catch(e){} // cannot read the setting: keep approval on
+  return on?gate.apply(this,arguments):true;
+};
+const near=document.querySelector('button[onclick="eqAadhaarEdit()"]');if(!near)return;
+const btn=document.createElement('button');btn.type='button';btn.className='abtn ao';btn.style.display='none';btn.textContent='🛡️ Sign-in Approval';
+near.after(btn);
+const show=()=>{btn.style.display=currentRole==='admin'?'':'none';};
+const s0=showApp;showApp=function(){const r=s0.apply(this,arguments);show();return r;};
+new MutationObserver(show).observe(document.getElementById('app-screen'),{attributes:true});
+btn.onclick=async()=>{
+  if(currentRole!=='admin'||!(await hasSession()))return;
+  let on;try{on=await read();}catch(e){alert('Could not read the setting: '+(e.message||e));return;}
+  byId('modal-body').style.maxWidth='520px';
+  byId('modal-body').innerHTML='<h3 style="color:#2d6a2d;margin-bottom:6px">🛡️ Sign-in approval (trusted devices)</h3>'
+    +'<p class="note" style="margin-bottom:10px">Currently <b>'+(on?'ON':'OFF')+'</b>. When ON, a password sign-in on a new device must be approved on a trusted device. When OFF, the password alone is enough, for every user of this portal.</p>'
+    +'<div class="btn-row"><button type="button" class="abtn ag" id="la-set">'+(on?'Deactivate':'Activate')+'</button><button type="button" class="abtn ao" onclick="closeModal()">Cancel</button></div><div id="la-set-msg" class="note" style="color:#c62828"></div>';
+  byId('modal').style.display='flex';
+  byId('la-set').onclick=async e=>{
+    if(currentRole!=='admin')return;
+    e.target.disabled=true;
+    const {data,error}=await sb.from('nursery_app_settings').upsert({key:KEY,value:{enabled:!on},updated_at:new Date().toISOString()}).select('key');
+    if(error||!data||!data.length){e.target.disabled=false;byId('la-set-msg').textContent='Could not save: '+((error&&error.message)||'not allowed. Please sign out and sign in again.');return;}
+    closeModal();alert('Sign-in approval is now '+(on?'OFF':'ON')+'.');
+  };
+};
 })();
 </script>
 </body>

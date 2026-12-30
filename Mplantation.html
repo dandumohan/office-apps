@@ -902,7 +902,7 @@ button.ne-rbtn:hover{background:rgba(255,255,255,.18)}
                     <p id="locImpMsg" class="loc-sub"></p>
                 </details>
                 <div class="loc-box" style="justify-content:space-between">
-                    <div class="ent-seg"><button type="button" id="locM_det" onclick="locSetMode('det')">Details</button><button type="button" id="locM_abs" onclick="locSetMode('abs')">Abstract (department wise)</button></div>
+                    <div class="ent-seg"><button type="button" id="locM_det" onclick="locSetMode('det')">Details</button><button type="button" id="locM_abs" onclick="locSetMode('abs')">Abstract (department wise)</button><button type="button" id="locM_sur" onclick="locSetMode('sur')">Survival</button></div>
                     <button type="button" id="locXlsBtn" class="loc-btn ghost hidden" onclick="locExportAbstract()">Export abstract to Excel</button>
                 </div>
                 <div id="locList"></div>
@@ -1139,7 +1139,7 @@ button.ne-rbtn:hover{background:rgba(255,255,255,.18)}
 
         // ===== Usage & operations: every database call and error is counted per module (see plantation_usage.sql) =====
         const USG = { sid: 'S' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), buf: [], module: 'Login', on: false, failed: 0, from: sb.from.bind(sb), rpc: sb.rpc.bind(sb) };
-        const USG_MOD = [[/^plantation_data$|^plantation_nurser|nursery_stock/, 'Entries'], [/^plantation_locations/, 'Locations'], [/^plantation_targets/, 'Planting targets'],
+        const USG_MOD = [[/^plantation_data$|^plantation_nurser|nursery_stock/, 'Entries'], [/^plantation_locations|^plantation_survival/, 'Locations'], [/^plantation_targets/, 'Planting targets'],
             [/ticket/, 'Tickets'], [/contact/, 'Contacts'], [/^plantation_(users|departments|settings|allotments|hits)|^plantation_(user|dept|admin|source|hit|usage)|plantation_nursery/, 'Admin']];
         function usgModuleOf(t, op) {
             if (op === 'select' || op === 'rpc') return USG.module;       // reads count against the screen being used
@@ -3712,8 +3712,9 @@ function locRender() {
     document.getElementById('locFCount').textContent = nF ? nF + (nF === 1 ? ' filter' : ' filters') : 'No filter';
     ['rows', 'grid', 'text'].forEach(k => document.getElementById('locL_' + k).classList.toggle('on', locLayout === k));
     document.getElementById('locSort').value = locSort;
-    document.getElementById('locM_det').classList.toggle('on', locMode === 'det'); document.getElementById('locM_abs').classList.toggle('on', locMode === 'abs');
+    document.getElementById('locM_det').classList.toggle('on', locMode === 'det'); document.getElementById('locM_abs').classList.toggle('on', locMode === 'abs'); document.getElementById('locM_sur').classList.toggle('on', locMode === 'sur');
     document.getElementById('locXlsBtn').classList.toggle('hidden', locMode !== 'abs');
+    if (locMode === 'sur') { list.innerHTML = svHtml(rows); return; }
     if (!rows.length) { list.innerHTML = '<div class="p-6 text-center text-sm text-gray-500">No location entries yet.</div>'; return; }
     if (locMode === 'abs') { list.innerHTML = locAbstractHtml(rows, fdt); return; }
     const sum = rs => rs.reduce((t, r) => { t.t += Number(r.target_ha || 0); t.p += Number(r.prev_ha || 0); t.d += Number(r.during_ha || 0); t.s += Number(r.seedlings || 0); return t; }, { t: 0, p: 0, d: 0, s: 0 });
@@ -3733,7 +3734,7 @@ function locRender() {
             <td style="white-space:nowrap">${has ? `<a href="https://www.google.com/maps?q=${r.lat},${r.lng}" target="_blank" rel="noopener" style="color:#15803d;text-decoration:underline">${Number(r.lat).toFixed(5)}<br>${Number(r.lng).toFixed(5)}</a>` : '<span class="loc-sub">-</span>'}</td>
             <td><div style="display:flex;gap:4px;flex-wrap:wrap;max-width:150px">${(r.photos || []).map((p, k) => locUrls[p] ? `<div class="loc-th sm" onclick="locOpen('${r.id}|${k}')"><img src="${locUrls[p]}" alt="" loading="lazy"></div>` : '').join('') || '<span class="loc-sub">-</span>'}</div></td>
             <td style="min-width:110px">${rptEsc(r.remarks || '')}</td>
-            <td style="white-space:nowrap">${me.can.E ? `<button class="text-blue-600 p-1" title="Edit" onclick="locEdit('${r.id}')"><i class="fas fa-edit"></i></button>` : ''}${me.can.D ? `<button class="text-red-600 p-1" title="Delete" onclick="locDelete('${r.id}')"><i class="fas fa-trash"></i></button>` : ''}</td></tr>`;
+            <td style="white-space:nowrap">${svButton(r)}${me.can.E ? `<button class="text-blue-600 p-1" title="Edit" onclick="locEdit('${r.id}')"><i class="fas fa-edit"></i></button>` : ''}${me.can.D ? `<button class="text-red-600 p-1" title="Delete" onclick="locDelete('${r.id}')"><i class="fas fa-trash"></i></button>` : ''}</td></tr>`;
         }).join('')}
         <tr class="tot"><td colspan="4">Total - ${rptEsc(dn)}</td><td class="n">${f2(t.t)}</td><td class="n">${f2(t.p)}</td><td class="n">${f2(t.d)}</td><td class="n">${f2(t.p + t.d)}</td><td></td><td></td><td class="n">${t.s.toLocaleString('en-IN')}</td><td colspan="4"></td></tr>
         </tbody></table></div>`;
@@ -6295,6 +6296,152 @@ function asShowEl(el) { const s = el && el.closest && el.closest('#admScroll sec
 
 #dcCard .dc-g>span.dc-l:nth-child(n){border:0!important;background:none!important;box-shadow:none!important}
 </style>
+<style>
+.sv-back{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:150;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px}
+.sv-box{background:#fff;border-radius:14px;width:100%;max-width:760px;margin:auto;padding:16px;border-top:4px solid #15803d}
+.sv-box .loc-tbl{min-width:0;width:100%}
+.sv-btn{color:#15803d;font-weight:700;font-size:.78rem;padding:4px;white-space:nowrap}
+</style>
+<script>
+/* ===== Survival of plantation =====
+   One record per location per inspection date. A location is identified by department + range + location name,
+   because the weekly reports repeat the same location on several dates. */
+const SV_TABLE = 'plantation_survival';
+let svData = [], svError = '', svOpenLoc = null, svEditing = null;
+const svNorm = v => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase();
+const svKey = r => [r.department, svNorm(r.range_name), svNorm(r.location)].join('|');
+const svPct = (alive, planted) => planted > 0 ? (alive * 100 / planted).toFixed(1) + '%' : '-';
+const svNum = n => Number(n || 0).toLocaleString('en-IN');
+const svHistory = key => svData.filter(x => svKey(x) === key).sort((a, b) => b.inspected_on.localeCompare(a.inspected_on));
+async function svLoad() {
+    const all = [];
+    for (let from = 0; ; from += 1000) {
+        const r = await sb.from(SV_TABLE).select('*').order('id').range(from, from + 999);
+        if (r.error) { svError = r.error.message; svData = []; return; }
+        all.push(...(r.data || [])); if (!r.data || r.data.length < 1000) break;
+    }
+    svData = all; svError = '';
+}
+const svErrorHtml = () => `<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-sm">Survival records are not available (${rptEsc(svError)}). Run <b>plantation_survival.sql</b> once in the Supabase SQL Editor.</div>`;
+function svButton(r) {
+    const last = svHistory(svKey(r))[0];
+    return `<button class="sv-btn" title="Survival of plantation" onclick="svOpen('${r.id}')"><i class="fas fa-seedling"></i>${last ? ' ' + svPct(last.surviving, last.planted) : ''}</button>`;
+}
+function svOpen(locId) {
+    const r = locData.find(x => x.id === locId); if (!r) return;
+    // latest weekly row of this location gives the default number planted
+    const latest = locData.filter(x => svKey(x) === svKey(r)).sort((a, b) => String(b.report_date).localeCompare(String(a.report_date)))[0];
+    svShow({ department: r.department, range_name: r.range_name || '', location: r.location, seedlings: latest.seedlings });
+}
+function svClose() { const b = document.getElementById('svBack'); if (b) b.remove(); svOpenLoc = null; svEditing = null; }
+function svShow(loc) {
+    svClose(); svOpenLoc = loc;
+    const d = document.createElement('div'); d.id = 'svBack'; d.className = 'sv-back'; d.setAttribute('role', 'dialog');
+    d.innerHTML = `<div class="sv-box"><div style="display:flex;justify-content:space-between;gap:10px"><div><h2 class="text-lg font-bold text-green-900">Survival of plantation</h2>
+        <p class="loc-sub">${[loc.location, loc.range_name, loc.department].filter(Boolean).map(rptEsc).join(' &middot; ')}</p></div><button type="button" class="loc-btn ghost" onclick="svClose()">Close</button></div>
+        <div id="svList" style="margin:10px 0"></div>
+        <form id="svForm" onsubmit="svSave(event)">
+            <b id="svTitle" class="text-green-900"></b>
+            <div class="loc-row2">
+                <div><label class="loc-lb">Inspection date</label><input type="date" id="svDate" required class="loc-in"></div>
+                <div><label class="loc-lb">Inspected by</label><input id="svBy" class="loc-in"></div>
+                <div><label class="loc-lb">Seedlings planted</label><input type="number" id="svPlanted" min="1" step="1" required class="loc-in" oninput="svCalc()"></div>
+                <div><label class="loc-lb">Seedlings surviving</label><input type="number" id="svAlive" min="0" step="1" required class="loc-in" oninput="svCalc()"></div>
+            </div>
+            <p id="svRate" class="text-sm font-semibold text-green-900" style="margin-top:6px"></p>
+            <label class="loc-lb">Cause of casualties</label><input id="svCause" class="loc-in" placeholder="e.g. drought, grazing, fire">
+            <label class="loc-lb">Remarks</label><input id="svRemarks" class="loc-in">
+            <p id="svMsg" class="loc-sub" style="min-height:1.2em;margin-top:6px"></p>
+            <div style="display:flex;gap:8px"><button type="submit" id="svSaveBtn" class="loc-btn" style="flex:1;padding:10px">Save</button><button type="button" id="svCancel" class="loc-btn ghost hidden" onclick="svReset()">Cancel edit</button></div>
+        </form></div>`;
+    document.body.appendChild(d); svReset(); svDrawList();
+}
+function svCalc() {
+    const p = Number(locV('svPlanted')), a = locV('svAlive');
+    document.getElementById('svRate').textContent = p > 0 && a !== '' ? (Number(a) > p ? 'Surviving cannot be more than planted.' : `Survival ${svPct(Number(a), p)} · casualties ${svNum(p - Number(a))}`) : '';
+}
+function svReset() {
+    svEditing = null; const form = document.getElementById('svForm'); form.reset();
+    form.classList.toggle('hidden', !!svError || !(me.can.A || me.can.E));
+    locSet('svDate', new Date().toLocaleDateString('en-CA')); document.getElementById('svDate').max = new Date().toLocaleDateString('en-CA');
+    locSet('svPlanted', svOpenLoc.seedlings || ''); locSet('svBy', me.name || '');
+    document.getElementById('svTitle').textContent = 'Add inspection';
+    document.getElementById('svSaveBtn').disabled = !me.can.A; document.getElementById('svCancel').classList.add('hidden');
+    document.getElementById('svMsg').textContent = ''; svCalc();
+}
+function svDrawList() {
+    const box = document.getElementById('svList'); if (!box) return;
+    if (svError) { box.innerHTML = svErrorHtml(); return; }
+    const h = svHistory(svKey(svOpenLoc));
+    box.innerHTML = !h.length ? '<p class="loc-sub">No inspection recorded yet.</p>'
+        : `<div class="loc-wrap"><table class="loc-tbl"><thead><tr><th>Date</th><th class="n">Planted</th><th class="n">Surviving</th><th class="n">Survival</th><th>Inspected by</th><th>Cause / remarks</th><th></th></tr></thead><tbody>${h.map(x => `<tr><td style="white-space:nowrap">${locDMY(x.inspected_on)}</td><td class="n">${svNum(x.planted)}</td><td class="n">${svNum(x.surviving)}</td><td class="n"><b>${svPct(x.surviving, x.planted)}</b></td><td>${rptEsc(x.inspected_by || '')}</td><td>${[x.cause, x.remarks].filter(Boolean).map(rptEsc).join(' · ')}</td><td style="white-space:nowrap">${me.can.E ? `<button type="button" class="text-blue-600 p-1" title="Edit" onclick="svEdit('${x.id}')"><i class="fas fa-edit"></i></button>` : ''}${me.can.D ? `<button type="button" class="text-red-600 p-1" title="Delete" onclick="svDelete('${x.id}')"><i class="fas fa-trash"></i></button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function svEdit(id) {
+    const x = svData.find(v => String(v.id) === id); if (!x || !me.can.E) return;
+    svReset(); svEditing = x.id;
+    locSet('svDate', x.inspected_on); locSet('svBy', x.inspected_by); locSet('svPlanted', x.planted); locSet('svAlive', x.surviving); locSet('svCause', x.cause); locSet('svRemarks', x.remarks);
+    document.getElementById('svTitle').textContent = 'Edit inspection'; document.getElementById('svSaveBtn').disabled = false;
+    document.getElementById('svCancel').classList.remove('hidden'); svCalc();
+}
+async function svSave(e) {
+    e.preventDefault();
+    const msg = t => { const m = document.getElementById('svMsg'); m.textContent = t; m.style.color = '#b91c1c'; };
+    if (svEditing ? !me.can.E : !me.can.A) return msg('You do not have permission.');
+    const planted = Number(locV('svPlanted')), alive = Number(locV('svAlive'));
+    if (!Number.isInteger(planted) || planted < 1 || !Number.isInteger(alive) || alive < 0) return msg('Enter whole numbers.');
+    if (alive > planted) return msg('Surviving cannot be more than planted.');
+    const row = { inspected_on: locV('svDate'), inspected_by: locV('svBy').trim(), planted, surviving: alive, cause: locV('svCause').trim(), remarks: locV('svRemarks').trim() };
+    const btn = document.getElementById('svSaveBtn'); btn.disabled = true;
+    const loc = svOpenLoc;
+    const r = await (svEditing ? sb.from(SV_TABLE).update(row).eq('id', svEditing).select('id')
+        : sb.from(SV_TABLE).insert(Object.assign({ department: loc.department, range_name: loc.range_name, location: loc.location }, row)).select('id'));
+    if (r.error || !(r.data || []).length) {
+        btn.disabled = false;
+        return msg(!r.error ? 'Not saved: you may not have permission for this department.' : /duplicate|unique/i.test(r.error.message) ? 'An inspection on this date is already recorded. Edit that one.' : 'Could not save: ' + r.error.message);
+    }
+    await svLoad(); if (svOpenLoc === loc) { svReset(); svDrawList(); } locRender();
+}
+async function svDelete(id) {
+    if (!me.can.D || !confirm('Delete this inspection record?')) return;
+    const r = await sb.from(SV_TABLE).delete().eq('id', id).select('id');
+    if (r.error || !(r.data || []).length) return alert('Could not delete: ' + (r.error ? r.error.message : 'no permission for this record.'));
+    await svLoad(); if (svOpenLoc) { svReset(); svDrawList(); } locRender();
+}
+
+/* ---- department-wise survival, latest inspection of each location ---- */
+let svRows = [];
+function svSummary(rows) {
+    const map = new Map();
+    rows.forEach(r => { const k = svKey(r), o = map.get(k); if (!o || String(r.report_date) > String(o.report_date)) map.set(k, r); });
+    // inspections whose location entry was renamed or deleted stay visible (only when no location filter is on)
+    const filtered = ['locFDate', 'locFQ', 'locXRange', 'locXComp', 'locXStatus', 'locXGeo', 'locXPhoto'].some(id => locV(id));
+    if (!filtered) { const have = new Set(locData.map(svKey)), fd = locV('locFDept'); svData.forEach(x => { const k = svKey(x); if (!have.has(k) && (!fd || x.department === fd)) map.set(k, { department: x.department, range_name: x.range_name, location: x.location }); }); }
+    return [...map.entries()].map(([k, r]) => ({ r, last: svHistory(k)[0] })).sort((a, b) => a.r.department.localeCompare(b.r.department) || a.r.location.localeCompare(b.r.location));
+}
+function svHtml(rows) {
+    if (svError) return svErrorHtml();
+    svRows = svSummary(rows);
+    if (!svRows.length) return '<div class="p-6 text-center text-sm text-gray-500">No location entries yet.</div>';
+    const by = {}; svRows.forEach(x => (by[x.r.department] = by[x.r.department] || []).push(x));
+    const tot = list => list.reduce((t, x) => { t.n++; if (x.last) { t.i++; t.p += x.last.planted; t.a += x.last.surviving; } return t; }, { n: 0, i: 0, p: 0, a: 0 });
+    const line = (name, t, b) => `<tr${b ? ' style="font-weight:700"' : ''}><td>${rptEsc(name)}</td><td class="n">${t.n}</td><td class="n">${t.i}</td><td class="n">${svNum(t.p)}</td><td class="n">${svNum(t.a)}</td><td class="n">${svPct(t.a, t.p)}</td></tr>`;
+    return `<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="loc-btn ghost" onclick="svExport()">Export survival (CSV)</button></div>
+        <div class="loc-wrap"><table class="loc-tbl"><thead><tr><th>Department</th><th class="n">Locations</th><th class="n">Inspected</th><th class="n">Planted (inspected)</th><th class="n">Surviving</th><th class="n">Survival</th></tr></thead><tbody>${Object.keys(by).map(d => line(d, tot(by[d]))).join('')}${line('Total', tot(svRows), true)}</tbody></table></div>
+        <div class="loc-wrap" style="margin-top:12px"><table class="loc-tbl"><thead><tr><th>Department</th><th>Location</th><th>Range</th><th>Last inspected</th><th class="n">Planted</th><th class="n">Surviving</th><th class="n">Survival</th><th>Cause</th><th></th></tr></thead><tbody>${svRows.map((x, i) => `<tr><td>${rptEsc(x.r.department)}</td><td><b>${rptEsc(x.r.location)}</b></td><td>${rptEsc(x.r.range_name || '')}</td>${x.last ? `<td>${locDMY(x.last.inspected_on)}</td><td class="n">${svNum(x.last.planted)}</td><td class="n">${svNum(x.last.surviving)}</td><td class="n"><b>${svPct(x.last.surviving, x.last.planted)}</b></td><td>${rptEsc(x.last.cause || '')}</td>` : '<td colspan="5" style="color:#9ca3af">Not inspected</td>'}<td><button type="button" class="sv-btn" onclick="svRowOpen(${i})"><i class="fas fa-seedling"></i> Record</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+function svRowOpen(i) { const x = svRows[i]; if (x) svShow({ department: x.r.department, range_name: x.r.range_name || '', location: x.r.location, seedlings: x.r.seedlings || (x.last && x.last.planted) }); }
+function svExport() {
+    // a leading = + - @ would be run as a formula by Excel
+    const q = v => { let s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const head = ['Department', 'Range', 'Location', 'Inspection date', 'Planted', 'Surviving', 'Survival %', 'Inspected by', 'Cause of casualties', 'Remarks'];
+    const lines = [];
+    svRows.forEach(x => { const h = svHistory(svKey(x.r)); (h.length ? h : [null]).forEach(v => lines.push([x.r.department, x.r.range_name, x.r.location].concat(v ? [locDMY(v.inspected_on), v.planted, v.surviving, (v.surviving * 100 / v.planted).toFixed(1), v.inspected_by, v.cause, v.remarks] : ['Not inspected']))); });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [head, ...lines].map(l => l.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'Plantation survival ' + new Date().toLocaleDateString('en-CA') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+{ const l0 = locLoad; locLoad = async function () { await svLoad(); return l0.apply(this, arguments); }; }
+{ const a0 = locActions; locActions = function (r) { return svButton(r) + a0(r); }; }
+</script>
 </body>
 
 </html>

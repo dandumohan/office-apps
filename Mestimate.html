@@ -391,6 +391,8 @@ body:not(.sb-collapsed) #sbOpen{display:none}
   body:not(.sb-collapsed):not(:has(#app[hidden])) .sb-backdrop{display:block;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:29}
 }
 /* one screen at a time, chosen from the sidebar */
+#pickHead{display:none}
+#app[data-view="pick"] #pickHead{display:block;grid-column:1/-1;order:-1}
 #app[data-view="new"] #estPanel{display:none}
 #app[data-view="est"],#app[data-view="pick"]{grid-template-columns:minmax(0,1fr)}
 #app[data-view="est"]>aside{display:none}
@@ -865,6 +867,10 @@ img,svg,video{max-width:100%}
 .bandchips .citem>span{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bandchips .citem>span.over{color:var(--bad);font-weight:700}
 @media (max-width:520px){.bandchips .citem,.bandchips .crow{gap:4px;font-size:10px;padding-left:6px;padding-right:6px}}
+[data-hov]{cursor:help;text-decoration:underline dotted}
+.kflag{display:inline-block;min-width:18px;padding:0 5px;border-radius:4px;border:1px solid currentColor;font-size:11px;font-weight:700;text-align:center;vertical-align:middle}
+.kR{color:var(--ok)}.kC{color:var(--warn)}.kM{color:var(--accent)}
+.kqty{display:inline-block;font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
 </style>
 
 </head>
@@ -1129,6 +1135,7 @@ img,svg,video{max-width:100%}
 
 <div class="msg" id="msg" role="status"></div>
 <div class="layout" id="app" data-view="new" hidden>
+  <section class="panel" id="pickHead" aria-label="Estimate being entered"></section>
 
   <main class="stack">
     <section class="panel" id="estPanel">
@@ -1167,6 +1174,8 @@ img,svg,video{max-width:100%}
         <div class="f"><label for="fDate">Date</label><input id="fDate" type="date"></div>
         <div class="f"><label for="fSanc">Sanction date</label><input id="fSanc" type="date"></div>
         <div class="f"><label for="fEChap">Chapter</label><select id="fEChap"><option value="">- not set -</option><option value="01">Chapter I: Nurseries</option><option value="02">Chapter II: Plantations</option><option value="03">Chapter III: Departmental Extraction Works</option><option value="04">Chapter IV: Research Items</option><option value="05">Chapter V: Miscellaneous Items</option></select></div>
+        <div class="f"><label for="fFrom">Implementation from</label><input id="fFrom" type="month"></div>
+        <div class="f"><label for="fTo">Implementation to</label><input id="fTo" type="month"></div>
         <div class="f"><label for="fLastDso">Last DSO No</label><input id="fLastDso" readonly tabindex="-1" value="-"></div>
         <div class="f"><label for="fLastRso">Last RSO No</label><input id="fLastRso" readonly tabindex="-1" value="-"></div>
         <div class="f"><label for="fChap">Chapter</label><select id="fChap"></select></div>
@@ -1181,7 +1190,7 @@ img,svg,video{max-width:100%}
     <section class="panel" id="pickPanel">
       <header><h2>Picked tasks</h2><span class="note" id="lineNote"></span><span class="hdr-actions"><button class="btn small primary" id="addFsrBtn" type="button">Add FSR items</button> <button class="btn small" id="addNewBtn" type="button">Add new task</button></span></header>
       <div class="scroll"><table>
-        <thead><tr><th>#</th><th>FSR Code</th><th>Task</th><th class="num">Qty</th><th>Unit</th><th class="num">Rate</th><th class="num">Per</th><th class="num">Duration</th><th class="num">Amount</th><th></th></tr></thead>
+        <thead><tr><th>#</th><th>FSR Code</th><th>Task</th><th class="num">Qty</th><th>Unit</th><th class="num">Rate</th><th class="num">Per</th><th class="num">Duration</th><th>Months (from / to)</th><th class="num">Amount</th><th></th></tr></thead>
         <tbody id="lineBody"></tbody></table></div>
       <div class="total"><span>Total</span><span id="grand">0.00</span></div>
       <div class="foot">
@@ -1334,9 +1343,10 @@ img,svg,video{max-width:100%}
     <h2>Preview estimate</h2>
     <div class="kv" id="pvHead"></div>
     <div class="scroll"><table>
-      <thead><tr><th>esti_slno</th><th>fsr_code</th><th>task</th><th class="num">qty</th><th>unit</th><th class="num">rate</th><th class="num">per</th><th class="num">duration</th><th class="num">amount</th></tr></thead>
+      <thead><tr><th>esti_slno</th><th>fsr_code</th><th>task</th><th class="num">qty</th><th>unit</th><th class="num">rate</th><th class="num">per</th><th class="num">duration</th><th>months</th><th class="num">amount</th></tr></thead>
       <tbody id="pvBody"></tbody></table></div>
     <div class="total"><span>Total</span><span id="pvTotal"></span></div>
+    <h4>Work execution flow</h4><div id="pvFlow"></div>
     <div class="foot">
       <button class="btn" id="pvBack" type="button">Back to edit</button>
       <button class="btn primary" id="pvSave" type="button">Save estimate</button>
@@ -1570,6 +1580,8 @@ const clientOpts=o=>{ o=Object.assign({},o); const v=savedOffice(); if(v) o.glob
 function officeDb(sb,ok,all){
   return {
     async officeInfo(uid){ const p=ok(await sb.from('profiles').select('office_id').eq('id',uid).maybeSingle()), o=ok(await sb.from('offices').select('id,name,parent_id').order('id')); return {home:p?p.office_id:null,offices:o||[]}; },
+    async periodList(){ return ok(await sb.from('fsr_estimate_period').select('*').limit(10000))||[]; },
+    async periodSet(id,from,to,lines){ ok(await sb.rpc('fsr_period_set',{p_est:String(id),p_from:from?from+'-01':null,p_to:to?to+'-01':null,p_lines:lines||{}})); },
     async setDetails(id,sanction,chapter){ ok(await sb.rpc('set_fsr_estimate_details',{p_id:id,p_sanction:sanction||null,p_chapter:chapter||''})); },
     async wfList(){ return ok(await sb.from('estimate_workflow').select('*')); },
     async wfLog(id){ return ok(await sb.from('estimate_workflow_log').select('*').eq('est_id',id).order('at',{ascending:true})); },
@@ -1865,14 +1877,33 @@ const schKey=(office,fy,sch)=>office+'|'+fy+'|'+String(sch||'').trim().toLowerCa
 const expOf=m=>EXPD.map?(EXPD.map.get(expKey(m.office,m.label))||{total:0,task:new Map()}):null;
 const money=n=>(n<0?'-':'')+fmt0(Math.abs(n));
 document.addEventListener('click',async e=>{ const b=e.target.closest('[data-exref]'); if(!b) return; b.disabled=true; b.textContent='Getting expenditure...'; await loadExp(); });
+let PERIODS={};
+async function loadPeriods(){ PERIODS={}; if(!db.periodList) return; try{ (await db.periodList()).forEach(r=>{ PERIODS[String(r.est_id)]=r; }); }catch(e){ console.warn('Run fsr_period_setup.sql in Supabase',e.message); } }
+const monthText=v=>v?new Date(v+'-01T00:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'}):'';
+const periodText=m=>m&&m.from&&m.to?monthText(m.from)+' to '+monthText(m.to):'';
+const linePeriod=(id,sl)=>{ const v=((PERIODS[String(id)]||{}).lines||{})[sl]||[]; return {from:v[0]||'',to:v[1]||''}; };
+const lineMonths=lines=>{ const o={}; lines.forEach((l,n)=>{ if(l.from&&l.to) o[n+1]=[l.from,l.to]; }); return o; };
+/* work execution flow: tasks in order of start month, against a month strip */
+function flowHtml(lines){
+  const dated=lines.map((l,n)=>({...l,no:l.slno||n+1})).filter(l=>l.from&&l.to).sort((a,b)=>a.from.localeCompare(b.from)||a.to.localeCompare(b.to)||a.no-b.no);
+  if(!dated.length) return '<p class="note">Enter From and To months on the task lines to see the work execution flow.</p>';
+  const num=v=>+v.slice(0,4)*12+ +v.slice(5,7)-1, first=num(dated[0].from), last=Math.max(...dated.map(l=>num(l.to)));
+  const months=[]; for(let k=first;k<=last&&months.length<36;k++) months.push(k);
+  const label=k=>monthText(Math.floor(k/12)+'-'+String(k%12+1).padStart(2,'0'));
+  const rest=lines.length-dated.length;
+  return '<div class="scroll"><table><thead><tr><th>Order</th><th>Line</th><th>Task</th><th>Period</th>'+months.map(k=>'<th>'+label(k)+'</th>').join('')+'</tr></thead><tbody>'+
+    dated.map((l,i)=>'<tr><td class="mono">'+(i+1)+'</td><td class="mono">'+l.no+'</td><td>'+esc(String(l.task).slice(0,90))+(String(l.task).length>90?'…':'')+'</td><td class="nowrap">'+esc(periodText(l))+'</td>'+
+      months.map(k=>k>=num(l.from)&&k<=num(l.to)?'<td style="background:currentColor" aria-label="work in '+label(k)+'"></td>':'<td></td>').join('')+'</tr>').join('')+
+    '</tbody></table></div>'+(rest?'<p class="note">'+rest+' task line(s) have no months and are not shown.</p>':'');
+}
 function mapEstimates(d){
   setTimeout(loadExp,0);
-  masters=d.estimates.map(e=>({label:e.label||'',office:e.office,id:e.id,date:e.esti_date?String(e.esti_date).slice(0,10):'',sdate:e.esti_sanction_date?String(e.esti_sanction_date).slice(0,10):'',no:e.esti_no,type:e.esti_type,desc:e.description||'',year:e.year,chapter:e.chapter||'',scheme:e.scheme||'',amount:Number(e.amount)||0,division:e.division||'',range:e.range_name||'',beat:e.beat||'',vss:e.vss||'',circle:e.circle||''})).filter(m=>inScope(m)||heldByMe(m.id));   // an estimate sent to me is always shown, whatever my office limit
+  masters=d.estimates.map(e=>({label:e.label||'',office:e.office,id:e.id,date:e.esti_date?String(e.esti_date).slice(0,10):'',sdate:e.esti_sanction_date?String(e.esti_sanction_date).slice(0,10):'',from:String((PERIODS[String(e.id)]||{}).from_month||'').slice(0,7),to:String((PERIODS[String(e.id)]||{}).to_month||'').slice(0,7),no:e.esti_no,type:e.esti_type,desc:e.description||'',year:e.year,chapter:e.chapter||'',scheme:e.scheme||'',amount:Number(e.amount)||0,division:e.division||'',range:e.range_name||'',beat:e.beat||'',vss:e.vss||'',circle:e.circle||''})).filter(m=>inScope(m)||heldByMe(m.id));   // an estimate sent to me is always shown, whatever my office limit
   HIDDEN=d.estimates.length-masters.length; SKIPPED=d.skipped||[];
   const byId=new Map(masters.map(m=>[m.id,m]));
   tasks=d.tasks.filter(t=>byId.has(t.estimate_id)).map(t=>{ const m=byId.get(t.estimate_id); return {no:m.no,type:m.type,year:m.year,slno:Number(t.slno)||0,task:t.task||'',code:t.fsr_code||'',qty:Number(t.qty)||0,unit:t.unit||'',rate:Number(t.rate)||0,per:Number(t.per)||1,duration:Number(t.duration)||1,amount:Number(t.amount)||0}; });
 }
-async function reloadEstimates(){ const d=await db.loadEstimates(); await loadWf(); mapEstimates(d); }
+async function reloadEstimates(){ const d=await db.loadEstimates(); await loadWf(); await loadPeriods(); mapEstimates(d); }
 async function reloadMasters(){ const d=await db.loadMasters(); ORG=d.org; VSSR=d.vss; SCH=d.schemes; }
 const opsToPerms=o=>{ const p=[]; o=String(o||'').toUpperCase(); if(o.includes('V')) p.push('read'); if(o.includes('A')) p.push('write'); if(o.includes('E')) p.push('update'); if(o.includes('D')) p.push('delete'); return p; };
 async function loadMyScope(){
@@ -1888,7 +1919,7 @@ async function loadAll(){
   const d=await db.loadAll();
   ORG=d.org; VSSR=d.vss; SCH=d.schemes;
   await loadMyScope();
-  setAllItems(d.items); await loadSubs(); await loadWf(); mapEstimates(d); await loadTk();
+  setAllItems(d.items); await loadSubs(); await loadWf(); await loadPeriods(); mapEstimates(d); await loadTk();
   try{ const sg=user?await db.sigGet(user.id):null; MYSIG=!!(sg&&sg.image); }catch(e){ MYSIG=false; }
 }
 const tsFmt=t=>{ const d=new Date(t); if(isNaN(d)) return String(t||''); const z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()); };
@@ -1968,7 +1999,7 @@ cartPlace($('app').dataset.view);
 $('cart').onclick=()=>{ if($('app').dataset.view==='pick'){ setFsr(false); setView('new'); } $('pickPanel').scrollIntoView({behavior:'smooth',block:'start'}); };
 /* ---------- operations: counter, live users, module load, errors, updates ---------- */
 const GO_LIVE='2026-12-21T00:00:00+05:30';   /* set to the real go-live date */
-const RELEASES=[['30-12-2026','Sign in','Administrator can activate or deactivate sign-in approval'],['24-12-2026','Sign in','Approval from another device (match the number)'],['21-12-2026','Login screen','New design, features, version and latest updates'],['21-12-2026','Side bar','Green theme'],['21-12-2026','Operations','Usage, load and error screen']];
+const RELEASES=[['30-12-2026','Estimates','Implementation period (from month to month)'],['30-12-2026','Sign in','Administrator can activate or deactivate sign-in approval'],['24-12-2026','Sign in','Approval from another device (match the number)'],['21-12-2026','Login screen','New design, features, version and latest updates'],['21-12-2026','Side bar','Green theme'],['21-12-2026','Operations','Usage, load and error screen']];
 const MODS={new:'New estimate',est:'Estimates',pick:'Picked tasks',rep:'Reports',mst:'Masters',abs:'Abstract',imp:'Imports',fimp:'Imports',box:'Inbox / Outbox',tk:'Tickets'};
 var opsMod='', opsLive=null, opsPeople=[], opsErrCount=0;
 const opsTab=Math.random().toString(36).slice(2);
@@ -2408,9 +2439,10 @@ function renderLines(){
     '<td class="num"><input data-f="rate" data-i="'+i+'" inputmode="decimal" class="'+(needRate?'bad':'')+'" value="'+esc(l.rate)+'" placeholder="'+esc(l.rateText||'')+'" aria-label="Rate"></td>'+
     '<td class="num"><input class="per" data-f="per" data-i="'+i+'" inputmode="decimal" value="'+esc(l.per)+'" aria-label="Per"></td>'+
     '<td class="num"><input class="per" data-f="duration" data-i="'+i+'" inputmode="decimal" value="'+esc(l.duration)+'" aria-label="Duration"></td>'+
+    '<td><input type="month" data-f="from" data-i="'+i+'" value="'+esc(l.from||'')+'" aria-label="Line '+(i+1)+' from month"><br><input type="month" data-f="to" data-i="'+i+'" value="'+esc(l.to||'')+'" aria-label="Line '+(i+1)+' to month"></td>'+
     '<td class="num mono" id="amt'+i+'">'+fmt0(l.amount)+'</td>'+
     '<td class="nowrap"><button class="btn small" type="button" data-up="'+i+'" title="Move up" aria-label="Move line '+(i+1)+' up" '+(i===0?'disabled':'')+'>↑</button> <button class="btn small" type="button" data-down="'+i+'" title="Move down" aria-label="Move line '+(i+1)+' down" '+(i===cur.lines.length-1?'disabled':'')+'>↓</button> <button class="btn small" type="button" data-copy="'+i+'" title="Add the same task again below this line">Copy</button> <button class="btn small danger" type="button" data-del="'+i+'">Remove</button></td></tr>';}).join('')
-    :'<tr><td colspan="10" class="empty">Pick FSR items (or drag them here from the FSR panel), then enter the quantity for each.</td></tr>';
+    :'<tr><td colspan="11" class="empty">Pick FSR items (or drag them here from the FSR panel), then enter the quantity for each.</td></tr>';
   updateTotals();
   const missing=cur.lines.filter(l=>!(Number(l.rate)>0)).length;
   $('lineNote').textContent=missing?missing+' line(s) have no numeric rate in the FSR. Enter the rate to get an amount.':'';
@@ -2418,7 +2450,7 @@ function renderLines(){
 function updateTotals(){ const t=cur.lines.reduce((s,l)=>s+l.amount,0); $('grand').textContent=fmt0(t); $('fAmt').value=fmt0(t); cartSync(); }
 $('lineBody').oninput=e=>{
   const f=e.target.dataset.f; if(!f) return; const i=+e.target.dataset.i, l=cur.lines[i];
-  l[f]=e.target.value; if(['code','task','unit'].includes(f)) return; l.amount=calc(l); $('amt'+i).textContent=fmt0(l.amount); e.target.classList.remove('bad'); updateTotals();
+  l[f]=e.target.value; if(['code','task','unit','from','to'].includes(f)) return; l.amount=calc(l); $('amt'+i).textContent=fmt0(l.amount); e.target.classList.remove('bad'); updateTotals();
 };
 function moveLine(from,to){ if(to<0||to>=cur.lines.length||from===to) return; const [l]=cur.lines.splice(from,1); cur.lines.splice(to,0,l); renderLines(); }
 let dragFrom=null;
@@ -2488,17 +2520,45 @@ function taskTable(k,full){
   const cells=(amt,spent)=>ex?'<td class="num mono">'+money(spent)+'</td><td class="num mono"'+(amt-spent<0?' style="color:var(--bad)"':'')+'>'+money(amt-spent)+'</td>':'';
   const bySl=t=>{ if(!ex||used.has(t.slno)) return 0; used.add(t.slno); return ex.task.get(t.slno)||0; };
   const bar=db.expList?'<div class="expbar"><button class="btn small" type="button" data-exref="1">Get latest expenditure</button><small>'+(ex?'As of '+esc(EXPD.at.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}))+(EXPD.warn?'. '+esc(EXPD.warn):''):esc(EXPD.err?'Could not get expenditure: '+EXPD.err:'Expenditure not loaded yet'))+'</small></div>':'';
-  return bar+'<div class="scroll"><table><thead><tr><th>#</th><th>FSR Code</th><th>Task</th><th>Quantity</th><th>Rate</th><th>Per</th><th>Duration</th><th>Amount</th>'+(ex?'<th>Expenditure</th><th>Balance</th>':'')+'</tr></thead><tbody>'+
-    rows.map(t=>'<tr><td class="mono">'+t.slno+'</td><td class="code">'+esc(t.code)+'</td><td class="task" title="'+esc(t.task)+'">'+esc(!full&&t.task.length>140?t.task.slice(0,140)+'…':t.task)+'</td><td class="num">'+t.qty+' '+esc(t.unit)+'</td><td class="num">'+fmt(t.rate)+'</td><td class="num">'+t.per+'</td><td class="num">'+t.duration+'</td><td class="num mono">'+fmt0(t.amount)+'</td>'+cells(t.amount,bySl(t))+'</tr>').join('')+
+  const det=m?'<h4>Estimate details</h4><div class="kv">'+[['Circle',m.circle],['Division',m.division],['Range',m.range],['Beat',m.beat],['VSS',m.vss],['Esti_type',m.type],['Esti_no',m.no],['Flag',(kindFlag(m).match(/title="(\w+)"/)||[])[1]],['No. of seedlings / plants',seedCount(m)],['Scheme',m.scheme],['Year',m.year],['Chapter',chapName(m.chapter||'')],['Date',fmtDate(m.date)],['Sanction date',fmtDate(m.sdate)],['Implementation period',periodText(m)],['Amount','Rs. '+fmt0(m.amount)],['Description',m.desc]].map(a=>'<div><span>'+a[0]+'</span>'+esc(a[1]||'-')+'</div>').join('')+'</div><h4>Picked tasks</h4>':'';
+  return det+bar+'<div class="scroll"><table><thead><tr><th>#</th><th>FSR Code</th><th>Task</th><th>Quantity</th><th>Rate</th><th>Per</th><th>Duration</th><th>Amount</th>'+(ex?'<th>Expenditure</th><th>Balance</th>':'')+'</tr></thead><tbody>'+
+    rows.map(t=>'<tr><td class="mono">'+t.slno+'</td><td class="code">'+esc(t.code)+'</td><td class="task" title="'+esc(t.task)+'">'+esc(!full&&t.task.length>140?t.task.slice(0,140)+'…':t.task)+(m&&periodText(linePeriod(m.id,t.slno))?'<br><small>'+esc(periodText(linePeriod(m.id,t.slno)))+'</small>':'')+'</td><td class="num">'+t.qty+' '+esc(t.unit)+'</td><td class="num">'+fmt(t.rate)+'</td><td class="num">'+t.per+'</td><td class="num">'+t.duration+'</td><td class="num mono">'+fmt0(t.amount)+'</td>'+cells(t.amount,bySl(t))+'</tr>').join('')+
     (()=>{ if(!ex) return ''; const other=[...ex.task].reduce((a,[n,v])=>a+(used.has(n)?0:v),0); return other?'<tr><td colspan="7" style="text-align:right">Not assigned to a task</td><td></td>'+cells(0,other)+'</tr>':''; })()+
-    '<tr class="chapfoot"><td colspan="7" style="text-align:right">Total</td><td class="num mono">'+fmt0(sum)+'</td>'+(ex?cells(sum,ex.total):'')+'</tr></tbody></table></div>';
+    '<tr class="chapfoot"><td colspan="7" style="text-align:right">Total</td><td class="num mono">'+fmt0(sum)+'</td>'+(ex?cells(sum,ex.total):'')+'</tr></tbody></table></div>'+(m?'<details><summary>Work execution flow</summary>'+flowHtml(tasks.filter(t=>tKey(t)===k).sort((a,b)=>a.slno-b.slno).map(t=>({slno:t.slno,task:t.task,...linePeriod(m.id,t.slno)})))+'</details>':'');
 }
 const chapName=c=>c?(CHAP[c]||'Chapter '+c):'Other (no chapter)';
+/* hover or focus on an estimate number, anywhere: show its description only */
+['mouseover','focusin'].forEach(ev=>document.addEventListener(ev,e=>{
+  const el=e.target; if(!el||!el.childNodes) return;
+  const own=[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join(' ');
+  if(!own.includes('/')) return;
+  const m=masters.find(x=>{ const l=estiLabel(x), i=own.indexOf(l); return i>=0&&!/\w/.test(own[i-1]||'')&&!/\w/.test(own[i+l.length]||''); });
+  if(m) el.title=m.desc||'No description';
+}));
+/* R = raising, C = conversion, M = maintenance: whichever word comes first in the description */
+function kindFlag(m){
+  const d=String((m&&m.desc)||''), found=[['R','Raising',/\brais(e|ed|ing)\b/i],['C','Conversion',/\bconver(t|ted|ting|sion)\b/i],['M','Maintenance',/\bmaint/i]]
+    .map(k=>({c:k[0],name:k[1],at:d.search(k[2])})).filter(k=>k.at>=0).sort((a,b)=>a.at-b.at)[0];
+  return found?' <span class="kflag k'+found.c+'" title="'+found.name+'" aria-label="'+found.name+'">'+found.c+'</span>':'';
+}
+/* seedlings (nursery) or plants (plantation): the count written in the description, else read from the matching task line */
+function seedCount(m){
+  const d=String((m&&m.desc)||'');
+  const nur=m.chapter==='01'||(m.chapter!=='02'&&/nurser/i.test(d)), pl=!nur&&(m.chapter==='02'||/plantation/i.test(d));
+  if(!nur&&!pl) return '';
+  const word=nur?'seedlings':'plants';
+  const hit=d.match(/(\d[\d,]*(?:\.\d+)?)\s*(lakhs?\s+)?(?:nos\b|seedlings\b|plants\b)/i);
+  if(hit) return Math.round(Number(hit[1].replace(/,/g,''))*(hit[2]?100000:1)).toLocaleString('en-IN')+' '+word;
+  const k=mKey(m), find=re=>tasks.find(t=>tKey(t)===k&&re.test(String(t.task))&&Number(t.qty)>0);
+  const t=find(nur?/bag filling/i:/excavation of .*pits?/i);
+  return t?Number(t.qty).toLocaleString('en-IN')+' '+(nur?'bags':'plants'):'';
+}
+const qtyTag=m=>{ const q=seedCount(m); return q?' <span class="kqty">'+esc(q)+'</span>':''; };
 function estRow(m){
   const k=mKey(m), n=tasks.filter(t=>tKey(t)===k).length, isOpen=openEsts.has(k);
   return '<div class="erow'+(cur.mode==='edit'&&cur.key===k?' active':'')+'">'+
     '<div class="ebar" data-etog="'+esc(k)+'" role="button" tabindex="0" aria-expanded="'+isOpen+'"><span class="caret" aria-hidden="true">'+(isOpen?'▾':'▸')+'</span>'+
-    '<div class="bandtxt"><span><b>'+esc(estiLabel(m))+'</b>'+wfChip(m)+'</span><small>'+esc((m.desc||'').slice(0,80))+(m.desc&&m.desc.length>80?'…':'')+'</small>'+(m.date?'<small>Date: '+esc(fmtDate(m.date))+'</small>':'')+(m.sdate?'<small>Sanctioned: '+esc(fmtDate(m.sdate))+'</small>':'')+'<small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+(expOf(m)?' · Expenditure Rs. '+fmt0(expOf(m).total)+' · Balance Rs. '+money(m.amount-expOf(m).total):'')+'</small></div>'+
+    '<div class="bandtxt"><span><b data-hov="'+esc(mKey(m))+'" tabindex="0">'+esc(estiLabel(m))+kindFlag(m)+qtyTag(m)+'</b>'+wfChip(m)+'</span><small>'+esc((m.desc||'').slice(0,80))+(m.desc&&m.desc.length>80?'…':'')+'</small>'+(m.date?'<small>Date: '+esc(fmtDate(m.date))+'</small>':'')+(m.sdate?'<small>Sanctioned: '+esc(fmtDate(m.sdate))+'</small>':'')+(periodText(m)?'<small>Implementation: '+esc(periodText(m))+'</small>':'')+'<small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+(expOf(m)?' · Expenditure Rs. '+fmt0(expOf(m).total)+' · Balance Rs. '+money(m.amount-expOf(m).total):'')+'</small></div>'+
     '<div class="row-actions"><button class="btn small" data-open="'+esc(k)+'" type="button">Open</button><button class="btn small" data-wf="'+esc(k)+'" type="button">Workflow</button>'+revBtn(k)+(isAdministrator()?'<button class="btn small" data-det="'+esc(k)+'" type="button">Sanction / chapter</button>':'')+'<button class="btn small danger" data-ask="'+esc(k)+'" type="button">Delete</button></div></div>'+
     '<div class="ebody"'+(isOpen?'':' hidden')+'>'+(isOpen?taskTable(k):'')+'</div></div>';
 }
@@ -2544,7 +2604,7 @@ function renderList(){
 /* the estimates of one scheme: estimate number and amount, each a chip that opens the estimate */
 function estChips(list){
   const l=list.slice().sort((a,b)=>String(a.type).localeCompare(String(b.type))||(Number(a.no)-Number(b.no))), shown=l.slice(0,10);
-  return '<span class="stats elist">'+shown.map(x=>'<button class="stat '+String(x.type).toLowerCase()+'" type="button" data-open="'+esc(mKey(x))+'" title="Open '+esc(estiLabel(x))+'"><b>'+esc(estiLabel(x))+'</b> <em>·</em> Rs. '+fmt0(x.amount)+'</button>').join('')+(l.length>shown.length?'<span class="stat zero">+'+(l.length-shown.length)+' more</span>':'')+'</span>';
+  return '<span class="stats elist">'+shown.map(x=>'<button class="stat '+String(x.type).toLowerCase()+'" type="button" data-open="'+esc(mKey(x))+'" ><b data-hov="'+esc(mKey(x))+'">'+esc(estiLabel(x))+kindFlag(x)+qtyTag(x)+'</b> <em>·</em> Rs. '+fmt0(x.amount)+'</button>').join('')+(l.length>shown.length?'<span class="stat zero">+'+(l.length-shown.length)+' more</span>':'')+'</span>';
 }
 /* DSO / RSO and scheme-wise counts and amounts of one chapter, shown as chips while the chapter is collapsed */
 function bandChips(g,isOpen){
@@ -2559,7 +2619,7 @@ function bandChips(g,isOpen){
     const boxes=kinds.map(t=>{ const q=o.t.get(t)||none, l=o.l.filter(x=>x.type===t).sort((a,b)=>String(a.year).localeCompare(String(b.year))||String(a.no).localeCompare(String(b.no),undefined,{numeric:true}));
       return '<span class="cbox t-'+esc(String(t).toLowerCase())+'"><span class="cbox-h"><b>No. of '+esc(t)+'s: '+q.n+'</b><span class="amt">Rs. '+fmt0(q.a)+'</span></span>'+expLine(o.l.filter(x=>x.type===t))+'<span class="cbox-l">'+
         (l.length?'<span class="crow" aria-hidden="true"><span>Estimate No.</span><span>Est. cost (Rs)</span><span>Expenditure (Rs)</span><span>Balance (Rs)</span></span>':'')+
-        (l.map(x=>'<button class="citem" type="button" data-open="'+esc(mKey(x))+'" title="Open '+esc(estiLabel(x))+'"><b>'+esc(estiLabel(x))+'</b>'+expCells(x)+'</button>').join('')||'<span class="cnone">No estimates</span>')+'</span></span>'; }).join('');
+        (l.map(x=>'<button class="citem" type="button" data-open="'+esc(mKey(x))+'" ><b data-hov="'+esc(mKey(x))+'">'+esc(estiLabel(x))+kindFlag(x)+qtyTag(x)+'</b>'+expCells(x)+'</button>').join('')||'<span class="cnone">No estimates</span>')+'</span></span>'; }).join('');
     return '<span class="scard"><span class="scard-h"><b>'+esc(k)+'</b><span class="scard-t"><span class="scnt">'+o.n+' estimate'+(o.n===1?'':'s')+'</span><span class="amt">Rs. '+fmt0(o.a)+'</span></span></span>'+schemeExp(o.l)+'<span class="cboxes">'+boxes+'</span></span>';
   }).join('');
   return '<span class="bandchips"'+(isOpen?' hidden':'')+'><span class="stats">'+types+'</span>'+schemes+'</span>';
@@ -2618,10 +2678,10 @@ function openEstimate(k){
   if(!can('read')) return deny('read');
   setView('new');
   logAct('Estimate','Read',estiLabel(m),'');
-  cur={mode:'edit',key:k,lines:tasks.filter(t=>tKey(t)===k).sort((a,b)=>a.slno-b.slno).map(t=>({custom:!allItems.some(i=>i.code===t.code),code:t.code,task:t.task,qty:t.qty,unit:t.unit,per:t.per,duration:t.duration||1,rate:t.rate,rateText:'',amount:t.amount}))};
+  cur={mode:'edit',key:k,lines:tasks.filter(t=>tKey(t)===k).sort((a,b)=>a.slno-b.slno).map(t=>({custom:!allItems.some(i=>i.code===t.code),code:t.code,task:t.task,qty:t.qty,unit:t.unit,per:t.per,duration:t.duration||1,rate:t.rate,rateText:'',amount:t.amount,...linePeriod(m.id,t.slno)}))};
   const ci=m.circle||(sheetRows('Org_master',5).find(r=>r[1]===m.division)||[])[0]||'';
   cascade(0,[ci,m.division,m.range,m.beat,m.vss],true);
-  $('fType').value=m.type; if(m.scheme) setSel('fScheme',m.scheme); setSel('fYear',m.year); $('fNo').value=m.no; $('fDate').value=m.date||''; $('fSanc').value=m.sdate||''; $('fDesc').value=m.desc;
+  $('fType').value=m.type; if(m.scheme) setSel('fScheme',m.scheme); setSel('fYear',m.year); $('fNo').value=m.no; $('fDate').value=m.date||''; $('fSanc').value=m.sdate||''; $('fFrom').value=m.from||''; $('fTo').value=m.to||''; $('fDesc').value=m.desc;
   if([...$('fChap').options].some(o=>o.value===m.chapter)) $('fChap').value=m.chapter;
   $('fEChap').value=m.chapter||'';
   $('modeTitle').textContent='Edit estimate '+estiLabel(m); $('modeNote').textContent='';
@@ -2629,7 +2689,7 @@ function openEstimate(k){
 }
 function newEstimate(){
   setView('new');
-  cur={mode:'new',lines:[]}; $('fNo').value=''; $('fDate').value=todayStr(); $('fSanc').value=''; $('fEChap').value=''; $('fDesc').value=''; $('fType').value='DSO'; $('fScheme').selectedIndex=0; $('fYear').value='2026-2027';
+  cur={mode:'new',lines:[]}; $('fNo').value=''; $('fDate').value=todayStr(); $('fSanc').value=''; $('fFrom').value=''; $('fTo').value=''; $('fEChap').value=''; $('fDesc').value=''; $('fType').value='DSO'; $('fScheme').selectedIndex=0; $('fYear').value='2026-2027';
   cascade(0,['','','','','']);
   $('modeTitle').textContent='New estimate'; $('modeNote').textContent=''; hush(); renderLines(); renderFsr(); renderList(); setFsr(true);
 }
@@ -2667,6 +2727,11 @@ function validate(){
   if(!no) return 'Enter Esti_no.';
   if(duplicate()) return 'An estimate with Esti_type '+$('fType').value+', Esti_no '+no+' and Year '+$('fYear').value+' already exists. Change one of them, or open the existing estimate from the list.';
   if(!cur.lines.length) return 'Pick at least one FSR item.';
+  { const a=$('fFrom').value, b=$('fTo').value; if(!a!==!b) return 'Enter both implementation months, or leave both empty.'; if(a&&b<a) return 'Implementation To month cannot be before From month.';
+    for(let n=0;n<cur.lines.length;n++){ const l=cur.lines[n], h='Line '+(n+1)+': ';
+      if(!l.from!==!l.to) return h+'enter both months, or leave both empty.';
+      if(l.from&&l.to<l.from) return h+'To month cannot be before From month.';
+      if(l.from&&a&&(l.from<a||l.to>b)) return h+'months must fall within the estimate implementation period.'; } }
   const nt=cur.lines.findIndex(l=>!String(l.task||'').trim()); if(nt>=0) return 'Line '+(nt+1)+' needs a task description.';
   const bad=cur.lines.findIndex(l=>!(Number(l.qty)>0)); if(bad>=0) return 'Enter a quantity for line '+(bad+1)+'.';
   const nr=cur.lines.findIndex(l=>!(Number(l.rate)>0)); if(nr>=0) return 'Line '+(nr+1)+' needs a rate.';
@@ -2677,9 +2742,9 @@ function validate(){
 $('prevBtn').onclick=()=>{
   const err=validate(); if(err){say(err,'err');return;} hush();
   const total=cur.lines.reduce((s,l)=>s+l.amount,0);
-  $('pvHead').innerHTML=[['Circle',$('fCircle').value],['Division',$('fDiv').value],['Range',$('fRange').value],['Beat',$('fBeat').value],['VSS',$('fVss').value],['Esti_type',$('fType').value],['Scheme',$('fScheme').value],['Year',$('fYear').value],['Date',fmtDate($('fDate').value)],['Sanction date',fmtDate($('fSanc').value)||'Not yet sanctioned'],['Esti_no',$('fNo').value.trim()],['Chapter',$('fChap').value],['Esti_description',$('fDesc').value||'-'],['Amount',fmt0(total)]].map(a=>'<div><span>'+a[0]+'</span>'+esc(a[1])+'</div>').join('');
-  $('pvBody').innerHTML=cur.lines.map((l,i)=>'<tr><td class="mono">'+(i+1)+'</td><td class="code">'+l.code+'</td><td>'+esc(l.task)+'</td><td class="num">'+l.qty+'</td><td>'+esc(l.unit)+'</td><td class="num">'+fmt(l.rate)+'</td><td class="num">'+l.per+'</td><td class="num">'+l.duration+'</td><td class="num mono">'+fmt0(l.amount)+'</td></tr>').join('');
-  $('pvTotal').textContent=fmt0(total); $('modal').hidden=false;
+  $('pvHead').innerHTML=[['Circle',$('fCircle').value],['Division',$('fDiv').value],['Range',$('fRange').value],['Beat',$('fBeat').value],['VSS',$('fVss').value],['Esti_type',$('fType').value],['Scheme',$('fScheme').value],['Year',$('fYear').value],['Date',fmtDate($('fDate').value)],['Sanction date',fmtDate($('fSanc').value)||'Not yet sanctioned'],['Esti_no',$('fNo').value.trim()],['Implementation period',periodText({from:$('fFrom').value,to:$('fTo').value})||'-'],['Chapter',$('fChap').value],['Esti_description',$('fDesc').value||'-'],['Amount',fmt0(total)]].map(a=>'<div><span>'+a[0]+'</span>'+esc(a[1])+'</div>').join('');
+  $('pvBody').innerHTML=cur.lines.map((l,i)=>'<tr><td class="mono">'+(i+1)+'</td><td class="code">'+l.code+'</td><td>'+esc(l.task)+'</td><td class="num">'+l.qty+'</td><td>'+esc(l.unit)+'</td><td class="num">'+fmt(l.rate)+'</td><td class="num">'+l.per+'</td><td class="num">'+l.duration+'</td><td>'+esc(periodText(l)||'-')+'</td><td class="num mono">'+fmt0(l.amount)+'</td></tr>').join('');
+  $('pvTotal').textContent=fmt0(total); $('pvFlow').innerHTML=flowHtml(cur.lines); $('modal').hidden=false;
 };
 $('pvBack').onclick=()=>{$('modal').hidden=true;};
 $('pvSave').onclick=async()=>{
@@ -2694,6 +2759,8 @@ $('pvSave').onclick=async()=>{
   let sancWarn='';
   try{ const sid=await db.saveEstimate(oldM?oldM.id:null,m,t), eid=(typeof sid==='number'||/^\d+$/.test(String(sid)))?sid:(oldM?oldM.id:null);
     if(!oldM&&eid&&WF_OK){ try{ await db.wfRegister(eid,user.name); }catch(e3){} }
+    { const a=$('fFrom').value, b=$('fTo').value, L=lineMonths(cur.lines), was=(oldM&&(PERIODS[String(oldM.id)]||{}).lines)||{};
+      if(eid&&db.periodSet&&(a!==((oldM&&oldM.from)||'')||b!==((oldM&&oldM.to)||'')||JSON.stringify(L)!==JSON.stringify(was))){ try{ await db.periodSet(eid,a,b,L); }catch(e4){ sancWarn+=' The implementation periods could not be stored ('+(e4.message||e4)+'). Run fsr_period_setup.sql in Supabase.'; } } }
     if(eid&&isAdministrator()&&(m.esti_sanction_date||(oldM&&oldM.sdate))){ try{ await db.setDetails(eid,m.esti_sanction_date,m.chapter); }catch(e2){ sancWarn=' The sanction date could not be stored ('+(e2.message||e2)+'). Run fsr_sanction_setup.sql in Supabase.'; } }
     await reloadEstimates(); }
   catch(e){ $('modal').hidden=true;
@@ -3174,7 +3241,16 @@ function setView(v){
   app.classList.remove('fsrwide'); const b=$('sideBtn'); b.setAttribute('aria-pressed','false'); b.title='Expand FSR sidebar'; b.setAttribute('aria-label','Expand FSR sidebar');
   syncNav(); window.scrollTo(0,0);
 }
+/* on the task-picking screens, say which estimate is being entered */
+function pickHeadSync(){
+  if($('app').dataset.view!=='pick') return;
+  const v=id=>$(id).value.trim();
+  const rows=[['Esti_type',v('fType')],['Esti_no',v('fNo')||'Not entered'],['Year',v('fYear')],['Scheme',v('fScheme')],['Division',v('fDiv')],['Range',v('fRange')],['Beat',v('fBeat')],['VSS',v('fVss')],['Date',fmtDate(v('fDate'))],['Implementation period',periodText({from:v('fFrom'),to:v('fTo')})],['Description',v('fDesc')]];
+  $('pickHead').innerHTML='<header><h2>'+esc($('modeTitle').textContent)+'</h2><span class="hdr-actions"><button class="btn small" type="button" data-editdet="1">Edit estimate details</button></span></header><div class="kv">'+rows.map(a=>'<div><span>'+a[0]+'</span>'+esc(a[1]||'-')+'</div>').join('')+'</div>';
+}
+$('pickHead').onclick=e=>{ if(e.target.closest('[data-editdet]')){ setFsr(false); setView('new'); } };
 function syncNav(){
+  pickHeadSync();
   const v=$('app').dataset.view, open=!$('app').classList.contains('nofsr');
   $('navNew').classList.toggle('active',v==='new'); $('navEst').classList.toggle('active',v==='est');
   $('navSearch').classList.toggle('active',v==='pick'&&open); $('navPick').classList.toggle('active',v==='pick'&&!open);
@@ -3263,7 +3339,7 @@ const todayStr=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toI
 const fmtDate=d=>d?String(d).slice(0,10).split('-').reverse().join('-'):'';
 function estSel(){
   const q=$('eQ').value.trim().toLowerCase(), ft=$('eFType').value, fs=$('eFScheme').value, fy=$('eFYear').value, fc=$('eFChap').value, fw=$('eFWf').value, so=$('eSort').value;
-  let a=masters.filter(m=>(!ft||m.type===ft)&&(!fs||m.scheme===fs)&&(!fy||m.year===fy)&&(!fc||(m.chapter||'')===(fc==='-'?'':fc))&&(!fw||(fw==='me'?wfMine(m):wfStage(m)===fw))&&(!q||[estiLabel(m),m.no,m.desc,m.scheme,chapName(m.chapter||''),m.division,m.range,m.beat,m.vss,m.year,fmtDate(m.date),fmtDate(m.sdate)].join(' ').toLowerCase().includes(q)));
+  let a=masters.filter(m=>(!ft||m.type===ft)&&(!fs||m.scheme===fs)&&(!fy||m.year===fy)&&(!fc||(m.chapter||'')===(fc==='-'?'':fc))&&(!fw||(fw==='me'?wfMine(m):wfStage(m)===fw))&&(!q||[estiLabel(m),m.no,m.desc,m.scheme,chapName(m.chapter||''),m.division,m.range,m.beat,m.vss,m.year,fmtDate(m.date),fmtDate(m.sdate),periodText(m)].join(' ').toLowerCase().includes(q)));
   const num=m=>{ const n=parseFloat(String(m.no).replace(/[^\d.]/g,'')); return isNaN(n)?0:n; };
   if(so==='recent') a=a.slice().reverse();
   else if(so==='no') a=a.slice().sort((x,y)=>x.type.localeCompare(y.type)||num(x)-num(y));
@@ -3277,9 +3353,9 @@ function estSel(){
 }
 const estActs=k=>'<div class="row-actions"><button class="btn small" data-open="'+esc(k)+'" type="button">Open</button><button class="btn small" data-wf="'+esc(k)+'" type="button">Workflow</button>'+revBtn(k)+(isAdministrator()?'<button class="btn small" data-det="'+esc(k)+'" type="button">Sanction / chapter</button>':'')+'<button class="btn small danger" data-ask="'+esc(k)+'" type="button">Delete</button></div>';
 const estCard=m=>{ const k=mKey(m), n=tasks.filter(t=>tKey(t)===k).length;
-  return '<div class="ecard'+(cur.mode==='edit'&&cur.key===k?' active':'')+'"><div class="ecard-top"><b>'+esc(estiLabel(m))+'</b>'+wfChip(m)+'<span class="tag">'+esc(m.year)+'</span></div><p class="ecard-desc">'+esc(m.desc||'No description')+'</p><small>'+esc(chapName(m.chapter||''))+'</small><small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+'</small>'+estActs(k)+'</div>'; };
+  return '<div class="ecard'+(cur.mode==='edit'&&cur.key===k?' active':'')+'"><div class="ecard-top"><b data-hov="'+esc(mKey(m))+'" tabindex="0">'+esc(estiLabel(m))+kindFlag(m)+qtyTag(m)+'</b>'+wfChip(m)+'<span class="tag">'+esc(m.year)+'</span></div><p class="ecard-desc">'+esc(m.desc||'No description')+'</p><small>'+esc(chapName(m.chapter||''))+'</small><small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+'</small>'+estActs(k)+'</div>'; };
 const estFull=m=>{ const k=mKey(m);
-  return '<div class="efull'+(cur.mode==='edit'&&cur.key===k?' active':'')+'"><div class="efull-head"><div><b>'+esc(estiLabel(m))+'</b>'+wfChip(m)+'<small>'+esc(chapName(m.chapter||''))+' · '+esc(m.scheme)+' · '+esc(m.year)+(m.date?' · '+esc(fmtDate(m.date)):'')+(m.sdate?' · Sanctioned '+esc(fmtDate(m.sdate)):'')+' · Rs. '+fmt0(m.amount)+(expOf(m)?' · Expenditure Rs. '+fmt0(expOf(m).total)+' · Balance Rs. '+money(m.amount-expOf(m).total):'')+'</small></div>'+estActs(k)+'</div><p class="efull-desc">'+esc(m.desc||'')+'</p>'+taskTable(k,true)+'</div>'; };
+  return '<div class="efull'+(cur.mode==='edit'&&cur.key===k?' active':'')+'"><div class="efull-head"><div><b data-hov="'+esc(mKey(m))+'" tabindex="0">'+esc(estiLabel(m))+kindFlag(m)+qtyTag(m)+'</b>'+wfChip(m)+'<small>'+esc(chapName(m.chapter||''))+' · '+esc(m.scheme)+' · '+esc(m.year)+(m.date?' · '+esc(fmtDate(m.date)):'')+(m.sdate?' · Sanctioned '+esc(fmtDate(m.sdate)):'')+(periodText(m)?' · '+esc(periodText(m)):'')+' · Rs. '+fmt0(m.amount)+(expOf(m)?' · Expenditure Rs. '+fmt0(expOf(m).total)+' · Balance Rs. '+money(m.amount-expOf(m).total):'')+'</small></div>'+estActs(k)+'</div><p class="efull-desc">'+esc(m.desc||'')+'</p>'+taskTable(k,true)+'</div>'; };
 $('sbClose').onclick=()=>setSb(true); $('sbOpen').onclick=()=>setSb(false); $('sbBack').onclick=()=>setSb(true);
 $('userBtn').onclick=e=>{ e.stopPropagation(); const m=$('userMenu'); m.hidden=!m.hidden; $('userBtn').setAttribute('aria-expanded',m.hidden?'false':'true'); };
 document.addEventListener('click',e=>{ if(!$('userMenu').hidden&&!e.target.closest('.side-foot')){ $('userMenu').hidden=true; $('userBtn').setAttribute('aria-expanded','false'); } });

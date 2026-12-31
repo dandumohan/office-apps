@@ -5915,10 +5915,33 @@ async function fpSetNew(e) {
 /* ===== Sign-in approval by number matching =====
    New device: shows a number and waits. Trusted device: "Trying to sign in?" - Yes, match number - tap the same number among three. */
 const LA_ID = (() => { try { let d = localStorage.getItem('plantDeviceId'); if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : 'd' + Date.now() + Math.random().toString(36).slice(2)); localStorage.setItem('plantDeviceId', d); } return d; } catch (e) { return 'nols-' + Math.random().toString(36).slice(2, 12); } })();
+/* ---- make and model of the device, as far as the browser reports it ---- */
+function laMake(model, ua) {
+    if (/iPhone|iPad|iPod|Macintosh/.test(ua)) return 'Apple';
+    const rules = [[/^(SM-|GT-|Galaxy)|SAMSUNG/i, 'Samsung'], [/^(Redmi|POCO|Mi |M2\d{3}|2\d{3}[0-9A-Z]{4,})/i, 'Xiaomi'], [/^RMX/i, 'realme'], [/^CPH/i, 'OPPO / OnePlus'],
+        [/^(ONEPLUS|IN20|KB20|LE21|NE22)/i, 'OnePlus'], [/^(vivo|V\d{4})/i, 'vivo'], [/^I\d{4}$/, 'iQOO'], [/^Pixel/i, 'Google'], [/^(moto|XT\d)/i, 'Motorola'],
+        [/^(Nokia|TA-\d)/i, 'Nokia'], [/^Infinix/i, 'Infinix'], [/^TECNO/i, 'Tecno'], [/^LAVA/i, 'Lava']];
+    const hit = rules.find(r => r[0].test(model));
+    return hit ? hit[1] : '';
+}
+let laHw = { make: '', model: '' };
+const laHwReady = (async () => {
+    const ua = navigator.userAgent; let model = '';
+    try { if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) model = (await navigator.userAgentData.getHighEntropyValues(['model'])).model || ''; } catch (e) { /* not reported */ }
+    if (!model) { const m = /Android [^;)]*; ([^;)]+?)(?: Build\/[^;)]*)?[;)]/.exec(ua); if (m && m[1] !== 'K' && !/^(wv|Mobile|rv:)/.test(m[1])) model = m[1]; }
+    if (!model) { const a = /iPhone|iPad|iPod/.exec(ua); if (a) model = a[0]; }
+    laHw = { make: laMake(model, ua), model: model.slice(0, 60) };
+})();
+// "Samsung SM-A525F"; the make is not repeated when the model already starts with it
+const laHwText = (make, model) => { make = make || ''; model = model || ''; return make && model.toLowerCase().startsWith(make.toLowerCase()) ? model : [make, model].filter(Boolean).join(' '); };
+async function laHwSave() {
+    try { await laHwReady; await sb.rpc('plantation_device_info_save', { p_device: LA_ID, p_make: laHw.make, p_model: laHw.model }); } catch (e) { /* never blocks sign-in */ }
+}
 function laLabel() {
     const u = navigator.userAgent, b = /Edg\//.test(u) ? 'Edge' : /OPR\/|Opera/.test(u) ? 'Opera' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Browser';
     const o = /Android/.test(u) ? 'Android' : /iPhone|iPad|iPod/.test(u) ? 'iPhone / iPad' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'device';
-    return b + ' on ' + o + ' (Plantation)';
+    const hw = laHwText(laHw.make, laHw.model);
+    return b + ' on ' + o + (hw ? ' - ' + hw : '') + ' (Plantation)';
 }
 const laZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } };
 const laEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -5935,6 +5958,7 @@ async function laGate() {
     // switched off by an administrator? Only a clear "false" skips the approval; anything else keeps it on
     const sw = await sb.rpc('plantation_approval_enabled');
     if (!sw.error && sw.data === false) return true;
+    await laHwReady;
     const r = await sb.rpc('plantation_device_check', { p_device: LA_ID, p_label: laLabel(), p_near: laZone() });
     if (r.error) { if (laMissing(r.error)) { console.warn('Login approval is not installed (plantation_login_approval.sql).'); return true; } throw new Error(r.error.message); }
     const d = r.data || {}; if (d.state !== 'challenge') return true;
@@ -5962,7 +5986,7 @@ async function laGate() {
         try { ok = await laGate(); } catch (e) { laHide(); alert('Could not verify this device: ' + ((e && e.message) || e)); }
         if (!ok) { try { await sb.auth.signOut(); } catch (e) { /* ignore */ } return; }
     }
-    const r = await en1.apply(this, arguments); laStartWatch(); return r;
+    const r = await en1.apply(this, arguments); laHwSave(); laStartWatch(); return r;
 }; }
 
 /* ---- the trusted device that approves ---- */
@@ -6003,7 +6027,8 @@ async function laAnswer(c, choice, allow) {
     const sec = document.createElement('section'); sec.className = 'bg-white border rounded-xl p-4'; sec.id = 'laSection';
     sec.innerHTML = '<h2 class="text-lg font-bold text-green-900">Sign-in approval (trusted devices)</h2><p class="text-xs text-gray-500" style="margin-bottom:8px">A person signing in on a new device must approve it by matching a number on a device that is already trusted. If someone has lost every trusted device, reset them here: their next sign-in becomes the first trusted device.</p>'
         + '<label class="text-sm font-semibold" style="display:flex;align-items:center;gap:8px;margin-bottom:4px;cursor:pointer"><input id="laOn" type="checkbox" disabled onchange="laSwitchSave()"> Require sign-in approval for all users</label><p id="laSwMsg" class="text-sm" style="min-height:1.2em;margin-bottom:10px"></p>'
-        + '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="laEmail" type="email" placeholder="user email" class="p-2.5 border rounded-lg bg-white text-sm" style="flex:1;min-width:220px"><button type="button" onclick="laReset()" class="rounded-lg text-white text-sm font-semibold" style="background:#b45309;padding:8px 16px">Reset trusted devices</button></div><p id="laAdmMsg" class="text-sm" style="min-height:1.2em;margin-top:6px"></p>';
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="laEmail" type="email" placeholder="user email" class="p-2.5 border rounded-lg bg-white text-sm" style="flex:1;min-width:220px"><button type="button" onclick="laReset()" class="rounded-lg text-white text-sm font-semibold" style="background:#b45309;padding:8px 16px">Reset trusted devices</button></div><p id="laAdmMsg" class="text-sm" style="min-height:1.2em;margin-top:6px"></p>'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px"><b class="text-green-900">Registered devices, user wise</b><div style="display:flex;gap:8px"><input id="laFind" type="search" placeholder="Search user or device" class="p-2 border rounded-lg bg-white text-sm" oninput="laDevDraw()"><button type="button" class="rp-btn" onclick="laDevLoad()">Refresh</button></div></div><p id="laDevMsg" class="text-sm" style="min-height:1.2em;margin-top:4px"></p><div id="laDevList" style="overflow:auto;max-height:420px"></div>';
     form.closest('section').insertAdjacentElement('beforebegin', sec);
 })();
 function laSwitchShow(d) {
@@ -6025,13 +6050,45 @@ async function laSwitchSave() {
     if (r.error) { box.checked = !on; box.disabled = false; return admSay('laSwMsg', 'Not saved: ' + r.error.message, true); }
     laSwitchShow(r.data || { enabled: on });
 }
-{ const a0 = admInit; admInit = async function () { if (me.admin) laSwitchLoad(); return a0.apply(this, arguments); }; }
+{ const a0 = admInit; admInit = async function () { if (me.admin) { laSwitchLoad(); laDevLoad(); } return a0.apply(this, arguments); }; }
 async function laReset() {
     const em = document.getElementById('laEmail').value.trim(); if (!em) return admSay('laAdmMsg', 'Enter the email.', true);
     if (!confirm('Forget all trusted devices of ' + em + '?')) return;
     const r = await sb.rpc('plantation_devices_reset', { p_email: em });
     admSay('laAdmMsg', r.error ? r.error.message : r.data + ' trusted device(s) removed for ' + em + '.', !!r.error);
+    if (!r.error) laDevLoad();
 }
+
+/* ---- Admin: registered devices of every user ---- */
+let laDevs = null, laUsers = [];
+async function laDevLoad() {
+    if (!me.admin || !document.getElementById('laDevList')) return;
+    admSay('laDevMsg', 'Loading...');
+    const [d, u] = await Promise.all([sb.rpc('plantation_devices_list'), sb.rpc('plantation_user_list')]);
+    if (d.error) {
+        laDevs = null; laDevDraw();
+        return admSay('laDevMsg', /PGRST202|could not find the function/i.test((d.error.message || '') + (d.error.code || '')) ? 'To see this list, run plantation_device_list.sql in Supabase.' : 'Could not load the devices: ' + d.error.message, true);
+    }
+    laDevs = Array.isArray(d.data) ? d.data : []; laUsers = u.error ? [] : (u.data || []);
+    admSay('laDevMsg', u.error ? 'User names could not be loaded; only users with a device are listed.' : '', !!u.error); laDevDraw();
+}
+function laDevDraw() {
+    const box = document.getElementById('laDevList'); if (!box) return;
+    if (!laDevs) { box.innerHTML = ''; return; }
+    const users = new Map(laUsers.map(u => [String(u.email).toLowerCase(), { email: u.email, name: u.name, list: [] }]));
+    laDevs.forEach(x => { const k = String(x.email || '(unknown user)').toLowerCase(); if (!users.has(k)) users.set(k, { email: x.email || '(unknown user)', name: '', list: [] }); users.get(k).list.push(x); });
+    const q = document.getElementById('laFind').value.trim().toLowerCase();
+    const shown = [...users.values()].filter(u => !q || [u.email, u.name, ...u.list.map(x => x.label + ' ' + laHwText(x.make, x.model))].join(' ').toLowerCase().includes(q))
+        .sort((a, b) => String(a.name || a.email).localeCompare(String(b.name || b.email)));
+    const at = v => v ? laEsc(new Date(v).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })) : '-';
+    const who = u => `<b>${laEsc(u.name || u.email)}</b>${u.name ? '<br><span class="text-xs text-gray-500">' + laEsc(u.email) + '</span>' : ''}<br><span class="text-xs">${u.list.length} device(s)</span>`;
+    box.innerHTML = `<table class="rp-plain w-full text-sm"><thead><tr><th>User</th><th>Device</th><th>Make / model</th><th>Time zone</th><th>Registered</th><th>Last used</th><th></th></tr></thead><tbody>${shown.map(u => {
+        const reset = u.list.length ? `<td rowspan="${u.list.length}"><button type="button" class="rp-link" data-em="${laEsc(u.email)}" onclick="laDevReset(this)">Reset all</button></td>` : '';
+        if (!u.list.length) return `<tr><td>${who(u)}</td><td colspan="6" class="text-gray-500">No trusted device</td></tr>`;
+        return u.list.map((x, i) => `<tr>${i ? '' : `<td rowspan="${u.list.length}">${who(u)}</td>`}<td>${laEsc(x.label || 'Unknown device')}${x.hint ? ' <span class="text-xs text-gray-500">#' + laEsc(x.hint) + '</span>' : ''}${x.hint && LA_ID.startsWith(x.hint) ? ' <span class="adm-badge">This device</span>' : ''}</td><td>${laEsc(laHwText(x.make, x.model) || '-')}</td><td>${laEsc(x.zone || '-')}</td><td>${at(x.added)}</td><td>${at(x.last_used)}</td>${i ? '' : reset}</tr>`).join('');
+    }).join('') || '<tr><td colspan="7">No users found.</td></tr>'}</tbody></table>`;
+}
+function laDevReset(btn) { document.getElementById('laEmail').value = btn.dataset.em; laReset(); }
 </script>
 <style id="mtabCss">
 .mt-wrap{--ma:#14532d;--ml:#f0fdf4;--mb:#d1fae5}
@@ -6298,7 +6355,7 @@ function asShowEl(el) { const s = el && el.closest && el.closest('#admScroll sec
 </style>
 <style>
 .sv-back{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:150;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px}
-.sv-box{background:#fff;border-radius:14px;width:100%;max-width:760px;margin:auto;padding:16px;border-top:4px solid #15803d}
+.sv-box{background:#fff;border-radius:14px;width:100%;max-width:960px;margin:auto;padding:16px;border-top:4px solid #15803d}
 .sv-box .loc-tbl{min-width:0;width:100%}
 .sv-btn{color:#15803d;font-weight:700;font-size:.78rem;padding:4px;white-space:nowrap}
 </style>
@@ -6312,6 +6369,14 @@ const svNorm = v => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase();
 const svKey = r => [r.department, svNorm(r.range_name), svNorm(r.location)].join('|');
 const svPct = (alive, planted) => planted > 0 ? (alive * 100 / planted).toFixed(1) + '%' : '-';
 const svNum = n => Number(n || 0).toLocaleString('en-IN');
+const svDim = v => v === null || v === undefined || v === '' ? '-' : String(Number(v));
+// age on the inspection date, in completed years and months
+function svAge(from, to) {
+    if (!from || !to || to < from) return '-';
+    const [y1, m1, d1] = from.split('-').map(Number), [y2, m2, d2] = to.split('-').map(Number);
+    const m = (y2 - y1) * 12 + m2 - m1 - (d2 < d1 ? 1 : 0);
+    return (m >= 12 ? Math.floor(m / 12) + ' y ' : '') + (m % 12) + ' m';
+}
 const svHistory = key => svData.filter(x => svKey(x) === key).sort((a, b) => b.inspected_on.localeCompare(a.inspected_on));
 async function svLoad() {
     const all = [];
@@ -6343,12 +6408,18 @@ function svShow(loc) {
         <form id="svForm" onsubmit="svSave(event)">
             <b id="svTitle" class="text-green-900"></b>
             <div class="loc-row2">
-                <div><label class="loc-lb">Inspection date</label><input type="date" id="svDate" required class="loc-in"></div>
+                <div><label class="loc-lb">Inspection date</label><input type="date" id="svDate" required class="loc-in" onchange="svCalc()"></div>
                 <div><label class="loc-lb">Inspected by</label><input id="svBy" class="loc-in"></div>
                 <div><label class="loc-lb">Seedlings planted</label><input type="number" id="svPlanted" min="1" step="1" required class="loc-in" oninput="svCalc()"></div>
                 <div><label class="loc-lb">Seedlings surviving</label><input type="number" id="svAlive" min="0" step="1" required class="loc-in" oninput="svCalc()"></div>
             </div>
             <p id="svRate" class="text-sm font-semibold text-green-900" style="margin-top:6px"></p>
+            <div class="loc-row2">
+                <div><label class="loc-lb">Date of planting</label><input type="date" id="svPlantedOn" class="loc-in" onchange="svCalc()"></div>
+                <div><label class="loc-lb">Age of plantation</label><input id="svAge" class="loc-in" readonly style="background:#f3f4f6"></div>
+                <div><label class="loc-lb">Average height (m)</label><input type="number" id="svHeight" min="0" step="0.01" class="loc-in"></div>
+                <div><label class="loc-lb">Average girth (cm)</label><input type="number" id="svGirth" min="0" step="0.1" class="loc-in"></div>
+            </div>
             <label class="loc-lb">Cause of casualties</label><input id="svCause" class="loc-in" placeholder="e.g. drought, grazing, fire">
             <label class="loc-lb">Remarks</label><input id="svRemarks" class="loc-in">
             <p id="svMsg" class="loc-sub" style="min-height:1.2em;margin-top:6px"></p>
@@ -6357,6 +6428,7 @@ function svShow(loc) {
     document.body.appendChild(d); svReset(); svDrawList();
 }
 function svCalc() {
+    const age = svAge(locV('svPlantedOn'), locV('svDate')); locSet('svAge', age === '-' ? '' : age);
     const p = Number(locV('svPlanted')), a = locV('svAlive');
     document.getElementById('svRate').textContent = p > 0 && a !== '' ? (Number(a) > p ? 'Surviving cannot be more than planted.' : `Survival ${svPct(Number(a), p)} · casualties ${svNum(p - Number(a))}`) : '';
 }
@@ -6365,6 +6437,7 @@ function svReset() {
     form.classList.toggle('hidden', !!svError || !(me.can.A || me.can.E));
     locSet('svDate', new Date().toLocaleDateString('en-CA')); document.getElementById('svDate').max = new Date().toLocaleDateString('en-CA');
     locSet('svPlanted', svOpenLoc.seedlings || ''); locSet('svBy', me.name || '');
+    const prev = svHistory(svKey(svOpenLoc)).find(x => x.planted_on); locSet('svPlantedOn', prev ? prev.planted_on : '');
     document.getElementById('svTitle').textContent = 'Add inspection';
     document.getElementById('svSaveBtn').disabled = !me.can.A; document.getElementById('svCancel').classList.add('hidden');
     document.getElementById('svMsg').textContent = ''; svCalc();
@@ -6374,12 +6447,13 @@ function svDrawList() {
     if (svError) { box.innerHTML = svErrorHtml(); return; }
     const h = svHistory(svKey(svOpenLoc));
     box.innerHTML = !h.length ? '<p class="loc-sub">No inspection recorded yet.</p>'
-        : `<div class="loc-wrap"><table class="loc-tbl"><thead><tr><th>Date</th><th class="n">Planted</th><th class="n">Surviving</th><th class="n">Survival</th><th>Inspected by</th><th>Cause / remarks</th><th></th></tr></thead><tbody>${h.map(x => `<tr><td style="white-space:nowrap">${locDMY(x.inspected_on)}</td><td class="n">${svNum(x.planted)}</td><td class="n">${svNum(x.surviving)}</td><td class="n"><b>${svPct(x.surviving, x.planted)}</b></td><td>${rptEsc(x.inspected_by || '')}</td><td>${[x.cause, x.remarks].filter(Boolean).map(rptEsc).join(' · ')}</td><td style="white-space:nowrap">${me.can.E ? `<button type="button" class="text-blue-600 p-1" title="Edit" onclick="svEdit('${x.id}')"><i class="fas fa-edit"></i></button>` : ''}${me.can.D ? `<button type="button" class="text-red-600 p-1" title="Delete" onclick="svDelete('${x.id}')"><i class="fas fa-trash"></i></button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+        : `<div class="loc-wrap"><table class="loc-tbl"><thead><tr><th>Date</th><th class="n">Planted</th><th class="n">Surviving</th><th class="n">Survival</th><th>Age</th><th class="n">Height (m)</th><th class="n">Girth (cm)</th><th>Inspected by</th><th>Cause / remarks</th><th></th></tr></thead><tbody>${h.map(x => `<tr><td style="white-space:nowrap">${locDMY(x.inspected_on)}</td><td class="n">${svNum(x.planted)}</td><td class="n">${svNum(x.surviving)}</td><td class="n"><b>${svPct(x.surviving, x.planted)}</b></td><td style="white-space:nowrap">${svAge(x.planted_on, x.inspected_on)}</td><td class="n">${svDim(x.height_m)}</td><td class="n">${svDim(x.girth_cm)}</td><td>${rptEsc(x.inspected_by || '')}</td><td>${[x.cause, x.remarks].filter(Boolean).map(rptEsc).join(' · ')}</td><td style="white-space:nowrap">${me.can.E ? `<button type="button" class="text-blue-600 p-1" title="Edit" onclick="svEdit('${x.id}')"><i class="fas fa-edit"></i></button>` : ''}${me.can.D ? `<button type="button" class="text-red-600 p-1" title="Delete" onclick="svDelete('${x.id}')"><i class="fas fa-trash"></i></button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function svEdit(id) {
     const x = svData.find(v => String(v.id) === id); if (!x || !me.can.E) return;
     svReset(); svEditing = x.id;
     locSet('svDate', x.inspected_on); locSet('svBy', x.inspected_by); locSet('svPlanted', x.planted); locSet('svAlive', x.surviving); locSet('svCause', x.cause); locSet('svRemarks', x.remarks);
+    locSet('svPlantedOn', x.planted_on); locSet('svHeight', x.height_m); locSet('svGirth', x.girth_cm);
     document.getElementById('svTitle').textContent = 'Edit inspection'; document.getElementById('svSaveBtn').disabled = false;
     document.getElementById('svCancel').classList.remove('hidden'); svCalc();
 }
@@ -6390,14 +6464,17 @@ async function svSave(e) {
     const planted = Number(locV('svPlanted')), alive = Number(locV('svAlive'));
     if (!Number.isInteger(planted) || planted < 1 || !Number.isInteger(alive) || alive < 0) return msg('Enter whole numbers.');
     if (alive > planted) return msg('Surviving cannot be more than planted.');
-    const row = { inspected_on: locV('svDate'), inspected_by: locV('svBy').trim(), planted, surviving: alive, cause: locV('svCause').trim(), remarks: locV('svRemarks').trim() };
+    const dim = id => locV(id) === '' ? null : Number(locV(id)), plantedOn = locV('svPlantedOn') || null;
+    if (plantedOn && plantedOn > locV('svDate')) return msg('Date of planting cannot be after the inspection date.');
+    if (dim('svHeight') < 0 || dim('svGirth') < 0) return msg('Height and girth cannot be negative.');
+    const row = { planted_on: plantedOn, height_m: dim('svHeight'), girth_cm: dim('svGirth'), inspected_on: locV('svDate'), inspected_by: locV('svBy').trim(), planted, surviving: alive, cause: locV('svCause').trim(), remarks: locV('svRemarks').trim() };
     const btn = document.getElementById('svSaveBtn'); btn.disabled = true;
     const loc = svOpenLoc;
     const r = await (svEditing ? sb.from(SV_TABLE).update(row).eq('id', svEditing).select('id')
         : sb.from(SV_TABLE).insert(Object.assign({ department: loc.department, range_name: loc.range_name, location: loc.location }, row)).select('id'));
     if (r.error || !(r.data || []).length) {
         btn.disabled = false;
-        return msg(!r.error ? 'Not saved: you may not have permission for this department.' : /duplicate|unique/i.test(r.error.message) ? 'An inspection on this date is already recorded. Edit that one.' : 'Could not save: ' + r.error.message);
+        return msg(!r.error ? 'Not saved: you may not have permission for this department.' : /duplicate|unique/i.test(r.error.message) ? 'An inspection on this date is already recorded. Edit that one.' : /planted_on|height_m|girth_cm/.test(r.error.message) ? 'Run the updated plantation_survival.sql in Supabase, then save again.' : 'Could not save: ' + r.error.message);
     }
     await svLoad(); if (svOpenLoc === loc) { svReset(); svDrawList(); } locRender();
 }
@@ -6427,15 +6504,15 @@ function svHtml(rows) {
     const line = (name, t, b) => `<tr${b ? ' style="font-weight:700"' : ''}><td>${rptEsc(name)}</td><td class="n">${t.n}</td><td class="n">${t.i}</td><td class="n">${svNum(t.p)}</td><td class="n">${svNum(t.a)}</td><td class="n">${svPct(t.a, t.p)}</td></tr>`;
     return `<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="loc-btn ghost" onclick="svExport()">Export survival (CSV)</button></div>
         <div class="loc-wrap"><table class="loc-tbl"><thead><tr><th>Department</th><th class="n">Locations</th><th class="n">Inspected</th><th class="n">Planted (inspected)</th><th class="n">Surviving</th><th class="n">Survival</th></tr></thead><tbody>${Object.keys(by).map(d => line(d, tot(by[d]))).join('')}${line('Total', tot(svRows), true)}</tbody></table></div>
-        <div class="loc-wrap" style="margin-top:12px"><table class="loc-tbl"><thead><tr><th>Department</th><th>Location</th><th>Range</th><th>Last inspected</th><th class="n">Planted</th><th class="n">Surviving</th><th class="n">Survival</th><th>Cause</th><th></th></tr></thead><tbody>${svRows.map((x, i) => `<tr><td>${rptEsc(x.r.department)}</td><td><b>${rptEsc(x.r.location)}</b></td><td>${rptEsc(x.r.range_name || '')}</td>${x.last ? `<td>${locDMY(x.last.inspected_on)}</td><td class="n">${svNum(x.last.planted)}</td><td class="n">${svNum(x.last.surviving)}</td><td class="n"><b>${svPct(x.last.surviving, x.last.planted)}</b></td><td>${rptEsc(x.last.cause || '')}</td>` : '<td colspan="5" style="color:#9ca3af">Not inspected</td>'}<td><button type="button" class="sv-btn" onclick="svRowOpen(${i})"><i class="fas fa-seedling"></i> Record</button></td></tr>`).join('')}</tbody></table></div>`;
+        <div class="loc-wrap" style="margin-top:12px"><table class="loc-tbl"><thead><tr><th>Department</th><th>Location</th><th>Range</th><th>Last inspected</th><th class="n">Planted</th><th class="n">Surviving</th><th class="n">Survival</th><th>Age</th><th class="n">Height (m)</th><th class="n">Girth (cm)</th><th>Cause</th><th></th></tr></thead><tbody>${svRows.map((x, i) => `<tr><td>${rptEsc(x.r.department)}</td><td><b>${rptEsc(x.r.location)}</b></td><td>${rptEsc(x.r.range_name || '')}</td>${x.last ? `<td>${locDMY(x.last.inspected_on)}</td><td class="n">${svNum(x.last.planted)}</td><td class="n">${svNum(x.last.surviving)}</td><td class="n"><b>${svPct(x.last.surviving, x.last.planted)}</b></td><td style="white-space:nowrap">${svAge(x.last.planted_on, x.last.inspected_on)}</td><td class="n">${svDim(x.last.height_m)}</td><td class="n">${svDim(x.last.girth_cm)}</td><td>${rptEsc(x.last.cause || '')}</td>` : '<td colspan="8" style="color:#9ca3af">Not inspected</td>'}<td><button type="button" class="sv-btn" onclick="svRowOpen(${i})"><i class="fas fa-seedling"></i> Record</button></td></tr>`).join('')}</tbody></table></div>`;
 }
 function svRowOpen(i) { const x = svRows[i]; if (x) svShow({ department: x.r.department, range_name: x.r.range_name || '', location: x.r.location, seedlings: x.r.seedlings || (x.last && x.last.planted) }); }
 function svExport() {
     // a leading = + - @ would be run as a formula by Excel
     const q = v => { let s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-    const head = ['Department', 'Range', 'Location', 'Inspection date', 'Planted', 'Surviving', 'Survival %', 'Inspected by', 'Cause of casualties', 'Remarks'];
+    const head = ['Department', 'Range', 'Location', 'Inspection date', 'Planted', 'Surviving', 'Survival %', 'Inspected by', 'Cause of casualties', 'Remarks', 'Date of planting', 'Age', 'Average height (m)', 'Average girth (cm)'];
     const lines = [];
-    svRows.forEach(x => { const h = svHistory(svKey(x.r)); (h.length ? h : [null]).forEach(v => lines.push([x.r.department, x.r.range_name, x.r.location].concat(v ? [locDMY(v.inspected_on), v.planted, v.surviving, (v.surviving * 100 / v.planted).toFixed(1), v.inspected_by, v.cause, v.remarks] : ['Not inspected']))); });
+    svRows.forEach(x => { const h = svHistory(svKey(x.r)); (h.length ? h : [null]).forEach(v => lines.push([x.r.department, x.r.range_name, x.r.location].concat(v ? [locDMY(v.inspected_on), v.planted, v.surviving, (v.surviving * 100 / v.planted).toFixed(1), v.inspected_by, v.cause, v.remarks, v.planted_on ? locDMY(v.planted_on) : '', v.planted_on ? svAge(v.planted_on, v.inspected_on) : '', v.height_m, v.girth_cm] : ['Not inspected']))); });
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [head, ...lines].map(l => l.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = 'Plantation survival ' + new Date().toLocaleDateString('en-CA') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }

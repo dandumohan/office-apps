@@ -868,9 +868,18 @@ img,svg,video{max-width:100%}
 .bandchips .citem>span.over{color:var(--bad);font-weight:700}
 @media (max-width:520px){.bandchips .citem,.bandchips .crow{gap:4px;font-size:10px;padding-left:6px;padding-right:6px}}
 [data-hov]{cursor:help;text-decoration:underline dotted}
-.kflag{display:inline-block;min-width:18px;padding:0 5px;border-radius:4px;border:1px solid currentColor;font-size:11px;font-weight:700;text-align:center;vertical-align:middle}
-.kR{color:var(--ok)}.kC{color:var(--warn)}.kM{color:var(--accent)}
+.kflag{display:inline-block;min-width:22px;padding:1px 8px;border-radius:999px;color:#fff;font-size:11px;font-weight:700;line-height:16px;text-align:center;vertical-align:middle;-webkit-print-color-adjust:exact}
+.kflag.kR{background:#2e7d32}.kflag.kC{background:#b45309}.kflag.kM{background:#1d4ed8}
 .kqty{display:inline-block;font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+@media print{.kflag{display:none!important}}
+.wfcol{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}
+.wfchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.wfchips:empty{display:none}
+.ecard-top{flex-wrap:wrap}.ecard-top .wfchips{margin-left:auto}
+/* rows: status chips level with the estimate number, action buttons underneath */
+.wfcol{align-self:flex-start;margin-left:auto;padding-top:0}
+/* status chips on the first line, action buttons on the fourth */
+.bandbar:has(>.wfcol){align-items:flex-start}
+.wfcol>.wfchips:not(:empty){min-height:56px;align-content:flex-start;align-items:flex-start}
 </style>
 
 </head>
@@ -2497,7 +2506,7 @@ function schemeBands(c,g){
   return [...by.keys()].sort((a,b)=>a.localeCompare(b)).map(k=>{
     const l=by.get(k), key=(c||'-')+'|'+k, open=(seeScheme(key),!closedSchemes.has(key)), sum=l.reduce((s,m)=>s+m.amount,0);
     const ty=t=>{ const x=l.filter(m=>m.type===t); return x.length?'<span class="stat '+t.toLowerCase()+'"><b>No. of '+t+'s:</b> '+x.length+' <em>\u00b7</em> Rs. '+fmt0(x.reduce((s,m)=>s+m.amount,0))+'</span>':''; };
-    return '<div class="sband"><div class="sbar" data-stog="'+esc(key)+'" role="button" tabindex="0" aria-expanded="'+open+'"><span class="caret" aria-hidden="true">'+(open?'\u25be':'\u25b8')+'</span><b>'+esc(k)+'</b><small>'+l.length+' estimate'+(l.length===1?'':'s')+' \u00b7 Rs. '+fmt0(sum)+'</small><span class="stats">'+ty('DSO')+ty('RSO')+ty('CSO')+'</span></div><div class="sbody"'+(open?'':' hidden')+'>'+typeBoxes(l)+'</div></div>';
+    return '<div class="sband"><div class="sbar" data-stog="'+esc(key)+'" role="button" tabindex="0" aria-expanded="'+open+'"><span class="caret" aria-hidden="true">'+(open?'\u25be':'\u25b8')+'</span><b>'+esc(k)+'</b><small>'+l.length+' estimate'+(l.length===1?'':'s')+' \u00b7 Rs. '+fmt0(sum)+'</small><span class="stats">'+ty('DSO')+ty('RSO')+ty('CSO')+flagStats(l)+'</span></div><div class="sbody"'+(open?'':' hidden')+'>'+typeBoxes(l)+'</div></div>';
   }).join('');
 }
 /* expand or collapse everything inside one chapter: its scheme bands and the task tables of its estimates */
@@ -2520,7 +2529,7 @@ function taskTable(k,full){
   const cells=(amt,spent)=>ex?'<td class="num mono">'+money(spent)+'</td><td class="num mono"'+(amt-spent<0?' style="color:var(--bad)"':'')+'>'+money(amt-spent)+'</td>':'';
   const bySl=t=>{ if(!ex||used.has(t.slno)) return 0; used.add(t.slno); return ex.task.get(t.slno)||0; };
   const bar=db.expList?'<div class="expbar"><button class="btn small" type="button" data-exref="1">Get latest expenditure</button><small>'+(ex?'As of '+esc(EXPD.at.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}))+(EXPD.warn?'. '+esc(EXPD.warn):''):esc(EXPD.err?'Could not get expenditure: '+EXPD.err:'Expenditure not loaded yet'))+'</small></div>':'';
-  const det=m?'<h4>Estimate details</h4><div class="kv">'+[['Circle',m.circle],['Division',m.division],['Range',m.range],['Beat',m.beat],['VSS',m.vss],['Esti_type',m.type],['Esti_no',m.no],['Flag',(kindFlag(m).match(/title="(\w+)"/)||[])[1]],['No. of seedlings / plants',seedCount(m)],['Scheme',m.scheme],['Year',m.year],['Chapter',chapName(m.chapter||'')],['Date',fmtDate(m.date)],['Sanction date',fmtDate(m.sdate)],['Implementation period',periodText(m)],['Amount','Rs. '+fmt0(m.amount)],['Description',m.desc]].map(a=>'<div><span>'+a[0]+'</span>'+esc(a[1]||'-')+'</div>').join('')+'</div><h4>Picked tasks</h4>':'';
+  const det=m?'<h4>Estimate details</h4><div class="kv">'+[['Circle',m.circle],['Division',m.division],['Range',m.range],['Beat',m.beat],['VSS',m.vss],['Esti_type',m.type],['Esti_no',m.no],['Flag',(kindFlag(m).match(/title="(\w+)"/)||[])[1]],['Maintenance year',/kM/.test(kindFlag(m))&&maintYear(m)?'M'+maintYear(m):''],['No. of seedlings / plants',seedCount(m)],['Scheme',m.scheme],['Year',m.year],['Chapter',chapName(m.chapter||'')],['Date',fmtDate(m.date)],['Sanction date',fmtDate(m.sdate)],['Implementation period',periodText(m)],['Amount','Rs. '+fmt0(m.amount)],['Description',m.desc]].map(a=>'<div><span>'+a[0]+'</span>'+esc(a[1]||'-')+'</div>').join('')+'</div><h4>Picked tasks</h4>':'';
   return det+bar+'<div class="scroll"><table><thead><tr><th>#</th><th>FSR Code</th><th>Task</th><th>Quantity</th><th>Rate</th><th>Per</th><th>Duration</th><th>Amount</th>'+(ex?'<th>Expenditure</th><th>Balance</th>':'')+'</tr></thead><tbody>'+
     rows.map(t=>'<tr><td class="mono">'+t.slno+'</td><td class="code">'+esc(t.code)+'</td><td class="task" title="'+esc(t.task)+'">'+esc(!full&&t.task.length>140?t.task.slice(0,140)+'…':t.task)+(m&&periodText(linePeriod(m.id,t.slno))?'<br><small>'+esc(periodText(linePeriod(m.id,t.slno)))+'</small>':'')+'</td><td class="num">'+t.qty+' '+esc(t.unit)+'</td><td class="num">'+fmt(t.rate)+'</td><td class="num">'+t.per+'</td><td class="num">'+t.duration+'</td><td class="num mono">'+fmt0(t.amount)+'</td>'+cells(t.amount,bySl(t))+'</tr>').join('')+
     (()=>{ if(!ex) return ''; const other=[...ex.task].reduce((a,[n,v])=>a+(used.has(n)?0:v),0); return other?'<tr><td colspan="7" style="text-align:right">Not assigned to a task</td><td></td>'+cells(0,other)+'</tr>':''; })()+
@@ -2536,10 +2545,22 @@ const chapName=c=>c?(CHAP[c]||'Chapter '+c):'Other (no chapter)';
   if(m) el.title=m.desc||'No description';
 }));
 /* R = raising, C = conversion, M = maintenance: whichever word comes first in the description */
+/* which maintenance year (M1, M2, M3 ...) of a plantation: stated in the description, else counted from the raising year written there */
+function maintYear(m){
+  const d=String((m&&m.desc)||'');
+  if(m.chapter==='01'||/nurser/i.test(d)||!(m.chapter==='02'||/plantation/i.test(d))) return '';
+  const words={1:1,'1st':1,first:1,i:1,2:2,'2nd':2,second:2,ii:2,3:3,'3rd':3,third:3,iii:3,4:4,'4th':4,fourth:4,iv:4,5:5,'5th':5,fifth:5,v:5};
+  const hit=d.match(/\bM[- ]?([1-9])\b/)||d.match(/\b(1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|i{1,3}|iv|v)[- ]+(?:year|yr)\b/i)||d.match(/\b(?:year|yr)[- ]+(1st|2nd|3rd|4th|5th|iii|ii|iv|i|v|[1-5])\b/i);
+  if(hit) return words[hit[1].toLowerCase()]||Number(hit[1])||'';
+  const now=String(m.year||'').match(/(20\d\d)/);
+  const raised=[...d.matchAll(/\b(20\d\d)-\d{2,4}\b/g)].map(x=>+x[1]).filter(y=>now&&y<+now[1]);
+  const n=raised.length?+now[1]-Math.min(...raised):0;
+  return n>=1&&n<=9?n:'';
+}
 function kindFlag(m){
   const d=String((m&&m.desc)||''), found=[['R','Raising',/\brais(e|ed|ing)\b/i],['C','Conversion',/\bconver(t|ted|ting|sion)\b/i],['M','Maintenance',/\bmaint/i]]
     .map(k=>({c:k[0],name:k[1],at:d.search(k[2])})).filter(k=>k.at>=0).sort((a,b)=>a.at-b.at)[0];
-  return found?' <span class="kflag k'+found.c+'" title="'+found.name+'" aria-label="'+found.name+'">'+found.c+'</span>':'';
+  return found?' <span class="kflag k'+found.c+'" title="'+found.name+'" aria-label="'+found.name+'">'+found.c+(found.c==='M'?maintYear(m):'')+'</span>':'';
 }
 /* seedlings (nursery) or plants (plantation): the count written in the description, else read from the matching task line */
 function seedCount(m){
@@ -2554,12 +2575,43 @@ function seedCount(m){
   return t?Number(t.qty).toLocaleString('en-IN')+' '+(nur?'bags':'plants'):'';
 }
 const qtyTag=m=>{ const q=seedCount(m); return q?' <span class="kqty">'+esc(q)+'</span>':''; };
+/* wherever else an estimate number appears on screen, write its flag after it, e.g. "DSO 08/2026-27 [M2]" */
+const flagText=m=>(kindFlag(m).match(/>(\w+)<\/span>/)||[])[1]||'';
+function flagWriter(){
+  const map=new Map(); masters.forEach(m=>{ const f=flagText(m); if(f) map.set(estiLabel(m),f); });
+  if(!map.size) return null;
+  const re=new RegExp('(?<![\\w])(?:'+[...map.keys()].sort((a,b)=>b.length-a.length).map(l=>l.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\w/-])(?! \\[(?:R|C|M\\d?)\\])','g');
+  return {re,map};
+}
+function flagNodes(root,find){
+  const list=[]; if(root.nodeType===3) list.push(root); else { const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); while(w.nextNode()) list.push(w.currentNode); }
+  list.forEach(n=>{ const p=n.parentElement; if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)||p.isContentEditable||p.closest('.kflag')) return;
+    const hits=[...n.nodeValue.matchAll(find.re)]; if(!hits.length) return;
+    /* drop-down lists and drawings cannot hold a chip, so they get the letters as text */
+    if(p.tagName==='OPTION'||p.namespaceURI!=='http://www.w3.org/1999/xhtml'){ n.nodeValue=n.nodeValue.replace(find.re,l=>l+' ['+find.map.get(l)+']'); return; }
+    hits.reverse().forEach(h=>{ const end=h.index+h[0].length, next=n.nextSibling;
+      const after=next&&next.nodeType===3&&!next.nodeValue.trim()?next.nextSibling:next;
+      if(!n.nodeValue.slice(end).trim()&&after&&after.classList&&after.classList.contains('kflag')) return;
+      const f=find.map.get(h[0]), chip=document.createElement('span'); chip.className='kflag k'+f[0]; chip.textContent=f;
+      chip.title={R:'Raising',C:'Conversion',M:'Maintenance'}[f[0]];
+      const tail=n.splitText(end); p.insertBefore(chip,tail); p.insertBefore(document.createTextNode(' '),chip); });
+  });
+}
+const flagWatch=new MutationObserver(changes=>{ const write=flagWriter(); if(!write) return;
+  changes.forEach(c=>{ if(c.type==='characterData') flagNodes(c.target,write); else c.addedNodes.forEach(n=>flagNodes(n,write)); });
+});
+const flagStart=()=>flagWatch.observe(document.body,{subtree:true,childList:true,characterData:true});
+flagStart();
+/* flags are for the screen only: take them out while printing, put them back afterwards */
+addEventListener('beforeprint',()=>{ flagWatch.disconnect(); const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  while(w.nextNode()){ const n=w.currentNode; if(!/SCRIPT|STYLE|TEXTAREA/.test(n.parentElement.tagName)) n.nodeValue=n.nodeValue.replace(/(\/\d{2,4}(?:-\d{2})?) \[(?:R|C|M\d?)\]/g,'$1'); } });
+addEventListener('afterprint',()=>{ const write=flagWriter(); if(write) flagNodes(document.body,write); flagStart(); });
 function estRow(m){
   const k=mKey(m), n=tasks.filter(t=>tKey(t)===k).length, isOpen=openEsts.has(k);
   return '<div class="erow'+(cur.mode==='edit'&&cur.key===k?' active':'')+'">'+
     '<div class="ebar" data-etog="'+esc(k)+'" role="button" tabindex="0" aria-expanded="'+isOpen+'"><span class="caret" aria-hidden="true">'+(isOpen?'▾':'▸')+'</span>'+
-    '<div class="bandtxt"><span><b data-hov="'+esc(mKey(m))+'" tabindex="0">'+esc(estiLabel(m))+kindFlag(m)+qtyTag(m)+'</b>'+wfChip(m)+'</span><small>'+esc((m.desc||'').slice(0,80))+(m.desc&&m.desc.length>80?'…':'')+'</small>'+(m.date?'<small>Date: '+esc(fmtDate(m.date))+'</small>':'')+(m.sdate?'<small>Sanctioned: '+esc(fmtDate(m.sdate))+'</small>':'')+(periodText(m)?'<small>Implementation: '+esc(periodText(m))+'</small>':'')+'<small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+(expOf(m)?' · Expenditure Rs. '+fmt0(expOf(m).total)+' · Balance Rs. '+money(m.amount-expOf(m).total):'')+'</small></div>'+
-    '<div class="row-actions"><button class="btn small" data-open="'+esc(k)+'" type="button">Open</button><button class="btn small" data-wf="'+esc(k)+'" type="button">Workflow</button>'+revBtn(k)+(isAdministrator()?'<button class="btn small" data-det="'+esc(k)+'" type="button">Sanction / chapter</button>':'')+'<button class="btn small danger" data-ask="'+esc(k)+'" type="button">Delete</button></div></div>'+
+    '<div class="bandtxt"><span><b data-hov="'+esc(mKey(m))+'" tabindex="0">'+esc(estiLabel(m))+kindFlag(m)+qtyTag(m)+'</b>'+'</span><small>'+esc((m.desc||'').slice(0,80))+(m.desc&&m.desc.length>80?'…':'')+'</small>'+(m.date?'<small>Date: '+esc(fmtDate(m.date))+'</small>':'')+(m.sdate?'<small>Sanctioned: '+esc(fmtDate(m.sdate))+'</small>':'')+(periodText(m)?'<small>Implementation: '+esc(periodText(m))+'</small>':'')+'<small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+(expOf(m)?' · Expenditure Rs. '+fmt0(expOf(m).total)+' · Balance Rs. '+money(m.amount-expOf(m).total):'')+'</small></div>'+
+    '<div class="wfcol"><div class="wfchips">'+wfChip(m)+'</div><div class="row-actions"><button class="btn small" data-open="'+esc(k)+'" type="button">Open</button><button class="btn small" data-wf="'+esc(k)+'" type="button">Workflow</button>'+revBtn(k)+(isAdministrator()?'<button class="btn small" data-det="'+esc(k)+'" type="button">Sanction / chapter</button>':'')+'<button class="btn small danger" data-ask="'+esc(k)+'" type="button">Delete</button></div></div></div>'+
     '<div class="ebody"'+(isOpen?'':' hidden')+'>'+(isOpen?taskTable(k):'')+'</div></div>';
 }
 function lastNo(type,year){
@@ -2602,6 +2654,14 @@ function renderList(){
   }).join('');
 }
 /* the estimates of one scheme: estimate number and amount, each a chip that opens the estimate */
+/* number of estimates and amount under each flag (R, C, M, M1, M2 ...) of one scheme */
+function flagStats(list){
+  const by=new Map(); list.forEach(x=>{ const f=flagText(x); if(!f) return; const o=by.get(f)||{n:0,a:0}; o.n++; o.a+=x.amount||0; by.set(f,o); });
+  const rank=f=>'RCM'.indexOf(f[0]);
+  return [...by.entries()].sort((a,b)=>rank(a[0])-rank(b[0])||a[0].localeCompare(b[0])).map(([f,o])=>{
+    const name={R:'Raising',C:'Conversion',M:'Maintenance'}[f[0]]+(f.length>1?' year '+f.slice(1):'');
+    return '<span class="stat" title="'+esc(name+': '+o.n+' estimate(s), Rs. '+fmt0(o.a))+'"><span class="kflag k'+f[0]+'">'+f+'</span> '+o.n+' <em>\u00b7</em> Rs. '+fmt0(o.a)+'</span>'; }).join('');
+}
 function estChips(list){
   const l=list.slice().sort((a,b)=>String(a.type).localeCompare(String(b.type))||(Number(a.no)-Number(b.no))), shown=l.slice(0,10);
   return '<span class="stats elist">'+shown.map(x=>'<button class="stat '+String(x.type).toLowerCase()+'" type="button" data-open="'+esc(mKey(x))+'" ><b data-hov="'+esc(mKey(x))+'">'+esc(estiLabel(x))+kindFlag(x)+qtyTag(x)+'</b> <em>·</em> Rs. '+fmt0(x.amount)+'</button>').join('')+(l.length>shown.length?'<span class="stat zero">+'+(l.length-shown.length)+' more</span>':'')+'</span>';
@@ -2620,7 +2680,7 @@ function bandChips(g,isOpen){
       return '<span class="cbox t-'+esc(String(t).toLowerCase())+'"><span class="cbox-h"><b>No. of '+esc(t)+'s: '+q.n+'</b><span class="amt">Rs. '+fmt0(q.a)+'</span></span>'+expLine(o.l.filter(x=>x.type===t))+'<span class="cbox-l">'+
         (l.length?'<span class="crow" aria-hidden="true"><span>Estimate No.</span><span>Est. cost (Rs)</span><span>Expenditure (Rs)</span><span>Balance (Rs)</span></span>':'')+
         (l.map(x=>'<button class="citem" type="button" data-open="'+esc(mKey(x))+'" ><b data-hov="'+esc(mKey(x))+'">'+esc(estiLabel(x))+kindFlag(x)+qtyTag(x)+'</b>'+expCells(x)+'</button>').join('')||'<span class="cnone">No estimates</span>')+'</span></span>'; }).join('');
-    return '<span class="scard"><span class="scard-h"><b>'+esc(k)+'</b><span class="scard-t"><span class="scnt">'+o.n+' estimate'+(o.n===1?'':'s')+'</span><span class="amt">Rs. '+fmt0(o.a)+'</span></span></span>'+schemeExp(o.l)+'<span class="cboxes">'+boxes+'</span></span>';
+    return '<span class="scard"><span class="scard-h"><b>'+esc(k)+'</b><span class="scard-t"><span class="scnt">'+o.n+' estimate'+(o.n===1?'':'s')+'</span><span class="amt">Rs. '+fmt0(o.a)+'</span></span></span>'+schemeExp(o.l)+'<span class="stats">'+flagStats(o.l)+'</span><span class="cboxes">'+boxes+'</span></span>';
   }).join('');
   return '<span class="bandchips"'+(isOpen?' hidden':'')+'><span class="stats">'+types+'</span>'+schemes+'</span>';
 }
@@ -3246,7 +3306,7 @@ function pickHeadSync(){
   if($('app').dataset.view!=='pick') return;
   const v=id=>$(id).value.trim();
   const rows=[['Esti_type',v('fType')],['Esti_no',v('fNo')||'Not entered'],['Year',v('fYear')],['Scheme',v('fScheme')],['Division',v('fDiv')],['Range',v('fRange')],['Beat',v('fBeat')],['VSS',v('fVss')],['Date',fmtDate(v('fDate'))],['Implementation period',periodText({from:v('fFrom'),to:v('fTo')})],['Description',v('fDesc')]];
-  $('pickHead').innerHTML='<header><h2>'+esc($('modeTitle').textContent)+'</h2><span class="hdr-actions"><button class="btn small" type="button" data-editdet="1">Edit estimate details</button></span></header><div class="kv">'+rows.map(a=>'<div><span>'+a[0]+'</span>'+esc(a[1]||'-')+'</div>').join('')+'</div>';
+  $('pickHead').innerHTML='<header><h2>'+$('modeTitle').innerHTML+'</h2><span class="hdr-actions"><button class="btn small" type="button" data-editdet="1">Edit estimate details</button></span></header><div class="kv">'+rows.map(a=>'<div><span>'+a[0]+'</span>'+esc(a[1]||'-')+'</div>').join('')+'</div>';
 }
 $('pickHead').onclick=e=>{ if(e.target.closest('[data-editdet]')){ setFsr(false); setView('new'); } };
 function syncNav(){
@@ -3353,9 +3413,9 @@ function estSel(){
 }
 const estActs=k=>'<div class="row-actions"><button class="btn small" data-open="'+esc(k)+'" type="button">Open</button><button class="btn small" data-wf="'+esc(k)+'" type="button">Workflow</button>'+revBtn(k)+(isAdministrator()?'<button class="btn small" data-det="'+esc(k)+'" type="button">Sanction / chapter</button>':'')+'<button class="btn small danger" data-ask="'+esc(k)+'" type="button">Delete</button></div>';
 const estCard=m=>{ const k=mKey(m), n=tasks.filter(t=>tKey(t)===k).length;
-  return '<div class="ecard'+(cur.mode==='edit'&&cur.key===k?' active':'')+'"><div class="ecard-top"><b data-hov="'+esc(mKey(m))+'" tabindex="0">'+esc(estiLabel(m))+kindFlag(m)+qtyTag(m)+'</b>'+wfChip(m)+'<span class="tag">'+esc(m.year)+'</span></div><p class="ecard-desc">'+esc(m.desc||'No description')+'</p><small>'+esc(chapName(m.chapter||''))+'</small><small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+'</small>'+estActs(k)+'</div>'; };
+  return '<div class="ecard'+(cur.mode==='edit'&&cur.key===k?' active':'')+'"><div class="ecard-top"><b data-hov="'+esc(mKey(m))+'" tabindex="0">'+esc(estiLabel(m))+kindFlag(m)+qtyTag(m)+'</b><span class="wfchips">'+wfChip(m)+'</span><span class="tag">'+esc(m.year)+'</span></div><p class="ecard-desc">'+esc(m.desc||'No description')+'</p><small>'+esc(chapName(m.chapter||''))+'</small><small>'+esc(m.scheme)+' · '+n+' task'+(n===1?'':'s')+' · Rs. '+fmt0(m.amount)+'</small>'+estActs(k)+'</div>'; };
 const estFull=m=>{ const k=mKey(m);
-  return '<div class="efull'+(cur.mode==='edit'&&cur.key===k?' active':'')+'"><div class="efull-head"><div><b data-hov="'+esc(mKey(m))+'" tabindex="0">'+esc(estiLabel(m))+kindFlag(m)+qtyTag(m)+'</b>'+wfChip(m)+'<small>'+esc(chapName(m.chapter||''))+' · '+esc(m.scheme)+' · '+esc(m.year)+(m.date?' · '+esc(fmtDate(m.date)):'')+(m.sdate?' · Sanctioned '+esc(fmtDate(m.sdate)):'')+(periodText(m)?' · '+esc(periodText(m)):'')+' · Rs. '+fmt0(m.amount)+(expOf(m)?' · Expenditure Rs. '+fmt0(expOf(m).total)+' · Balance Rs. '+money(m.amount-expOf(m).total):'')+'</small></div>'+estActs(k)+'</div><p class="efull-desc">'+esc(m.desc||'')+'</p>'+taskTable(k,true)+'</div>'; };
+  return '<div class="efull'+(cur.mode==='edit'&&cur.key===k?' active':'')+'"><div class="efull-head"><div><b data-hov="'+esc(mKey(m))+'" tabindex="0">'+esc(estiLabel(m))+kindFlag(m)+qtyTag(m)+'</b>'+'<small>'+esc(chapName(m.chapter||''))+' · '+esc(m.scheme)+' · '+esc(m.year)+(m.date?' · '+esc(fmtDate(m.date)):'')+(m.sdate?' · Sanctioned '+esc(fmtDate(m.sdate)):'')+(periodText(m)?' · '+esc(periodText(m)):'')+' · Rs. '+fmt0(m.amount)+(expOf(m)?' · Expenditure Rs. '+fmt0(expOf(m).total)+' · Balance Rs. '+money(m.amount-expOf(m).total):'')+'</small></div><div class="wfcol"><div class="wfchips">'+wfChip(m)+'</div>'+estActs(k)+'</div></div><p class="efull-desc">'+esc(m.desc||'')+'</p>'+taskTable(k,true)+'</div>'; };
 $('sbClose').onclick=()=>setSb(true); $('sbOpen').onclick=()=>setSb(false); $('sbBack').onclick=()=>setSb(true);
 $('userBtn').onclick=e=>{ e.stopPropagation(); const m=$('userMenu'); m.hidden=!m.hidden; $('userBtn').setAttribute('aria-expanded',m.hidden?'false':'true'); };
 document.addEventListener('click',e=>{ if(!$('userMenu').hidden&&!e.target.closest('.side-foot')){ $('userMenu').hidden=true; $('userBtn').setAttribute('aria-expanded','false'); } });

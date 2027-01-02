@@ -179,13 +179,23 @@
         body.slip-dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; }
         .slip-move { height: 24px; max-width: 96px; border: 1px solid var(--sl-bd); border-radius: 6px; background: rgba(255, 255, 255, .6); color: var(--sl-act); font: inherit; font-size: 12px; font-weight: 600; padding: 0 4px; }
 
-        /* ---------- Tabs ---------- */
-        .tabs { display: flex; gap: 4px; margin-bottom: 18px; padding: 4px; background: var(--col); border-radius: 12px; width: fit-content; max-width: 100%; overflow-x: auto; }
-        .tab { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 8px 18px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
-        .tab:hover { background: rgba(255, 255, 255, .55); }
-        .tab[aria-selected="true"] { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(23, 32, 51, .12); }
-        .tab .count { background: rgba(23, 32, 51, .08); }
-        .tab[aria-selected="true"] .count { background: var(--accent-soft); color: var(--accent); }
+        /* ---------- Side navigation: icons only, expands on hover ---------- */
+        #app { max-width: 1288px; padding-left: 88px; }
+        .side { position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; width: 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: 14px 10px; background: linear-gradient(180deg, #101b35, #1e3565); overflow-x: hidden; overflow-y: auto; transition: width .18s ease, box-shadow .18s ease; }
+        .side.open, .side:has(:focus-visible) { width: 232px; box-shadow: 8px 0 28px rgba(16, 27, 53, .28); }
+        @media (hover: hover) { .side:hover { width: 232px; box-shadow: 8px 0 28px rgba(16, 27, 53, .28); } }
+        .side-toggle, .tab { position: relative; display: flex; align-items: center; gap: 14px; flex-shrink: 0; height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: #c7d2ea; font-size: 14px; font-weight: 600; white-space: nowrap; text-align: left; }
+        .side-toggle { margin-bottom: 10px; color: #fff; }
+        .side svg { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+        .side-toggle:hover, .tab:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+        .tab[aria-selected="true"] { background: #fff; color: #1e3565; }
+        .side :focus-visible { outline-color: #e0b72e; outline-offset: -2px; }
+        .side .lb { opacity: 0; transition: opacity .15s; }
+        .tab .count { position: absolute; top: 3px; left: 26px; min-width: 16px; padding: 0 4px; box-sizing: border-box; text-align: center; font-size: 10px; line-height: 16px; background: #e0b72e; color: #101b35; }
+        .side.open .lb, .side:has(:focus-visible) .lb { opacity: 1; }
+        .side.open .tab .count, .side:has(:focus-visible) .tab .count { position: static; margin-left: auto; font-size: 12px; }
+        @media (hover: hover) { .side:hover .lb { opacity: 1; } .side:hover .tab .count { position: static; margin-left: auto; font-size: 12px; } }
+        @media (max-width: 860px) { #app { padding-left: 66px; padding-right: 10px; } .side { width: 56px; padding-left: 6px; padding-right: 6px; } }
 
         /* ---------- Processing ticker (top, rotates every 30s) ---------- */
         .procbar { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 10px 14px; background: #fff7e8; border: 1px solid #ecd3a0; border-left: 4px solid var(--prog); border-radius: 12px; box-shadow: 0 8px 24px rgba(23, 32, 51, .12); }
@@ -201,6 +211,69 @@
         @keyframes procTimer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
         @media (max-width: 560px) { .procbar { flex-wrap: wrap; } .proc-due { display: none; } }
         @media (prefers-reduced-motion: reduce) { .proc-item { animation: none; } }
+
+        /* ---------- Countdown board ---------- */
+        .yc { margin-bottom: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(23, 32, 51, .1); font-variant-numeric: tabular-nums; }
+        .yc-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; padding: 18px 22px; background: linear-gradient(135deg, #101b35, #1e3565); color: #fff; }
+        .yc-eyebrow { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #a9b8da; }
+        .yc-main { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+        .yc-main b { font-size: 52px; font-weight: 600; line-height: 1; }
+        .yc-main span { font-size: 13px; color: #c7d2ea; }
+        .yc-units { display: flex; gap: 8px; }
+        .yc-unit { min-width: 76px; padding: 9px 6px; text-align: center; border-radius: 10px; background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .14); }
+        .yc-unit b { display: block; font-size: 24px; font-weight: 600; line-height: 1.2; }
+        .yc-unit span { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #a9b8da; }
+        .yc-progress { height: 4px; background: #e8ebf0; }
+        .yc-progress div { height: 100%; background: #e0b72e; }
+        .yc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 12px 22px; border-bottom: 1px solid var(--line); background: #f7f8fa; }
+        .yc-tools label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+        .yc-tools .input { width: 128px; height: 32px; font-size: 13px; }
+        .yc-month { display: flex; align-items: center; gap: 8px; }
+        .yc-month b { min-width: 128px; text-align: center; }
+        .yc-tools .text-btn { margin-left: auto; }
+        .wk { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; padding: 10px 22px; border-bottom: 1px solid var(--line-2); border-left: 4px solid transparent; }
+        .wk-slot:last-child .wk { border-bottom: 0; }
+        .wk-name { margin: 0; font-size: 13.5px; font-weight: 600; }
+        .wk-days { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+        .wk-day { padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--ink-2); white-space: nowrap; }
+        .wk-day b { font-size: 13px; font-weight: 600; color: var(--ink); }
+        .wk-day.past { background: #f2f4f7; color: #8a94a6; } .wk-day.past b { color: #8a94a6; }
+        button.wk-day { position: relative; font-family: inherit; cursor: pointer; }
+        button.wk-day:hover { border-color: var(--accent); }
+        .wk-day[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); }
+        .wk-day.noted::after { content: ''; position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: #e0a100; }
+        .wk-day.today { background: #1e3565; border-color: #1e3565; color: #fff; } .wk-day.today b { color: #fff; }
+        .wk-tag { margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--col); color: var(--ink-2); }
+        .wk-time { display: flex; align-items: center; gap: 6px; }
+        .wk-time em { min-width: 56px; font-style: normal; font-size: 11px; text-align: right; color: var(--muted); }
+        .wk-cell { min-width: 58px; padding: 4px 0; text-align: center; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+        .wk-cell b { display: block; font-size: 16px; font-weight: 600; line-height: 1.25; }
+        .wk-cell span { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+        .wk-flag { display: inline-block; min-width: 18px; margin-left: 5px; padding: 0 4px; box-sizing: border-box; border-radius: 4px; background: #7c3aed; color: #fff; font-style: normal; font-size: 10px; font-weight: 600; line-height: 16px; text-align: center; vertical-align: 1px; }
+        .wk-flag.oh, .wk-day.is-OH .wk-flag { background: #0e7490; }
+        .wk-day.is-H { border-color: #c4a8f5; } .wk-day.is-OH { border-color: #8ccbd8; }
+        .wk-notes { padding: 14px 22px 16px; border-left: 4px solid var(--accent); border-bottom: 1px solid var(--line); background: #fcfcfe; }
+        .wk-notes-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+        .wk-notes-head .input { width: 160px; height: 32px; font-size: 13px; }
+        .wk-notes-head .text-btn { margin-left: auto; }
+        .wk-notes > .status { margin: 4px 0; font-size: 12px; }
+        .wk-notes .note-area { min-height: 72px; }
+        .wk-hol { padding: 12px 22px 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-2); }
+        .wk-key { margin: 0; font-size: 12px; color: var(--muted); }
+        .wk-key .wk-flag { margin: 0 2px 0 8px; } .wk-key .wk-flag:first-child { margin-left: 0; }
+        .wk-hol ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 16px; margin: 10px 0 0; padding: 0; list-style: none; }
+        .wk-hol li .wk-flag { min-width: 24px; margin: 0 8px 0 0; } .wk-hol li b { font-weight: 600; margin-right: 4px; }
+        .wk.now { background: var(--accent-soft); border-left-color: var(--accent); }
+        .wk.now .wk-tag { background: var(--accent); color: #fff; }
+        .wk.now .wk-cell { border-color: #b9c3ee; }
+        .wk.done { color: var(--muted); }
+        .wk.done .wk-tag { background: #dff3e9; color: #146c46; }
+        .wk.done .wk-cell { background: #f7f8fa; color: #a2abb9; }
+        @media (max-width: 640px) {
+            .yc-top, .yc-tools, .wk, .wk-notes, .wk-hol { padding-left: 14px; padding-right: 14px; }
+            .yc-units { width: 100%; gap: 5px; } .yc-unit { flex: 1; min-width: 0; } .yc-unit b { font-size: 19px; } .yc-unit span { font-size: 9px; letter-spacing: .02em; }
+            .wk { grid-template-columns: 1fr; } .wk-cell { flex: 1; min-width: 0; } .wk-time em { min-width: 48px; text-align: left; }
+        }
 
         /* ---------- Dashboard ---------- */
         .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
@@ -500,12 +573,16 @@
             </div>
         </header>
 
-        <nav class="tabs" role="tablist" aria-label="Sections">
-            <button id="tabbtn-dashboard" role="tab" onclick="setTab('dashboard')" class="tab"></button>
-            <button id="tabbtn-tasks" role="tab" onclick="setTab('tasks')" class="tab"></button>
-            <button id="tabbtn-slips" role="tab" onclick="setTab('slips')" class="tab"></button>
-            <button id="tabbtn-diary" role="tab" onclick="setTab('diary')" class="tab"></button>
-            <button id="tabbtn-attendance" role="tab" onclick="setTab('attendance')" class="tab"></button>
+        <nav id="side" class="side" aria-label="Sections">
+            <button type="button" class="side-toggle" onclick="toggleSide()" aria-label="Expand or collapse menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="lb">Menu</span></button>
+            <div role="tablist" aria-orientation="vertical" style="display:contents">
+            <button id="tabbtn-dashboard" role="tab" onclick="setTab('dashboard')" class="tab" aria-label="Dashboard" title="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="12" width="8" height="9" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/></svg><span class="lb">Dashboard</span></button>
+            <button id="tabbtn-tasks" role="tab" onclick="setTab('tasks')" class="tab" aria-label="Tasks" title="Tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg><span class="lb">Tasks</span></button>
+            <button id="tabbtn-slips" role="tab" onclick="setTab('slips')" class="tab" aria-label="Slips" title="Slips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v10l-6 6H4zM20 14h-6v6"/></svg><span class="lb">Slips</span></button>
+            <button id="tabbtn-diary" role="tab" onclick="setTab('diary')" class="tab" aria-label="Daily notes" title="Daily notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 8h7M8 12h7"/></svg><span class="lb">Daily notes</span></button>
+            <button id="tabbtn-attendance" role="tab" onclick="setTab('attendance')" class="tab" aria-label="Attendance" title="Attendance"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 11l2 2 4-4"/></svg><span class="lb">Attendance</span></button>
+            <button id="tabbtn-countdown" role="tab" onclick="setTab('countdown')" class="tab" aria-label="Year countdown" title="Year countdown"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="lb">Year countdown</span></button>
+            </div>
         </nav>
 
         <!-- Pinned slips: stay on top of the screen while scrolling -->
@@ -722,6 +799,43 @@
                 </div>
             </div>
             <div id="aYearSheet"></div>
+        </section>
+        </div>
+
+        <div id="tab-countdown" class="tabpane hidden">
+        <!-- Countdown board: its own page in the side menu -->
+        <section class="yc" aria-label="Countdown board">
+            <div class="yc-top">
+                <div>
+                    <p id="ycTitle" class="yc-eyebrow"></p>
+                    <div class="yc-main"><b id="ycBig"></b><span id="ycSub"></span></div>
+                </div>
+                <div class="yc-units"><div class="yc-unit"><b id="ycWeeks"></b><span>Weeks</span></div><div class="yc-unit"><b id="ycDays"></b><span>Days</span></div><div class="yc-unit"><b id="ycHours"></b><span>Hours</span></div><div class="yc-unit"><b id="ycMins"></b><span>Minutes</span></div><div class="yc-unit"><b id="ycSecs"></b><span>Seconds</span></div></div>
+            </div>
+            <div class="yc-progress"><div id="ycBar"></div></div>
+            <div class="yc-tools">
+                <div class="yc-month">
+                    <button class="icon-btn" onclick="stepWeekMonth(-1)" aria-label="Previous month">‹</button>
+                    <b id="wkMonth"></b>
+                    <button class="icon-btn" onclick="stepWeekMonth(1)" aria-label="Next month">›</button>
+                </div>
+                <label>Week starts <select id="wkStart" class="input" onchange="setWeekDays()"></select></label>
+                <label>Week ends <select id="wkEnd" class="input" onchange="setWeekDays()"></select></label>
+                <button id="wkToggle" class="text-btn" onclick="toggleWeeks()" aria-controls="wkList"></button>
+            </div>
+            <div id="wkList" onclick="pickWeekDay(event)">
+            <div id="wkNotes" class="wk-notes hidden">
+                <div class="wk-notes-head">
+                    <b id="wkNoteTitle"></b>
+                    <input id="wkPick" type="date" class="input" aria-label="Date of note" onchange="showWeekNote(this.value)">
+                    <button class="text-btn" onclick="setTab('diary')">Open Daily notes</button>
+                    <button class="btn btn-ghost btn-sm" onclick="closeWeekNote()">Close</button>
+                </div>
+                <p id="wkMsg" class="status" aria-live="polite"></p>
+                <div id="wkEntries"></div>
+            </div>
+            </div>
+            <div id="wkHolidays" class="wk-hol"></div>
         </section>
         </div>
 
@@ -1013,12 +1127,13 @@
         show.notes = true; show.dashboard = true;   // always open inside their tabs
 
         // ---------- Tabs: Tasks / Slips / Dashboard ----------
-        const TABS = ['dashboard', 'tasks', 'slips', 'diary', 'attendance'];
+        const TABS = ['dashboard', 'tasks', 'slips', 'diary', 'attendance', 'countdown'];
         let tab = 'dashboard';
         try { const t = localStorage.getItem('kanban_tab'); if (TABS.includes(t)) tab = t; } catch (e) {}
 
         function setTab(t) {
             tab = t;
+            toggleSide(false);
             try { localStorage.setItem('kanban_tab', t); } catch (e) {}
             if (t === 'diary') {
                 // collapsed on today: follow the calendar if the page was left open
@@ -1027,8 +1142,17 @@
             }
             if (t === 'attendance') { loadAttendance(); loadCheckins(); }
             renderTabs();
+            if (t === 'countdown') { renderWeekNote(); renderCountdown(); loadYear(Number(shownNoteDay().slice(0, 4))).then(loadDiary).then(() => document.querySelectorAll('#wkEntries textarea').forEach(grow)); }
             window.scrollTo({ top: 0 });
         }
+
+        // the menu button keeps the side bar open (for touch screens, which have no hover)
+        function toggleSide(open) {
+            const side = document.getElementById('side');
+            const on = side.classList.toggle('open', open);
+            side.querySelector('.side-toggle').setAttribute('aria-expanded', on);
+        }
+        document.addEventListener('click', e => { if (!e.target.closest('#side')) toggleSide(false); });
 
         function renderTabs() {
             const counts = {
@@ -1038,11 +1162,14 @@
                 diary: undefined,
                 attendance: undefined
             };
-            const labels = { tasks: 'Tasks', slips: 'Slips', dashboard: 'Dashboard', diary: 'Daily notes', attendance: 'Attendance' };
             TABS.forEach(t => {
                 const b = document.getElementById('tabbtn-' + t);
                 b.setAttribute('aria-selected', t === tab);
-                b.innerHTML = labels[t] + (counts[t] === undefined ? '' : `<span class="count">${counts[t]}</span>`);
+                let badge = b.querySelector('.count');
+                if (counts[t] !== undefined) {
+                    if (!badge) { badge = document.createElement('span'); badge.className = 'count'; b.appendChild(badge); }
+                    badge.textContent = counts[t];
+                }
                 document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
             });
         }
@@ -1386,6 +1513,198 @@
                 ${renderMonthBoxes()}`);
         }
 
+        // ---------- Countdown board: year, then the weeks of a month ----------
+        const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        let wk = { start: 1, end: 6, full: true };   // Monday to Saturday (remembered in this browser)
+        try { Object.assign(wk, JSON.parse(localStorage.getItem('kanban_week_board')) || {}); } catch (e) {}
+        let wkShown = null;                          // month picked with the arrows; null = this month
+        const saveWeeks = () => { try { localStorage.setItem('kanban_week_board', JSON.stringify(wk)); } catch (e) {} };
+
+        function setWeekDays() {
+            wk.start = Number(document.getElementById('wkStart').value);
+            wk.end = Number(document.getElementById('wkEnd').value);
+            saveWeeks(); renderCountdown();
+        }
+        function toggleWeeks() { wk.full = !wk.full; wkShown = null; saveWeeks(); renderCountdown(); }
+        function stepWeekMonth(n) {
+            const now = new Date(), from = wkShown || new Date(now.getFullYear(), now.getMonth(), 1);
+            const to = new Date(from.getFullYear(), from.getMonth() + n, 1);
+            wk.full = true; saveWeeks();
+            wkShown = to.getFullYear() === now.getFullYear() && to.getMonth() === now.getMonth() ? null : to;
+            loadYear(to.getFullYear());
+            renderCountdown();
+        }
+
+        // Weeks of one month, each running from the start day to the end day, trimmed to the month
+        function monthWeeks(y, m) {
+            const length = (wk.end - wk.start + 7) % 7 + 1;
+            const last = new Date(y, m + 1, 0).getDate();
+            const lead = (new Date(y, m, 1).getDay() - wk.start + 7) % 7;
+            const weeks = [];
+            for (let d = 1 - lead; d <= last; d += 7) {
+                const a = Math.max(d, 1), b = Math.min(d + length - 1, last);
+                if (a <= b) weeks.push({ from: new Date(y, m, a), to: new Date(y, m, b), until: new Date(y, m, b + 1), days: b - a + 1 });
+            }
+            return weeks;
+        }
+
+        const timeParts = ms => {
+            const s = Math.max(0, Math.floor(ms / 1000));
+            return { days: Math.floor(s / 86400), hours: Math.floor(s / 3600) % 24, mins: Math.floor(s / 60) % 60, secs: s % 60 };
+        };
+
+        const offFlag = day => holidayFlag(day) || (isWeeklyOff(day) ? 'H' : '');
+
+        // ----- Daily notes inside the board: the same notes as the Daily notes page -----
+        let wkOpen = false;      // a note is open under its week
+        let wkDay = null;        // date whose note is open; null = today
+        let wkDrawn = '';
+        const shownNoteDay = () => wkDay || todayKey();
+
+        function showWeekNote(day) {
+            if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(day)) return;
+            wkDay = day === todayKey() ? null : day;
+            wkOpen = true;
+            renderWeekNote(); renderCountdown();
+            loadYear(Number(day.slice(0, 4))).then(() => renderWeekNote());
+        }
+        function pickWeekDay(e) {
+            const chip = e.target.closest('[data-date]'); if (!chip) return;
+            // the same date again closes the note
+            if (wkOpen && chip.dataset.date === shownNoteDay()) { closeWeekNote(); return; }
+            showWeekNote(chip.dataset.date);
+            document.getElementById('wkNotes').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+        function closeWeekNote() { flushDiary(); wkOpen = false; renderCountdown(); }
+        // puts the open note right under its week; it is moved only when the week changes, so typing is not interrupted
+        function placeWeekNote(weeks) {
+            const list = document.getElementById('wkList'), panel = document.getElementById('wkNotes');
+            panel.classList.toggle('hidden', !wkOpen);
+            if (!wkOpen) return;
+            const day = shownNoteDay();
+            // a day outside the week days (such as a Sunday) goes under the week just before it
+            let at = -1;
+            weeks.forEach((w, i) => {
+                const first = dayKey(w.from.getFullYear(), w.from.getMonth(), w.from.getDate());
+                const next = new Date(w.from.getFullYear(), w.from.getMonth(), w.from.getDate() + 7);
+                if (day >= first && day < dayKey(next.getFullYear(), next.getMonth(), next.getDate())) at = i;
+            });
+            const slots = list.querySelectorAll('.wk-slot');
+            const after = slots[at < 0 ? slots.length - 1 : at];
+            if (after && panel.previousElementSibling !== after) after.after(panel);
+        }
+        function openWeekTopic(sel) {
+            const key = noteKey(sel.dataset.day, sel.value);
+            dOpen[key] = true; renderWeekNote(true);
+            const el = [...document.querySelectorAll('#wkEntries textarea')].find(x => x.dataset.key === key);
+            if (el) focusArea(el);
+        }
+        function renderWeekNote(force) {
+            const day = shownNoteDay(), box = document.getElementById('wkEntries');
+            document.getElementById('wkNoteTitle').textContent = `Daily notes · ${weekday(day)}, ${toDMY(day)}`;
+            document.getElementById('wkPick').value = day;
+            // no writing box until that year's notes have arrived, so a saved note is never typed over
+            const ready = dOwner && dLoaded === dOwner + '|' + day.slice(0, 4);
+            // leave the box alone while someone is typing in it
+            if (!force && ready && wkDrawn === day && document.activeElement.tagName === 'TEXTAREA' && box.contains(document.activeElement)) return;
+            if (!ready) { wkDrawn = ''; box.innerHTML = '<p class="empty">Notes for this date are not loaded yet.</p>'; return; }
+            const keys = [...new Set([
+                ...Object.keys(diary).filter(k => keyDay(k) === day && (hasText(diary[k]) || dDirty[k])),
+                ...Object.keys(dOpen).filter(k => keyDay(k) === day)])].sort();
+            if (!keys.length) keys.push(noteKey(day, ''));
+            const rest = allTopics().filter(t => !keys.includes(noteKey(day, t)));
+            wkDrawn = day;
+            box.innerHTML = keys.map(k => entry(k, topicName(keyTopic(k)))).join('')
+                + (rest.length ? `<select class="add-topic" data-day="${day}" onchange="openWeekTopic(this)" aria-label="Add another topic">
+                    <option value="-1">+ Add topic</option>${rest.map(t => `<option value="${esc(t)}">${esc(topicName(t))}</option>`).join('')}</select>` : '');
+            box.querySelectorAll('textarea').forEach(grow);
+        }
+
+        function renderCountdown() {
+            const now = new Date(), y = now.getFullYear();
+            const start = new Date(y, 0, 1), end = new Date(y + 1, 0, 1);
+            const total = Math.round((end - start) / 86400000);   // 365, or 366 in a leap year
+            const left = timeParts(end - now);
+            const set = (id, v) => document.getElementById(id).textContent = v;
+            set('ycTitle', `${y} year countdown`);
+            set('ycBig', left.days);
+            set('ycSub', `full days left of ${total}`);
+            set('ycWeeks', Math.floor(left.days / 7));
+            set('ycDays', left.days % 7);
+            set('ycHours', pad2(left.hours));
+            set('ycMins', pad2(left.mins));
+            set('ycSecs', pad2(left.secs));
+            document.getElementById('ycBar').style.width = (now - start) / (end - start) * 100 + '%';
+
+            const startSel = document.getElementById('wkStart'), endSel = document.getElementById('wkEnd');
+            if (!startSel.options.length) {
+                // listed Monday first
+                const options = [1, 2, 3, 4, 5, 6, 0].map(i => `<option value="${i}">${DAY_NAMES[i]}</option>`).join('');
+                startSel.innerHTML = options; endSel.innerHTML = options;
+                startSel.value = wk.start; endSel.value = wk.end;
+            }
+            let month = wkShown || new Date(y, now.getMonth(), 1);
+            let weeks = monthWeeks(month.getFullYear(), month.getMonth()).map((w, i) => ({ ...w, no: i + 1 }));
+            if (!wk.full) {
+                // only the week we are in; on an off day, the next one
+                let current = weeks.find(w => now < w.until);
+                if (!current) {
+                    month = new Date(y, now.getMonth() + 1, 1);
+                    current = { ...monthWeeks(month.getFullYear(), month.getMonth())[0], no: 1 };
+                }
+                weeks = [current];
+            }
+            set('wkMonth', `${MONTHS[month.getMonth()]} ${month.getFullYear()}`);
+            const toggle = document.getElementById('wkToggle');
+            set('wkToggle', wk.full ? 'Show current week only ▴' : 'Show all weeks ▾');
+            toggle.setAttribute('aria-expanded', wk.full);
+
+            const today = new Date(y, now.getMonth(), now.getDate());
+            const chips = w => Array.from({ length: w.days }, (_, i) => {
+                const d = new Date(w.from.getFullYear(), w.from.getMonth(), w.from.getDate() + i);
+                const cls = d < today ? 'past' : d > today ? '' : 'today';
+                const day = dayKey(d.getFullYear(), d.getMonth(), d.getDate()), flag = offFlag(day);
+                const noted = Object.keys(diary).some(k => keyDay(k) === day && hasText(diary[k]));
+                return `<button type="button" data-date="${day}" aria-pressed="${wkOpen && day === shownNoteDay()}" aria-expanded="${wkOpen && day === shownNoteDay()}" aria-label="Notes for ${toDMY(day)}${noted ? ', has a note' : ''}" class="wk-day ${cls} ${flag ? 'is-' + flag : ''} ${noted ? 'noted' : ''}" ${flag ? `title="${esc(holidayName(day) || 'Holiday')}"` : ''}><b>${pad2(d.getDate())}</b>/${DAY_NAMES[d.getDay()].slice(0, 3).toUpperCase()}${flag ? `<i class="wk-flag">${flag}</i>` : ''}</button>`;
+            }).join('');
+            const times = [];
+            const cell = (v, label) => { times.push(pad2(v)); return `<div class="wk-cell"><b></b><span>${label}</span></div>`; };
+            const rows = weeks.map(w => {
+                const state = now >= w.until ? 'done' : now >= w.from ? 'now' : 'next';
+                const t = timeParts(state === 'next' ? w.from - now : w.until - now);
+                return `<div class="wk ${state}">
+                    <div>
+                        <p class="wk-name">Week ${w.no}<span class="wk-tag">${{ done: 'Completed', now: 'This week', next: 'Upcoming' }[state]}</span></p>
+                        <div class="wk-days">${chips(w)}</div>
+                    </div>
+                    <div class="wk-time"><em>${{ done: 'Over', now: 'Ends in', next: 'Starts in' }[state]}</em>${cell(t.days, 'Days')}${cell(t.hours, 'Hours')}${cell(t.mins, 'Min')}${cell(t.secs, 'Sec')}</div>
+                </div>`;
+            });
+            const list = document.getElementById('wkList'), slots = [...list.querySelectorAll('.wk-slot')];
+            slots.splice(rows.length).forEach(x => x.remove());
+            rows.forEach((html, i) => {
+                let slot = slots[i];
+                if (!slot) {
+                    slot = document.createElement('div'); slot.className = 'wk-slot';
+                    if (i) slots[i - 1].after(slot); else list.prepend(slot);
+                    slots[i] = slot;
+                }
+                if (slot.wkHtml !== html) { slot.innerHTML = html; slot.wkHtml = html; }
+            });
+            placeWeekNote(weeks);
+            list.querySelectorAll('.wk-cell b').forEach((b, i) => b.textContent = times[i]);
+
+            // named holidays of the month shown
+            const my = month.getFullYear(), mm = month.getMonth();
+            const named = Array.from({ length: new Date(my, mm + 1, 0).getDate() }, (_, i) => dayKey(my, mm, i + 1))
+                .filter(day => HOLIDAYS[day] || OPTIONAL[day] || nationalDay(day));
+            document.getElementById('wkHolidays').innerHTML = `<p class="wk-key"><i class="wk-flag h">H</i> Holiday, including Sundays and second Saturdays <i class="wk-flag oh">OH</i> Optional holiday</p>`
+                + (named.length ? `<ul>${named.map(day => {
+                    const flag = offFlag(day), name = holidayName(day);
+                    return `<li><i class="wk-flag ${flag.toLowerCase()}">${flag}</i><b>${day.slice(8)} ${weekday(day).slice(0, 3)}</b> ${esc(flag === 'H' ? name.replace(' (optional)', '') : name)}</li>`;
+                }).join('')}</ul>` : '');
+        }
+
         // ---------- Processing ticker: cycles through processing tasks every 30 seconds ----------
         const PROC_INTERVAL = 30000;
         let procIdx = 0, procTimer = null;
@@ -1513,6 +1832,7 @@
         let dQueue = Promise.resolve();       // saves run one at a time, in order
         let dOwner = null;
         let dLocalOnly = false;               // true until the Supabase table is ready
+        let dLoaded = '';                     // 'owner|year' whose notes have arrived
         let dRuled = false;
         try { dRuled = localStorage.getItem('kanban_daily_ruled') === '1'; } catch (e) {}
 
@@ -1538,6 +1858,7 @@
         function dMsg(msg, isError) {
             const el = document.getElementById('dMsg');
             el.textContent = msg || ''; el.className = 'status' + (isError ? ' is-error' : '');
+            const w = document.getElementById('wkMsg'); w.textContent = el.textContent; w.className = el.className;
         }
 
         function diaryUser(user) {
@@ -1545,6 +1866,7 @@
             if (id !== dOwner) {
                 Object.values(dTimers).forEach(clearTimeout);
                 dOwner = id; diary = {}; dOpen = {}; dDirty = {}; dTimers = {}; dTopic = null; dLocalOnly = false; dPicked = null; dExpanded = false; dClosed = {}; closeReport();
+                dLoaded = ''; wkDay = null; wkDrawn = ''; document.getElementById('wkEntries').innerHTML = ''; document.getElementById('wkMsg').textContent = '';
                 document.getElementById('dayList').innerHTML = '';
                 dMsg('');
             }
@@ -1584,6 +1906,7 @@
             });
             Object.keys(dDirty).forEach(k => { if (diary[k] !== undefined) fresh[k] = diary[k]; });
             diary = fresh;
+            dLoaded = owner + '|' + year;
             dMsg(dLocalOnly ? LOCAL_HINT : '', dLocalOnly);
             renderDiary();
         }
@@ -1846,6 +2169,7 @@
             document.getElementById('dExpand').textContent = dExpanded ? '▴ Collapse to one date' : '▾ Expand whole month';
             list.innerHTML = html || `<p class="empty">No notes here yet. Choose "Day wise" and a month to add one.</p>`;
             list.querySelectorAll('textarea').forEach(grow);
+            renderWeekNote();
             const el = keep && [...list.querySelectorAll('textarea')].find(x => x.dataset.key === keep.key);
             if (el) { focusArea(el); el.setSelectionRange(keep.s, keep.e); }
         }
@@ -2969,6 +3293,9 @@
             if (typeof orig !== 'function') return;
             window[fn] = async function (...args) { const r = await orig.apply(this, args); logActivity(label); return r; };
         });
+
+        renderCountdown();
+        setInterval(renderCountdown, 1000);
 
         sb.auth.onAuthStateChange((event, session) => {
             if (event === 'USER_UPDATED' && session) { currentUser = session.user; renderUserMenu(); return; }
